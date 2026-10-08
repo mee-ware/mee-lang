@@ -280,6 +280,23 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	   confrontare il contenuto a ogni pagina. */
 	update_post_meta( $nuovo_id, 'mee_lang_impronta', mee_lang_impronta( $post_id ) );
 
+	/**
+	 * Una copia e' appena nata. Il gancio e' GENERICO: lo ascolta chi ha
+	 * bisogno di finire il lavoro che relazioni.php non puo' conoscere.
+	 *
+	 * [8/10/2026] Il primo ad ascoltarlo e' il modulo WooCommerce
+	 * (woocommerce.php): la coda chiama mee_lang_crea_traduzione() anche per
+	 * i prodotti, e senza questo gancio un prodotto tradotto resterebbe
+	 * senza prezzi, senza varianti e coi termini italiani. Chi ascolta ha
+	 * l'obbligo di uscire SUBITO se il post non lo riguarda: su un sito di
+	 * sole pagine non deve costare niente.
+	 *
+	 * @param int    $nuovo_id ID della copia appena creata.
+	 * @param int    $post_id  ID dell'originale.
+	 * @param string $lingua   Codice della lingua di arrivo.
+	 */
+	do_action( 'mee_lang_traduzione_creata', $nuovo_id, $post_id, $lingua );
+
 	return $nuovo_id;
 }
 
