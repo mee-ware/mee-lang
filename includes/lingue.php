@@ -259,3 +259,78 @@ function mee_lang_nome_nativo( $codice ) {
 	}
 	return $codice;
 }
+
+/**
+ * Nome della lingua nella lingua del PANNELLO ("Inglese", non "English").
+ *
+ * Due nomi, due posti, e non si scambiano:
+ * - `mee_lang_nome_nativo()` sta davanti al VISITATORE (selettore del sito):
+ *   un tedesco cerca "Deutsch", non "German";
+ * - questa sta davanti al TITOLARE, che legge il pannello in italiano: li'
+ *   "English" e' un errore, si scrive "Inglese".
+ *
+ * Elenco scritto a mano perche' il plugin non ha (ancora) un file di
+ * traduzioni: cosi' funziona subito, senza caricare nessun .po. Chi vuole
+ * cambiare un nome passa dal filtro `mee_lang_nomi_tradotti`.
+ */
+function mee_lang_nome_tradotto( $codice ) {
+	$nomi = array(
+		'ar'      => 'Arabo',
+		'bg'      => 'Bulgaro',
+		'ca'      => 'Catalano',
+		'cs'      => 'Ceco',
+		'da'      => 'Danese',
+		'de'      => 'Tedesco',
+		'el'      => 'Greco',
+		'en'      => 'Inglese',
+		'es'      => 'Spagnolo',
+		'et'      => 'Estone',
+		'fi'      => 'Finlandese',
+		'fr'      => 'Francese',
+		'he'      => 'Ebraico',
+		'hr'      => 'Croato',
+		'hu'      => 'Ungherese',
+		'id'      => 'Indonesiano',
+		'it'      => 'Italiano',
+		'ja'      => 'Giapponese',
+		'ko'      => 'Coreano',
+		'lt'      => 'Lituano',
+		'lv'      => 'Lettone',
+		'nl'      => 'Olandese',
+		'no'      => 'Norvegese',
+		'pl'      => 'Polacco',
+		'pt'      => 'Portoghese',
+		'pt-br'   => 'Portoghese (Brasile)',
+		'pt-pt'   => 'Portoghese (Portogallo)',
+		'ro'      => 'Rumeno',
+		'ru'      => 'Russo',
+		'sk'      => 'Slovacco',
+		'sl'      => 'Sloveno',
+		'sv'      => 'Svedese',
+		'tr'      => 'Turco',
+		'uk'      => 'Ucraino',
+		'zh'      => 'Cinese',
+		'zh-hans' => 'Cinese (semplificato)',
+		'zh-hant' => 'Cinese (tradizionale)',
+	);
+
+	/**
+	 * Filtro: un'agenzia puo' cambiare un nome senza aspettare una versione
+	 * nuova del plugin (per esempio "Fiammingo" al posto di "Olandese").
+	 *
+	 * @param array $nomi codice => nome in italiano.
+	 */
+	$nomi = apply_filters( 'mee_lang_nomi_tradotti', $nomi );
+
+	$codice = strtolower( (string) $codice );
+	if ( isset( $nomi[ $codice ] ) ) {
+		return $nomi[ $codice ];
+	}
+	/* Variante regionale non in elenco: si mostra la lingua madre. */
+	$madre = explode( '-', $codice );
+	if ( isset( $madre[0], $nomi[ $madre[0] ] ) ) {
+		return $nomi[ $madre[0] ];
+	}
+	/* Ultimo ripiego: il codice, meglio di una riga vuota. */
+	return $codice;
+}

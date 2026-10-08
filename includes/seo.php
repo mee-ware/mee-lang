@@ -718,6 +718,14 @@ function mee_lang_seo_quante_mancano( $tipo = 'page' ) {
 		)
 	);
 
+	/* La lingua del sito resta fuori dal conto: per l'originale non salviamo
+	   MAI un nostro meta SEO (i testi dell'originale sono quelli che il
+	   cliente scrive in Yoast o nel campo nativo), quindi contarla voleva dire
+	   segnalare OGNI pagina pubblicata come incompleta. Un avviso che grida
+	   sempre e' un avviso che non si guarda piu': il difetto vero e' la pagina
+	   TRADOTTA senza titolo o descrizione. */
+	$lingua_base = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+
 	$mancano = array();
 	foreach ( (array) $ids as $id ) {
 		$id = (int) $id;
@@ -725,6 +733,9 @@ function mee_lang_seo_quante_mancano( $tipo = 'page' ) {
 			continue;
 		}
 		foreach ( mee_lang_seo_lingue_del_post( $id ) as $lingua ) {
+			if ( '' !== $lingua_base && $lingua === $lingua_base ) {
+				continue;
+			}
 			$testi = mee_lang_seo_leggi( $id, $lingua );
 			if ( '' === $testi['titolo'] || '' === $testi['descrizione'] ) {
 				$mancano[ $lingua ] = ( $mancano[ $lingua ] ?? 0 ) + 1;

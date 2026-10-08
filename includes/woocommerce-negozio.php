@@ -706,8 +706,8 @@ if ( ! function_exists( 'mee_lang_woo_locale_ordine' ) ) {
 if ( ! function_exists( 'mee_lang_woo_nome_lingua' ) ) {
 	function mee_lang_woo_nome_lingua( $codice ) {
 		$codice = (string) $codice;
-		if ( function_exists( 'mee_lang_nome_nativo' ) ) {
-			return (string) mee_lang_nome_nativo( $codice );
+		if ( function_exists( 'mee_lang_nome_tradotto' ) ) {
+			return (string) mee_lang_nome_tradotto( $codice );
 		}
 		return strtoupper( $codice );
 	}

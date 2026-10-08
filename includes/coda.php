@@ -774,7 +774,7 @@ if ( ! function_exists( 'mee_lang_coda_frase_stato' ) ) {
 	function mee_lang_coda_frase_stato( $lavoro ) {
 		$lavoro = mee_lang_coda_normalizza( $lavoro );
 
-		$nome = function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $lavoro['lingua'] ) : strtoupper( $lavoro['lingua'] );
+		$nome = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lavoro['lingua'] ) : strtoupper( $lavoro['lingua'] );
 		$male = count( $lavoro['fallite'] );
 
 		if ( 'finito' === $lavoro['stato'] ) {

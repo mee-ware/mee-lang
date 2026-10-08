@@ -205,8 +205,8 @@ function mee_lang_wpml_codice_da_locale( $locale ) {
  * @return string
  */
 function mee_lang_wpml_nome_lingua( $codice, $english_name ) {
-	if ( function_exists( 'mee_lang_nome_nativo' ) ) {
-		$nativo = (string) mee_lang_nome_nativo( $codice );
+	if ( function_exists( 'mee_lang_nome_tradotto' ) ) {
+		$nativo = (string) mee_lang_nome_tradotto( $codice );
 		if ( '' !== $nativo && $nativo !== $codice ) {
 			return $nativo;
 		}

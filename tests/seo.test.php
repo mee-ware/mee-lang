@@ -347,8 +347,11 @@ ok( 'x' === ( $attr['alt'] ?? '' ), 'senza allegato l\'attributo resta come stav
  * ================================================================== */
 echo "\n-- 10. il conteggio delle pagine --\n";
 
-/* La 201 ha de e fr completi. Mettiamo l'italiano incompleto (solo titolo) e
-   la 202 con it e de completi: il conto deve dire 1 per l'italiano. */
+/* La 201 ha de e fr completi. La 201 ha l'italiano incompleto (solo titolo),
+   ma la lingua del sito (italiano) resta FUORI dal conto: per l'originale non
+   salviamo mai un nostro meta SEO, quindi contarla vorrebbe dire segnalare
+   ogni pagina pubblicata come incompleta. Il conto deve dire 2 in inglese e
+   1 in francese, e non nominare l'italiano. */
 mee_lang_seo_salva( 201, 'it', 'Chi siamo', '' );
 mee_lang_seo_salva( 202, 'it', 'Contatti', 'Scrivici, ti rispondiamo noi.' );
 mee_lang_seo_salva( 202, 'de', 'Kontakt', 'Schreib uns, wir antworten.' );
@@ -361,7 +364,7 @@ mee_lang_seo_dimentica_conteggi();
 
 $mancano = mee_lang_seo_quante_mancano( 'page' );
 ok( is_array( $mancano ), 'il conteggio torna un array' );
-ok( 1 === ( $mancano['it'] ?? -1 ), 'una pagina a cui manca la descrizione si conta (it = 1)' );
+ok( ! isset( $mancano['it'] ), 'la lingua del sito non entra nel conto (per l\'originale non salviamo mai un nostro meta SEO)' );
 ok( 2 === ( $mancano['en'] ?? -1 ), 'le due pagine senza niente in inglese si contano (en = 2)' );
 ok( 1 === ( $mancano['fr'] ?? -1 ), 'in francese manca solo la 202 (fr = 1)' );
 ok( ! isset( $mancano['de'] ), 'il tedesco ce l\'ha tutta: non compare nell\'elenco' );

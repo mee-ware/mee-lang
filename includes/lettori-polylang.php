@@ -247,8 +247,8 @@ function mee_lang_pll_termini_lingua() {
  * @return string
  */
 function mee_lang_pll_nome_lingua( $codice, $nome ) {
-	if ( function_exists( 'mee_lang_nome_nativo' ) ) {
-		$nativo = (string) mee_lang_nome_nativo( $codice );
+	if ( function_exists( 'mee_lang_nome_tradotto' ) ) {
+		$nativo = (string) mee_lang_nome_tradotto( $codice );
 		if ( '' !== $nativo && $nativo !== $codice ) {
 			return $nativo;
 		}

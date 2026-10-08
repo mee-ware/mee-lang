@@ -264,7 +264,7 @@ function mee_lang_lingue_per_il_pannello() {
 	foreach ( mee_lang_lingue_attive() as $codice ) {
 		$righe[] = array(
 			'codice' => $codice,
-			'nome'   => mee_lang_nome_nativo( $codice ),
+			'nome'   => mee_lang_nome_tradotto( $codice ),
 			'e_base' => ( $codice === mee_lang_sito() ),
 		);
 	}
@@ -282,7 +282,7 @@ function mee_lang_lingue_da_aggiungere() {
 		if ( in_array( $codice, $attive, true ) ) {
 			continue;
 		}
-		$resta[ $codice ] = mee_lang_nome_nativo( $codice );
+		$resta[ $codice ] = mee_lang_nome_tradotto( $codice );
 	}
 	return $resta;
 }
@@ -577,7 +577,7 @@ function mee_lang_testata( $scheda = '' ) {
 	foreach ( $ordine as $codice ) {
 		$e_base = ( $codice === $sito );
 		$classe = 'mee-lang-linguetta-lingua' . ( $e_base ? ' mee-lang-linguetta-base' : '' );
-		echo '<li class="' . esc_attr( $classe ) . '" title="' . esc_attr( mee_lang_nome_nativo( $codice ) ) . '">';
+		echo '<li class="' . esc_attr( $classe ) . '" title="' . esc_attr( mee_lang_nome_tradotto( $codice ) ) . '">';
 		echo esc_html( mee_lang_sigla( $codice ) );
 		if ( $e_base ) {
 			echo '<span class="mee-lang-per-lettori"> ' . esc_html__( 'lingua del sito', 'mee-lang' ) . '</span>';
@@ -625,7 +625,7 @@ function mee_lang_avviso_da_aggiornare() {
 					/* translators: 1: quante pagine, 2: il nome della lingua (Deutsch). */
 					_n( '%1$d in %2$s', '%1$d in %2$s', $numero, 'mee-lang' ),
 					$numero,
-					mee_lang_nome_nativo( $lingua )
+					mee_lang_nome_tradotto( $lingua )
 				);
 			}
 
@@ -657,7 +657,7 @@ function mee_lang_avviso_da_aggiornare() {
 					/* translators: 1: quante pagine, 2: il nome della lingua (Deutsch). */
 					_n( 'in %2$s per %1$d pagina', 'in %2$s per %1$d pagine', $numero, 'mee-lang' ),
 					$numero,
-					mee_lang_nome_nativo( $lingua )
+					mee_lang_nome_tradotto( $lingua )
 				);
 			}
 
@@ -766,7 +766,7 @@ function mee_lang_vista_lingue() {
 		printf(
 			/* translators: %s: il nome della lingua del sito, per esempio Italiano. */
 			esc_html__( 'La lingua del sito e\' %s. Aggiungi qui le lingue in cui vuoi tradurre il sito.', 'mee-lang' ),
-			esc_html( mee_lang_nome_nativo( mee_lang_sito() ) )
+			esc_html( mee_lang_nome_tradotto( mee_lang_sito() ) )
 		);
 		?>
 	</p>
@@ -1102,7 +1102,7 @@ function mee_lang_vista_traduci() {
 		$conteggio['tradotte'],
 		$parola,
 		$conteggio['totali'],
-		mee_lang_nome_nativo( $a )
+		mee_lang_nome_tradotto( $a )
 	);
 	$contenuti = mee_lang_contenuti_da_tradurre( $tipo, $da );
 	$lavoro    = function_exists( 'mee_lang_coda_in_corso' ) ? mee_lang_coda_in_corso() : false;
@@ -1118,7 +1118,7 @@ function mee_lang_vista_traduci() {
 		   aggiorna da sola ogni pochi secondi chiamando la rotta AJAX. Non
 		   blocca la pagina: la persona puo' chiudere il pannello e il lavoro
 		   resta in coda. */
-		$lavoro_lingua = function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $lavoro['lingua'] ) : strtoupper( (string) $lavoro['lingua'] );
+		$lavoro_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lavoro['lingua'] ) : strtoupper( (string) $lavoro['lingua'] );
 		$lavoro_perc   = mee_lang_percentuale( (int) $lavoro['fatti'], (int) $lavoro['totale'] );
 		$lavoro_frase  = function_exists( 'mee_lang_coda_frase_stato' ) ? mee_lang_coda_frase_stato( $lavoro ) : '';
 		$lavoro_male   = function_exists( 'mee_lang_coda_dice_male' ) ? (int) mee_lang_coda_dice_male( $lavoro ) : 0;
@@ -1159,7 +1159,7 @@ function mee_lang_vista_traduci() {
 			<label class="mee-lang-etichetta" for="mee-lang-da"><?php esc_html_e( 'Da', 'mee-lang' ); ?></label>
 			<select name="mee_lang_da" id="mee-lang-da" class="mee-lang-select">
 				<?php foreach ( $attive as $codice ) : ?>
-					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $da ); ?>><?php echo esc_html( mee_lang_nome_nativo( $codice ) ); ?></option>
+					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $da ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>
 			</select>
 		</p>
@@ -1168,7 +1168,7 @@ function mee_lang_vista_traduci() {
 			<label class="mee-lang-etichetta" for="mee-lang-a"><?php esc_html_e( 'A', 'mee-lang' ); ?></label>
 			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select">
 				<?php foreach ( $destinazioni as $codice ) : ?>
-					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_nativo( $codice ) ); ?></option>
+					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>
 			</select>
 		</p>
@@ -1588,7 +1588,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 							$alt        = mee_lang_seo_alt_di( $attachment_id, $codice );
 							?>
 							<p class="mee-lang-seo-campo">
-								<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_campo ); ?>"><?php echo esc_html( mee_lang_nome_nativo( $codice ) ); ?></label>
+								<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_campo ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></label>
 								<textarea class="mee-lang-seo-testo" id="<?php echo esc_attr( $id_campo ); ?>" rows="1"
 									name="mee_lang_alt[<?php echo (int) $attachment_id; ?>][<?php echo esc_attr( $codice ); ?>]"<?php echo mee_lang_seo_attributi_contatore( $nome_campo, $limite_alt ); // phpcs:ignore WordPress.Security.EscapeOutput -- attributi gia' ripuliti dentro ?>><?php echo esc_textarea( $alt ); ?></textarea>
 								<?php echo mee_lang_seo_contatore( $nome_campo, $alt, $limite_alt ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML gia' ripulito dentro ?>
@@ -1663,7 +1663,7 @@ function mee_lang_vista_seo() {
 			<label class="mee-lang-etichetta" for="mee-lang-seo-lingua"><?php esc_html_e( 'Lingua', 'mee-lang' ); ?></label>
 			<select name="a" id="mee-lang-seo-lingua" class="mee-lang-select">
 				<?php foreach ( $attive as $codice ) : ?>
-					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_nativo( $codice ) ); ?></option>
+					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>
 			</select>
 		</p>
@@ -1844,7 +1844,7 @@ function mee_lang_vista_impostazioni() {
 	$woo         = mee_lang_woocommerce_attivo();
 	$woo_acceso  = (bool) get_option( 'mee_lang_woocommerce', 0 );
 	$indirizzo   = admin_url( 'admin-post.php' );
-	$nome_lingua = function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $lingua_tast ) : strtoupper( $lingua_tast );
+	$nome_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lingua_tast ) : strtoupper( $lingua_tast );
 	?>
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 		<input type="hidden" name="action" value="mee_lang_salva_impostazioni" />
@@ -1939,7 +1939,7 @@ function mee_lang_vista_impostazioni() {
 				<td>
 					<select name="mee_lang_lingua_chiave" id="mee-lang-lingua-chiave" class="mee-lang-select">
 						<?php foreach ( $attive as $codice ) : ?>
-							<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $lingua_tast ); ?>><?php echo esc_html( mee_lang_nome_nativo( $codice ) ); ?></option>
+							<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $lingua_tast ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</td>
@@ -2271,7 +2271,7 @@ function mee_lang_vista_importa() {
 								<select name="mee_lang_lingua[<?php echo esc_attr( $codice_ignoto ); ?>]" id="mee-lang-importa-lingua-<?php echo esc_attr( $codice . '-' . $codice_ignoto ); ?>" class="mee-lang-select">
 									<option value=""><?php esc_html_e( 'Non importare questa lingua', 'mee-lang' ); ?></option>
 									<?php foreach ( mee_lang_lingue_disponibili() as $codice_lingua => $nome_lingua ) : ?>
-										<option value="<?php echo esc_attr( $codice_lingua ); ?>"><?php echo esc_html( mee_lang_nome_nativo( $codice_lingua ) ); ?></option>
+										<option value="<?php echo esc_attr( $codice_lingua ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $codice_lingua ) ); ?></option>
 									<?php endforeach; ?>
 								</select>
 							</p>

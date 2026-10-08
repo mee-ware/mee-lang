@@ -515,14 +515,14 @@ foreach ( $righe as $riga ) {
 	$nomi[ $riga['codice'] ]  = $riga['nome'];
 	$e_base[ $riga['codice'] ] = $riga['e_base'];
 }
-ok( ( $nomi['de'] ?? '' ) === 'Deutsch', 'il tedesco si chiama Deutsch, non German' );
-ok( ( $nomi['en'] ?? '' ) === 'English', 'l\'inglese si chiama English' );
+ok( ( $nomi['de'] ?? '' ) === 'Tedesco', 'il tedesco si chiama Tedesco, non German' );
+ok( ( $nomi['en'] ?? '' ) === 'Inglese', 'l\'inglese si chiama English' );
 ok( ( $e_base['de'] ?? true ) === false && ( $e_base['en'] ?? true ) === false, 'le lingue aggiunte non sono la lingua del sito' );
 
 $da_aggiungere = mee_lang_lingue_da_aggiungere();
 ok( ! isset( $da_aggiungere['it'] ), 'la lingua del sito non compare fra quelle da aggiungere' );
 ok( ! isset( $da_aggiungere['de'] ) && ! isset( $da_aggiungere['en'] ), 'le lingue gia\' attive non compaiono fra quelle da aggiungere' );
-ok( ( $da_aggiungere['fr'] ?? '' ) === 'Français', 'le lingue disponibili arrivano col nome nativo' );
+ok( ( $da_aggiungere['fr'] ?? '' ) === 'Francese', 'le lingue disponibili arrivano col nome nativo' );
 
 /* -------------------------------------------------------------------------
  * Schede, parametri e messaggi
@@ -697,7 +697,7 @@ ob_start();
 mee_lang_vista_lingue();
 $html = ob_get_clean();
 ok( strpos( $html, 'La lingua del sito' ) !== false, 'la scheda Lingue dice in chiaro qual e\' la lingua del sito' );
-ok( strpos( $html, 'Deutsch' ) !== false, 'la scheda Lingue mostra il nome nativo della lingua aggiunta' );
+ok( strpos( $html, 'Tedesco' ) !== false, 'la scheda Lingue mostra il nome nativo della lingua aggiunta' );
 ok( strpos( $html, 'lingua del sito' ) !== false, 'la lingua del sito ha la sua etichetta' );
 ok( strpos( $html, 'Togli' ) !== false, 'sulla lingua aggiunta c\'e\' il pulsante Togli' );
 ok( strpos( $html, 'Aggiungi lingua' ) !== false, 'c\'e\' il pulsante grande per aggiungere una lingua' );
@@ -707,7 +707,7 @@ ob_start();
 mee_lang_vista_traduci();
 $html = ob_get_clean();
 ok( strpos( $html, 'Traduci ora' ) !== false, 'la scheda Traduci ha il pulsante grande' );
-ok( strpos( $html, '0 pagine su 2 tradotte in Deutsch' ) !== false, 'la scheda Traduci conta i contenuti e li dice in chiaro' );
+ok( strpos( $html, '0 pagine su 2 tradotte in Tedesco' ) !== false, 'la scheda Traduci conta i contenuti e li dice in chiaro' );
 ok( strpos( $html, 'Chi siamo' ) !== false && strpos( $html, 'Contatti' ) !== false, 'la scheda Traduci elenca i contenuti trovati' );
 ok( strpos( $html, 'mee-lang-cerca' ) !== false, 'la scheda Traduci ha la casella di ricerca' );
 ok( strpos( $html, 'name="_wpnonce"' ) !== false, 'ogni azione della scheda Traduci porta il gettone di sicurezza' );
@@ -936,18 +936,18 @@ ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
 ok( strpos( $html, 'Hai 1 pagina da aggiornare' ) !== false, 'la fascia dice quante pagine in tutto, al singolare' );
-ok( strpos( $html, 'Deutsch' ) !== false, 'la fascia dice in quale lingua (Deutsch)' );
+ok( strpos( $html, 'Tedesco' ) !== false, 'la fascia dice in quale lingua (Tedesco)' );
 ok( strpos( $html, 'Vedi quali' ) !== false, 'la fascia ha il bottone "Vedi quali"' );
 ok( strpos( $html, 'scheda=traduci' ) !== false, 'il bottone "Vedi quali" porta alla scheda Traduci' );
 ok( strpos( $html, 'notice-warning' ) !== false && strpos( $html, 'mee-lang-avviso' ) !== false, 'la fascia e\' gialla (promemoria), non rossa (errore)' );
 
-/* Plurale e piu' lingue: "Hai 4 pagine da aggiornare in Deutsch, 1 in Français." */
+/* Plurale e piu' lingue: "Hai 4 pagine da aggiornare in Tedesco, 1 in Francese." */
 $GLOBALS['__copie_vecchie'] = array( 'de', 'de', 'de', 'de', 'fr' );
 ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
 ok( strpos( $html, 'Hai 5 pagine da aggiornare' ) !== false, 'con piu\' pagine la fascia usa il plurale e somma tutte le lingue' );
-ok( strpos( $html, '4 in Deutsch' ) !== false && strpos( $html, '1 in Fran' ) !== false, 'la fascia elenca il numero per ogni lingua' );
+ok( strpos( $html, '4 in Tedesco' ) !== false && strpos( $html, '1 in Fran' ) !== false, 'la fascia elenca il numero per ogni lingua' );
 
 /* Niente da aggiornare: la fascia non si vede. */
 $GLOBALS['__copie_vecchie'] = array();
@@ -1368,7 +1368,7 @@ $html_it = ob_get_clean();
 ok( 'Chi siamo' === (string) mee_lang_prova_valore_campo( $html_it, 'mee_lang_seo_titolo' ), 'scegliendo l\'italiano il campo si riempie col titolo di quella lingua' );
 ok( 'La nostra storia.' === (string) mee_lang_prova_valore_area( $html_it, 'mee_lang_seo_descrizione' ), 'scegliendo l\'italiano il campo si riempie con la descrizione di quella lingua' );
 ok( strpos( $html_it, 'Il nostro tavolo' ) !== false && strpos( $html_it, 'Unser Tisch' ) !== false, 'gli alt si vedono tutti, uno per lingua' );
-ok( strpos( $html_it, '>Deutsch<' ) !== false, 'accanto al campo alt c\'e\' il nome nativo della lingua (Deutsch)' );
+ok( strpos( $html_it, '>Tedesco<' ) !== false, 'accanto al campo alt c\'e\' il nome nativo della lingua (Tedesco)' );
 
 echo "\n--- il contatore dei caratteri: il limite arriva dal consiglio, non scritto a mano ---\n";
 
@@ -1575,7 +1575,7 @@ ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
 ok( strpos( $html, 'Hai 1 pagina da aggiornare' ) !== false, 'la fascia tiene la riga delle pagine da aggiornare' );
-ok( strpos( $html, 'Mancano i testi SEO in Deutsch per 4 pagine.' ) !== false, 'la fascia dice quanti testi SEO mancano e in quale lingua' );
+ok( strpos( $html, 'Mancano i testi SEO in Tedesco per 4 pagine.' ) !== false, 'la fascia dice quanti testi SEO mancano e in quale lingua' );
 ok( substr_count( $html, 'notice notice-warning' ) === 1, 'e\' una fascia sola, non due' );
 ok( substr_count( $html, 'Vedi quali' ) === 2, 'ogni riga ha il suo bottone "Vedi quali"' );
 ok( strpos( $html, 'scheda=seo' ) !== false, 'il bottone dei testi SEO porta alla scheda SEO' );
@@ -1754,7 +1754,7 @@ mee_lang_vista_traduci();
 $con_coda = ob_get_clean();
 
 ok( false !== strpos( $con_coda, 'id="mee-lang-coda"' ), 'con un lavoro in corso la barra di avanzamento compare' );
-ok( false !== strpos( $con_coda, 'Tradotte 12 pagine su 50 in Deutsch' ), 'e dice quanti ne ha fatti, quanti sono in tutto e in che lingua' );
+ok( false !== strpos( $con_coda, 'Tradotte 12 pagine su 50 in Tedesco' ), 'e dice quanti ne ha fatti, quanti sono in tutto e in che lingua' );
 ok( false !== strpos( $con_coda, 'data-mee-lang-lavoro="lavoro-1"' ), 'la barra porta l\'id del lavoro' );
 ok( false !== strpos( $con_coda, 'data-mee-lang-fatti="12"' ) && false !== strpos( $con_coda, 'data-mee-lang-totale="50"' ), 'e porta i numeri, cosi\' il JavaScript li puo\' aggiornare' );
 ok( preg_match( '/id="mee-lang-coda-pieno" style="width:24%"/', $con_coda ) === 1, 'la barra e\' piena al 24 per cento (12 su 50)' );
@@ -2005,9 +2005,9 @@ $GLOBALS['__lettori_finti'] = array(
 		'base'     => 'it',
 		'lingue'   => array(
 			'it' => array( 'locale' => 'it_IT', 'nome' => 'Italiano' ),
-			'de' => array( 'locale' => 'de_DE', 'nome' => 'Deutsch' ),
-			'en' => array( 'locale' => 'en_GB', 'nome' => 'English' ),
-			'fr' => array( 'locale' => 'fr_FR', 'nome' => 'Français' ),
+			'de' => array( 'locale' => 'de_DE', 'nome' => 'Tedesco' ),
+			'en' => array( 'locale' => 'en_GB', 'nome' => 'Inglese' ),
+			'fr' => array( 'locale' => 'fr_FR', 'nome' => 'Francese' ),
 		),
 		'mappa'    => array( 'it' => 'it', 'de' => 'de', 'en' => 'en', 'fr' => 'fr', 'xx' => '', 'zz' => '' ),
 		'gruppi'   => 84,
