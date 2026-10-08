@@ -153,7 +153,7 @@ Le prove si fanno su un WooCommerce vero dentro WordPress Playground.
 | Lingue | decide il cliente | a scaglioni |
 | Fornitore di traduzione | quello che sceglie il cliente (qualunque API) o a mano | a consumo loro |
 | Server nostro | **no** (plugin puro, sta sul sito del cliente) | no |
-| Prezzo | licenza + una lingua gratis + fisso per lingua in piu', molto sotto 69 €/anno | 69 €/anno |
+| Prezzo | **gratis fino a 2 lingue**, 30 €/anno fino a 5 lingue, 60 €/anno lingue illimitate + 3 siti (webshop dentro in ogni piano) | 69 €/anno, webshop a parte |
 
 ## Ordine dei lavori
 1. **[fatto]** Nome e cartella: `mee-lang` (file, funzioni, costante, text domain).
