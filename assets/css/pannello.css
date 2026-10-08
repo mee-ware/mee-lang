@@ -1,0 +1,808 @@
+/*
+ * mee-lang - aspetto del pannello (proposta B, quella scelta dal titolare).
+ *
+ * Solo regole nostre, tutte con il prefisso .mee-lang-: le classi di WordPress
+ * (wrap, nav-tab-wrapper, button, form-table) non si toccano mai, cosi' il
+ * pannello resta identico agli altri quando WordPress cambia aspetto.
+ *
+ * Il cliente tipo ha piu' di cinquant'anni e legge il pannello dal telefono in
+ * cucina: testo grande, bottoni grandi (i principali alti almeno 52px), numeri
+ * che si vedono prima delle tabelle, righe impilate sullo schermo stretto.
+ *
+ * Niente !important, niente librerie esterne, niente compilazione.
+ * Colori: #0f766e (principale), #14b8a6 (barra), #ecfdf3 + #027a48 (pastiglia
+ * "ok"), #f2f4f7 (sfondo righe), giallo #fffaeb + #b54708 ("da aggiornare").
+ */
+
+/* Il pannello: un po' di respiro in piu' del solito. */
+.mee-lang-pannello {
+	max-width: 980px;
+}
+
+/* --- la testata: nome, pastiglie delle lingue, linguette ----------------- */
+
+.mee-lang-testata {
+	background: linear-gradient(135deg, #0f766e, #0b5e57);
+	border-radius: 14px;
+	color: #ffffff;
+	margin: 12px 0 0;
+	padding: 16px 20px 0;
+}
+
+.mee-lang-marchio {
+	color: #ffffff;
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: .01em;
+	margin: 0 0 12px;
+}
+
+.mee-lang-linguette-lingue {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	list-style: none;
+	margin: 0 0 14px;
+	padding: 0;
+}
+
+.mee-lang-linguetta-lingua {
+	background: #ffffff;
+	border: 1px solid rgba(255, 255, 255, .35);
+	border-radius: 999px;
+	color: #0b5e57;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	list-style: none;
+	padding: 5px 12px;
+}
+
+.mee-lang-linguetta-base {
+	background: #ecfdf3;
+	border-color: #abefc6;
+	color: #027a48;
+}
+
+.mee-lang-titolo-pagina {
+	color: #ffffff;
+	font-size: 22px;
+	font-weight: 600;
+	margin: 0 0 14px;
+}
+
+/* Le tre linguette: restano quelle di WordPress, qui si ingrandiscono e si
+   sottolinea in verde acqua quella aperta. */
+.mee-lang-linguette {
+	border-bottom: 2px solid #eaecf0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 18px 0 22px;
+	padding: 0;
+}
+
+.mee-lang-linguetta {
+	background: transparent;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	color: #475467;
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.5;
+	margin: 0;
+	padding: 12px 18px;
+	text-decoration: none;
+}
+
+.mee-lang-linguetta:hover,
+.mee-lang-linguetta:focus {
+	background: #f2f4f7;
+	color: #0f766e;
+}
+
+.mee-lang-linguetta.nav-tab-active,
+.mee-lang-linguetta[aria-current="page"] {
+	border-bottom-color: #0f766e;
+	color: #0f766e;
+	font-weight: 700;
+}
+
+/* --- l'avviso "da aggiornare": una fascia gialla, non un errore ---------- */
+
+/* Una fascia sola, una riga per ogni cosa da fare (pagine vecchie, testi SEO
+   che mancano): mai due fasce separate. */
+.mee-lang-avviso {
+	align-items: stretch;
+	background: #fffaeb;
+	border: 1px solid #fedf89;
+	border-left: 5px solid #f79009;
+	border-radius: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 18px 0 0;
+	padding: 14px 18px;
+}
+
+.mee-lang-avviso-riga {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: space-between;
+	margin: 0;
+}
+
+.mee-lang-avviso-testo {
+	color: #7a2e0e;
+	font-size: 17px;
+	font-weight: 700;
+	margin: 0;
+}
+
+.mee-lang-bottone-avviso {
+	background: #ffffff;
+	border: 1px solid #b54708;
+	border-radius: 10px;
+	color: #b54708;
+	display: inline-block;
+	font-size: 16px;
+	font-weight: 600;
+	min-height: 46px;
+	padding: 10px 20px;
+	text-decoration: none;
+}
+
+/* La riga che spiega la scheda: e' la prima cosa che si legge. */
+.mee-lang-spiega {
+	font-size: 17px;
+	line-height: 1.6;
+	margin: 0 0 18px;
+	max-width: 780px;
+}
+
+.mee-lang-titolo {
+	font-size: 19px;
+	margin: 30px 0 10px;
+}
+
+/* Nota in piccolo: dice una cosa in piu' senza rubare l'occhio. */
+.mee-lang-nota {
+	color: #50575e;
+	font-size: 15px;
+	line-height: 1.5;
+	max-width: 780px;
+}
+
+.mee-lang-codice {
+	color: #787c82;
+	font-size: 15px;
+	margin-left: 6px;
+	text-transform: lowercase;
+}
+
+/* --- bottoni: grandi, come chiede il progetto -------------------------- */
+
+.mee-lang-bottone {
+	border-radius: 10px;
+	font-size: 16px;
+	line-height: 1.5;
+	min-height: 44px;
+	padding: 8px 18px;
+}
+
+/* I bottoni principali: almeno 52px, si centrano al primo colpo. */
+.mee-lang-bottone-grande {
+	border-radius: 12px;
+	font-size: 17px;
+	font-weight: 700;
+	min-height: 52px;
+	padding: 12px 28px;
+}
+
+.mee-lang-cta {
+	background: #0f766e;
+	border-color: #0f766e;
+	box-shadow: 0 6px 16px rgba(15, 118, 110, .28);
+	color: #ffffff;
+}
+
+.mee-lang-cta:hover,
+.mee-lang-cta:focus {
+	background: #0b5e57;
+	border-color: #0b5e57;
+	color: #ffffff;
+}
+
+/* "Rifai da capo" distrugge la traduzione a mano: si vede che e' un bottone
+   delicato, ma resta grande e cliccabile. */
+.mee-lang-bottone-rifai {
+	border-color: #b54708;
+	color: #b54708;
+}
+
+.mee-lang-bottone-rifai:hover,
+.mee-lang-bottone-rifai:focus {
+	background: #fffaeb;
+	border-color: #b54708;
+	color: #7a2e0e;
+}
+
+/* --- select: leggibili e facili da centrare col dito ------------------- */
+
+.mee-lang-select {
+	border-radius: 10px;
+	font-size: 16px;
+	max-width: 100%;
+	min-height: 48px;
+	padding: 8px 10px;
+}
+
+.mee-lang-cerca {
+	border-radius: 10px;
+	font-size: 16px;
+	max-width: 460px;
+	min-height: 48px;
+	padding: 8px 12px;
+	width: 100%;
+}
+
+/* --- moduli: i pezzi stanno in fila, con un po' d'aria ------------------ */
+
+.mee-lang-inline {
+	display: inline-block;
+	margin: 0;
+}
+
+.mee-lang-aggiungi,
+.mee-lang-scelte {
+	align-items: flex-end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin: 0 0 14px;
+}
+
+.mee-lang-aggiungi .mee-lang-select {
+	min-width: 220px;
+}
+
+.mee-lang-scelte .mee-lang-scelta {
+	margin: 0;
+}
+
+.mee-lang-scelte .mee-lang-azione {
+	align-self: flex-end;
+	margin: 0;
+}
+
+.mee-lang-etichetta {
+	display: block;
+	font-size: 15px;
+	font-weight: 600;
+	margin: 0 0 6px;
+}
+
+/* --- elenco lingue: schede, non tabella -------------------------------- */
+
+.mee-lang-schede-lingue {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	list-style: none;
+	margin: 0;
+	max-width: 780px;
+	padding: 0;
+}
+
+.mee-lang-scheda-lingua {
+	align-items: center;
+	background: #ffffff;
+	border: 1px solid #eaecf0;
+	border-radius: 14px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: space-between;
+	list-style: none;
+	margin: 0;
+	min-height: 64px;
+	padding: 14px 18px;
+}
+
+.mee-lang-scheda-base {
+	background: #ecfdf3;
+	border-color: #abefc6;
+}
+
+.mee-lang-riga-alta {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 0;
+}
+
+/* --- pillole di stato -------------------------------------------------- */
+
+.mee-lang-pill {
+	border-radius: 999px;
+	display: inline-block;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	padding: 6px 14px;
+	white-space: nowrap;
+}
+
+.mee-lang-pill-ok,
+.mee-lang-pill-base {
+	background: #ecfdf3;
+	border: 1px solid #abefc6;
+	color: #027a48;
+}
+
+.mee-lang-pill-aggiornare {
+	background: #fffaeb;
+	border: 1px solid #fedf89;
+	color: #b54708;
+}
+
+.mee-lang-pill-manca {
+	background: #f2f4f7;
+	border: 1px solid #d0d5dd;
+	color: #475467;
+}
+
+/* --- conteggio e barra della scheda Traduci ---------------------------- */
+
+.mee-lang-conteggio {
+	font-size: 17px;
+	margin: 0 0 8px;
+}
+
+.mee-lang-barra {
+	background: #e4e7ec;
+	border-radius: 999px;
+	height: 14px;
+	margin: 0 0 20px;
+	max-width: 520px;
+	overflow: hidden;
+}
+
+.mee-lang-barra-pieno {
+	background: linear-gradient(90deg, #0f766e, #14b8a6);
+	display: block;
+	height: 100%;
+}
+
+/* --- elenco dei contenuti: schede, non tabella fitta ------------------- */
+
+.mee-lang-contenuti {
+	list-style: none;
+	margin: 0;
+	max-width: 820px;
+	padding: 0;
+}
+
+.mee-lang-riga {
+	align-items: center;
+	background: #ffffff;
+	border: 1px solid #eaecf0;
+	border-radius: 14px;
+	display: flex;
+	font-size: 16px;
+	gap: 14px;
+	justify-content: space-between;
+	margin: 0 0 8px;
+	min-height: 62px;
+	padding: 12px 18px;
+}
+
+/* La riga non tradotta: come nel mockup, un filo di grigio per distinguerla
+   dalle schede bianche. */
+.mee-lang-riga-assente {
+	background: #f2f4f7;
+}
+
+.mee-lang-nome {
+	flex: 1 1 auto;
+	line-height: 1.4;
+	min-width: 0;
+}
+
+.mee-lang-stato {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+/* --- pie' di pagina delle impostazioni --------------------------------- */
+
+.mee-lang-pie {
+	color: #787c82;
+	font-size: 15px;
+	margin-top: 18px;
+}
+
+/* Testo per chi usa un lettore di schermo (e' una classe nostra, non di
+   WordPress): le etichette dei moduli restano invisibili ma leggibili. */
+.mee-lang-per-lettori {
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+	width: 1px;
+	word-wrap: normal;
+}
+
+/* --- scheda SEO: contatori, riga che si apre, anteprime delle foto ------ */
+
+/* La riga della scheda SEO e' una scheda che si apre: quando e' aperta il
+   pannello sta sotto, a tutta larghezza. */
+.mee-lang-seo-riga {
+	align-items: stretch;
+	flex-direction: column;
+	gap: 0;
+}
+
+.mee-lang-seo-apri {
+	align-items: center;
+	color: inherit;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	justify-content: space-between;
+	text-decoration: none;
+	width: 100%;
+}
+
+.mee-lang-seo-apri:hover,
+.mee-lang-seo-apri:focus {
+	color: #0f766e;
+}
+
+.mee-lang-seo-apri .mee-lang-nome {
+	font-weight: 600;
+}
+
+/* Il pannello che si apre sotto la riga: un fondo grigio chiaro per farlo
+   sembrare "dentro" la scheda. */
+.mee-lang-seo-pannello {
+	background: #f9fafb;
+	border-top: 1px solid #eaecf0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin: 12px -18px -12px;
+	padding: 18px;
+}
+
+.mee-lang-seo-sottotitolo {
+	margin: 0;
+}
+
+.mee-lang-seo-campo {
+	margin: 0 0 14px;
+}
+
+.mee-lang-seo-testo {
+	border-radius: 10px;
+	display: block;
+	font-size: 16px;
+	max-width: 620px;
+	min-height: 48px;
+	padding: 10px 12px;
+	width: 100%;
+}
+
+/* Il numerino dei caratteri: verde quando va bene, giallo quando si passa,
+   rosso quando si passa di molto. Il colore lo decidono le classi che mette
+   anche il JavaScript. */
+.mee-lang-contatore {
+	display: inline-block;
+	font-size: 15px;
+	font-weight: 600;
+	margin-top: 6px;
+}
+
+.mee-lang-contatore-ok {
+	color: #027a48;
+}
+
+.mee-lang-contatore-lungo {
+	color: #b54708;
+}
+
+.mee-lang-contatore-troppo {
+	color: #b42318;
+}
+
+.mee-lang-seo-azione {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin: 0;
+}
+
+.mee-lang-seo-immagine {
+	align-items: flex-start;
+	background: #ffffff;
+	border: 1px solid #eaecf0;
+	border-radius: 12px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin: 0 0 12px;
+	padding: 14px;
+}
+
+.mee-lang-seo-immagine .mee-lang-seo-campo {
+	flex: 1 1 240px;
+	margin: 0;
+	min-width: 0;
+}
+
+.mee-lang-seo-anteprima {
+	flex: 0 0 auto;
+	margin: 0;
+}
+
+.mee-lang-seo-mini {
+	border-radius: 10px;
+	display: block;
+	height: 64px;
+	object-fit: cover;
+	width: 64px;
+}
+
+/* --- la scheda Importa: chi arriva da WPML o Polylang ------------------- */
+
+/* L'elenco di cosa ho trovato: una riga per fonte, col numero in evidenza. */
+.mee-lang-importa-trovati {
+	list-style: none;
+	margin: 0 0 18px;
+	max-width: 820px;
+	padding: 0;
+}
+
+.mee-lang-importa-trovato {
+	background: #f6fefc;
+	border: 1px solid #99f6e4;
+	border-radius: 12px;
+	font-size: 17px;
+	font-weight: 600;
+	margin: 0 0 8px;
+	padding: 12px 16px;
+}
+
+/* Il preventivo (prova a vuoto): il riassunto e la lista dei problemi. */
+.mee-lang-importa-prova {
+	background: #f8fafc;
+	border: 1px solid #eaecf0;
+	border-radius: 12px;
+	margin: 0 0 18px;
+	max-width: 820px;
+	min-height: 48px;
+	padding: 12px 16px;
+}
+
+.mee-lang-importa-riassunto {
+	font-size: 16px;
+	margin: 0 0 6px;
+}
+
+.mee-lang-importa-problemi,
+.mee-lang-importa-elenco {
+	font-size: 16px;
+	list-style: disc;
+	margin: 0 0 4px;
+	padding-left: 22px;
+}
+
+.mee-lang-importa-problemi li,
+.mee-lang-importa-elenco li {
+	margin-bottom: 6px;
+}
+
+/* "Cosa NON importo": onesto, in giallo tenue - non e' un errore, e' una cosa
+   da sapere. */
+.mee-lang-importa-non {
+	background: #fffaeb;
+	border: 1px solid #fedf89;
+	border-radius: 14px;
+	margin: 0 0 20px;
+	max-width: 820px;
+	padding: 14px 18px;
+}
+
+.mee-lang-titolo-piccolo {
+	color: #b54708;
+	font-size: 17px;
+	margin: 0 0 8px;
+}
+
+/* Le lingue da confermare: un select per ognuna, largo abbastanza per il
+   pollice su un telefono. */
+.mee-lang-importa-lingue {
+	border: 1px solid #eaecf0;
+	border-radius: 12px;
+	margin: 0 0 16px;
+	max-width: 820px;
+	padding: 10px 14px 14px;
+}
+
+.mee-lang-importa-lingue legend {
+	font-weight: 600;
+	padding: 0 6px;
+}
+
+.mee-lang-bottone-prova {
+	margin: 0;
+	min-height: 44px;
+}
+
+/* --- la coda a blocchi: barra di avanzamento e scheda Impostazioni ------- */
+
+.mee-lang-coda {
+	background: #f6fefc;
+	border: 1px solid #99f6e4;
+	border-radius: 14px;
+	margin: 0 0 20px;
+	max-width: 820px;
+	padding: 14px 16px;
+}
+
+.mee-lang-coda-stato {
+	color: #0f766e;
+	font-size: 16px;
+	font-weight: 600;
+	margin: 0 0 8px;
+}
+
+.mee-lang-barra-coda {
+	max-width: 100%;
+}
+
+/* I puntini al posto della chiave: si vede che c'e', non si vede qual e'. */
+.mee-lang-chiave-salvata {
+	align-items: center;
+	display: flex;
+	gap: 10px;
+	margin: 0 0 6px;
+}
+
+.mee-lang-puntini {
+	background: #eaecf0;
+	border-radius: 8px;
+	color: #344054;
+	font-size: 18px;
+	letter-spacing: 2px;
+	padding: 4px 10px;
+}
+
+/* L'esito della prova di connessione: verde se va, giallo con la spiegazione
+   se no. Il giallo non e' un errore: e' "leggi qui e sistema". */
+.mee-lang-esito-ok {
+	color: #067647;
+	font-weight: 600;
+}
+
+.mee-lang-esito-no {
+	color: #b54708;
+	font-weight: 600;
+}
+
+#mee-lang-riga-modello,
+#mee-lang-riga-chiave {
+	vertical-align: top;
+}
+
+@media screen and (max-width: 782px) {
+	.mee-lang-pannello {
+		max-width: 100%;
+	}
+
+	.mee-lang-linguetta {
+		font-size: 16px;
+		padding: 12px 12px;
+	}
+
+	.mee-lang-avviso {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.mee-lang-avviso-riga {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.mee-lang-bottone-avviso,
+	.mee-lang-aggiungi .mee-lang-select,
+	.mee-lang-bottone,
+	.mee-lang-bottone-grande,
+	.mee-lang-cerca,
+	.mee-lang-cta,
+	.mee-lang-select {
+		width: 100%;
+	}
+
+	.mee-lang-aggiungi,
+	.mee-lang-scelte,
+	.mee-lang-scelte .mee-lang-scelta {
+		align-items: stretch;
+		display: block;
+		width: 100%;
+	}
+
+	.mee-lang-riga,
+	.mee-lang-scheda-lingua {
+		align-items: stretch;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.mee-lang-riga-alta {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.mee-lang-inline,
+	.mee-lang-stato {
+		display: block;
+		justify-content: flex-start;
+		width: 100%;
+	}
+
+	.mee-lang-stato .mee-lang-pill {
+		margin-bottom: 8px;
+	}
+
+	/* Scheda SEO sul telefono: i campi a tutta larghezza e il contatore sotto
+	   il campo, dove il pollice non lo copre. */
+	.mee-lang-seo-apri,
+	.mee-lang-seo-immagine {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.mee-lang-seo-testo,
+	.mee-lang-seo-immagine .mee-lang-seo-campo {
+		max-width: 100%;
+		width: 100%;
+	}
+
+	.mee-lang-contatore {
+		display: block;
+		margin-top: 4px;
+	}
+
+	/* La coda sul telefono: la spunta sopra il bottone, non di fianco. */
+	.mee-lang-azione-automatica {
+		display: block;
+		margin-bottom: 10px;
+	}
+
+	.mee-lang-chiave-salvata {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	/* La scheda Importa sul telefono: le righe dei numeri e i select a tutta
+	   larghezza, dove il pollice arriva senza fatica. */
+	.mee-lang-importa-trovato,
+	.mee-lang-importa-prova,
+	.mee-lang-importa-non,
+	.mee-lang-importa-lingue,
+	.mee-lang-importa-lingue .mee-lang-select {
+		max-width: 100%;
+		width: 100%;
+	}
+}

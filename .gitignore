@@ -1,0 +1,12 @@
+# Ignore patterns for mee-lang
+*.zip
+*.log
+node_modules/
+vendor/
+.DS_Store
+*.bak
+*.tmp
+tests/_tmp*
+.orig
+*.orig
+*.po~

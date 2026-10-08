@@ -1,0 +1,179 @@
+<?php
+/**
+ * mee-lang - vita del plugin: attivazione, disattivazione, aggiornamento di
+ * versione e elenco di quello che si puo' cancellare.
+ *
+ * Regola di casa, scritta per esteso perche' qualcuno prima o poi la vorra'
+ * cambiare: un plugin disattivato NON deve distruggere il sito. Alla
+ * disattivazione non si cancella niente. Alla cancellazione (uninstall.php,
+ * che non e' in questo file) si cancellano SOLO le impostazioni di mee-lang:
+ * i post tradotti e i loro meta sono contenuto del cliente e restano dove
+ * sono, anche se il plugin sparisce.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/* Il file principale del plugin: serve a WordPress per sapere a chi
+   appartengono i due ganci. La costante la definisce mee-lang.php; se non c'e'
+   (per esempio dentro una prova in PHP puro) si ricava da questo file. */
+if ( defined( 'MEE_LANG_PLUGIN_FILE' ) ) {
+	$mee_lang_file_plugin = MEE_LANG_PLUGIN_FILE;
+} elseif ( defined( 'MEE_LANG_FILE' ) ) {
+	$mee_lang_file_plugin = MEE_LANG_FILE;
+} else {
+	$mee_lang_file_plugin = dirname( __DIR__ ) . '/mee-lang.php';
+}
+
+register_activation_hook( $mee_lang_file_plugin, 'mee_lang_attiva' );
+register_deactivation_hook( $mee_lang_file_plugin, 'mee_lang_disattiva' );
+
+/* La versione si controlla quando si entra nel pannello: una lettura di
+   option, niente di piu'. Nessuna migrazione distruttiva. */
+add_action( 'admin_init', 'mee_lang_aggiorna_se_serve' );
+
+/**
+ * La versione del plugin che sta girando adesso.
+ */
+function mee_lang_versione_corrente() {
+	return defined( 'MEE_LANG_VERSION' ) ? (string) MEE_LANG_VERSION : '0.1.0';
+}
+
+/**
+ * Cosa fa l'attivazione: due option e basta.
+ *
+ * - scrive mee_lang_version con la versione installata;
+ * - se mee_lang_lingue non esiste la crea vuota (nessuna lingua aggiunta: la
+ *   lingua del sito c'e' sempre e non serve scriverla da nessuna parte).
+ *
+ * NON crea pagine, NON chiama servizi esterni, NON tocca i contenuti: attivare
+ * un plugin non deve cambiare il sito del cliente.
+ */
+function mee_lang_attiva() {
+	update_option( 'mee_lang_version', mee_lang_versione_corrente() );
+
+	if ( ! is_array( get_option( 'mee_lang_lingue', false ) ) ) {
+		add_option( 'mee_lang_lingue', array() );
+	}
+
+	mee_lang_crea_le_tabelle();
+}
+
+/**
+ * La versione della STRUTTURA del database (le tabelle nostre).
+ *
+ * Non e' la versione del plugin: la tabella della memoria delle traduzioni e'
+ * una cache, e la sua struttura puo' cambiare in un aggiornamento senza che
+ * cambi niente per chi usa il plugin. Tenendo qui un numero a parte si evita
+ * di far girare dbDelta a ogni richiesta (che sarebbe un costo inutile su un
+ * hosting di ristorante) e nello stesso tempo chi aggiorna il plugin se la
+ * ritrova aggiornata da sola, senza disattivare e riattivare.
+ */
+define( 'MEE_LANG_DB_VERSION', '1' );
+
+/**
+ * Crea o aggiorna le tabelle di mee-lang.
+ *
+ * Si chiama all'attivazione e a ogni cambio di versione della struttura. La
+ * funzione vera sta in memoria.php, che e' scritta in parallelo da un'altra
+ * mano: la guardia function_exists() serve a non far morire l'attivazione se
+ * quel modulo non e' ancora arrivato. Quando c'e', dbDelta e' idempotente e
+ * si puo' chiamare quante volte si vuole.
+ */
+function mee_lang_crea_le_tabelle() {
+	$fatta = get_option( 'mee_lang_db_version', '' );
+	if ( $fatta === MEE_LANG_DB_VERSION ) {
+		return false;
+	}
+
+	if ( function_exists( 'mee_lang_memoria_crea_tabella' ) ) {
+		mee_lang_memoria_crea_tabella();
+	}
+
+	update_option( 'mee_lang_db_version', MEE_LANG_DB_VERSION );
+	return true;
+}
+
+/**
+ * Cosa fa la disattivazione: niente, ed e' voluto.
+ *
+ * Non si cancellano option, non si cancellano transient, non si toccano i
+ * post tradotti. Chi disattiva un plugin per un'ora deve ritrovare il sito
+ * esattamente come l'ha lasciato.
+ */
+function mee_lang_disattiva() {
+	return;
+}
+
+/**
+ * L'elenco delle cose di mee-lang che uninstall.php PUO' cancellare. Solo le
+ * nostre: option e transient con il nostro prefisso.
+ *
+ * QUESTA E' LA FONTE DI VERITA'. uninstall.php deve chiamare questa funzione,
+ * non ricopiare i nomi a mano: due elenchi separati si allontanano, e le
+ * impostazioni restano sul sito per sempre. (Oggi uninstall.php li ha
+ * ricopiati: sono gli stessi nomi, tranne mee_lang_lingua_chiave, che sta solo
+ * qui.) La prova tests/pannello.test.php controlla che ogni option scritta dal
+ * pannello sia in questo elenco.
+ *
+ * NON si cancellano i post tradotti, le loro copie, i loro meta (mee_lang,
+ * mee_lang_base, mee_lang_gruppo), le immagini o qualunque altra cosa sia
+ * contenuto del cliente. Sono pagine del sito: se il plugin va via, le pagine
+ * restano. Questa e' una regola, non una svista.
+ *
+ * @return array Elenco diviso per tipo: 'opzioni' e 'transient'.
+ */
+function mee_lang_cosa_si_cancella() {
+	return array(
+		'opzioni'   => array(
+			'mee_lang_lingue',
+			'mee_lang_version',
+			'mee_lang_fornitore',
+			'mee_lang_chiave_api',
+			'mee_lang_chiave_quando',
+			'mee_lang_lingua_chiave',
+			'mee_lang_modello',
+			'mee_lang_glossario',
+			'mee_lang_woocommerce',
+			'mee_lang_coda',
+			'mee_lang_db_version',
+			'mee_lang_import',
+			'mee_lang_import_toccati',
+			'mee_lang_import_lingue',
+		),
+		'transient' => array(
+			'mee_lang_*',
+		),
+	);
+}
+
+/**
+ * La versione salvata sul sito (stringa vuota se non c'e': plugin appena
+ * copiato e mai attivato).
+ */
+function mee_lang_versione_installata() {
+	$versione = get_option( 'mee_lang_version', '' );
+	return is_string( $versione ) ? trim( $versione ) : '';
+}
+
+/**
+ * Se la versione salvata e' diversa da quella che sta girando, aggiorna
+ * l'option. Torna true se ha aggiornato, false se non c'era niente da fare.
+ *
+ * Nessuna migrazione distruttiva: qui si scrive una riga di testo e basta.
+ * Se un giorno servira' migrare qualcosa, si fara' con una funzione a parte,
+ * che si spiega e si prova.
+ */
+function mee_lang_aggiorna_se_serve() {
+	$installata = mee_lang_versione_installata();
+	if ( $installata === mee_lang_versione_corrente() ) {
+		return false;
+	}
+	update_option( 'mee_lang_version', mee_lang_versione_corrente() );
+	/* Aggiornando il plugin puo' essere cambiata la struttura delle tabelle
+	   nostre: si allinea qui, senza obbligare il cliente a disattivare e
+	   riattivare (che su un sito vero vuol dire sito rotto per un minuto). */
+	mee_lang_crea_le_tabelle();
+	return true;
+}

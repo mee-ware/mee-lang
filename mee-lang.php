@@ -1,0 +1,91 @@
+<?php
+/**
+ * Plugin Name: mee-lang
+ * Description: Traduci il sito in piu' lingue e fai capire a Google quale pagina e' in quale lingua. Semplice, senza abbonamenti. Sostituisce WPML.
+ * Version: 0.1.0
+ * Requires at least: 5.8
+ * Requires PHP: 7.4
+ * Author: mee-table
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: mee-lang
+ * Domain Path: /languages
+ *
+ * mee-lang: un plugin multilingue che sta sul sito del cliente e non chiama
+ * nessun server nostro. La lingua la decide il cliente, il fornitore di
+ * traduzione pure, e la chiave API resta sua.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'MEE_LANG_VERSION', '0.1.0' );
+define( 'MEE_LANG_PLUGIN_FILE', __FILE__ );
+define( 'MEE_LANG_PLUGIN_DIR', __DIR__ );
+
+/**
+ * Carica un pezzo del plugin, se c'e'.
+ *
+ * I file li scrivono piu' mani in parallelo: se un modulo non e' ancora
+ * arrivato, il plugin deve continuare a funzionare con quello che c'e', non
+ * morire con un errore bianco sul sito del cliente. Quando tutti i moduli
+ * esistono, questa guardia non serve piu' a niente e resta come rete.
+ */
+function mee_lang_carica( $file ) {
+	$percorso = MEE_LANG_PLUGIN_DIR . '/includes/' . $file;
+	if ( is_readable( $percorso ) ) {
+		require_once $percorso;
+		return true;
+	}
+	return false;
+}
+
+/* L'ordine conta: prima le lingue (tutti le chiamano), poi le relazioni fra i
+   post tradotti, poi la lingua della richiesta, e per ultimo chi stampa nella
+   pagina. L'hreflang viene per ultimo perche' usa tutti gli altri. */
+mee_lang_carica( 'lingue.php' );
+mee_lang_carica( 'relazioni.php' );
+mee_lang_carica( 'lingua-corrente.php' );
+mee_lang_carica( 'hreflang-gancio.php' );
+mee_lang_carica( 'seo.php' );
+
+/* Il motore di traduzione, in ordine di dipendenza: prima come si spezza il
+   testo (segmenti) e dove si ricorda cosa e' gia' stato tradotto (memoria),
+   poi chi parla col fornitore (traduttore) e infine la coda dei lavori a
+   blocchi. Se un modulo non e' ancora arrivato, mee_lang_carica() non fa
+   niente e chi lo usa ha la sua guardia function_exists(). */
+mee_lang_carica( 'segmenti.php' );
+mee_lang_carica( 'memoria.php' );
+mee_lang_carica( 'traduttore.php' );
+mee_lang_carica( 'coda.php' );
+
+/* L'import da WPML, Polylang e gli altri: prima i lettori (che leggono e basta,
+   la fonte non si tocca mai), poi lo smistatore, e per ultimo il motore che
+   adotta i post esistenti. Stessa regola: se un modulo non c'e', chi lo usa
+   ha la sua guardia function_exists() e il plugin va avanti. */
+mee_lang_carica( 'lettori-wpml.php' );
+mee_lang_carica( 'lettori-polylang.php' );
+mee_lang_carica( 'lettori.php' );
+mee_lang_carica( 'import.php' );
+
+mee_lang_carica( 'attivazione.php' );
+mee_lang_carica( 'pannello.php' );
+
+/**
+ * Carica le traduzioni dell'interfaccia del plugin.
+ *
+ * Le stringhe visibili sono in italiano semplice e vivono in languages/.
+ * Se il file non c'e' ancora, WordPress non se ne accorge e va avanti.
+ */
+function mee_lang_carica_testi() {
+	load_plugin_textdomain( 'mee-lang', false, dirname( plugin_basename( MEE_LANG_PLUGIN_FILE ) ) . '/languages' );
+}
+add_action( 'init', 'mee_lang_carica_testi' );
+
+/**
+ * L'indirizzo della cartella del plugin, per CSS e JavaScript.
+ */
+function mee_lang_url() {
+	return plugin_dir_url( MEE_LANG_PLUGIN_FILE );
+}

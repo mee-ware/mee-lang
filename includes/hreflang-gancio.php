@@ -1,0 +1,179 @@
+<?php
+/**
+ * mee-lang - l'hreflang agganciato a WordPress.
+ *
+ * Il generatore dei tag esiste gia' (includes/hreflang.php,
+ * mee_lang_hreflang_tags): qui si decide DA DOVE prendere le lingue e gli
+ * indirizzi, e si stampa il risultato nella testa della pagina.
+ *
+ * Il buffer di deduplicazione e' copiato da
+ * mee-table-fixed/includes/course-language-pages.php:174-217, con il prefisso
+ * cambiato. La memoria con "aperto" e "nostri" non e' pignoleria: e' la
+ * correzione di un bug vero (24/9/2026). Prima apri() e chiudi() ricalcolavano
+ * i tag tutte e due le volte, dando per scontato che rispondessero uguale. Se
+ * il primo calcolo non riusciva e il secondo si', chiudi() faceva
+ * ob_get_clean() su un buffer aperto da qualcun ALTRO e si portava via la testa
+ * di un altro plugin o del tema. Adesso si ricorda chi ha aperto il buffer, e
+ * si chiude SOLO il proprio.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * I tag hreflang della pagina che si sta guardando.
+ *
+ * Torna stringa vuota se le lingue con un indirizzo vero sono meno di due:
+ * un sito monolingua non ha hreflang da stampare, e un hreflang solo (o
+ * puntato a una pagina che non esiste) e' un guaio per Google, non un aiuto.
+ */
+function mee_lang_hreflang_del_post() {
+	$post_id = mee_lang_post_corrente_id();
+	if ( $post_id <= 0 ) {
+		return '';
+	}
+
+	$lingue       = mee_lang_lingue_del_gruppo( $post_id );
+	$traduzioni   = mee_lang_links_traduzioni( $post_id );
+	$lingua_sito  = mee_lang_lingua_del_sito();
+
+	$con_indirizzo = 0;
+	foreach ( $lingue as $lingua ) {
+		if ( isset( $traduzioni[ $lingua ] ) && '' !== $traduzioni[ $lingua ] ) {
+			$con_indirizzo++;
+		}
+	}
+	if ( $con_indirizzo < 2 ) {
+		return '';
+	}
+
+	return mee_lang_hreflang_tags( $lingue, $traduzioni, $lingua_sito );
+}
+
+/**
+ * Stampa i tag nel <head>.
+ *
+ * Priorita' 1: prima dei plugin di SEO, che spesso decidono di stampare i loro
+ * guardando cosa c'e' gia' nella testa.
+ */
+function mee_lang_stampa_hreflang() {
+	if ( ! is_singular() && ! is_tax() ) {
+		return;
+	}
+	$nostri = mee_lang_hreflang_del_post();
+	if ( '' === $nostri ) {
+		return;
+	}
+	echo $nostri; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ogni valore passa da esc_attr/esc_url dentro mee_lang_hreflang_tags
+}
+
+/**
+ * La memoria del buffer: chi l'ha aperto e cosa ci ha messo dentro.
+ *
+ * Si tiene da parte il valore gia' calcolato, cosi' il lavoro si fa una volta
+ * sola per ogni gancio invece di una per ogni passaggio.
+ *
+ * La si puo' chiamare con un argomento in piu' per rimetterla a zero: serve
+ * alle prove, che devono poter ripetere la sequenza piu' volte.
+ */
+function &mee_lang_hreflang_memoria( $azzera = false ) {
+	static $memoria = array( 'aperto' => false, 'nostri' => null );
+	if ( $azzera ) {
+		$memoria = array( 'aperto' => false, 'nostri' => null );
+	}
+	return $memoria;
+}
+
+/**
+ * Apre il buffer e calcola i nostri tag, solo se ce ne sono.
+ *
+ * Senza tag nostri il buffer non si apre nemmeno: meno cose da rimettere a
+ * posto se qualcosa va storto piu' avanti.
+ */
+function mee_lang_hreflang_apri() {
+	$memoria          =& mee_lang_hreflang_memoria();
+	$memoria['nostri'] = mee_lang_hreflang_del_post();
+	if ( '' !== (string) $memoria['nostri'] ) {
+		ob_start();
+		$memoria['aperto'] = true;
+	}
+}
+
+/**
+ * Chiude il buffer e decide se i nostri tag si stampano o si buttano.
+ *
+ * Se nella testa della pagina c'e' gia' la parola "hreflang" (Yoast, RankMath,
+ * WPML, Polylang li hanno stampati loro) i nostri si buttano: due serie di tag
+ * sono peggio di zero, perche' Google non sa quale credere.
+ */
+function mee_lang_hreflang_chiudi() {
+	$memoria =& mee_lang_hreflang_memoria();
+
+	// Si chiude SOLO il buffer che abbiamo aperto noi.
+	if ( ! $memoria['aperto'] ) {
+		return;
+	}
+	$memoria['aperto'] = false;
+
+	$nostri = (string) $memoria['nostri'];
+	$testa  = ob_get_clean();
+
+	if ( '' === $nostri ) {
+		// Non dovrebbe capitare (senza nostri non si apriva), ma se capita la
+		// testa raccolta va restituita, non buttata.
+		if ( false !== $testa ) {
+			echo $testa; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- testa gia' stampata dagli altri
+		}
+		return;
+	}
+	if ( false === $testa ) {
+		return;
+	}
+	if ( false !== stripos( $testa, 'hreflang' ) ) {
+		$nostri = '';
+	}
+	echo $testa . $nostri; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $testa e' la testa gia' stampata dagli altri, $nostri passa da esc_attr/esc_url
+}
+
+/**
+ * L'indirizzo canonico della pagina.
+ *
+ * Regola: se la pagina corrente e' una COPIA tradotta (lingua diversa da quella
+ * del sito), il canonico e' il suo permalink. Non si manda il canonico della
+ * pagina tradotta all'originale: sono due pagine diverse, in due lingue
+ * diverse, e ognuna deve dire la sua.
+ *
+ * Se il post non ha un meta lingua (non e' passato da mee-lang), si risponde
+ * con $url come sta: sui siti che non usano ancora mee-lang questa funzione non
+ * deve cambiare niente.
+ */
+function mee_lang_canonical( $url ) {
+	$post_id = mee_lang_post_corrente_id();
+	if ( $post_id <= 0 ) {
+		return $url;
+	}
+
+	$lingua_del_post = mee_lang_lingua_del_post( $post_id );
+	if ( '' === $lingua_del_post || $lingua_del_post === mee_lang_lingua_del_sito() ) {
+		return $url;
+	}
+
+	$suo = get_permalink( $post_id );
+	if ( ! is_string( $suo ) || '' === $suo ) {
+		return $url;
+	}
+
+	return $suo;
+}
+
+if ( ! defined( 'MEE_LANG_HREFLANG_GANCIO' ) ) {
+	define( 'MEE_LANG_HREFLANG_GANCIO', true );
+
+	add_action( 'wp_head', 'mee_lang_stampa_hreflang', 1 );
+	add_action( 'wp_head', 'mee_lang_hreflang_apri', 0 );
+	add_action( 'wp_head', 'mee_lang_hreflang_chiudi', 999 );
+	add_filter( 'get_canonical_url', 'mee_lang_canonical' );
+	add_filter( 'wpseo_canonical', 'mee_lang_canonical' );
+	add_filter( 'rank_math/frontend/canonical', 'mee_lang_canonical' );
+}

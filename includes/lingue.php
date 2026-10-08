@@ -1,0 +1,261 @@
+<?php
+/**
+ * mee-lang - elenco delle lingue e lingue del sito.
+ *
+ * Portato da mee-table-fixed/includes/lingue-disponibili.php e
+ * lingue-base.php (censimento dell'8/10/2026, elenco A): la logica era gia'
+ * generica, qui cambia solo il prefisso (mee_lang_) e sparisce ogni
+ * assunzione sui locali e sugli shortcode di mee-table.
+ *
+ * Regola: mee-lang NON decide le lingue al posto del cliente. Questo file
+ * dice soltanto QUALI lingue esistono al mondo e QUALI sono attive sul sito.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Le lingue che mee-lang sa scrivere (codice ISO 639-1 => nome inglese).
+ * Copiata da mee-table-fixed/includes/lingue-disponibili.php:5, che a sua
+ * volta serviva i titoli dei corsi in 9 lingue.
+ *
+ * Il codice e' quello che finisce nell'hreflang e nell'indirizzo: minuscolo,
+ * due lettere, come vuole Google. Le varianti regionali (pt-br, zh-hans) si
+ * aggiungono qui quando servono, con lo stesso formato "xx-yy".
+ */
+function mee_lang_lingue_disponibili() {
+	$lingue = array(
+		'ar' => 'Arabic',
+		'bg' => 'Bulgarian',
+		'ca' => 'Catalan',
+		'cs' => 'Czech',
+		'da' => 'Danish',
+		'de' => 'German',
+		'el' => 'Greek',
+		'en' => 'English',
+		'es' => 'Spanish',
+		'et' => 'Estonian',
+		'fi' => 'Finnish',
+		'fr' => 'French',
+		'he' => 'Hebrew',
+		'hr' => 'Croatian',
+		'hu' => 'Hungarian',
+		'id' => 'Indonesian',
+		'it' => 'Italian',
+		'ja' => 'Japanese',
+		'ko' => 'Korean',
+		'lt' => 'Lithuanian',
+		'lv' => 'Latvian',
+		'nl' => 'Dutch',
+		'no' => 'Norwegian',
+		'pl' => 'Polish',
+		'pt' => 'Portuguese',
+		/* [8/10/2026] Le varianti regionali che contano davvero, aggiunte per
+		   l'import: WPML e Polylang tengono il locale INTERO (pt_BR, zh_Hant) e
+		   senza queste voci l'import di un sito brasiliano o cinese
+		   funzionerebbe a meta' (il portoghese del Brasile diventerebbe
+		   "pt", cioe' un'altra lingua). Le stesse chiavi stanno in
+		   mee_lang_locale_varianti() qui sotto. */
+		'pt-br' => 'Portuguese (Brazil)',
+		'pt-pt' => 'Portuguese (Portugal)',
+		'zh-hans' => 'Chinese (Simplified)',
+		'zh-hant' => 'Chinese (Traditional)',
+		'ro' => 'Romanian',
+		'ru' => 'Russian',
+		'sk' => 'Slovak',
+		'sl' => 'Slovenian',
+		'sv' => 'Swedish',
+		'tr' => 'Turkish',
+		'uk' => 'Ukrainian',
+		'zh' => 'Chinese',
+	);
+
+	/**
+	 * Filtro: un'agenzia o un cliente puo' aggiungere una lingua che non
+	 * abbiamo previsto senza aspettare una nuova versione del plugin.
+	 */
+	return apply_filters( 'mee_lang_lingue_disponibili', $lingue );
+}
+
+/**
+ * I locale in cui la REGIONE conta davvero per Google.
+ *
+ * it_IT e it_CH sono la stessa lingua italiana: l'hreflang giusto e' "it",
+ * non "it-it" (che Google tratta come una lingua inventata). La regione si
+ * tiene solo dove il contenuto cambia davvero: il portoghese del Brasile e
+ * quello del Portogallo, il cinese semplificato e quello tradizionale.
+ *
+ * La chiave e' il locale WordPress ESATTO, il valore l'hreflang.
+ */
+function mee_lang_locale_varianti() {
+	$varianti = array(
+		'pt_BR' => 'pt-br',
+		'pt_PT' => 'pt-pt',
+		'zh_CN' => 'zh-hans',
+		'zh_SG' => 'zh-hans',
+		'zh_TW' => 'zh-hant',
+		'zh_HK' => 'zh-hant',
+	);
+	return apply_filters( 'mee_lang_locale_varianti', $varianti );
+}
+
+/**
+ * La lingua del sito: il codice hreflang che WordPress ha davvero.
+ *
+ * it_IT => it, de_DE => de, pt_BR => pt-br (vedi mee_lang_locale_varianti).
+ */
+function mee_lang_lingua_del_sito() {
+	$locale = str_replace( '-', '_', (string) get_locale() );
+	$varianti = mee_lang_locale_varianti();
+	if ( isset( $varianti[ $locale ] ) ) {
+		return (string) $varianti[ $locale ];
+	}
+	$pezzi = explode( '_', $locale );
+	return strtolower( (string) $pezzi[0] );
+}
+
+/**
+ * Il locale WordPress di una lingua mee-lang ("de" => "de_DE").
+ *
+ * Portato da mee-table-fixed/includes/lingue-base.php:34 (censimento,
+ * elenco A). Serve a caricare i file .po/.mo giusti quando mee-lang traduce
+ * l'interfaccia di WordPress.
+ */
+function mee_lang_lingue_base() {
+	$base = array(
+		'ar' => 'ar',
+		'bg' => 'bg_BG',
+		'ca' => 'ca',
+		'cs' => 'cs_CZ',
+		'da' => 'da_DK',
+		'de' => 'de_DE',
+		'el' => 'el',
+		'en' => 'en_GB',
+		'es' => 'es_ES',
+		'et' => 'et',
+		'fi' => 'fi',
+		'fr' => 'fr_FR',
+		'he' => 'he_IL',
+		'hr' => 'hr',
+		'hu' => 'hu_HU',
+		'id' => 'id_ID',
+		'it' => 'it_IT',
+		'ja' => 'ja',
+		'ko' => 'ko_KR',
+		'lt' => 'lt_LT',
+		'lv' => 'lv',
+		'nl' => 'nl_NL',
+		'no' => 'nb_NO',
+		'pl' => 'pl_PL',
+		'pt' => 'pt_PT',
+		/* I locale delle varianti regionali: devono combaciare con
+		   mee_lang_locale_varianti(), se no l'import di un sito brasiliano
+		   porta dentro "pt-br" e poi nessun .po lo sa caricare. */
+		'pt-br' => 'pt_BR',
+		'pt-pt' => 'pt_PT',
+		'zh-hans' => 'zh_CN',
+		'zh-hant' => 'zh_TW',
+		'ro' => 'ro_RO',
+		'ru' => 'ru_RU',
+		'sk' => 'sk_SK',
+		'sl' => 'sl_SI',
+		'sv' => 'sv_SE',
+		'tr' => 'tr_TR',
+		'uk' => 'uk',
+		'zh' => 'zh_CN',
+	);
+
+	return apply_filters( 'mee_lang_lingue_base', $base );
+}
+
+/**
+ * Le lingue che il cliente ha ATTIVATO in mee-lang.
+ *
+ * Oggi sono un'opzione semplice: un elenco di codici. La lingua del sito e'
+ * sempre la prima e non si puo' togliere (e' l'originale).
+ *
+ * Questa funzione e' la sola fonte di verita' sulle lingue: chiunque altro
+ * nel plugin la chiama invece di leggere l'opzione a mano.
+ */
+function mee_lang_lingue_attive() {
+	$sito   = mee_lang_lingua_del_sito();
+	$scelte = get_option( 'mee_lang_lingue', array() );
+	if ( ! is_array( $scelte ) ) {
+		$scelte = array();
+	}
+
+	$disponibili = mee_lang_lingue_disponibili();
+	$attive      = array( $sito );
+	foreach ( $scelte as $codice ) {
+		$codice = strtolower( (string) $codice );
+		if ( '' === $codice || $codice === $sito ) {
+			continue;
+		}
+		if ( ! isset( $disponibili[ $codice ] ) ) {
+			continue;
+		}
+		$attive[] = $codice;
+	}
+
+	/**
+	 * Filtro: chi vuole puo' aggiungere o togliere lingue a runtime (per
+	 * esempio un sito che le tiene in una tassonomia propria).
+	 */
+	return array_values( array_unique( apply_filters( 'mee_lang_lingue_attive', $attive ) ) );
+}
+
+/**
+ * Nome della lingua nella lingua stessa ("Deutsch", non "German").
+ *
+ * E' quello che il cliente deve leggere nel selettore: un tedesco cerca
+ * "Deutsch", non "German". Elenco scritto a mano perche' non vogliamo
+ * dipendere dal locale del server.
+ */
+function mee_lang_nome_nativo( $codice ) {
+	$nomi = array(
+		'ar' => 'العربية',
+		'bg' => 'Български',
+		'ca' => 'Català',
+		'cs' => 'Čeština',
+		'da' => 'Dansk',
+		'de' => 'Deutsch',
+		'el' => 'Ελληνικά',
+		'en' => 'English',
+		'es' => 'Español',
+		'et' => 'Eesti',
+		'fi' => 'Suomi',
+		'fr' => 'Français',
+		'he' => 'עברית',
+		'hr' => 'Hrvatski',
+		'hu' => 'Magyar',
+		'id' => 'Bahasa Indonesia',
+		'it' => 'Italiano',
+		'ja' => '日本語',
+		'ko' => '한국어',
+		'lt' => 'Lietuvių',
+		'lv' => 'Latviešu',
+		'nl' => 'Nederlands',
+		'no' => 'Norsk',
+		'pl' => 'Polski',
+		'pt' => 'Português',
+		'ro' => 'Română',
+		'ru' => 'Русский',
+		'sk' => 'Slovenčina',
+		'sl' => 'Slovenščina',
+		'sv' => 'Svenska',
+		'tr' => 'Türkçe',
+		'uk' => 'Українська',
+		'zh' => '中文',
+	);
+	$codice = strtolower( (string) $codice );
+	if ( isset( $nomi[ $codice ] ) ) {
+		return $nomi[ $codice ];
+	}
+	/* Variante regionale non in elenco (pt-br): si mostra la lingua madre. */
+	$madre = explode( '-', $codice );
+	if ( isset( $madre[0], $nomi[ $madre[0] ] ) ) {
+		return $nomi[ $madre[0] ];
+	}
+	return $codice;
+}

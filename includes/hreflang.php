@@ -1,0 +1,30 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+function mee_lang_hreflang_tags( $languages, $translations, $default_lang ) {
+    $count = 0;
+    foreach ( $languages as $lang ) {
+        if ( isset( $translations[ $lang ] ) ) {
+            $count++;
+        }
+    }
+
+    if ( $count < 2 ) {
+        return '';
+    }
+
+    $result = '';
+    foreach ( $languages as $lang ) {
+        if ( isset( $translations[ $lang ] ) ) {
+            $result .= '<link rel="alternate" hreflang="' . esc_attr( $lang ) . '" href="' . esc_url( $translations[ $lang ] ) . '" />' . "\n";
+        }
+    }
+
+    if ( isset( $translations[ $default_lang ] ) ) {
+        $result .= '<link rel="alternate" hreflang="x-default" href="' . esc_url( $translations[ $default_lang ] ) . '" />' . "\n";
+    }
+
+    return $result;
+}
