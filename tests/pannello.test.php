@@ -529,7 +529,7 @@ ok( ( $da_aggiungere['fr'] ?? '' ) === 'Français', 'le lingue disponibili arriv
  * ---------------------------------------------------------------------- */
 
 $schede = mee_lang_schede();
-ok( array_keys( $schede ) === array( 'lingue', 'traduci', 'seo', 'importa', 'impostazioni' ), 'le schede sono cinque e nell\'ordine giusto (SEO terza, Importa quarta, Impostazioni ultima)' );
+ok( array_keys( $schede ) === array( 'lingue', 'traduci', 'negozio', 'seo', 'importa', 'impostazioni' ), 'le schede sono sei e nell\'ordine giusto (Negozio dopo Traduci, SEO quarta, Importa quinta, Impostazioni ultima)' );
 
 $_GET = array();
 ok( mee_lang_scheda_corrente() === 'lingue', 'senza niente nell\'indirizzo si apre la scheda Lingue' );
@@ -691,7 +691,7 @@ ob_start();
 mee_lang_stampa_linguette( 'lingue' );
 $html = ob_get_clean();
 ok( strpos( $html, 'nav-tab-wrapper' ) !== false, 'le linguette si disegnano con la classe nativa di WordPress' );
-ok( strpos( $html, 'Lingue' ) !== false && strpos( $html, 'Traduci' ) !== false && strpos( $html, 'SEO' ) !== false && strpos( $html, 'Importa' ) !== false && strpos( $html, 'Impostazioni' ) !== false, 'le cinque schede sono tutte nel menu' );
+ok( strpos( $html, 'Lingue' ) !== false && strpos( $html, 'Traduci' ) !== false && strpos( $html, 'Negozio' ) !== false && strpos( $html, 'SEO' ) !== false && strpos( $html, 'Importa' ) !== false && strpos( $html, 'Impostazioni' ) !== false, 'le sei schede sono tutte nel menu, Negozio compresa' );
 
 ob_start();
 mee_lang_vista_lingue();
@@ -1196,7 +1196,7 @@ function mee_lang_prova_valore_area( $html, $nome ) {
 echo "\n--- la scheda SEO: quattro linguette, con SEO terza ---\n";
 
 $schede_seo = mee_lang_schede();
-ok( array_keys( $schede_seo ) === array( 'lingue', 'traduci', 'seo', 'importa', 'impostazioni' ), 'le schede sono cinque, con SEO dopo Traduci e Importa prima di Impostazioni (' . implode( ',', array_keys( $schede_seo ) ) . ')' );
+ok( array_keys( $schede_seo ) === array( 'lingue', 'traduci', 'negozio', 'seo', 'importa', 'impostazioni' ), 'le schede sono sei, con Negozio e SEO dopo Traduci e Importa prima di Impostazioni (' . implode( ',', array_keys( $schede_seo ) ) . ')' );
 ok( ( $schede_seo['seo'] ?? '' ) === 'SEO', 'la terza linguetta si chiama SEO' );
 
 /* Premessa del ripiego: in questa prova seo.php non e' mai stato caricato. */
@@ -1895,11 +1895,11 @@ echo $coda_cancellata
  * ORDINE IMPORTANTE: i lettori finti si dichiarano DOPO la prova del ripiego.
  * ===================================================================== */
 
-echo "\n--- la scheda Importa: la quarta, fra SEO e Impostazioni ---\n";
+echo "\n--- la scheda Importa: la quinta, fra SEO e Impostazioni ---\n";
 
 $schede_imp = mee_lang_schede();
-ok( array_keys( $schede_imp ) === array( 'lingue', 'traduci', 'seo', 'importa', 'impostazioni' ), 'le schede sono cinque e Importa e\' la QUARTA (' . implode( ',', array_keys( $schede_imp ) ) . ')' );
-ok( isset( $schede_imp['importa'] ) && 'Importa' === $schede_imp['importa'], 'la quarta scheda si chiama "Importa"' );
+ok( array_keys( $schede_imp ) === array( 'lingue', 'traduci', 'negozio', 'seo', 'importa', 'impostazioni' ), 'le schede sono sei e Importa e\' la QUINTA (' . implode( ',', array_keys( $schede_imp ) ) . ')' );
+ok( isset( $schede_imp['importa'] ) && 'Importa' === $schede_imp['importa'], 'la quinta scheda si chiama "Importa"' );
 
 $pagina_imp = mee_lang_prova_corpo_funzione( (string) file_get_contents( __DIR__ . '/../includes/pannello.php' ), 'mee_lang_pagina_pannello' );
 ok( false !== strpos( $pagina_imp, 'mee_lang_vista_importa' ), 'la pagina del pannello disegna davvero la scheda Importa' );

@@ -852,15 +852,25 @@ if ( ! function_exists( 'mee_lang_woo_prodotti_da_tradurre' ) ) {
 if ( ! function_exists( 'mee_lang_woo_conteggio' ) ) {
 	function mee_lang_woo_conteggio( $lingua ) {
 		$sito      = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+		$lingua    = strtolower( trim( (string) $lingua ) );
 		$prodotti  = mee_lang_woo_prodotti_da_tradurre( $sito );
 		$tradotte  = 0;
 		foreach ( $prodotti as $prodotto ) {
 			$id = isset( $prodotto->ID ) ? (int) $prodotto->ID : 0;
-			if ( $id <= 0 ) {
+			if ( $id <= 0 || '' === $lingua ) {
 				continue;
 			}
-			if ( function_exists( 'mee_lang_id_copia' ) && (int) mee_lang_id_copia( $id, $lingua ) > 0 ) {
-				$tradotte++;
+			/* Il gruppo si legge da relazioni.php, NON dal pannello: il modulo
+			   del negozio deve funzionare anche dove pannello.php non c'e'
+			   (prove in PHP puro, coda, un sito che carica solo il negozio).
+			   Prima si usava mee_lang_id_copia() di pannello.php: fuori dal
+			   pannello quella funzione non esiste, la guardia function_exists
+			   falliva e il conteggio tornava sempre 0 — un numero che mente. */
+			if ( function_exists( 'mee_lang_gruppo' ) ) {
+				$gruppo = mee_lang_gruppo( $id );
+				if ( isset( $gruppo[ $lingua ] ) && (int) $gruppo[ $lingua ] > 0 ) {
+					$tradotte++;
+				}
 			}
 		}
 		return array(

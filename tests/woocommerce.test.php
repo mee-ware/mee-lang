@@ -138,6 +138,34 @@ if ( ! function_exists( 'wp_update_post' ) ) {
 		return $id;
 	}
 }
+/**
+ * Il minimo di meta_query che serve a mee_lang_woo_prodotti_da_tradurre():
+ * uguaglianza e NOT EXISTS, con relation OR.
+ *
+ * Senza queste righe il WordPress finto ignorava la clausola e la query
+ * tornava TUTTI i prodotti pubblicati, copie comprese: la prova «una COPIA
+ * non e' mai un candidato» cadeva per colpa del finto, non del modulo.
+ * Stessa forma della prova sorella (woocommerce-negozio.test.php).
+ */
+if ( ! function_exists( 'woo_prova_meta_query' ) ) {
+	function woo_prova_meta_query( $id, $mq ) {
+		$relation = strtoupper( (string) ( $mq['relation'] ?? 'AND' ) );
+		$esiti    = array();
+		foreach ( (array) $mq as $chiave => $clausola ) {
+			if ( 'relation' === $chiave || ! is_array( $clausola ) ) { continue; }
+			$key = (string) ( $clausola['key'] ?? '' );
+			if ( '' === $key ) { continue; }
+			$valore = $GLOBALS['__meta'][ (int) $id ][ $key ][0] ?? null;
+			if ( 'NOT EXISTS' === strtoupper( (string) ( $clausola['compare'] ?? '=' ) ) ) {
+				$esiti[] = ( null === $valore );
+				continue;
+			}
+			$esiti[] = ( null !== $valore && ( ! isset( $clausola['value'] ) || (string) $valore === (string) $clausola['value'] ) );
+		}
+		if ( empty( $esiti ) ) { return true; }
+		return ( 'OR' === $relation ) ? in_array( true, $esiti, true ) : ! in_array( false, $esiti, true );
+	}
+}
 if ( ! function_exists( 'get_posts' ) ) {
 	function get_posts( $args = array() ) {
 		$post_type   = (string) ( $args['post_type'] ?? 'post' );
@@ -155,6 +183,7 @@ if ( ! function_exists( 'get_posts' ) ) {
 				if ( ! isset( $GLOBALS['__meta'][ (int) $id ][ $meta_key ] ) ) { continue; }
 				if ( null !== $meta_value && (string) $GLOBALS['__meta'][ (int) $id ][ $meta_key ][0] !== (string) $meta_value ) { continue; }
 			}
+			if ( ! empty( $args['meta_query'] ) && ! woo_prova_meta_query( (int) $id, $args['meta_query'] ) ) { continue; }
 			$ids[] = (int) $id;
 		}
 
@@ -342,7 +371,13 @@ $da_non_copiare = mee_lang_woo_meta_da_non_copiare();
 foreach ( array( '_sku', '_downloadable_files', '_regular_price', '_sale_price', '_stock', '_stock_status' ) as $chiave_attesa ) {
 	ok( in_array( $chiave_attesa, $da_non_copiare, true ), 'la lista dei meta da non copiare contiene ' . $chiave_attesa );
 }
-ok( in_array( '_price', $da_non_copiare, true ) === false, '_price NON sta nella lista: lo rimette la sincronizzazione' );
+/* _price sta nella lista come _regular_price: la copia non si porta dietro
+   NESSUN prezzo dal giro generico. L'unico scrittore dei prezzi sulla copia
+   e' mee_lang_woo_sincronizza_prezzi(), che legge l'originale e rispetta
+   _mee_lang_prezzo_a_mano. Se qualcuno togliesse _price da qui, i prezzi
+   avrebbero due scrittori (il giro generico e la sincronizzazione) e la
+   guardia del prezzo-a-mano non varrebbe piu' per _price. */
+ok( in_array( '_price', $da_non_copiare, true ), '_price sta nella lista: i prezzi li rimette la sincronizzazione, non il giro generico' );
 ok( mee_lang_woo_sku( $copia ) === 'BAR-001', 'lo SKU della copia si legge dall\'originale' );
 ok( mee_lang_woo_sku( $prod ) === 'BAR-001', 'sull\'originale lo SKU e\' quello' );
 ok( mee_lang_woo_sku( 0 ) === '', 'un ID senza senso non ha SKU' );

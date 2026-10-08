@@ -69,6 +69,13 @@ mee_lang_carica( 'lettori-polylang.php' );
 mee_lang_carica( 'lettori.php' );
 mee_lang_carica( 'import.php' );
 
+/* WooCommerce: prima i prodotti (che si appoggiano a relazioni, lingue,
+   memoria e traduttore, gia' caricati), poi la vetrina, che usa anche i
+   prodotti. Se WooCommerce non c'e' i due file si caricano lo stesso: ogni
+   funzione ha la sua guardia e non succede niente. */
+mee_lang_carica( 'woocommerce.php' );
+mee_lang_carica( 'woocommerce-negozio.php' );
+
 mee_lang_carica( 'attivazione.php' );
 mee_lang_carica( 'pannello.php' );
 

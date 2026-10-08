@@ -47,6 +47,11 @@ if ( ! function_exists( 'get_locale' ) ) { function get_locale() { return $GLOBA
 if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
 if ( ! function_exists( 'add_filter' ) ) { function add_filter( $t, $c, $p = 10, $a = 1 ) { return true; } }
 if ( ! function_exists( 'add_action' ) ) { function add_action( $t, $c, $p = 10, $a = 1 ) { return true; } }
+/* relazioni.php accende 'mee_lang_traduzione_creata' alla fine di ogni copia
+   riuscita: senza questo finto do_action() la prova moriva con un errore
+   fatale (Call to undefined function) invece di dire rosso. Il gancio vero
+   lo ascolta includes/woocommerce.php. */
+if ( ! function_exists( 'do_action' ) ) { function do_action( $t ) { return null; } }
 if ( ! function_exists( 'has_filter' ) ) { function has_filter( $t, $c = false ) { return false; } }
 if ( ! function_exists( 'is_wp_error' ) ) { function is_wp_error( $t ) { return false; } }
 if ( ! function_exists( 'esc_url' ) ) { function esc_url( $u ) { return $u; } }

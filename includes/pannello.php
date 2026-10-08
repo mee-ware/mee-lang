@@ -299,6 +299,7 @@ function mee_lang_schede() {
 	return array(
 		'lingue'       => __( 'Lingue', 'mee-lang' ),
 		'traduci'      => __( 'Traduci', 'mee-lang' ),
+		'negozio'      => __( 'Negozio', 'mee-lang' ),
 		'seo'          => __( 'SEO', 'mee-lang' ),
 		'importa'      => __( 'Importa', 'mee-lang' ),
 		'impostazioni' => __( 'Impostazioni', 'mee-lang' ),
@@ -517,6 +518,8 @@ function mee_lang_pagina_pannello() {
 		mee_lang_vista_traduci();
 	} elseif ( 'seo' === $scheda ) {
 		mee_lang_vista_seo();
+	} elseif ( 'negozio' === $scheda && function_exists( 'mee_lang_woo_vista_negozio' ) ) {
+		mee_lang_woo_vista_negozio();
 	} elseif ( 'importa' === $scheda ) {
 		mee_lang_vista_importa();
 	} elseif ( 'impostazioni' === $scheda ) {
