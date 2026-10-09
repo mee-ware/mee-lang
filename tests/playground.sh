@@ -10,10 +10,11 @@
 # Docker, niente MySQL, niente WordPress da installare) e dentro ci mette il
 # plugin di questa cartella, gia' acceso.
 #
-# Il sito che si apre e' una dimostrazione pronta: due lingue oltre a quella di
-# WordPress (de, it), una pagina e un articolo tradotti, e, se WooCommerce si
-# installa, un prodotto tradotto con una frase di WooCommerce messa a mano in
-# memoria. Si vede subito: pagina tradotta, hreflang, pannello mee-lang.
+# Il sito che si apre e' una dimostrazione pronta: la lingua del sito e'
+# l'ITALIANO, con l'inglese e il tedesco come lingue tradotte. Una pagina e un
+# articolo tradotti e, se WooCommerce si installa, un prodotto tradotto con una
+# frase di WooCommerce messa a mano in memoria. Si vede subito: pagina
+# tradotta, hreflang, pannello mee-lang.
 set -uo pipefail
 
 QUI="$(cd "$(dirname "$0")" && pwd)"
@@ -53,8 +54,38 @@ steps.append({"step": "setSiteOptions", "options": {
     "blogname": "mee-lang - dimostrazione",
     "home": base, "siteurl": base}})
 
-# 3. Le lingue e le pagine tradotte. La lingua di partenza e' quella di
-#    WordPress (en_US); de e it si aggiungono come tradotte.
+# 3. La lingua del SITO: l'ITALIANO. E' l'originale, non una copia: en e de
+#    sono le lingue TRADOTTE. update_option('WPLANG') da solo non basta se
+#    WordPress ha gia' calcolato il locale in questo giro (get_locale() tiene
+#    la risposta in una variabile globale): si butta via quella memoria, si
+#    scarica il pacchetto lingua se si riesce, e si controlla con get_locale().
+#    La riga "LOCALE it_IT" nel registro e' la prova che ha funzionato.
+lingua = """<?php
+require_once '/wordpress/wp-load.php';
+require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+
+$lingue = wp_get_available_translations();
+if ( isset( $lingue['it_IT'] ) ) {
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/misc.php';
+    wp_download_language_pack( 'it_IT' );
+}
+update_option( 'WPLANG', 'it_IT' );
+
+/* La memoria del locale: se resta quella di prima get_locale() continua a
+   rispondere en_US anche dopo il cambio di opzione. */
+unset( $GLOBALS['locale'] );
+
+$adesso = get_locale();
+echo 'LOCALE ' . $adesso . "\\n";
+if ( 'it_IT' !== $adesso ) {
+    echo 'LOCALE NON CAMBIATO: get_locale() risponde ' . $adesso . "\\n";
+}
+"""
+steps.append({"step": "runPHP", "code": lingua})
+
+# 4. Le lingue tradotte e le pagine. La base e' l'italiano (meta mee_lang =
+#    'it'); en e de sono le copie fatte con mee_lang_crea_traduzione().
 core = """<?php
 require_once '/wordpress/wp-load.php';
 if ( ! function_exists( 'mee_lang_crea_traduzione' ) ) {
@@ -62,36 +93,40 @@ if ( ! function_exists( 'mee_lang_crea_traduzione' ) ) {
     activate_plugin( 'mee-lang/mee-lang.php' );
     require_once WP_PLUGIN_DIR . '/mee-lang/mee-lang.php';
 }
-update_option( 'mee_lang_lingue', array( 'de', 'it' ) );
+update_option( 'mee_lang_lingue', array( 'en', 'de' ) );
 
 $chi = wp_insert_post( array(
     'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Chi siamo',
     'post_name' => 'chi-siamo',
     'post_content' => '<p>Siamo una trattoria di prova. Cucina italiana e vini del territorio.</p>' ) );
-update_post_meta( $chi, 'mee_lang', 'en' );
+update_post_meta( $chi, 'mee_lang', 'it' );
+$chi_en = mee_lang_crea_traduzione( $chi, 'en' );
 $chi_de = mee_lang_crea_traduzione( $chi, 'de' );
-$chi_it = mee_lang_crea_traduzione( $chi, 'it' );
 
 $art = wp_insert_post( array(
     'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Il nostro orto',
     'post_name' => 'il-nostro-orto',
     'post_content' => '<p>Ogni mattina raccogliamo le verdure dell orto.</p>' ) );
-update_post_meta( $art, 'mee_lang', 'en' );
-$art_de = mee_lang_crea_traduzione( $art, 'de' );
+update_post_meta( $art, 'mee_lang', 'it' );
+$art_en = mee_lang_crea_traduzione( $art, 'en' );
 
 flush_rewrite_rules( true );
 echo 'CORE ' . wp_json_encode( array(
-    'pagina' => $chi, 'pagina_de' => $chi_de, 'pagina_it' => $chi_it,
-    'articolo' => $art, 'articolo_de' => $art_de,
+    'pagina' => $chi, 'pagina_en' => $chi_en, 'pagina_de' => $chi_de,
+    'articolo' => $art, 'articolo_en' => $art_en,
+    'url_en' => get_permalink( $chi_en ),
     'url_de' => get_permalink( $chi_de ),
+    'lingua_sito' => mee_lang_lingua_del_sito(),
     'lingue' => mee_lang_lingue_attive(),
     'tabella' => mee_lang_memoria_tabella(),
 ) ) . "\\n";
 """
 steps.append({"step": "runPHP", "code": core})
-# 4. Il negozio: prodotto e categoria tradotti, una frase di WooCommerce messa
+# 5. Il negozio: prodotto e categoria tradotti, una frase di WooCommerce messa
 #    in memoria a mano (la stessa che il filtro gettext deve restituire sulla
-#    pagina tedesca). Se WooCommerce non si installa, il resto vive lo stesso.
+#    pagina tedesca). Il prodotto e' in ITALIANO, che ora e' la lingua base del
+#    sito; la copia e' quella tedesca. Se WooCommerce non si installa, il resto
+#    vive lo stesso.
 woo = """<?php
 require_once '/wordpress/wp-load.php';
 if ( class_exists( 'WooCommerce' ) && function_exists( 'mee_lang_woo_crea_traduzione' ) ) {
@@ -99,7 +134,7 @@ if ( class_exists( 'WooCommerce' ) && function_exists( 'mee_lang_woo_crea_traduz
         'post_type' => 'product', 'post_status' => 'publish', 'post_title' => 'Barolo Riserva',
         'post_name' => 'barolo-riserva',
         'post_content' => 'Vino rosso delle Langhe, annata di prova.' ) );
-    update_post_meta( $prod, 'mee_lang', 'en' );
+    update_post_meta( $prod, 'mee_lang', 'it' );
     update_post_meta( $prod, '_regular_price', '29.90' );
     update_post_meta( $prod, '_price', '29.90' );
     update_post_meta( $prod, '_stock', '12' );
@@ -113,13 +148,13 @@ if ( class_exists( 'WooCommerce' ) && function_exists( 'mee_lang_woo_crea_traduz
 
     $prod_de = mee_lang_woo_crea_traduzione( $prod, 'de' );
 
-    mee_lang_memoria_salva_a_mano( 'Add to cart', 'en', 'de', 'In den Warenkorb' );
+    mee_lang_memoria_salva_a_mano( 'Aggiungi al carrello', 'it', 'de', 'In den Warenkorb' );
     mee_lang_memoria_salva_a_mano( 'Related products', 'en', 'de', 'Aehnliche Produkte' );
 
     $shop    = (int) get_option( 'woocommerce_shop_page_id' );
     $shop_de = 0;
     if ( $shop > 0 ) {
-        update_post_meta( $shop, 'mee_lang', 'en' );
+        update_post_meta( $shop, 'mee_lang', 'it' );
         $shop_de = mee_lang_crea_traduzione( $shop, 'de' );
     }
     flush_rewrite_rules( true );
@@ -176,18 +211,19 @@ if [ -z "$pronto" ]; then
 fi
 
 echo "PRONTO: http://127.0.0.1:$PORTA/"
-grep -E "^CORE |^WOO " "$LOG" 2>/dev/null | head -3
+grep -E "^LOCALE |^CORE |^WOO " "$LOG" 2>/dev/null | head -4
 
 # Le pagine che contano, per chi vuole aprirle a mano.
 cat <<ISTRUZIONI
 
-  Sito            http://127.0.0.1:$PORTA/
-  Pagina (base)   http://127.0.0.1:$PORTA/chi-siamo/
-  Pagina tedesca  http://127.0.0.1:$PORTA/chi-siamo-de/
-  Pannello        http://127.0.0.1:$PORTA/wp-admin/admin.php?page=mee-lang
-  Negozio         http://127.0.0.1:$PORTA/shop/
-  Negozio tedesco http://127.0.0.1:$PORTA/shop-de/
-  Utente          admin / password
+  Sito              http://127.0.0.1:$PORTA/
+  Pagina (base, it) http://127.0.0.1:$PORTA/chi-siamo/
+  Pagina inglese    http://127.0.0.1:$PORTA/chi-siamo-en/
+  Pagina tedesca    http://127.0.0.1:$PORTA/chi-siamo-de/
+  Pannello          http://127.0.0.1:$PORTA/wp-admin/admin.php?page=mee-lang
+  Negozio (it)      http://127.0.0.1:$PORTA/shop/
+  Negozio tedesco   http://127.0.0.1:$PORTA/shop-de/
+  Utente            admin / password
 
   Il server resta acceso. Per fermarlo: kill $PID
 ISTRUZIONI

@@ -806,3 +806,236 @@
 		width: 100%;
 	}
 }
+
+/* --- la stanza per tradurre a mano ------------------------------------- */
+
+/* La scelta "affiancate / impilate" e' una preferenza, non un comando: il
+   testo del bottone la racconta (lo cambia il JavaScript), il colore la
+   conferma. Niente !important: la classe sta sull'ID, che e' nostro. */
+#mee-lang-affianca[aria-pressed="true"],
+.mee-lang-acceso {
+	background: #ecfdf3;
+	border-color: #027a48;
+	box-shadow: none;
+	color: #027a48;
+}
+
+#mee-lang-affianca[aria-pressed="true"]:hover,
+#mee-lang-affianca[aria-pressed="true"]:focus,
+.mee-lang-acceso:hover,
+.mee-lang-acceso:focus {
+	background: #d1fadf;
+	border-color: #027a48;
+	color: #02693e;
+}
+
+/* Il link "torna all'elenco": si vede che e' un ritorno, non un titolo. */
+.mee-lang-ritorno {
+	font-size: 15px;
+	margin: 10px 0 0;
+}
+
+.mee-lang-ritorno a {
+	color: #0f766e;
+}
+
+/* La barra "Da / A / Cambia": i due menu' in fila, il bottone in fondo. */
+.mee-lang-stanza-scelte {
+	align-items: flex-end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0 0 18px;
+}
+
+.mee-lang-stanza-scelte > label {
+	color: #1d2327;
+	font-size: 16px;
+	font-weight: 600;
+	padding-bottom: 12px;
+}
+
+.mee-lang-stanza-scelte .mee-lang-select {
+	min-width: 180px;
+}
+
+/* La riga del bottone "Affianca / Impila" e la sua spiegazione. */
+.mee-lang-stanza-bottoni {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0 0 16px;
+}
+
+.mee-lang-stanza-bottoni .mee-lang-nota,
+.mee-lang-stanza-salva .mee-lang-nota {
+	margin: 0;
+}
+
+/* Il modulo della traduzione: nessun margine suo, i blocchi fanno il passo. */
+.mee-lang-stanza {
+	margin: 0;
+}
+
+/* Un blocco = un campo (titolo, riassunto, paragrafo). Il filo in cima
+   separa un blocco dal precedente: si vede dove finisce uno e comincia
+   l'altro senza aggiungere scatole. */
+.mee-lang-blocco + .mee-lang-blocco {
+	border-top: 1px solid #e2e4e7;
+	margin-top: 20px;
+	padding-top: 18px;
+}
+
+.mee-lang-blocco-etichetta {
+	color: #0b5e57;
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: .01em;
+	margin: 0 0 8px;
+}
+
+/* IMPILATO (default): una colonna sola, sorgente sopra e campo sotto. */
+.mee-lang-blocco-colonne {
+	display: block;
+}
+
+.mee-lang-blocco-sorgente {
+	margin: 0 0 12px;
+}
+
+.mee-lang-blocco-lingua {
+	color: #787c82;
+	font-size: 15px;
+	font-weight: 600;
+	margin: 0 0 4px;
+}
+
+/* Il testo di partenza si legge e si copia, ma NON si tocca: fondo grigio
+   tenue e colore piu' smorto del campo di scrittura. */
+.mee-lang-blocco-testo {
+	-webkit-user-select: text;
+	background: #f2f4f7;
+	border: 1px solid #e2e4e7;
+	border-radius: 10px;
+	color: #50575e;
+	font-size: 16px;
+	line-height: 1.6;
+	padding: 10px 12px;
+	user-select: text;
+	word-wrap: break-word;
+}
+
+/* Il filo fra sorgente e campo, quando sono impilati. */
+.mee-lang-blocco-copia {
+	border-top: 1px solid #e2e4e7;
+	margin-top: 12px;
+	padding-top: 12px;
+}
+
+.mee-lang-blocco-campo {
+	box-sizing: border-box;
+	display: block;
+	font-family: inherit;
+	font-size: 16px;
+	line-height: 1.6;
+	max-width: 100%;
+	padding: 10px 12px;
+	resize: vertical;
+	width: 100%;
+}
+
+/* La riga del salvataggio: bottone grande e la nota che rassicura. */
+.mee-lang-stanza-salva {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 24px 0 0;
+}
+
+/* AFFIANCATO: due colonne uguali con un po' d'aria in mezzo. La classe la
+   mette il JavaScript sul form#mee-lang-stanza. */
+.mee-lang-affiancata .mee-lang-blocco-colonne {
+	align-items: start;
+	display: grid;
+	gap: 20px;
+	grid-template-columns: 1fr 1fr;
+}
+
+.mee-lang-affiancata .mee-lang-blocco-sorgente,
+.mee-lang-affiancata .mee-lang-blocco-copia {
+	min-width: 0;
+}
+
+.mee-lang-affiancata .mee-lang-blocco-sorgente {
+	margin-bottom: 0;
+}
+
+/* Affiancate il filo non serve: le due colonne si vedono gia' separate. */
+.mee-lang-affiancata .mee-lang-blocco-copia {
+	border-top: 0;
+	margin-top: 0;
+	padding-top: 0;
+}
+
+/* Sotto i 782px (il punto di rottura di WordPress) si torna SEMPRE impilati,
+   anche con la classe: due colonne strette sul telefono sono illeggibili.
+   Questo blocco viene DOPO le regole .mee-lang-affiancata qui sopra, quindi
+   le vince senza bisogno di !important. */
+@media screen and (max-width: 782px) {
+	/* Le due colonne tornano una sola, e il filo di separazione riappare
+	   perche' senza colonne e' l'unico segno che divide sorgente e campo. */
+	.mee-lang-affiancata .mee-lang-blocco-colonne {
+		display: block;
+	}
+
+	.mee-lang-affiancata .mee-lang-blocco-sorgente {
+		margin-bottom: 12px;
+	}
+
+	.mee-lang-affiancata .mee-lang-blocco-copia {
+		border-top: 1px solid #e2e4e7;
+		margin-top: 12px;
+		padding-top: 12px;
+	}
+
+	/* La barra "Da / A / Cambia": i menu' e il bottone a tutta larghezza,
+	   impilati, dove il pollice arriva senza fatica. */
+	.mee-lang-stanza-scelte {
+		align-items: stretch;
+		display: block;
+	}
+
+	.mee-lang-stanza-scelte > label {
+		padding-bottom: 4px;
+	}
+
+	.mee-lang-stanza-scelte .mee-lang-select {
+		margin-bottom: 10px;
+	}
+
+	.mee-lang-stanza-scelte .mee-lang-select,
+	.mee-lang-stanza-scelte .mee-lang-bottone {
+		width: 100%;
+	}
+
+	/* Il bottone "Affianca" e il salvataggio: sotto il bottone la nota,
+	   non di fianco (sul telefono la riga di fianco non ci sta). */
+	.mee-lang-stanza-bottoni,
+	.mee-lang-stanza-salva {
+		align-items: stretch;
+		display: block;
+	}
+
+	.mee-lang-stanza-bottoni .mee-lang-bottone,
+	.mee-lang-stanza-salva .mee-lang-bottone {
+		width: 100%;
+	}
+
+	.mee-lang-stanza-bottoni .mee-lang-nota,
+	.mee-lang-stanza-salva .mee-lang-nota {
+		display: block;
+		margin-top: 6px;
+	}
+}

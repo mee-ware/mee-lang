@@ -329,11 +329,83 @@
 		}
 	}
 
+	/* 7. La STANZA di traduzione a mano: il bottone "Affianca / Impila".
+	   La scelta e' di chi traduce (lo studio dice che l'impilato si segue
+	   meglio, ma con i blocchi lunghi l'affiancato fa vedere tutto insieme),
+	   quindi si ricorda: chi torna domani la ritrova come l'ha lasciata.
+	   Se localStorage non c'è (Safari in incognito, cookie bloccati) il
+	   bottone funziona lo stesso per quella pagina: nessun errore in console.
+	   Il testo dei due stati arriva da wp_localize_script, come tutte le
+	   altre frasi: qui dentro non c'e' italiano scritto a mano. */
+	function preparaStanza() {
+		var CHIAVE = 'mee_lang_affiancata';
+
+		var bottone = document.getElementById( 'mee-lang-affianca' );
+		var modulo  = document.getElementById( 'mee-lang-stanza' );
+		if ( ! bottone || ! modulo ) {
+			return;
+		}
+
+		/* Le due etichette. Il PHP scrive quella dello stato impilato
+		   ("Affianca le colonne"); l'altra la porta la localizzazione, e se
+		   non c'e' si usa la frase gemella. Il bottone non resta mai vuoto
+		   e non cambia testo da solo. */
+		var testoImpilato = ( bottone.textContent || '' ).replace( /^\s+|\s+$/g, '' );
+		var etichettaAffianca = messaggi.affiancaColonne || testoImpilato;
+		var etichettaImpila   = messaggi.impilaColonne || 'Impila le colonne';
+
+		/* null = non c'e' nessuna scelta salvata (prima visita) o la memoria
+		   non e' disponibile: in tutti e due i casi non si tocca niente. */
+		function leggi() {
+			try {
+				var valore = window.localStorage.getItem( CHIAVE );
+				if ( null === valore ) {
+					return null;
+				}
+				return '1' === valore;
+			} catch ( e ) {
+				return null; /* niente memoria: si va avanti lo stesso */
+			}
+		}
+
+		function scrivi( acceso ) {
+			try {
+				window.localStorage.setItem( CHIAVE, acceso ? '1' : '0' );
+			} catch ( e ) {
+				/* Nessuna memoria disponibile: la scelta vale per questa
+				   pagina. Non si avvisa e non si rompe niente. */
+			}
+		}
+
+		function vesti( acceso ) {
+			if ( acceso ) {
+				modulo.className = modulo.className.replace( /\s*mee-lang-affiancata/, '' ) + ' mee-lang-affiancata';
+			} else {
+				modulo.className = modulo.className.replace( /\s*mee-lang-affiancata/, '' );
+			}
+			bottone.setAttribute( 'aria-pressed', acceso ? 'true' : 'false' );
+			bottone.textContent = acceso ? etichettaImpila : etichettaAffianca;
+		}
+
+		/* Al caricamento: si riapplica da sola la scelta di ieri. */
+		var salvata = leggi();
+		if ( null !== salvata ) {
+			vesti( salvata );
+		}
+
+		bottone.addEventListener( 'click', function () {
+			var acceso = 'true' !== bottone.getAttribute( 'aria-pressed' );
+			vesti( acceso );
+			scrivi( acceso );
+		} );
+	}
+
 	function prepara() {
 		preparaFiltri();
 		preparaContatori();
 		preparaCoda();
 		preparaImpostazioni();
+		preparaStanza();
 	}
 
 	if ( 'loading' === document.readyState ) {

@@ -454,6 +454,12 @@ function mee_lang_asset_pannello( $gancio ) {
 			'confermaTogli'   => __( 'Togliere questa lingua? Le pagine tradotte restano, non si cancella niente.', 'mee-lang' ),
 			'confermaRifai'   => __( 'Rifare questa pagina da capo? La traduzione che hai scritto a mano va persa: il titolo e il testo tornano quelli della lingua base.', 'mee-lang' ),
 			'nessunRisultato' => __( 'Nessun contenuto trovato.', 'mee-lang' ),
+			/* [9/10/2026] Le due etichette del bottone affianca/impila della
+			   stanza (editor.php). Stanno qui e non nel .js perche' cosi' si
+			   traducono come tutto il resto: nel JavaScript non c'e' italiano
+			   scritto a mano (regola di casa). */
+			'affiancaColonne' => __( 'Affianca le colonne', 'mee-lang' ),
+			'impilaColonne'   => __( 'Impila le colonne', 'mee-lang' ),
 			/* I tre messaggi del contatore dei caratteri: li mette il
 			   JavaScript accanto al numerino, cosi' non c'e' nessuna frase
 			   italiana scritta dentro il file .js. */
@@ -515,7 +521,15 @@ function mee_lang_pagina_pannello() {
 	mee_lang_stampa_esito();
 
 	if ( 'traduci' === $scheda ) {
-		mee_lang_vista_traduci();
+		/* [9/10/2026] Con `modifica` nell'indirizzo si apre la STANZA: il
+		   sorgente da una parte e la traduzione dall'altra. Senza, resta
+		   l'elenco. La stanza la scrive editor.php: se non c'e' ancora, si
+		   torna all'elenco senza un errore in faccia al cliente. */
+		if ( (int) mee_lang_parametro_get( 'modifica' ) > 0 && function_exists( 'mee_lang_vista_editor' ) ) {
+			mee_lang_vista_editor();
+		} else {
+			mee_lang_vista_traduci();
+		}
 	} elseif ( 'seo' === $scheda ) {
 		mee_lang_vista_seo();
 	} elseif ( 'negozio' === $scheda && function_exists( 'mee_lang_woo_vista_negozio' ) ) {
@@ -1245,6 +1259,9 @@ function mee_lang_vista_traduci() {
 						<?php endif; ?>
 					<?php elseif ( 'ok' === $stato ) : ?>
 						<span class="mee-lang-pill mee-lang-pill-ok">&#10003; <?php esc_html_e( 'aggiornata', 'mee-lang' ); ?></span>
+						<?php if ( $copia > 0 && function_exists( 'mee_lang_editor_url' ) ) : ?>
+							<a class="button mee-lang-bottone" href="<?php echo esc_url( mee_lang_editor_url( $id, $a, $da ) ); ?>"><?php esc_html_e( 'Scrivi tu', 'mee-lang' ); ?></a>
+						<?php endif; ?>
 					<?php elseif ( function_exists( 'mee_lang_crea_traduzione' ) ) : ?>
 						<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
 							<input type="hidden" name="action" value="mee_lang_traduci_copia" />

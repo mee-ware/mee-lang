@@ -91,6 +91,14 @@ mee_lang_carica( 'woocommerce-negozio.php' );
 
 mee_lang_carica( 'attivazione.php' );
 mee_lang_carica( 'pannello.php' );
+/* [9/10/2026] La stanza per tradurre a mano: la scrive il lead dopo la
+   rabbia giusta del titolare (il pulsante "Traduci" creava la copia vuota e
+   non c'era NESSUN posto dove scrivere la traduzione). Sta dopo pannello.php
+   perche' usa le sue funzioni (l'elenco dei tipi, lo slug del pannello):
+   quelle chiamate stanno dentro le funzioni, quindi l'ordine non e'
+   obbligatorio, ma cosi' si legge nell'ordine giusto. */
+mee_lang_carica( 'editor.php' );
+mee_lang_carica( 'selettore.php' );
 
 /**
  * Carica le traduzioni dell'interfaccia del plugin.
