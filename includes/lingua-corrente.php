@@ -111,6 +111,17 @@ function mee_lang_post_corrente_id() {
 		}
 	}
 
+	/* [9/10/2026] Il ripiego su get_post() vale SOLO su una pagina singola.
+	   Sull'elenco del blog o su un archivio get_post() e' l'articolo che il
+	   giro sta mostrando: prenderne la lingua faceva credere alla HOME di
+	   essere tedesca solo perche' l'ultimo articolo pubblicato era una copia
+	   tradotta. E la home "tedesca" cambiava locale a ogni visita. Trovato su
+	   WordPress Playground il 9/10/2026 (la home andava in memoria esaurita
+	   per la ricorsione qui sopra). */
+	if ( function_exists( 'is_singular' ) && ! is_singular() ) {
+		return 0;
+	}
+
 	$post = get_post();
 	if ( is_object( $post ) && isset( $post->ID ) ) {
 		return (int) $post->ID;
@@ -222,6 +233,19 @@ function mee_lang_locale_di( $lingua ) {
  * resta invece nella catena normale.
  */
 function mee_lang_switch_locale( $locale ) {
+	/* [9/10/2026] LA GUARDIA CHE SALVA IL SITO.
+	   switch_to_locale() di WordPress, dentro di se', richiama
+	   determine_locale() -> apply_filters( 'determine_locale' ) -> questa
+	   funzione. Senza questa guardia il giro non finiva piu': la pagina
+	   andava in "Allowed memory size of 268435456 bytes exhausted" e il
+	   cliente vedeva il sito bianco. Trovato sul WordPress vero (Playground)
+	   il 9/10/2026, non dalle prove: li' switch_to_locale era finto e non
+	   rientrava. */
+	static $dentro = false;
+	if ( $dentro ) {
+		return $locale;
+	}
+
 	if ( function_exists( 'is_admin' ) && is_admin() && ! mee_lang_e_richiesta_frontend() ) {
 		return $locale;
 	}
@@ -236,7 +260,17 @@ function mee_lang_switch_locale( $locale ) {
 		return $locale;
 	}
 
-	return switch_to_locale( $nostro );
+	/* Si caricano i file .po/.mo di quella lingua... */
+	$dentro = true;
+	switch_to_locale( $nostro );
+	$dentro = false;
+
+	/* ...e al filtro si restituisce il CODICE della lingua, non il risultato di
+	   switch_to_locale(). In WordPress vero quel risultato e' true/false: un
+	   filtro che dice "true" come locale non e' un locale, e determine_locale()
+	   si portava a casa un valore che non esiste. La prova finta non se ne
+	   accorgeva perche' il suo switch_to_locale torna il codice. */
+	return $nostro;
 }
 
 /**

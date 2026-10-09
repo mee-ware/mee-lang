@@ -1,0 +1,195 @@
+#!/usr/bin/env bash
+# WordPress VERO con mee-lang dentro, per vederlo e cliccarlo a mano.
+#
+#   bash tests/playground.sh              porta 9402, apre il browser
+#   PORTA=9410 bash tests/playground.sh   un'altra porta
+#   LOG=/tmp/mee-lang.log bash tests/playground.sh   per leggere il registro
+#
+# Perche' esiste: le prove in PHP puro non vedono un tema, un indirizzo vero o
+# una pagina che si apre. Qui il WordPress lo avvia @wp-playground/cli (niente
+# Docker, niente MySQL, niente WordPress da installare) e dentro ci mette il
+# plugin di questa cartella, gia' acceso.
+#
+# Il sito che si apre e' una dimostrazione pronta: due lingue oltre a quella di
+# WordPress (de, it), una pagina e un articolo tradotti, e, se WooCommerce si
+# installa, un prodotto tradotto con una frase di WooCommerce messa a mano in
+# memoria. Si vede subito: pagina tradotta, hreflang, pannello mee-lang.
+set -uo pipefail
+
+QUI="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN="$(cd "$QUI/.." && pwd)"
+PORTA="${PORTA:-9402}"
+CLI="$(ls ~/.npm/_npx/*/node_modules/.bin/wp-playground-cli 2>/dev/null | head -1)"
+[ -x "$CLI" ] || { echo "NON PROVATO: manca wp-playground-cli"; exit 2; }
+
+# [8/10/2026] DOVE VIVE IL WORDPRESS. wp-playground-cli mette i file del sito
+# in ~/.wordpress-playground/sites/<sha256>, senza opzione per cambiare posto.
+# Su questa macchina la sessione di lavoro puo' scrivere SOLO dentro il
+# progetto: con HOME di casa il CLI moriva con "EPERM" al primo --reset. Allora
+# HOME e TMPDIR si spostano dentro tests/ (cartella _tmp*, gia' in .gitignore):
+# stesso WordPress vero, ma in una cartella nostra. Chi ha HOME libera puo'
+# scrivere  HOME=/Users/tuo bash tests/playground.sh  per tenere il sito fuori.
+export HOME="${HOME_PLAYGROUND:-$QUI/_tmp-playground-home}"
+export TMPDIR="${TMPDIR_PLAYGROUND:-$QUI/_tmp-playground-tmp}"
+mkdir -p "$HOME" "$TMPDIR"
+
+LAVORO="$(mktemp -d)"; BP="$LAVORO/bp.json"; LOG="${LOG:-$LAVORO/registro}"
+PORTA="$PORTA" WOO="${WOO:-1}" python3 - "$BP" <<'PY'
+import json, os, sys
+
+porta = os.environ['PORTA']
+base  = 'http://127.0.0.1:' + porta
+
+# 1. WooCommerce dal catalogo ufficiale: e' il pezzo che WPML fa pagare a parte.
+#    Con WOO=0 si salta (giro piu' veloce, per guardare solo mee-lang).
+steps = []
+if os.environ.get('WOO', '1') == '1':
+    steps.append({"step": "installPlugin",
+                  "pluginData": {"resource": "wordpress.org/plugins", "slug": "woocommerce"}})
+
+# 2. Il sito: indirizzi leggibili, nome, porta giusta.
+steps.append({"step": "setSiteOptions", "options": {
+    "permalink_structure": "/%postname%/",
+    "blogname": "mee-lang - dimostrazione",
+    "home": base, "siteurl": base}})
+
+# 3. Le lingue e le pagine tradotte. La lingua di partenza e' quella di
+#    WordPress (en_US); de e it si aggiungono come tradotte.
+core = """<?php
+require_once '/wordpress/wp-load.php';
+if ( ! function_exists( 'mee_lang_crea_traduzione' ) ) {
+    require_once '/wordpress/wp-admin/includes/plugin.php';
+    activate_plugin( 'mee-lang/mee-lang.php' );
+    require_once WP_PLUGIN_DIR . '/mee-lang/mee-lang.php';
+}
+update_option( 'mee_lang_lingue', array( 'de', 'it' ) );
+
+$chi = wp_insert_post( array(
+    'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Chi siamo',
+    'post_name' => 'chi-siamo',
+    'post_content' => '<p>Siamo una trattoria di prova. Cucina italiana e vini del territorio.</p>' ) );
+update_post_meta( $chi, 'mee_lang', 'en' );
+$chi_de = mee_lang_crea_traduzione( $chi, 'de' );
+$chi_it = mee_lang_crea_traduzione( $chi, 'it' );
+
+$art = wp_insert_post( array(
+    'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Il nostro orto',
+    'post_name' => 'il-nostro-orto',
+    'post_content' => '<p>Ogni mattina raccogliamo le verdure dell orto.</p>' ) );
+update_post_meta( $art, 'mee_lang', 'en' );
+$art_de = mee_lang_crea_traduzione( $art, 'de' );
+
+flush_rewrite_rules( true );
+echo 'CORE ' . wp_json_encode( array(
+    'pagina' => $chi, 'pagina_de' => $chi_de, 'pagina_it' => $chi_it,
+    'articolo' => $art, 'articolo_de' => $art_de,
+    'url_de' => get_permalink( $chi_de ),
+    'lingue' => mee_lang_lingue_attive(),
+    'tabella' => mee_lang_memoria_tabella(),
+) ) . "\\n";
+"""
+steps.append({"step": "runPHP", "code": core})
+# 4. Il negozio: prodotto e categoria tradotti, una frase di WooCommerce messa
+#    in memoria a mano (la stessa che il filtro gettext deve restituire sulla
+#    pagina tedesca). Se WooCommerce non si installa, il resto vive lo stesso.
+woo = """<?php
+require_once '/wordpress/wp-load.php';
+if ( class_exists( 'WooCommerce' ) && function_exists( 'mee_lang_woo_crea_traduzione' ) ) {
+    $prod = wp_insert_post( array(
+        'post_type' => 'product', 'post_status' => 'publish', 'post_title' => 'Barolo Riserva',
+        'post_name' => 'barolo-riserva',
+        'post_content' => 'Vino rosso delle Langhe, annata di prova.' ) );
+    update_post_meta( $prod, 'mee_lang', 'en' );
+    update_post_meta( $prod, '_regular_price', '29.90' );
+    update_post_meta( $prod, '_price', '29.90' );
+    update_post_meta( $prod, '_stock', '12' );
+    update_post_meta( $prod, '_stock_status', 'instock' );
+    update_post_meta( $prod, '_manage_stock', 'yes' );
+
+    $cat = wp_insert_term( 'Vini rossi', 'product_cat' );
+    if ( ! is_wp_error( $cat ) ) {
+        wp_set_object_terms( $prod, array( (int) $cat['term_id'] ), 'product_cat' );
+    }
+
+    $prod_de = mee_lang_woo_crea_traduzione( $prod, 'de' );
+
+    mee_lang_memoria_salva_a_mano( 'Add to cart', 'en', 'de', 'In den Warenkorb' );
+    mee_lang_memoria_salva_a_mano( 'Related products', 'en', 'de', 'Aehnliche Produkte' );
+
+    $shop    = (int) get_option( 'woocommerce_shop_page_id' );
+    $shop_de = 0;
+    if ( $shop > 0 ) {
+        update_post_meta( $shop, 'mee_lang', 'en' );
+        $shop_de = mee_lang_crea_traduzione( $shop, 'de' );
+    }
+    flush_rewrite_rules( true );
+    echo 'WOO ' . wp_json_encode( array(
+        'prodotto' => $prod, 'prodotto_de' => $prod_de,
+        'shop' => $shop, 'shop_de' => $shop_de,
+        'sku_copia' => mee_lang_woo_sku( $prod_de ),
+    ) ) . "\\n";
+} else {
+    echo "WOO assente: WooCommerce non si e' installato\\n";
+}
+"""
+if os.environ.get('WOO', '1') == '1':
+    steps.append({"step": "runPHP", "code": woo})
+
+json.dump({"landingPage": "/chi-siamo/", "login": True, "steps": steps}, open(sys.argv[1], 'w'))
+PY
+
+echo "Avvio il WordPress vero (porta $PORTA). La prima volta scarica WordPress e WooCommerce: puo' metterci un minuto."
+# DEBUG=1: errori PHP scritti in wp-content/debug.log (dentro il sito, che sta
+# nel workspace) e stampati nella pagina. Serve quando una pagina esce bianca.
+ARGOMENTI=(--path="$PLUGIN" --port="$PORTA" --blueprint "$BP" --reset)
+if [ "${DEBUG:-0}" = "1" ]; then
+	ARGOMENTI+=(--define-bool WP_DEBUG true --define-bool WP_DEBUG_LOG true --define-bool WP_DEBUG_DISPLAY true)
+fi
+# [9/10/2026] IL REGISTRO SI AZZERA PRIMA DI PARTIRE. Con un registro vecchio
+# la ricerca di "Ready!" trovava la riga della volta prima e lo script diceva
+# "PRONTO" mentre il WordPress non era nemmeno partito (successo davvero: un
+# verde falso). Vuoto = la riga puo' arrivare solo da QUESTO avvio.
+: > "$LOG"
+"$CLI" start "${ARGOMENTI[@]}" >"$LOG" 2>&1 &
+PID=$!
+echo "processo: $PID   registro: $LOG"
+
+pronto=""
+for i in $(seq 1 90); do
+	if ! kill -0 "$PID" 2>/dev/null; then
+		echo "NON PROVATO: il processo di WordPress e' morto"
+		tail -20 "$LOG"
+		exit 1
+	fi
+	# Non basta la riga "Ready!" nel registro: si chiede davvero alla porta.
+	if grep -q "Ready!" "$LOG" 2>/dev/null && curl -s -o /dev/null --max-time 5 "http://127.0.0.1:$PORTA/"; then
+		pronto=1
+		break
+	fi
+	sleep 2
+done
+if [ -z "$pronto" ]; then
+	echo "NON PROVATO: WordPress non e' partito"
+	tail -20 "$LOG"
+	kill "$PID" 2>/dev/null
+	exit 1
+fi
+
+echo "PRONTO: http://127.0.0.1:$PORTA/"
+grep -E "^CORE |^WOO " "$LOG" 2>/dev/null | head -3
+
+# Le pagine che contano, per chi vuole aprirle a mano.
+cat <<ISTRUZIONI
+
+  Sito            http://127.0.0.1:$PORTA/
+  Pagina (base)   http://127.0.0.1:$PORTA/chi-siamo/
+  Pagina tedesca  http://127.0.0.1:$PORTA/chi-siamo-de/
+  Pannello        http://127.0.0.1:$PORTA/wp-admin/admin.php?page=mee-lang
+  Negozio         http://127.0.0.1:$PORTA/shop/
+  Negozio tedesco http://127.0.0.1:$PORTA/shop-de/
+  Utente          admin / password
+
+  Il server resta acceso. Per fermarlo: kill $PID
+ISTRUZIONI
+
+wait "$PID"

@@ -47,6 +47,14 @@ function mee_lang_carica( $file ) {
 mee_lang_carica( 'lingue.php' );
 mee_lang_carica( 'relazioni.php' );
 mee_lang_carica( 'lingua-corrente.php' );
+/* [9/10/2026] hreflang.php PRIMA di hreflang-gancio.php: il generatore dei tag
+   (mee_lang_hreflang_tags) sta li' e il gancio lo chiama. Senza questa riga il
+   plugin si caricava lo stesso, le prove in PHP puro restavano verdi, e poi sul
+   sito vero, appena c'erano due lingue, OGNI pagina andava in fatal error
+   (Call to undefined function mee_lang_hreflang_tags) dentro wp_head. Trovato
+   dal giro su WordPress Playground del 9/10/2026. La prova tests/avvio.test.php
+   adesso conta i file di includes/ e non lascia piu' nessuno fuori. */
+mee_lang_carica( 'hreflang.php' );
 mee_lang_carica( 'hreflang-gancio.php' );
 mee_lang_carica( 'seo.php' );
 
