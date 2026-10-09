@@ -46,6 +46,11 @@ function mee_lang_carica( $file ) {
    pagina. L'hreflang viene per ultimo perche' usa tutti gli altri. */
 mee_lang_carica( 'lingue.php' );
 mee_lang_carica( 'relazioni.php' );
+/* Gli elenchi di pagine del tema (menu) non devono mostrare le copie delle
+   altre lingue: elenchi.php si appoggia a relazioni.php per sapere la lingua
+   di ogni pagina. [9/10/2026] Prima non c'era e il menu del tema mescolava le
+   lingue: "Chi siamo" tre volte, l'originale piu' le copie. */
+mee_lang_carica( 'elenchi.php' );
 mee_lang_carica( 'lingua-corrente.php' );
 /* [9/10/2026] hreflang.php PRIMA di hreflang-gancio.php: il generatore dei tag
    (mee_lang_hreflang_tags) sta li' e il gancio lo chiama. Senza questa riga il
