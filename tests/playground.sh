@@ -103,6 +103,38 @@ update_post_meta( $chi, 'mee_lang', 'it' );
 $chi_en = mee_lang_crea_traduzione( $chi, 'en' );
 $chi_de = mee_lang_crea_traduzione( $chi, 'de' );
 
+/* [9/10/2026] LA HOME E' UNA PAGINA VERA, tradotta come le altre.
+   Perche': con la home a elenco del blog (impostazione di serie di
+   WordPress) il menu' del sito non aveva NESSUN indirizzo tradotto da
+   mostrare e il selettore delle lingue non usciva proprio - ed era la prima
+   pagina che il titolare apriva. La home di un sito multilingue e' una
+   pagina come le altre: si traduce e si collega. */
+$home = wp_insert_post( array(
+    'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Benvenuti',
+    'post_name' => 'benvenuti',
+    'post_content' => '<p>La trattoria di prova: cucina italiana e vini del territorio.</p>' ) );
+update_post_meta( $home, 'mee_lang', 'it' );
+$home_en = mee_lang_crea_traduzione( $home, 'en' );
+$home_de = mee_lang_crea_traduzione( $home, 'de' );
+update_option( 'show_on_front', 'page' );
+update_option( 'page_on_front', $home );
+
+/* La pagina dell'elenco del blog: serve a WordPress per l'archivio degli
+   articoli (prima era la home). */
+$blog = wp_insert_post( array(
+    'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Blog',
+    'post_name' => 'blog',
+    'post_content' => '' ) );
+update_post_meta( $blog, 'mee_lang', 'it' );
+$blog_en = mee_lang_crea_traduzione( $blog, 'en' );
+update_option( 'page_for_posts', $blog );
+
+/* [9/10/2026] L'INTERRUTTORE DEL SELETTORE ACCESO, scritto qui e non acceso a
+   mano nel pannello: la dimostrazione si riavvia da zero (--reset) e ogni
+   volta l'opzione tornava spenta, cosi' il selettore non c'era e sembrava
+   rotto. Nella dimostrazione deve esserci: e' quello che si va a guardare. */
+update_option( 'mee_lang_selettore_nel_menu', 1 );
+
 $art = wp_insert_post( array(
     'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Il nostro orto',
     'post_name' => 'il-nostro-orto',

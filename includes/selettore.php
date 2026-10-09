@@ -142,6 +142,22 @@ if ( ! function_exists( 'mee_lang_selettore_voci' ) ) {
 		if ( $post_id <= 0 && function_exists( 'mee_lang_post_corrente_id' ) ) {
 			$post_id = (int) mee_lang_post_corrente_id();
 		}
+
+		/* [9/10/2026] SULLA HOME non c'e' un post (l'elenco del blog non e' una
+		   pagina singola) e il selettore non si disegnava proprio: nel menu' del
+		   sito non c'era, ed era la prima cosa che il titolare cercava. Qui si
+		   ripiega sulla pagina che WordPress usa come home - quella statica se
+		   c'e', altrimenti la pagina dell'elenco del blog - perche' e' quello
+		   che il visitatore sta guardando. Se nessuna delle due e' impostata
+		   resta com'e': meglio niente che un link che porta a casa. */
+		if ( $post_id <= 0 && function_exists( 'get_option' ) ) {
+			$fronte = (int) get_option( 'page_on_front' );
+			if ( $fronte <= 0 ) {
+				$fronte = (int) get_option( 'page_for_posts' );
+			}
+			$post_id = $fronte;
+		}
+
 		if ( $post_id <= 0 || ! function_exists( 'mee_lang_links_traduzioni' ) ) {
 			return array();
 		}
@@ -368,6 +384,42 @@ if ( ! function_exists( 'mee_lang_selettore_nel_blocco' ) ) {
 	}
 }
 
+/**
+ * Il foglio di stile del selettore, sulla parte pubblica.
+ *
+ * [9/10/2026] Perche' esiste: il selettore veniva disegnato ma senza NESSUN
+ * foglio di stile caricato sul front-end (nessuno lo caricava). Usciva come un
+ * elenco puntato grigio attaccato al bordo destro del menu': il titolare l'ha
+ * guardato e ha detto che non c'era, e aveva ragione a dirlo.
+ *
+ * Si carica su TUTTE le pagine pubbliche e non solo dove c'e' il selettore:
+ * una pagina senza traduzioni non ha il selettore, e chiedere "c'e' il
+ * selettore?" prima di caricare il foglio costerebbe una query in piu' per
+ * risparmiare un kilobyte. Nel pannello di WordPress non si carica: li' non
+ * serve e non vogliamo toccare niente dell'amministrazione.
+ */
+if ( ! function_exists( 'mee_lang_selettore_asset' ) ) {
+	function mee_lang_selettore_asset() {
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return;
+		}
+		if ( ! function_exists( 'wp_enqueue_style' ) ) {
+			return;
+		}
+
+		$versione = function_exists( 'mee_lang_versione' ) ? mee_lang_versione() : '1';
+		$indirizzo = function_exists( 'mee_lang_url_asset' )
+			? mee_lang_url_asset( 'assets/css/selettore.css' )
+			: ( function_exists( 'plugins_url' ) ? plugins_url( 'assets/css/selettore.css', dirname( __DIR__ ) . '/mee-lang.php' ) : '' );
+
+		if ( '' === (string) $indirizzo ) {
+			return;
+		}
+
+		wp_enqueue_style( 'mee-lang-selettore', $indirizzo, array(), $versione );
+	}
+}
+
 if ( ! defined( 'MEE_LANG_SELETTORE' ) ) {
 	define( 'MEE_LANG_SELETTORE', true );
 
@@ -377,4 +429,6 @@ if ( ! defined( 'MEE_LANG_SELETTORE' ) ) {
 	/* Tema a blocchi (Twenty Twenty-Five, il tema di serie): il blocco
 	   Navigazione. Senza questo, sul tema piu' usato il selettore non usciva. */
 	add_filter( 'render_block', 'mee_lang_selettore_nel_blocco', 10, 2 );
+	/* Il foglio di stile, sulla parte pubblica. */
+	add_action( 'wp_enqueue_scripts', 'mee_lang_selettore_asset' );
 }
