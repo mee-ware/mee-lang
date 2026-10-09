@@ -439,6 +439,20 @@ function mee_lang_asset_pannello( $gancio ) {
 	wp_enqueue_style( 'mee-lang-pannello', mee_lang_url_asset( 'assets/css/pannello.css' ), array(), mee_lang_versione() );
 	wp_enqueue_script( 'mee-lang-pannello', mee_lang_url_asset( 'assets/js/pannello.js' ), array(), mee_lang_versione(), true );
 
+	/* [9/10/2026] Il contesto visivo della stanza (le foto della pagina accanto
+	   al testo, col bottone per nasconderle) ha il suo foglio e il suo
+	   JavaScript: sta in file suoi e si carica SOLO qui, come tutto il resto
+	   del pannello. Se i file non ci sono ancora, WordPress non se ne accorge
+	   e la stanza funziona lo stesso senza le foto. */
+	$mee_lang_radice = dirname( __DIR__ );
+	if ( is_readable( $mee_lang_radice . '/assets/css/contesto.css' ) ) {
+		wp_enqueue_style( 'mee-lang-contesto', mee_lang_url_asset( 'assets/css/contesto.css' ), array( 'mee-lang-pannello' ), mee_lang_versione() );
+	}
+	if ( is_readable( $mee_lang_radice . '/assets/js/contesto.js' ) ) {
+		wp_enqueue_script( 'mee-lang-contesto', mee_lang_url_asset( 'assets/js/contesto.js' ), array(), mee_lang_versione(), true );
+	}
+
+
 	/* Il JavaScript della scheda Importa: sta qui e non in pannello.js perche'
 	   e' l'unico pezzo che parla con le rotte nuove, e cosi' non si tocca il
 	   file che serve tutte le altre schede. Dentro non c'e' nessuna frase

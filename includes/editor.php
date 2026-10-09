@@ -504,25 +504,56 @@ function mee_lang_vista_editor() {
 		<input type="hidden" name="mee_lang_a" value="<?php echo esc_attr( $a ); ?>" />
 		<?php wp_nonce_field( 'mee_lang_editor' ); ?>
 
-		<?php foreach ( $blocchi as $blocco ) : ?>
-			<?php
-			$chiave   = (string) ( $blocco['chiave'] ?? '' );
-			$tradotto = mee_lang_editor_tradotto( $copia_id, $blocco );
-			?>
-			<div class="mee-lang-blocco">
-				<p class="mee-lang-blocco-etichetta"><?php echo esc_html( (string) ( $blocco['etichetta'] ?? '' ) ); ?></p>
-				<div class="mee-lang-blocco-colonne">
-					<div class="mee-lang-blocco-sorgente">
-						<p class="mee-lang-blocco-lingua"><?php echo esc_html( mee_lang_nome_tradotto( $da ) ); ?></p>
-						<div class="mee-lang-blocco-testo"><?php echo esc_html( (string) ( $blocco['sorgente'] ?? '' ) ); ?></div>
-					</div>
-					<div class="mee-lang-blocco-copia">
-						<label class="mee-lang-per-lettori" for="mee-lang-blocco-<?php echo esc_attr( $chiave ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $a ) ); ?></label>
-						<textarea id="mee-lang-blocco-<?php echo esc_attr( $chiave ); ?>" name="mee_lang_blocco[<?php echo esc_attr( $chiave ); ?>]" rows="4" class="mee-lang-blocco-campo"><?php echo esc_textarea( $tradotto ); ?></textarea>
+		<?php /* [9/10/2026] La griglia della stanza: i blocchi da una parte, il
+		contesto visivo (le foto della pagina) dall'altra. Il contesto lo
+		disegna contesto.php e ha il suo bottone per nasconderlo, cosi' chi
+		scrive si allarga la finestra quando le foto danno fastidio. */ ?>
+		<div class="mee-lang-stanza-corpo">
+			<div class="mee-lang-stanza-blocchi">
+			<?php foreach ( $blocchi as $blocco ) : ?>
+				<?php
+				$chiave   = (string) ( $blocco['chiave'] ?? '' );
+				$sorgente = (string) ( $blocco['sorgente'] ?? '' );
+				$tradotto = mee_lang_editor_tradotto( $copia_id, $blocco );
+
+				/* Il motore della lingua sospetta: dice, senza mai bloccare
+				   niente, se il campo e' ancora uguale all'originale o se
+				   dentro c'e' ancora la lingua di partenza. Un avviso, non un
+				   divieto: il traduttore puo' avere ragione lui. */
+				$avviso = function_exists( 'mee_lang_sospetto_esito' )
+					? mee_lang_sospetto_esito( $tradotto, $sorgente, $da, $a )
+					: array( 'stato' => 'ok', 'messaggio' => '' );
+				?>
+				<div class="mee-lang-blocco" data-mee-lang-blocco="<?php echo esc_attr( $chiave ); ?>">
+					<p class="mee-lang-blocco-etichetta"><?php echo esc_html( (string) ( $blocco['etichetta'] ?? '' ) ); ?></p>
+					<div class="mee-lang-blocco-colonne">
+						<div class="mee-lang-blocco-sorgente">
+							<p class="mee-lang-blocco-lingua"><?php echo esc_html( mee_lang_nome_tradotto( $da ) ); ?></p>
+							<div class="mee-lang-blocco-testo"><?php echo esc_html( $sorgente ); ?></div>
+						</div>
+						<div class="mee-lang-blocco-copia">
+							<label class="mee-lang-per-lettori" for="mee-lang-blocco-<?php echo esc_attr( $chiave ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $a ) ); ?></label>
+							<textarea id="mee-lang-blocco-<?php echo esc_attr( $chiave ); ?>" name="mee_lang_blocco[<?php echo esc_attr( $chiave ); ?>]" rows="4" class="mee-lang-blocco-campo"><?php echo esc_textarea( $tradotto ); ?></textarea>
+							<?php if ( 'ok' !== $avviso['stato'] && '' !== (string) $avviso['messaggio'] ) : ?>
+								<p class="mee-lang-avviso-blocco mee-lang-avviso-<?php echo esc_attr( (string) $avviso['stato'] ); ?>">
+									<?php echo esc_html( (string) $avviso['messaggio'] ); ?>
+								</p>
+							<?php endif; ?>
+						</div>
 					</div>
 				</div>
+			<?php endforeach; ?>
 			</div>
-		<?php endforeach; ?>
+
+			<?php
+			/* Il contesto visivo. La funzione esiste solo se contesto.php e'
+			   arrivato: senza, la griglia resta a una colonna e non si vede
+			   nessun buco. */
+			if ( function_exists( 'mee_lang_contesto_html' ) ) {
+				echo mee_lang_contesto_html( $sorgente_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- l'escaping lo fa la funzione, campo per campo
+			}
+			?>
+		</div>
 
 		<p class="mee-lang-stanza-salva">
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande">

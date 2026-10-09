@@ -190,15 +190,30 @@ if ( ! function_exists( 'mee_lang_selettore_voci' ) ) {
  * @param int $post_id Il post che si sta guardando (0 = quello corrente).
  * @return string L'HTML, o stringa vuota.
  */
-if ( ! function_exists( 'mee_lang_selettore' ) ) {
-	function mee_lang_selettore( $post_id = 0 ) {
+/**
+ * L'elenco delle lingue, SENZA il contenitore nav.
+ *
+ * [9/10/2026] Serve dentro il blocco Navigazione dei temi a blocchi: la' il
+ * `nav` c'e' gia' (lo mette il tema) e metterne un altro dentro e' HTML
+ * sbagliato - oltre che tre selettori in pagina invece di uno, perche' Twenty
+ * Twenty-Five disegna il blocco Navigazione tre volte (testata, piede, menu'
+ * del telefono) e il filtro li vedeva tutti e tre.
+ *
+ * Chi lo usa fuori da un nav (shortcode, widget) lo avvolge con
+ * mee_lang_selettore(), che il nav ce lo mette.
+ *
+ * @param int    $post_id   Il post che si sta guardando (0 = quello corrente).
+ * @param string $extra     Attributi gia' escapati da aggiungere al tag ul.
+ * @return string L'HTML dell'elenco, o stringa vuota.
+ */
+if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
+	function mee_lang_selettore_elenco( $post_id = 0, $extra = '' ) {
 		$voci = mee_lang_selettore_voci( $post_id );
 		if ( count( $voci ) < 2 ) {
 			return '';
 		}
 
-		$html = '<nav class="mee-lang-selettore" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '">';
-		$html .= '<ul class="mee-lang-selettore-elenco">';
+		$html = '<ul class="mee-lang-selettore-elenco" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '"' . $extra . '>';
 
 		foreach ( $voci as $voce ) {
 			$bandiera = '';
@@ -222,9 +237,32 @@ if ( ! function_exists( 'mee_lang_selettore' ) ) {
 				. esc_html( (string) $voce['nome'] ) . '</a></li>';
 		}
 
-		$html .= '</ul></nav>';
+		$html .= '</ul>';
 
 		return $html;
+	}
+}
+
+/**
+ * L'HTML del selettore, pronto da stampare.
+ *
+ * La lingua attiva NON e' un link (non si clicca la pagina in cui si e' gia')
+ * e porta `aria-current="true"`: chi usa un lettore di schermo sa dove si
+ * trova. Le altre sono link veri, con `hreflang` e `lang` addosso.
+ *
+ * Con meno di due lingue torna stringa vuota: mai un menu' con una voce sola.
+ *
+ * @param int $post_id Il post che si sta guardando (0 = quello corrente).
+ * @return string L'HTML, o stringa vuota.
+ */
+if ( ! function_exists( 'mee_lang_selettore' ) ) {
+	function mee_lang_selettore( $post_id = 0 ) {
+		$elenco = mee_lang_selettore_elenco( $post_id );
+		if ( '' === $elenco ) {
+			return '';
+		}
+
+		return '<nav class="mee-lang-selettore" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '">' . $elenco . '</nav>';
 	}
 }
 
@@ -270,9 +308,73 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 	}
 }
 
+/**
+ * Appende il selettore dentro il blocco Navigazione (temi a blocchi).
+ *
+ * [9/10/2026] Trovato sul WordPress vero, ed era un buco grosso: il tema di
+ * serie di WordPress oggi e' Twenty Twenty-Five, un TEMA A BLOCCHI. Li' il
+ * menu' non passa da `wp_nav_menu_items`: il blocco Navigazione si disegna da
+ * solo e il nostro gancio non veniva chiamato MAI. Risultato: selettore assente
+ * proprio sul tema piu' usato del mondo, e le prove in PHP puro tutte verdi
+ * perche' guardavano il gancio giusto per il tema sbagliato.
+ *
+ * Qui si entra nel rendering del blocco `core/navigation` e si mette il
+ * selettore in fondo, prima della chiusura del nav. Stesse condizioni del
+ * gancio classico: solo front-end, solo a interruttore acceso, solo con almeno
+ * due lingue. Su un tema classico questo filtro non trova nessun blocco
+ * Navigazione e non fa niente: i due ganci non si pestano i piedi.
+ *
+ * @param string $contenuto L'HTML del blocco.
+ * @param array  $blocco    Il blocco (ci serve solo il nome).
+ * @return string L'HTML del blocco, col selettore in fondo se e' il caso.
+ */
+if ( ! function_exists( 'mee_lang_selettore_nel_blocco' ) ) {
+	function mee_lang_selettore_nel_blocco( $contenuto, $blocco ) {
+		if ( ! is_array( $blocco ) || 'core/navigation' !== ( $blocco['blockName'] ?? '' ) ) {
+			return $contenuto;
+		}
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return $contenuto;
+		}
+		if ( ! get_option( 'mee_lang_selettore_nel_menu', 0 ) ) {
+			return $contenuto;
+		}
+
+		/* UNA VOLTA SOLA per pagina. Twenty Twenty-Five disegna il blocco
+		   Navigazione TRE volte (testata, piede, menu' del telefono) e senza
+		   questa guardia il selettore usciva tre volte. Il primo che passa
+		   vince: e' quello della testata, dove serve. */
+		static $fatto = false;
+		if ( $fatto ) {
+			return $contenuto;
+		}
+
+		/* L'ELENCO, non il selettore intero: il `nav` qui c'e' gia' (lo mette
+		   il tema) e un nav dentro un nav e' HTML sbagliato. */
+		$html = mee_lang_selettore_elenco();
+		if ( '' === $html ) {
+			return $contenuto;
+		}
+
+		/* Dentro il nav, non dopo: fuori dal nav il selettore non eredita lo
+		   stile del menu' e su alcuni temi finisce in una riga tutta sua. */
+		$chiusura = strrpos( (string) $contenuto, '</nav>' );
+		if ( false === $chiusura ) {
+			return $contenuto;
+		}
+		$fatto = true;
+
+		return substr( $contenuto, 0, $chiusura ) . $html . substr( $contenuto, $chiusura );
+	}
+}
+
 if ( ! defined( 'MEE_LANG_SELETTORE' ) ) {
 	define( 'MEE_LANG_SELETTORE', true );
 
 	add_shortcode( 'mee_lang_lingue', 'mee_lang_selettore_shortcode' );
+	/* Tema classico o page builder: il menu' vero di WordPress. */
 	add_filter( 'wp_nav_menu_items', 'mee_lang_selettore_nel_menu', 10, 2 );
+	/* Tema a blocchi (Twenty Twenty-Five, il tema di serie): il blocco
+	   Navigazione. Senza questo, sul tema piu' usato il selettore non usciva. */
+	add_filter( 'render_block', 'mee_lang_selettore_nel_blocco', 10, 2 );
 }

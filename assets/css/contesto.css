@@ -1,0 +1,125 @@
+/*
+ * mee-lang - il CONTESTO VISIVO della stanza per tradurre a mano.
+ *
+ * Le foto della pagina stanno ACCANTO al testo (a schermo largo) e si possono
+ * nascondere: quando si nascondono la scrittura si allarga a tutta la finestra.
+ * Il perche' e' scritto in includes/contesto.php (studio arXiv 2011.05978).
+ *
+ * Regole di questo file:
+ * - tutto prefissato .mee-lang-: le classi di WordPress non si toccano mai;
+ * - niente regole forzate con important, niente librerie, niente compilazione;
+ * - sotto i 782px SEMPRE una colonna sola, con le foto in una striscia
+ *   orizzontale che si scorre: due colonne strette sono illeggibili, e il
+ *   cliente tipo legge il pannello dal telefono in cucina.
+ */
+
+/* --- la griglia del corpo della stanza ---------------------------------- */
+
+/* Di serie una colonna sola: il testo per primo, le foto sotto. */
+.mee-lang-stanza-corpo {
+	display: block;
+}
+
+/* A schermo largo: testo + colonna del contesto. */
+@media (min-width: 1100px) {
+	.mee-lang-stanza-corpo {
+		align-items: start;
+		display: grid;
+		gap: 24px;
+		grid-template-columns: minmax(0, 1fr) 260px;
+	}
+
+	/* Le due colonne non si allargano oltre il loro spazio: senza questo un
+	   campo di testo lungo fa saltare la griglia. */
+	.mee-lang-stanza-corpo > * {
+		min-width: 0;
+	}
+}
+
+/* --- foto nascoste: una colonna sola, la scrittura si allarga ----------- */
+
+.mee-lang-foto-nascoste .mee-lang-stanza-corpo {
+	display: block;
+}
+
+.mee-lang-foto-nascoste .mee-lang-contesto {
+	display: none;
+}
+
+/* --- la colonna del contesto -------------------------------------------- */
+
+.mee-lang-contesto {
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+	box-sizing: border-box;
+	padding: 12px;
+	width: 100%;
+}
+
+.mee-lang-contesto-titolo {
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 700;
+	margin: 0 0 8px;
+}
+
+.mee-lang-contesto-foto {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mee-lang-contesto-foto-una {
+	margin: 0;
+}
+
+/* Le miniature: larghezza fissa, bordo arrotondato, riempiono il riquadro
+   senza deformarsi. box-sizing sull'elemento stesso perche' ha una larghezza. */
+.mee-lang-contesto-foto img {
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	box-sizing: border-box;
+	display: block;
+	height: 150px;
+	max-width: 100%;
+	object-fit: cover;
+	width: 236px;
+}
+
+.mee-lang-contesto-apri {
+	margin: 10px 0 0;
+}
+
+.mee-lang-contesto-nascondi {
+	margin: 10px 0 0;
+}
+
+/* --- telefono e schermi stretti ----------------------------------------- */
+
+@media (max-width: 782px) {
+	/* Mai due colonne strette: una sola, sempre. */
+	.mee-lang-stanza-corpo {
+		display: block;
+	}
+
+	/* Le foto diventano una striscia orizzontale che si scorre col dito. */
+	.mee-lang-contesto-foto {
+		flex-direction: row;
+		overflow-x: auto;
+		padding-bottom: 6px;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.mee-lang-contesto-foto-una {
+		flex: 0 0 auto;
+	}
+
+	.mee-lang-contesto-foto img {
+		height: 110px;
+		width: 150px;
+	}
+}

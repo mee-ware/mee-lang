@@ -661,11 +661,24 @@ ok( count( $GLOBALS['__asset']['style'] ) === 0 && count( $GLOBALS['__asset']['s
 
 $_GET = array( 'page' => 'mee-lang' );
 mee_lang_asset_pannello( 'toplevel_page_mee-lang' );
-ok( count( $GLOBALS['__asset']['style'] ) === 1, 'sulla nostra pagina si carica il foglio di stile' );
-ok( count( $GLOBALS['__asset']['script'] ) === 1, 'sulla nostra pagina si carica il JavaScript' );
+/* [9/10/2026] Non piu' "esattamente uno": alla stanza servono anche il
+   foglio e il JavaScript del contesto visivo (contesto.css, contesto.js).
+   Il contratto vero non e' il numero, e' che ci siano QUELLI del pannello:
+   il numero lo puo' cambiare chi aggiunge un pezzo, e allora la prova
+   diventa un ostacolo invece di una rete. */
+$stili   = array();
+$script  = array();
+foreach ( $GLOBALS['__asset']['style'] as $una ) { $stili[] = (string) ( $una[1] ?? '' ); }
+foreach ( $GLOBALS['__asset']['script'] as $uno ) { $script[] = (string) ( $uno[1] ?? '' ); }
+ok( count( $stili ) >= 1, 'sulla nostra pagina si carica il foglio di stile' );
+ok( count( $script ) >= 1, 'sulla nostra pagina si carica il JavaScript' );
 ok( count( $GLOBALS['__asset']['localize'] ) === 1, 'i messaggi del JavaScript arrivano da wp_localize_script' );
-ok( strpos( (string) ( $GLOBALS['__asset']['style'][0][1] ?? '' ), 'assets/css/pannello.css' ) !== false, 'il foglio caricato e\' quello del pannello' );
-ok( strpos( (string) ( $GLOBALS['__asset']['script'][0][1] ?? '' ), 'assets/js/pannello.js' ) !== false, 'il JavaScript caricato e\' quello del pannello' );
+$trovato_css = false;
+foreach ( $stili as $uno ) { if ( false !== strpos( $uno, 'assets/css/pannello.css' ) ) { $trovato_css = true; } }
+ok( $trovato_css, 'fra i fogli caricati c\'e\' quello del pannello' );
+$trovato_js = false;
+foreach ( $script as $uno ) { if ( false !== strpos( $uno, 'assets/js/pannello.js' ) ) { $trovato_js = true; } }
+ok( $trovato_js, 'fra i JavaScript caricati c\'e\' quello del pannello' );
 
 $messaggi_js = $GLOBALS['__asset']['localize'][0][2] ?? array();
 ok( isset( $messaggi_js['confermaTogli'] ) && '' !== $messaggi_js['confermaTogli'], 'la conferma per togliere una lingua e\' tradotta e passata al JavaScript' );
