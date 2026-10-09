@@ -136,6 +136,10 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_modello',
 			'mee_lang_glossario',
 			'mee_lang_woocommerce',
+			/* [9/10/2026] L'interruttore del selettore nel menu: se resta
+			   acceso dopo la disinstallazione e il plugin viene rimesso, il
+			   selettore ricompare nel menu senza che nessuno l'abbia chiesto. */
+			'mee_lang_selettore_nel_menu',
 			'mee_lang_coda',
 			'mee_lang_db_version',
 			'mee_lang_import',

@@ -1981,6 +1981,16 @@ function mee_lang_vista_impostazioni() {
 				</td>
 			</tr>
 			<?php endif; ?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Selettore di lingua', 'mee-lang' ); ?></th>
+				<td>
+					<label for="mee-lang-selettore-menu">
+						<input type="checkbox" name="mee_lang_selettore_nel_menu" id="mee-lang-selettore-menu" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_nel_menu', 0 ) ); ?> />
+						<?php esc_html_e( 'Metti il selettore delle lingue in fondo al menu', 'mee-lang' ); ?>
+					</label>
+					<p class="mee-lang-nota"><?php esc_html_e( 'Se preferisci metterlo dove vuoi tu, lascia spento e usa il blocco [mee_lang_lingue]. Con una lingua sola non compare comunque.', 'mee-lang' ); ?></p>
+				</td>
+			</tr>
 			</tbody>
 		</table>
 
@@ -2770,6 +2780,7 @@ function mee_lang_salva_impostazioni() {
 	update_option( 'mee_lang_glossario', $glossario );
 	update_option( 'mee_lang_lingua_chiave', $lingua_chiave );
 	update_option( 'mee_lang_woocommerce', empty( $_POST['mee_lang_woocommerce'] ) ? 0 : 1 );
+	update_option( 'mee_lang_selettore_nel_menu', empty( $_POST['mee_lang_selettore_nel_menu'] ) ? 0 : 1 );
 
 	/* La chiave si scrive SOLO se ne e' arrivata una nuova. Un campo vuoto
 	   lascia quella che c'e'. */
