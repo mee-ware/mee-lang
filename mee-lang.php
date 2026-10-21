@@ -91,6 +91,10 @@ mee_lang_carica( 'lettori-polylang.php' );
 /* [17/10/2026] IL TERZO LETTORE: TranslatePress. Ordine del titolare: «dobbiamo importare
    la TranslatePress», e chi arriva da li' non deve rifare niente a mano. */
 mee_lang_carica( 'lettori-translatepress.php' );
+/* [17/10/2026] Gli altri due lettori: WPGlobus e qTranslate. Entrambi tengono le traduzioni
+   dentro il contenuto dei post, quindi si legge con la LORO API quando sono attivi. */
+mee_lang_carica( 'lettori-wpglobus.php' );
+mee_lang_carica( 'lettori-qtranslatex.php' );
 mee_lang_carica( 'lettori.php' );
 mee_lang_carica( 'import.php' );
 

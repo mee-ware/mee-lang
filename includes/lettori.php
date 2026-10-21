@@ -252,6 +252,35 @@ function mee_lang_lettori_funzioni() {
 			'quante_stringhe' => 'mee_lang_tp_quante_stringhe',
 			'dry_run'         => 'mee_lang_tp_dry_run',
 		),
+		/* [17/10/2026] WPGlobus e qTranslate: traduzioni dentro il contenuto dei post, lette con
+		   la loro API (WPGlobus_Core::text_filter e qtranxf_split). Nessun post alternativo per
+		   lingua, quindi gruppi zero. */
+		'wpglobus' => array(
+			'nome'            => 'WPGlobus',
+			'presente'        => 'mee_lang_wg_presente',
+			'mappa'           => 'mee_lang_wg_mappa_lingue',
+			'lingue'          => 'mee_lang_wg_lingue',
+			'base'            => 'mee_lang_wg_lingua_base',
+			'gruppi'          => 'mee_lang_wg_gruppi',
+			'quanti_gruppi'   => 'mee_lang_wg_quanti_gruppi',
+			'orfani'          => 'mee_lang_wg_orfani',
+			'stringhe'        => 'mee_lang_wg_stringhe',
+			'quante_stringhe' => 'mee_lang_wg_quante_stringhe',
+			'dry_run'         => 'mee_lang_wg_dry_run',
+		),
+		'qtranslatex' => array(
+			'nome'            => 'qTranslate',
+			'presente'        => 'mee_lang_qtx_presente',
+			'mappa'           => 'mee_lang_qtx_mappa_lingue',
+			'lingue'          => 'mee_lang_qtx_lingue',
+			'base'            => 'mee_lang_qtx_lingua_base',
+			'gruppi'          => 'mee_lang_qtx_gruppi',
+			'quanti_gruppi'   => 'mee_lang_qtx_quanti_gruppi',
+			'orfani'          => 'mee_lang_qtx_orfani',
+			'stringhe'        => 'mee_lang_qtx_stringhe',
+			'quante_stringhe' => 'mee_lang_qtx_quante_stringhe',
+			'dry_run'         => 'mee_lang_qtx_dry_run',
+		),
 	);
 
 	return apply_filters( 'mee_lang_lettori_funzioni', $lettori );
