@@ -1,0 +1,504 @@
+<?php
+/**
+ * mee-lang - GLI INDIRIZZI delle pagine tradotte: /de/benvenuti/
+ *
+ * [9/10/2026] Ordine del titolare: l'indirizzo di una pagina tradotta NON e'
+ * "benvenuti-de", e' "de/benvenuti". La lingua sta DAVANTI, come in WPML e
+ * Polylang: e' quello che si vede nella barra del browser, negli hreflang e
+ * nei link che si mandano a Google.
+ *
+ * Come funziona: dentro il database lo slug della copia resta UNICO
+ * ("benvenuti-de") perche' WordPress non ammette due pagine con lo stesso
+ * slug; l'indirizzo che si mostra e si clicca lo costruiamo noi, togliendo il
+ * suffisso e mettendo la lingua davanti. Quando arriva la richiesta
+ * /de/benvenuti/ la risolviamo sulla copia giusta.
+ *
+ * Perche' non cambiare lo slug e basta: la copia dovrebbe chiamarsi
+ * "benvenuti" come l'originale e WordPress la rinominerebbe "benvenuti-2"
+ * (lo slug e' unico su tutto il sito). Lo slug interno e' una cosa, l'indirizzo
+ * che si vede e' un'altra, e questo file tiene separate le due.
+ *
+ * Cosa copre: pagine, articoli, prodotti e qualunque contenuto pubblico.
+ * La home tradotta diventa /de/. Su un sito monolingua non cambia niente.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Il pezzo di espressione regolare che riconosce un codice lingua.
+ *
+ * Due lettere, con la variante regionale attaccata (pt-br, zh-hans): la stessa
+ * forma che usano le lingue disponibili in lingue.php.
+ */
+if ( ! function_exists( 'mee_lang_url_lingua_regex' ) ) {
+	function mee_lang_url_lingua_regex() {
+		return '([a-z]{2}(?:-[a-z]{2,4})?)';
+	}
+}
+
+/**
+ * Le due regole di riscrittura: /de/ e /de/qualcosa/.
+ *
+ * Vanno in cima ('top') perche' altrimenti WordPress le pagine le prova prima
+ * lui e una pagina che si chiama "de" si mangerebbe l'indirizzo della lingua.
+ */
+if ( ! function_exists( 'mee_lang_url_registra_regole' ) ) {
+	function mee_lang_url_registra_regole() {
+		if ( ! function_exists( 'add_rewrite_rule' ) ) {
+			return;
+		}
+		$lingua = mee_lang_url_lingua_regex();
+		add_rewrite_rule( '^' . $lingua . '/?$', 'index.php?mee_lang_lingua=$matches[1]', 'top' );
+		add_rewrite_rule( '^' . $lingua . '/(.+?)/?$', 'index.php?mee_lang_lingua=$matches[1]&mee_lang_percorso=$matches[2]', 'top' );
+	}
+}
+
+/**
+ * Le due variabili che le regole si portano dietro.
+ */
+if ( ! function_exists( 'mee_lang_url_query_vars' ) ) {
+	function mee_lang_url_query_vars( $vars ) {
+		$vars[] = 'mee_lang_lingua';
+		$vars[] = 'mee_lang_percorso';
+		return $vars;
+	}
+}
+
+/**
+ * La lingua scritta nell'indirizzo, se e' una lingua nostra e accesa.
+ */
+if ( ! function_exists( 'mee_lang_url_lingua_dal_percorso' ) ) {
+	function mee_lang_url_lingua_dal_percorso() {
+		if ( ! function_exists( 'get_query_var' ) ) {
+			return '';
+		}
+		$codice = get_query_var( 'mee_lang_lingua' );
+		if ( ! is_string( $codice ) || '' === trim( $codice ) ) {
+			return '';
+		}
+		$codice = strtolower( trim( $codice ) );
+		if ( ! function_exists( 'mee_lang_lingue_disponibili' ) || ! isset( mee_lang_lingue_disponibili()[ $codice ] ) ) {
+			return '';
+		}
+		return $codice;
+	}
+}
+
+/**
+ * Lo slug di una copia tradotta SENZA il suffisso della lingua.
+ *
+ * "benvenuti-de" -> "benvenuti"; "chi-siamo-en" -> "chi-siamo". Uno slug che
+ * non finisce con la lingua (copia rinominata a mano dal cliente) si lascia
+ * com'e': meglio un indirizzo strano che un indirizzo inventato.
+ *
+ * @param WP_Post|int $post La copia tradotta.
+ * @return string Lo slug senza suffisso, o stringa vuota.
+ */
+if ( ! function_exists( 'mee_lang_url_slug_base' ) ) {
+	function mee_lang_url_slug_base( $post ) {
+		$post = function_exists( 'get_post' ) ? get_post( $post ) : $post;
+		if ( ! is_object( $post ) || empty( $post->post_name ) ) {
+			return '';
+		}
+
+		$slug   = (string) $post->post_name;
+		$lingua = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post->ID ) : '';
+
+		if ( '' !== $lingua ) {
+			$coda = '-' . strtolower( $lingua );
+			if ( strlen( $slug ) > strlen( $coda ) && substr( $slug, -strlen( $coda ) ) === $coda ) {
+				return substr( $slug, 0, -strlen( $coda ) );
+			}
+		}
+
+		return $slug;
+	}
+}
+
+/**
+ * L'indirizzo di una copia tradotta: la lingua davanti, niente suffisso.
+ *
+ * Si costruisce dal permalink della BASE, non da quello della copia: cosi'
+ * funziona anche per i prodotti WooCommerce (che hanno la loro struttura di
+ * indirizzo, /prodotto/nome/) senza sapere niente di WooCommerce. Se la base e'
+ * la pagina iniziale del sito, il permalink e' "/" e l'indirizzo diventa /de/.
+ *
+ * La base ha la lingua del sito, quindi questo filtro esce subito e non si
+ * richiama all'infinito.
+ */
+if ( ! function_exists( 'mee_lang_url_permalink' ) ) {
+	function mee_lang_url_permalink( $url, $post = 0 ) {
+		$post = function_exists( 'get_post' ) ? get_post( $post ) : $post;
+		if ( ! is_object( $post ) || empty( $post->ID ) ) {
+			return $url;
+		}
+		if ( ! function_exists( 'mee_lang_lingua_del_post' ) ) {
+			return $url;
+		}
+
+		$lingua = (string) mee_lang_lingua_del_post( $post->ID );
+		if ( '' === $lingua ) {
+			return $url;
+		}
+		if ( function_exists( 'mee_lang_lingua_del_sito' ) && $lingua === (string) mee_lang_lingua_del_sito() ) {
+			return $url;
+		}
+
+		/* Il permalink della pagina nella lingua di partenza. */
+		$url_base = $url;
+		if ( function_exists( 'mee_lang_base_id' ) ) {
+			$base_id = (int) mee_lang_base_id( $post->ID );
+			if ( $base_id > 0 && $base_id !== (int) $post->ID ) {
+				$suo = get_permalink( $base_id );
+				if ( is_string( $suo ) && '' !== $suo ) {
+					$url_base = $suo;
+				}
+			}
+		}
+
+		$pezzi     = function_exists( 'wp_parse_url' ) ? wp_parse_url( (string) $url_base ) : parse_url( (string) $url_base );
+		$percorso  = is_array( $pezzi ) && isset( $pezzi['path'] ) ? (string) $pezzi['path'] : '';
+
+		/* Se il sito sta in una sottocartella, quella non fa parte dello slug. */
+		$casa      = function_exists( 'wp_parse_url' ) ? wp_parse_url( home_url( '/' ) ) : parse_url( home_url( '/' ) );
+		$casa_path = is_array( $casa ) && isset( $casa['path'] ) ? (string) $casa['path'] : '';
+		if ( '' !== $casa_path && '/' !== $casa_path && 0 === strpos( $percorso, $casa_path ) ) {
+			$percorso = substr( $percorso, strlen( $casa_path ) );
+		}
+		$percorso = ltrim( $percorso, '/' );
+
+		$nuovo = trailingslashit( home_url() ) . $lingua . '/';
+		if ( '' !== $percorso ) {
+			$nuovo .= $percorso;
+		}
+
+		return trailingslashit( $nuovo );
+	}
+}
+
+/**
+ * La lingua e il percorso scritti nell'indirizzo che sta arrivando.
+ *
+ * Torna array( lingua, percorso ) oppure array( '', '' ).
+ *
+ * [9/10/2026] Si legge l'indirizzo a mano e non solo la variabile della regola
+ * di riscrittura. Perche': le regole di riscrittura vivono in una option che si
+ * riempie quando qualcuno le salva (all'attivazione, o andando in Impostazioni
+ * > Permalink). Su un sito che aggiorna il plugin quella option puo' restare
+ * vecchia, e allora /de/chi-siamo/ darebbe 404 mentre il selettore lo linka
+ * gia'. Un plugin che si vende "piu' facile di WPML" non puo' chiedere al
+ * cliente di andare a salvare i Permalink.
+ */
+if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
+	function mee_lang_url_da_indirizzo() {
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return array( '', '' );
+		}
+		if ( ! isset( $_SERVER['REQUEST_URI'] ) || ! is_string( $_SERVER['REQUEST_URI'] ) ) {
+			return array( '', '' );
+		}
+		if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+			return array( '', '' );
+		}
+
+		$richiesto = (string) strtok( (string) $_SERVER['REQUEST_URI'], '?' );
+		$richiesto = urldecode( $richiesto );
+
+		/* La cartella del sito, se il sito sta in una sottocartella. */
+		$casa      = function_exists( 'wp_parse_url' ) ? wp_parse_url( home_url( '/' ) ) : parse_url( home_url( '/' ) );
+		$casa_path = is_array( $casa ) && isset( $casa['path'] ) ? (string) $casa['path'] : '';
+		if ( '' !== $casa_path && '/' !== $casa_path && 0 === strpos( $richiesto, $casa_path ) ) {
+			$richiesto = substr( $richiesto, strlen( $casa_path ) );
+		}
+
+		$pezzi = explode( '/', trim( $richiesto, '/' ) );
+		if ( empty( $pezzi ) || '' === $pezzi[0] ) {
+			return array( '', '' );
+		}
+
+		$forse  = strtolower( trim( (string) $pezzi[0] ) );
+		$attive = mee_lang_lingue_attive();
+		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+
+		/* La lingua del sito NON si mette davanti all'indirizzo: /it/chi-siamo/
+		   non esiste, l'indirizzo italiano e' /chi-siamo/. Se il primo pezzo e'
+		   la lingua del sito si lascia stare: e' una pagina che si chiama cosi'. */
+		if ( ! in_array( $forse, $attive, true ) || $forse === $sito ) {
+			return array( '', '' );
+		}
+
+		array_shift( $pezzi );
+		return array( $forse, implode( '/', $pezzi ) );
+	}
+}
+
+/**
+ * La richiesta che arriva da /de/qualcosa/ diventa la copia giusta.
+ *
+ * Si sostituisce la ricerca di WordPress con l'ID trovato: da quel momento in
+ * poi WordPress crede di aver ricevuto una richiesta normale per quel post, e
+ * tutto il resto (titolo, template, commenti, WooCommerce) funziona da solo.
+ * Se la copia non c'e' la richiesta resta com'e' e WordPress risponde 404:
+ * un indirizzo tradotto che non esiste NON deve mostrare la pagina italiana.
+ */
+if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
+	function mee_lang_url_risolvi( $vars ) {
+		if ( ! is_array( $vars ) ) {
+			return $vars;
+		}
+
+		$lingua   = isset( $vars['mee_lang_lingua'] ) ? strtolower( trim( (string) $vars['mee_lang_lingua'] ) ) : '';
+		$percorso = isset( $vars['mee_lang_percorso'] ) ? urldecode( trim( (string) $vars['mee_lang_percorso'], '/' ) ) : '';
+
+		if ( '' === $lingua ) {
+			$da_indirizzo = mee_lang_url_da_indirizzo();
+			$lingua       = $da_indirizzo[0];
+			$percorso     = $da_indirizzo[1];
+		}
+
+		if ( '' === $lingua ) {
+			return $vars;
+		}
+
+		/* La lingua del sito non si mette MAI davanti all'indirizzo: /it/chi-siamo/
+		   non esiste, l'indirizzo italiano e' /chi-siamo/. Le regole di riscrittura
+		   riconoscono qualunque codice di due lettere, quindi "it" puo' arrivare
+		   come variabile: in quel caso la richiesta si lascia com'e' e WordPress
+		   risponde 404, invece di mostrare la pagina italiana sotto un prefisso
+		   che il plugin non usa. */
+		if ( function_exists( 'mee_lang_lingua_del_sito' ) && $lingua === (string) mee_lang_lingua_del_sito() ) {
+			return $vars;
+		}
+
+		if ( ! function_exists( 'mee_lang_lingue_attive' ) || ! in_array( $lingua, mee_lang_lingue_attive(), true ) ) {
+			return $vars;
+		}
+
+		/* /de/ - la pagina iniziale in quella lingua. */
+		if ( '' === $percorso ) {
+			$fronte = (int) get_option( 'page_on_front' );
+			if ( $fronte > 0 && function_exists( 'mee_lang_gruppo' ) ) {
+				$gruppo = mee_lang_gruppo( $fronte );
+				if ( isset( $gruppo[ $lingua ] ) ) {
+					$copia = (int) $gruppo[ $lingua ];
+					if ( $copia > 0 && 'publish' === get_post_status( $copia ) ) {
+						$vars['page_id'] = $copia;
+						unset( $vars['p'], $vars['name'], $vars['pagename'] );
+					}
+				}
+			}
+			return $vars;
+		}
+
+		$id = mee_lang_url_trova( $percorso, $lingua );
+		if ( $id > 0 ) {
+			$vars['p'] = $id;
+			unset(
+				$vars['name'],
+				$vars['pagename'],
+				$vars['page'],
+				$vars['attachment'],
+				$vars['error'],
+				$vars['category_name'],
+				$vars['tag'],
+				$vars['taxonomy'],
+				$vars['term'],
+				$vars['post_type'],
+				$vars['s']
+			);
+		}
+
+		return $vars;
+	}
+}
+
+/**
+ * Cerca un contenuto per slug, con la lingua scritta nel meta (o senza lingua).
+ *
+ * @param array  $slugs  Gli slug da provare, nell'ordine.
+ * @param array  $tipi   I tipi di contenuto pubblici.
+ * @param string $lingua Il codice lingua da pretendere, o '' per non filtrare.
+ * @return int L'ID trovato, o 0.
+ */
+if ( ! function_exists( 'mee_lang_url_cerca' ) ) {
+	function mee_lang_url_cerca( $slugs, $tipi, $lingua = '' ) {
+		if ( ! function_exists( 'get_posts' ) ) {
+			return 0;
+		}
+
+		foreach ( (array) $slugs as $slug ) {
+			$slug = trim( (string) $slug, '/' );
+			if ( '' === $slug ) {
+				continue;
+			}
+
+			$argomenti = array(
+				'post_type'        => $tipi,
+				'name'             => $slug,
+				'post_status'      => 'publish',
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'no_found_rows'    => true,
+				'suppress_filters' => false,
+			);
+
+			if ( '' !== $lingua ) {
+				$argomenti['meta_query'] = array(
+					array(
+						'key'   => 'mee_lang',
+						'value' => $lingua,
+					),
+				);
+			}
+
+			$trovati = get_posts( $argomenti );
+			if ( is_array( $trovati ) && ! empty( $trovati ) ) {
+				return (int) $trovati[0];
+			}
+		}
+
+		return 0;
+	}
+}
+
+/**
+ * La copia tradotta che corrisponde a uno slug e a una lingua.
+ *
+ * Tre strade, in ordine:
+ * 1. lo slug com'e' scritto nell'indirizzo, se ha gia' la lingua giusta
+ *    (una copia nata con lo slug "chi-siamo" in un sito dove la base e' un'altra);
+ * 2. lo slug con il suffisso della lingua ("chi-siamo-de"): e' la forma che
+ *    usa mee-lang quando crea le copie;
+ * 3. lo slug della pagina nella lingua di partenza e poi il GRUPPO, che sa
+ *    per certo qual e' la copia in ogni lingua.
+ *
+ * La terza strada e' quella che rende il plugin "sempre funzionante": non
+ * dipende da come si chiama la copia nel database. Se il cliente rinomina la
+ * copia, se arriva da un import con uno slug diverso, se un altro plugin ha
+ * toccato lo slug: l'indirizzo continua a funzionare lo stesso.
+ *
+ * @param string $percorso Lo slug chiesto nell'indirizzo.
+ * @param string $lingua   Il codice lingua.
+ * @return int L'ID della copia, o 0.
+ */
+if ( ! function_exists( 'mee_lang_url_trova' ) ) {
+	function mee_lang_url_trova( $percorso, $lingua ) {
+		$percorso = trim( (string) $percorso, '/' );
+		if ( '' === $percorso ) {
+			return 0;
+		}
+
+		$tipi = function_exists( 'get_post_types' )
+			? array_values( get_post_types( array( 'public' => true ), 'names' ) )
+			: array( 'post', 'page' );
+
+		/* 1 e 2: lo slug dell'indirizzo, con e senza suffisso della lingua. */
+		$id = mee_lang_url_cerca( array( $percorso, $percorso . '-' . $lingua ), $tipi, $lingua );
+		if ( $id > 0 ) {
+			return $id;
+		}
+
+		/* 3: la pagina nella lingua di partenza, e da li' il suo gruppo. */
+		$base = mee_lang_url_cerca( array( $percorso ), $tipi, '' );
+		if ( $base > 0 && function_exists( 'mee_lang_gruppo' ) ) {
+			$gruppo = mee_lang_gruppo( $base );
+			if ( isset( $gruppo[ $lingua ] ) ) {
+				$copia = (int) $gruppo[ $lingua ];
+				if ( $copia > 0 && 'publish' === get_post_status( $copia ) ) {
+					return $copia;
+				}
+			}
+		}
+
+		return 0;
+	}
+}
+
+/**
+ * I vecchi indirizzi ("benvenuti-de") portano al nuovo ("/de/benvenuti/").
+ *
+ * Un 301, non un doppio indirizzo: due indirizzi per la stessa pagina sono un
+ * guaio per Google, e chi ha gia' mandato in giro il vecchio link non deve
+ * trovare un 404. Il confronto e' fra percorsi, quindi funziona anche se il
+ * sito sta in una sottocartella.
+ */
+if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
+	function mee_lang_url_redirect_canonico() {
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return;
+		}
+		if ( ! function_exists( 'is_singular' ) || ! is_singular() ) {
+			return;
+		}
+
+		$post = get_queried_object();
+		if ( ! is_object( $post ) || empty( $post->ID ) ) {
+			return;
+		}
+
+		$giusto = get_permalink( (int) $post->ID );
+		if ( ! is_string( $giusto ) || '' === $giusto ) {
+			return;
+		}
+
+		$richiesto = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';
+		if ( '' === $richiesto ) {
+			return;
+		}
+
+		$richiesto = (string) strtok( $richiesto, '?' );
+		$giusto_p  = function_exists( 'wp_parse_url' ) ? wp_parse_url( $giusto ) : parse_url( $giusto );
+		$giusto_p  = is_array( $giusto_p ) && isset( $giusto_p['path'] ) ? (string) $giusto_p['path'] : '';
+
+		if ( '' === $giusto_p ) {
+			return;
+		}
+		if ( trailingslashit( $richiesto ) === trailingslashit( $giusto_p ) ) {
+			return;
+		}
+
+		if ( function_exists( 'wp_safe_redirect' ) ) {
+			wp_safe_redirect( $giusto, 301 );
+			exit;
+		}
+	}
+}
+
+/**
+ * Le regole si fanno conoscere a WordPress quando cambia la versione.
+ *
+ * Senza questo, su un sito che aggiorna il plugin le regole vecchie restano
+ * scritte nel database e i nuovi indirizzi non si aprono finche' qualcuno non
+ * va in Impostazioni > Permalink e salva. Nessun cliente lo fa mai.
+ */
+if ( ! function_exists( 'mee_lang_url_forse_flush' ) ) {
+	function mee_lang_url_forse_flush() {
+		$versione = '1';
+		if ( get_option( 'mee_lang_regole_versione' ) === $versione ) {
+			return;
+		}
+		if ( function_exists( 'flush_rewrite_rules' ) ) {
+			flush_rewrite_rules( false );
+		}
+		update_option( 'mee_lang_regole_versione', $versione );
+	}
+}
+
+if ( ! defined( 'MEE_LANG_URL' ) ) {
+	define( 'MEE_LANG_URL', true );
+
+	add_action( 'init', 'mee_lang_url_registra_regole', 5 );
+	add_action( 'init', 'mee_lang_url_forse_flush', 99 );
+	add_filter( 'query_vars', 'mee_lang_url_query_vars' );
+	add_filter( 'request', 'mee_lang_url_risolvi', 5 );
+
+	/* Gli indirizzi che si vedono. I tre filtri coprono pagine, articoli e
+	   qualunque tipo di contenuto (prodotti compresi). */
+	add_filter( 'page_link', 'mee_lang_url_permalink', 10, 2 );
+	add_filter( 'post_link', 'mee_lang_url_permalink', 10, 2 );
+	add_filter( 'post_type_link', 'mee_lang_url_permalink', 10, 2 );
+
+	add_action( 'template_redirect', 'mee_lang_url_redirect_canonico', 1 );
+}

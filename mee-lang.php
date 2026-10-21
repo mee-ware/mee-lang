@@ -52,6 +52,12 @@ mee_lang_carica( 'relazioni.php' );
    lingue: "Chi siamo" tre volte, l'originale piu' le copie. */
 mee_lang_carica( 'elenchi.php' );
 mee_lang_carica( 'lingua-corrente.php' );
+/* [9/10/2026] GLI INDIRIZZI delle pagine tradotte: /de/benvenuti/ e non
+   "benvenuti-de". Ordine del titolare, con ragione: la lingua sta davanti,
+   come in WPML e Polylang, ed e' quello che si vede nella barra e negli
+   hreflang. Sta dopo relazioni.php (gli serve mee_lang_base_id) e dopo
+   lingua-corrente.php. */
+mee_lang_carica( 'url.php' );
 /* [9/10/2026] hreflang.php PRIMA di hreflang-gancio.php: il generatore dei tag
    (mee_lang_hreflang_tags) sta li' e il gancio lo chiama. Senza questa riga il
    plugin si caricava lo stesso, le prove in PHP puro restavano verdi, e poi sul
@@ -61,6 +67,9 @@ mee_lang_carica( 'lingua-corrente.php' );
    adesso conta i file di includes/ e non lascia piu' nessuno fuori. */
 mee_lang_carica( 'hreflang.php' );
 mee_lang_carica( 'hreflang-gancio.php' );
+/* [17/10/2026] I DATI STRUTTURATI per i motori di risposta (GEO): ogni pagina tradotta
+   dichiara in JSON-LD la sua lingua e le sue alternative. */
+mee_lang_carica( 'json-ld.php' );
 mee_lang_carica( 'seo.php' );
 
 /* Il motore di traduzione, in ordine di dipendenza: prima come si spezza il
@@ -79,6 +88,9 @@ mee_lang_carica( 'coda.php' );
    ha la sua guardia function_exists() e il plugin va avanti. */
 mee_lang_carica( 'lettori-wpml.php' );
 mee_lang_carica( 'lettori-polylang.php' );
+/* [17/10/2026] IL TERZO LETTORE: TranslatePress. Ordine del titolare: «dobbiamo importare
+   la TranslatePress», e chi arriva da li' non deve rifare niente a mano. */
+mee_lang_carica( 'lettori-translatepress.php' );
 mee_lang_carica( 'lettori.php' );
 mee_lang_carica( 'import.php' );
 

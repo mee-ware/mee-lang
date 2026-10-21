@@ -236,6 +236,22 @@ function mee_lang_lettori_funzioni() {
 			'quante_stringhe' => 'mee_lang_pll_quante_stringhe',
 			'dry_run'         => 'mee_lang_pll_dry_run',
 		),
+		/* [17/10/2026] TranslatePress. Modello diverso dagli altri: non ha post alternativi per
+		   lingua, traduce STRINGHE. Quindi i gruppi sono zero (non c'e' niente da raggruppare) e
+		   il valore sta tutto nelle stringhe, lette dalle tabelle trp_dictionary_* e trp_gettext_*. */
+		'translatepress' => array(
+			'nome'            => 'TranslatePress',
+			'presente'        => 'mee_lang_tp_presente',
+			'mappa'           => 'mee_lang_tp_mappa_lingue',
+			'lingue'          => 'mee_lang_tp_lingue',
+			'base'            => 'mee_lang_tp_lingua_base',
+			'gruppi'          => 'mee_lang_tp_gruppi',
+			'quanti_gruppi'   => 'mee_lang_tp_quanti_gruppi',
+			'orfani'          => 'mee_lang_tp_orfani',
+			'stringhe'        => 'mee_lang_tp_stringhe',
+			'quante_stringhe' => 'mee_lang_tp_quante_stringhe',
+			'dry_run'         => 'mee_lang_tp_dry_run',
+		),
 	);
 
 	return apply_filters( 'mee_lang_lettori_funzioni', $lettori );
