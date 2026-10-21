@@ -73,7 +73,7 @@ if ( ! function_exists( 'mee_lang_fornitori' ) ) {
 				'chiave'    => true,
 				'modello'   => true,
 				'indirizzo' => 'https://openrouter.ai/api/v1/chat/completions',
-				'nota'      => __( 'Una chiave sola per tanti modelli. Modello consigliato: openai/gpt-oss-20b.', 'mee-lang' ),
+				'nota'      => __( 'Una chiave sola per tanti modelli. Modello gratuito consigliato: minimax/minimax-m3.1-flash:free.', 'mee-lang' ),
 			),
 			'openai'     => array(
 				'nome'      => 'OpenAI',
@@ -706,7 +706,7 @@ if ( ! function_exists( 'mee_lang_modello_consigliato' ) ) {
 	function mee_lang_modello_consigliato( $codice ) {
 		$consigliati = array(
 			'groq'       => 'openai/gpt-oss-20b',
-			'openrouter' => 'openai/gpt-oss-20b',
+			'openrouter' => 'minimax/minimax-m3.1-flash:free',
 			'openai'     => 'gpt-4o-mini',
 			'ollama'     => 'llama3.1',
 		);
