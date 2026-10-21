@@ -297,8 +297,10 @@ require __DIR__ . '/../includes/lettori.php';
 
 echo "== lo smistatore senza nessun lettore caricato (prova 17) ==\n";
 $lettori = mee_lang_lettori();
-ok( is_array( $lettori ) && 2 === count( $lettori ), 'mee_lang_lettori() torna due fonti senza morire' );
-ok( isset( $lettori['wpml'] ) && isset( $lettori['polylang'] ), 'le due fonti sono wpml e polylang' );
+/* [17/10/2026] Le fonti sono TRE da quando c'e' il lettore di TranslatePress. */
+ok( is_array( $lettori ) && 3 === count( $lettori ), 'mee_lang_lettori() torna tre fonti senza morire' );
+ok( isset( $lettori['wpml'] ) && isset( $lettori['polylang'] ) && isset( $lettori['translatepress'] ), 'le tre fonti sono wpml, polylang e translatepress' );
+ok( false === $lettori['translatepress']['presente'], 'senza TranslatePress, translatepress non e\' presente (niente fatal)' );
 ok( false === $lettori['wpml']['presente'], 'senza il file di WPML, wpml non e\' presente (niente fatal)' );
 ok( false === $lettori['polylang']['presente'], 'senza il file di Polylang, polylang non e\' presente' );
 uguale( array(), mee_lang_lettori_presenti(), 'nessuna fonte presente: elenco vuoto' );
