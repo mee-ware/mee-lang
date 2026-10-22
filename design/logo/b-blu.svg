@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300">
+  <rect width="900" height="300" rx="28" fill="#f5efe6"/>
+  <g transform="translate(70,150)">
+    <circle r="62" fill="none" stroke="#3b82f6" stroke-width="9"/>
+    <ellipse rx="26" ry="62" fill="none" stroke="#3b82f6" stroke-width="7"/>
+    <path d="M-62 0 H62" stroke="#3b82f6" stroke-width="7"/>
+    <path d="M-54 -30 H54" stroke="#3b82f6" stroke-width="6" opacity="0.75"/>
+    <path d="M-54 30 H54" stroke="#3b82f6" stroke-width="6" opacity="0.75"/>
+  </g>
+  <text x="170" y="150" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="700" fill="#1e293b" dominant-baseline="middle">mee<tspan fill="#3b82f6">-lang</tspan></text>
+  <text x="172" y="205" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#6b7280">il multilingua di WordPress, senza abbonamento</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320"><rect width="900" height="320" rx="28" fill="#f5efe6"/>
+  <path d="M250 300 v-70 a70 70 0 0 1 140 0 v70 z" fill="#c8734a" opacity="0.9"/>
+  <path d="M262 236 l-44 -54" stroke="#c8734a" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="214" cy="176" r="12" fill="#c8734a"/>
+  <g>
+    <circle cx="320" cy="150" r="52" fill="#f5efe6" stroke="#c8734a" stroke-width="5"/>
+    <ellipse cx="320" cy="150" rx="22" ry="52" fill="none" stroke="#c8734a" stroke-width="4"/>
+    <path d="M268 150 H372" stroke="#c8734a" stroke-width="4"/>
+    <path d="M275 124 H365" stroke="#c8734a" stroke-width="4" opacity="0.7"/>
+    <path d="M275 176 H365" stroke="#c8734a" stroke-width="4" opacity="0.7"/>
+  </g>
+  <path d="M264 108 q56 -46 112 0 q-56 18 -112 0 z" fill="#c8734a"/>
+  <circle cx="320" cy="86" r="8" fill="#c8734a"/>
+  <g>
+    <path d="M420 60 h190 a18 18 0 0 1 18 18 v74 a18 18 0 0 1 -18 18 h-150 l-34 26 v-26 h-6 a18 18 0 0 1 -18 -18 v-74 a18 18 0 0 1 18 -18 z" fill="#ffffff" stroke="#c8734a" stroke-width="6"/>
+    <text x="515.0" y="111.0" font-family="Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#2d2118" text-anchor="middle">A文</text>
+  </g>
+  <text x="420" y="250" font-family="Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#2d2118">mee<tspan fill="#c8734a">-lang</tspan></text>
+</svg>
