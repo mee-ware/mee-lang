@@ -5,7 +5,7 @@
 **Per chi è Polylang:** chi cerca un multilingua semplice da amministrare, sapendo che alcune funzioni avanzate richiedono la versione Pro.
 
 ## Prezzo e rinnovi
-**mee-lang:** questa pagina non dichiara un prezzo; costo, modalità di distribuzione e assistenza vanno valutati sulla proposta concreta. **WPML:** ha percorso gratuito e piani commerciali. **Polylang:** ha versione gratuita e Pro.
+**mee-lang:** gratis fino a 2 lingue, 50 € l'anno fino a 5, 60 € l'anno illimitate e 3 siti, WooCommerce compreso. **WPML:** ha percorso gratuito e piani commerciali. **Polylang:** ha versione gratuita e Pro.
 Durata, rinnovi, sconti, licenze per sviluppatori e costi di servizi vanno verificati al momento della scelta sui listini ufficiali: wpml.org/pricing e polylang.com/pricing.
 
 ## Migrazione dei contenuti

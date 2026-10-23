@@ -94,17 +94,17 @@ spendere un quarto del costo»**.
   API di traduzione, cosi' se domani cambia il fornitore non si riscrive il plugin.
 
 ## Prezzo (deciso dal titolare l'8/10/2026)
-- [24/10/2026] Prezzi finali del titolare: gratis, **40 €/anno**, 60 €/anno («Facciamo: gratuito, 40, 60»; prima aveva detto 40 e poi 50 nella stessa notte).
+- [24/10/2026] Prezzi finali del titolare: gratis, **50 €/anno**, 60 €/anno («50 eur tondo va»; nella stessa notte era passato per 40, 50, 40).
 - **Gratis fino a 2 lingue** (italiano + una), WooCommerce compreso, per sempre.
-- **40 €/anno fino a 5 lingue**, WooCommerce compreso. E' il prezzo che ruba il
+- **50 €/anno fino a 5 lingue**, WooCommerce compreso. E' il prezzo che ruba il
   mercato: WPML 99 € per avere il negozio (il piano da 39 € non ce l'ha), Polylang Pro 99 € + 99 € per WooCommerce,
   Weglot da 204 €/anno con bollette che salgono da sole.
 - **60 €/anno lingue illimitate + 3 siti** (il piano per l'agenzia).
 - Il **webshop (WooCommerce) e' dentro in tutti i piani**, non si compra a parte.
 - La frase di vendita (corretta il 24/10/2026, ordine del titolare «Vai, cambia»): «Il negozio
-  multilingue con WPML costa 99 € l'anno, con mee-lang 40 €, e le traduzioni restano tue per sempre.»
+  multilingue con WPML costa 99 € l'anno, con mee-lang 50 €, e le traduzioni restano tue per sempre.»
   (La vecchia «il negozio lo paghi a parte» non e' piu' vera: WPML CMS a 99 € include WooCommerce.)
-- Avvertenza del titolare: a 40 € il conto regge **solo se il plugin e' cosi'
+- Avvertenza del titolare: a 50 € il conto regge **solo se il plugin e' cosi'
   facile che nessuno scrive al supporto**. E' per questo che il pannello si deve
   capire in dieci secondi.
 
@@ -155,7 +155,7 @@ Le prove si fanno su un WooCommerce vero dentro WordPress Playground.
 | Lingue | decide il cliente | a scaglioni |
 | Fornitore di traduzione | quello che sceglie il cliente (qualunque API) o a mano | a consumo loro |
 | Server nostro | **no** (plugin puro, sta sul sito del cliente) | no |
-| Prezzo | **gratis fino a 2 lingue**, 40 €/anno fino a 5 lingue, 60 €/anno lingue illimitate + 3 siti (webshop dentro in ogni piano) | 39 €/anno senza negozio, 99 €/anno con negozio, 199 €/anno agenzie |
+| Prezzo | **gratis fino a 2 lingue**, 50 €/anno fino a 5 lingue, 60 €/anno lingue illimitate + 3 siti (webshop dentro in ogni piano) | 39 €/anno senza negozio, 99 €/anno con negozio, 199 €/anno agenzie |
 
 ## Ordine dei lavori
 1. **[fatto]** Nome e cartella: `mee-lang` (file, funzioni, costante, text domain).

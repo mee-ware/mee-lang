@@ -20,7 +20,7 @@ mee-lang: traduzioni WordPress, URL per lingua, hreflang e JSON-LD, con prezzo f
 ### Domande frequenti
 
 #### 1. Quanto costa?
-**Prezzo:** da definire, ma il plugin verrà proposto con un prezzo fisso.
+**Prezzo:** gratis fino a 2 lingue; 50 € l'anno fino a 5 lingue; 60 € l'anno lingue illimitate e 3 siti. WooCommerce compreso in tutti i piani.
 **Pacchetti:** non sono previsti pacchetti di parole da ricomprare.
 
 #### 2. Posso importare le traduzioni da un altro plugin?
@@ -28,7 +28,7 @@ mee-lang: traduzioni WordPress, URL per lingua, hreflang e JSON-LD, con prezzo f
 **Continuità:** contenuti e traduzioni possono essere riportati senza ricominciare da zero.
 
 #### 3. Funziona con Elementor?
-**Compatibilità:** le pagine Elementor sono supportate e possono essere tradotte.
+**Compatibilità:** la pagina Elementor viene copiata nella nuova lingua con il suo disegno; il testo dentro i blocchi Elementor oggi non si traduce ancora in automatico.
 **Vantaggio:** mantieni il layout esistente mentre cambi la lingua mostrata al visitatore.
 
 #### 4. Come gestisce la SEO multilingua?
