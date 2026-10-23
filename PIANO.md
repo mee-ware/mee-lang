@@ -157,22 +157,23 @@ Le prove si fanno su un WooCommerce vero dentro WordPress Playground.
 | Server nostro | **no** (plugin puro, sta sul sito del cliente) | no |
 | Prezzo | **gratis fino a 2 lingue**, 50 €/anno fino a 5 lingue, 60 €/anno lingue illimitate + 3 siti (webshop dentro in ogni piano) | 39 €/anno senza negozio, 99 €/anno con negozio, 199 €/anno agenzie |
 
-## Ordine dei lavori
-1. **[fatto]** Nome e cartella: `mee-lang` (file, funzioni, costante, text domain).
-2. **[fatto]** Motore hreflang con le sue prove.
-3. Agganciare l'hreflang a `wp_head` su tutte le superfici + prova su WordPress vero.
-4. Portare in mee-lang le pagine tradotte di mee-table (caso WPML/Polylang e caso senza).
-5. Tradurre una pagina con un bottone: "crea la copia in questa lingua" (semplicita' davanti).
-6. Pannello unico: lingue del sito, fornitore, chiave API, glossario, testi a mano.
-7. Innesto fornitori: presa unica per qualunque API di traduzione (LLM e servizi).
-8. Motore di traduzione: estrazione testi, chiamata al fornitore, memoria, salvataggio, servizio.
-9. Importazione da WPML, Polylang e altri (lingue, collegamenti, stringhe, prodotti).
-10. WooCommerce: prodotto, categorie, carrello, checkout, email.
-11. Licenza e vendita: il plugin si vende con la sua licenza (una lingua gratis, fisso per
-    lingua in piu'); prima i numeri col titolare.
-12. Prova su WordPress Playground (temi veri) + Plugin Check in locale (`pressship verify`).
-13. Pagina prezzi e testi di vendita, in piu' lingue (prima la ricerca di come lo dicono
-    gli altri player, poi si copia, regola dura del 2/10/2026).
+## Ordine dei lavori (aggiornato il 24/10/2026, verificato nel codice e nelle 21 prove)
+Fatto: nome; hreflang agganciato; copie collegate; bottone Traduci; pannello a sei schede;
+fornitori (`includes/traduttore.php`); coda e memoria; import da 5 plugin (`includes/import.php`,
+`lettori-*.php`); WooCommerce prodotti, varianti, termini, vetrina; selettore; lingua sospetta;
+contesto visivo; readme in inglese.
+
+Da fare, in quest'ordine (ordine del titolare 24/10: «implementiamo tutto», dibattito a 6 modelli):
+1. Voci di menu tradotte (il menu del tema nella lingua della pagina).
+2. Testi di temi e plugin (filtro gettext dalla memoria, oggi solo WooCommerce).
+3. Testo dentro Elementor (`_elementor_data`).
+4. Categorie e tag nell'import (oggi solo contati).
+5. Preventivo prima di tradurre (quanto costa col fornitore scelto).
+6. Cruscotto delle lingue (pagine mancanti, blocchi sospetti, traduzioni vecchie).
+7. Ritradurre solo le frasi cambiate nell'originale.
+8. Tornare indietro: versioni precedenti di una traduzione e annullamento dell'import.
+9. Frasi del codice in inglese (per wordpress.org), licenza, Plugin Check, Playground su temi veri.
+10. Invio a wordpress.org (solo col si' del titolare).
 
 ## Regole che valgono qui
 - **Il plugin si chiama mee-lang.** Rinominare un plugin o una cartella non si fa mai
