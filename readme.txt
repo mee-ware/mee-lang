@@ -1,6 +1,6 @@
 === mee-lang ===
 Contributors: meetable
-Tags: multilingual, multilingua, traduzioni, hreflang, woocommerce, wpml
+Tags: multilingual, translation, hreflang, woocommerce, wpml
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -8,107 +8,107 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Traduci il sito in piu' lingue, con hreflang su tutte le pagine e WooCommerce compreso.
+Translate your site into multiple languages, with hreflang on every page and WooCommerce included.
 
 == Description ==
 
-mee-lang e' il plugin multilingue che sta sul tuo sito. Nessun server nostro in mezzo: le pagine, le traduzioni e la chiave API restano tue.
+mee-lang is the multilingual plugin that lives on your site. No third‑party server in the middle: the pages, the translations and the API key stay with you.
 
-Fa una cosa sola e la fa bene: **copia la pagina nella lingua che scegli, la collega all'originale e dice a Google quale pagina e' in quale lingua**.
+It does one thing and does it well: **copies the page into the language you choose, links it to the original, and tells Google which page is in which language**.
 
-= Cosa fa =
+= What it does =
 
-* **hreflang su tutte le pagine del sito**, con `x-default` sull'originale. Esce solo la lingua tradotta davvero: nessun hreflang fantasma.
-* **Copie collegate**: la pagina tradotta e' una pagina vera di WordPress, non un doppione finto. La modifichi con l'editor che usi gia'.
-* **WooCommerce dentro**: prodotti, categorie, carrello, cassa e account seguono la lingua della pagina. Il negozio non si compra a parte.
-* **Le lingue le decidi tu**: quante ne vuoi, quali vuoi. La lingua del sito e' l'originale e non si tocca.
-* **Tre modi di tradurre, che convivono**: a mano dentro il pannello, con un fornitore di traduzione collegato via API, oppure tutte e due (una lingua a mano, una automatica, una frase corretta a mano che nessuno ritocca piu').
-* **Importa da WPML e Polylang**: chi ha gia' un sito multilingue non rifa' niente a mano. Le pagine tradotte si adottano dove sono, la fonte non si cancella mai.
-* **Testi SEO per lingua**: titolo, descrizione e alt delle immagini, uno per ogni lingua, con i contatori dei caratteri.
+* **hreflang on every page of the site**, with `x-default` on the original. Only the truly translated language is output: no phantom hreflang tags.
+* **Linked copies**: the translated page is a real WordPress page, not a fake duplicate. You edit it with the editor you already use.
+* **WooCommerce inside**: products, categories, cart, checkout and account follow the page language. You do not buy the shop separately.
+* **You decide the languages**: as many as you want, whichever you want. The site language is the original and is never changed.
+* **Three translation methods that coexist**: manual entry in the panel, a translation provider via API, or a mix of both (one language manual, another automatic, a manually corrected sentence that nobody ever touches again).
+* **Import from WPML and Polylang**: if you already have a multilingual site you do not have to recreate anything manually. Translated pages are adopted where they are, the source is never deleted.
+* **SEO texts per language**: title, description and image alt, one set for each language, with character counters.
 
-= Come traduce =
+= How it translates =
 
-Il pannello ha un elenco di fornitori e tu scegli il tuo. La chiave API e' tua e resta tua: non passa da nessun server nostro.
+The panel shows a list of providers and you choose yours. The API key is yours and stays yours: it never passes through our servers.
 
-Fornitori pronti: Groq, OpenRouter, OpenAI, DeepL, Google Translate, un modello locale con Ollama, oppure "solo a mano". L'elenco e' filtrabile, quindi se domani ne vuoi un altro si aggiunge senza toccare il plugin.
+Ready providers: Groq, OpenRouter, OpenAI, DeepL, Google Translate, a local model with Ollama, or “manual only”. The list is filterable, so if you want to add another provider later it can be added without touching the plugin.
 
-Tre promesse che il plugin mantiene davvero:
+Three promises the plugin really keeps:
 
-1. Una frase gia' tradotta non si paga due volte: prima si guarda in memoria, e se la traduzione c'e' non parte nessuna chiamata di rete.
-2. Una traduzione scritta a mano non si tocca mai, nemmeno premendo "rifai".
-3. La chiave API non si stampa e non finisce nei log, nemmeno nei messaggi di errore.
+1. A sentence that has already been translated is not paid for twice: the cache is checked first, and if the translation is present no network request is made.
+2. A manually written translation is never altered, not even when you click “redo”.
+3. The API key is never logged or printed, not even in error messages.
 
-= Com'e' fatto dentro (per chi mette le mani nel codice) =
+= How it works inside (for developers) =
 
-mee-lang usa i post nativi di WordPress e i suoi meta. Nessun dato tuo vive in una tabella nostra.
+mee-lang uses native WordPress posts and their meta. None of your content lives in a custom table.
 
-* Una relazione e' un gruppo di post, tenuto in tre meta: `mee_lang` (la lingua del post), `mee_lang_base` (l'originale del gruppo), `mee_lang_gruppo` (lingua => ID delle copie).
-* La memoria delle traduzioni e' una **cache**: una tabella sola, creata con `dbDelta`. Se sparisce non si perde nessuna traduzione, si rifa'.
-* Il front-end non aspetta mai una chiamata di rete: le stringhe di WooCommerce si leggono dalla memoria locale.
-* Tutte le funzioni hanno il prefisso `mee_lang_`, nessuna classe, nessun `eval`, nessun `curl` scritto a mano (solo `wp_remote_post`).
+* A relationship is a group of posts, stored in three meta fields: `mee_lang` (the post language), `mee_lang_base` (the original of the group), `mee_lang_gruppo` (language => ID of the copies).
+* Translation memory is a **cache**: a single table created with `dbDelta`. If it disappears no translation is lost; it can be rebuilt.
+* The front‑end never waits for a network call: WooCommerce strings are read from local memory.
+* All functions are prefixed with `mee_lang_`, no classes, no `eval`, no hand‑written `curl` (only `wp_remote_post`).
 
-= Funzioni e filtri principali =
+= Main functions and filters =
 
-Per chi vuole usare mee-lang dal proprio codice:
+For those who want to use mee-lang from their code:
 
-* `mee_lang_lingue_attive()` le lingue accese sul sito, in ordine, con la lingua del sito per prima.
-* `mee_lang_lingua_corrente()` la lingua della pagina che si sta guardando.
-* `mee_lang_url_lingua( $url, $lingua )` l'indirizzo della stessa pagina in un'altra lingua, o stringa vuota se non c'e'.
-* `mee_lang_links_traduzioni( $post_id )` tutti gli indirizzi delle traduzioni di un post, lingua per lingua.
-* `mee_lang_traduci_testo( $testo, $da, $a )` traduce una frase passando da memoria, glossario e fornitore, in quest'ordine.
-* `mee_lang_nome_nativo( $codice )` il nome della lingua nella lingua stessa (Deutsch), da usare davanti al visitatore.
-* `mee_lang_nome_tradotto( $codice )` il nome della lingua in italiano (Tedesco), da usare nel pannello di amministrazione.
+* `mee_lang_lingue_attive()` – the active languages on the site, ordered with the site language first.
+* `mee_lang_lingua_corrente()` – the language of the page being viewed.
+* `mee_lang_url_lingua( $url, $lingua )` – the URL of the same page in another language, or an empty string if none.
+* `mee_lang_links_traduzioni( $post_id )` – all translation URLs for a post, language by language.
+* `mee_lang_traduci_testo( $testo, $da, $a )` – translates a sentence using cache, glossary and provider, in that order.
+* `mee_lang_nome_nativo( $codice )` – the language name in its own language (Deutsch), to show to visitors.
+* `mee_lang_nome_tradotto( $codice )` – the language name in Italian (Tedesco), to use in the admin panel.
 
-Filtri: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_fornitori`, `mee_lang_nomi_tradotti`, `mee_lang_lingue_base`, `mee_lang_locale_varianti`.
+Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_fornitori`, `mee_lang_nomi_tradotti`, `mee_lang_lingue_base`, `mee_lang_locale_varianti`.
 
-= mee-lang e WPML, i numeri veri =
+= mee-lang vs WPML, the real numbers =
 
 | | mee-lang | WPML |
 |---|---|---|
-| Prezzo per il webshop | compreso, da 0 EUR | solo dal piano da 99 EUR/anno |
-| Tabelle proprie nel database | 1, ed e' una cache | almeno cinque (icl_*) |
-| Dove stanno le traduzioni | nei post di WordPress | in tabelle proprie |
-| Fornitore di traduzione | lo scegli tu, la chiave e' tua | il suo |
-| Import da WPML | si | non serve |
-| hreflang | si, con x-default | si |
-| Se disinstalli | le pagine tradotte restano | le traduzioni seguono il plugin |
+| Price for the webshop | included, 0 EUR | only with a plan starting at 99 EUR/year |
+| Own tables in the database | 1, and it is a cache | at least five (icl_*) |
+| Where translations are stored | in WordPress posts | in custom tables |
+| Translation provider | you choose, the key is yours | theirs |
+| Import from WPML | yes | not needed |
+| hreflang | yes, with x-default | yes |
+| If you uninstall | translated pages remain | translations follow the plugin |
 
-Il plugin non e' ancora pubblicato su wordpress.org: questa e' la scheda con cui si presenta.
+The plugin is not yet published on wordpress.org: this is the description page it will use.
 
 == Installation ==
 
-1. Carica la cartella `mee-lang` dentro `wp-content/plugins`.
-2. Attiva il plugin dal menu Plugin.
-3. Vai su mee-lang, scheda Lingue, e aggiungi le lingue in cui vuoi tradurre.
-4. Se vuoi tradurre in automatico, vai su Impostazioni, scegli il fornitore e incolla la tua chiave API. Se preferisci scrivere a mano, lascia "Solo a mano".
-5. Vai su Traduci e premi il pulsante: le copie si creano e il lavoro va avanti da solo.
+1. Upload the `mee-lang` folder into `wp-content/plugins`.
+2. Activate the plugin from the Plugins menu.
+3. Go to mee-lang, Languages tab, and add the languages you want to translate into.
+4. If you want automatic translation, go to Settings, choose a provider and paste your API key. If you prefer manual entry, leave “Manual only”.
+5. Go to Translate and press the button: the copies are created and the work proceeds automatically.
 
-All'attivazione il plugin non crea pagine, non tocca i tuoi contenuti e non chiama nessun server. Scrive due opzioni e prepara la sua tabella di cache.
+On activation the plugin does not create pages, does not touch your content and does not call any external server. It writes two options and creates its cache table.
 
 == Frequently Asked Questions ==
 
-= Serve un abbonamento? =
+= Do I need a subscription? =
 
-No. Il plugin sta sul tuo sito e la chiave del fornitore di traduzione e' tua. Se scegli "Solo a mano" non paghi niente a nessuno.
+Not for up to 2 languages: that plan is free forever, WooCommerce included. Up to 5 languages it is 50 EUR a year; unlimited languages and 3 sites, 60 EUR a year. The translation provider's API key is yours: with “Manual only” you pay no provider.
 
-= Le traduzioni restano mie se disinstallo? =
+= Do the translations stay with me if I uninstall? =
 
-Si. Le pagine tradotte sono pagine vere di WordPress e restano dove sono. Quello che sparisce e' solo la cache del plugin.
+Yes. Translated pages are real WordPress pages and stay where they are. Only the plugin’s cache is removed.
 
-= Posso tradurre una frase a mano e lasciare il resto automatico? =
+= Can I translate a sentence manually and let the rest be automatic? =
 
-Si, ed e' il modo in cui il plugin e' pensato. Una traduzione scritta a mano non viene mai sovrascritta.
+Yes, and that is how the plugin is intended to work. A manually written translation is never overwritten.
 
-= Il negozio WooCommerce si paga a parte? =
+= Is WooCommerce billed separately? =
 
-No, il negozio e' dentro.
+No, the shop is built in.
 
-= Posso importare le traduzioni che ho gia' fatto con WPML o Polylang? =
+= Can I import translations I already made with WPML or Polylang? =
 
-Si. mee-lang legge i gruppi che esistono gia' e scrive solo i suoi meta. La fonte non si cancella: la spegni tu quando hai controllato che e' tutto a posto.
+Yes. mee-lang reads the existing groups and writes only its own meta. The source is never deleted; you turn it off when you have verified everything is correct.
 
 == Changelog ==
 
 = 0.1.0 =
 
-Prima versione. Motore hreflang, copie collegate, pannello a sei schede (Lingue, Traduci, Negozio, SEO, Importa, Impostazioni), fornitori di traduzione con la chiave del cliente, WooCommerce dentro, import da WPML e Polylang.
+First release. hreflang engine, linked copies, six‑tab panel (Languages, Translate, Shop, SEO, Import, Settings), translation providers with client API key, WooCommerce inside, import from WPML and Polylang.
