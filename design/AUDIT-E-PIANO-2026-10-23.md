@@ -11,7 +11,7 @@
 ## Cosa c'e' e funziona
 - **mee-lang 0.1.0**, 18 commit (dal 9/10 al 22/10), 19 prove verdi su 21: hreflang, copie collegate, coda a blocchi, memoria traduzioni, stanza per tradurre a mano, selettore con bandierine, SEO (titolo/descrizione/alt), WooCommerce (prodotti, varianti, termini, vetrina), import da **5 fonti** (WPML, Polylang, TranslatePress, WPGlobus, qTranslate), lingua sospetta, contesto visivo.
 - **Materiale di vendita gia' scritto**: `design/VETRINA-WORDPRESS.md`, `CONFRONTO-WPML-POLYLANG.md`, `DOLORI-DEGLI-UTENTI.md`.
-- **Prezzi decisi** (8/10): gratis 2 lingue, 50 EUR/anno 5 lingue (era 30, poi 40, deciso 50 dal titolare il 24/10), 60 EUR/anno illimitate + 3 siti, WooCommerce in tutti.
+- **Prezzi decisi** (8/10): gratis 2 lingue, 40 EUR/anno 5 lingue (era 30; il 24/10 il titolare ha deciso gratis/40/60), 60 EUR/anno illimitate + 3 siti, WooCommerce in tutti.
 - **Logo ufficiale** scelto il 22/10 (scheda blu, mondo al posto della testa): `design/logo/logo-ufficiale.png`, `icon-256x256.png`, `icon-128x128.png` (misure wordpress.org pronte). Nel git non c'e' traccia di chi l'ha disegnato.
 - **mee-dub** (doppiaggio, 6 commit): `dub.py` funzionante (Whisper, traduzione, edge-tts per frase, montaggio ai tempi), prove `doppiato_it.mp4`/`doppiato_en.mp4`; piano di vendita, flusso d'ordine, pagina "video translation" (non committata). Ubersuggest: **video translation 14.800/mese USA**, CPC 4,81 $; "alternativa wpml" 0.
 
