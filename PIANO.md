@@ -6,8 +6,8 @@ sbagliato del 7/10/2026 non si ripete: prima si chiede, poi si rinomina).
 Stato: scheletro + motore hreflang funzionante (8 prove verdi su 8).
 
 ## Perche' esiste (ordine del titolare, 7-8/10/2026)
-WPML costa 69 €/anno per creare gli hreflang, tradurre le stringhe dei plugin e poco
-altro, e per il webshop vuole **altri soldi a parte**. mee-lang deve fare quello che
+WPML (listino letto su wpml.org il 24/10/2026): Blog 39 €/anno senza negozio, menu, testi di
+temi e plugin, page builder; il negozio WooCommerce c'e' solo dal piano CMS a **99 €/anno**. mee-lang deve fare quello che
 fa WPML (hreflang su tutto il sito, stringhe, WooCommerce compreso) a una frazione
 del prezzo: gli si prende il mercato.
 
@@ -97,12 +97,13 @@ spendere un quarto del costo»**.
 - [24/10/2026] Prezzi finali del titolare: gratis, **40 €/anno**, 60 €/anno («Facciamo: gratuito, 40, 60»; prima aveva detto 40 e poi 50 nella stessa notte).
 - **Gratis fino a 2 lingue** (italiano + una), WooCommerce compreso, per sempre.
 - **40 €/anno fino a 5 lingue**, WooCommerce compreso. E' il prezzo che ruba il
-  mercato: WPML 99 € + webshop a parte, Polylang Pro 99 € + 99 € per WooCommerce,
+  mercato: WPML 99 € per avere il negozio (il piano da 39 € non ce l'ha), Polylang Pro 99 € + 99 € per WooCommerce,
   Weglot da 204 €/anno con bollette che salgono da sole.
 - **60 €/anno lingue illimitate + 3 siti** (il piano per l'agenzia).
 - Il **webshop (WooCommerce) e' dentro in tutti i piani**, non si compra a parte.
-- La frase di vendita: «WPML 99 € e il negozio lo paghi a parte. mee-lang 40 €,
-  negozio compreso, e le traduzioni restano tue per sempre.»
+- La frase di vendita (corretta il 24/10/2026, ordine del titolare «Vai, cambia»): «Il negozio
+  multilingue con WPML costa 99 € l'anno, con mee-lang 40 €, e le traduzioni restano tue per sempre.»
+  (La vecchia «il negozio lo paghi a parte» non e' piu' vera: WPML CMS a 99 € include WooCommerce.)
 - Avvertenza del titolare: a 40 € il conto regge **solo se il plugin e' cosi'
   facile che nessuno scrive al supporto**. E' per questo che il pannello si deve
   capire in dieci secondi.
@@ -150,11 +151,11 @@ Le prove si fanno su un WooCommerce vero dentro WordPress Playground.
 | Hreflang su tutto il sito | **si** | si |
 | Importa le traduzioni che hai gia' (WPML, Polylang) | **si** | no |
 | Quanto e' semplice | un bottone per la copia della pagina, un pannello solo | decine di schermate |
-| Webshop (WooCommerce) | **incluso** | a parte (altri soldi) |
+| Webshop (WooCommerce) | **incluso in tutti i piani** | solo dal piano da 99 €/anno |
 | Lingue | decide il cliente | a scaglioni |
 | Fornitore di traduzione | quello che sceglie il cliente (qualunque API) o a mano | a consumo loro |
 | Server nostro | **no** (plugin puro, sta sul sito del cliente) | no |
-| Prezzo | **gratis fino a 2 lingue**, 40 €/anno fino a 5 lingue, 60 €/anno lingue illimitate + 3 siti (webshop dentro in ogni piano) | 69 €/anno, webshop a parte |
+| Prezzo | **gratis fino a 2 lingue**, 40 €/anno fino a 5 lingue, 60 €/anno lingue illimitate + 3 siti (webshop dentro in ogni piano) | 39 €/anno senza negozio, 99 €/anno con negozio, 199 €/anno agenzie |
 
 ## Ordine dei lavori
 1. **[fatto]** Nome e cartella: `mee-lang` (file, funzioni, costante, text domain).

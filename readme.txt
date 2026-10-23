@@ -65,7 +65,7 @@ Filtri: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forni
 
 | | mee-lang | WPML |
 |---|---|---|
-| Prezzo per il webshop | compreso | a parte |
+| Prezzo per il webshop | compreso, da 0 EUR | solo dal piano da 99 EUR/anno |
 | Tabelle proprie nel database | 1, ed e' una cache | almeno cinque (icl_*) |
 | Dove stanno le traduzioni | nei post di WordPress | in tabelle proprie |
 | Fornitore di traduzione | lo scegli tu, la chiave e' tua | il suo |
