@@ -89,7 +89,7 @@ On activation the plugin does not create pages, does not touch your content and 
 
 = Do I need a subscription? =
 
-Not for up to 2 languages: that plan is free forever, WooCommerce included. Up to 5 languages it is 50 EUR a year; unlimited languages and 3 sites, 60 EUR a year. The translation provider's API key is yours: with “Manual only” you pay no provider.
+No. mee-lang is free, with unlimited languages and WooCommerce included. The translation provider's API key is yours: with “Manual only” you pay no provider.
 
 = Do the translations stay with me if I uninstall? =
 
