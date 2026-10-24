@@ -55,6 +55,9 @@ mee_lang_carica( 'lingua-corrente.php' );
 /* [24/10/2026] Le voci dei menu del tema portano alla pagina nella lingua che si sta
    guardando, col titolo della copia (mai quello scritto a mano dal cliente). */
 mee_lang_carica( 'menu.php' );
+/* [24/10/2026] I testi di temi e plugin ("Leggi tutto", "Cerca") dalla memoria delle
+   traduzioni, solo nel sito pubblico; quelli mancanti si annotano per la coda. */
+mee_lang_carica( 'stringhe.php' );
 /* [9/10/2026] GLI INDIRIZZI delle pagine tradotte: /de/benvenuti/ e non
    "benvenuti-de". Ordine del titolare, con ragione: la lingua sta davanti,
    come in WPML e Polylang, ed e' quello che si vede nella barra e negli
