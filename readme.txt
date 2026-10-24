@@ -1,6 +1,6 @@
 === mee-lang ===
 Contributors: meetable
-Tags: multilingual, translation, hreflang, woocommerce, wpml
+Tags: multilingual, translation, hreflang, woocommerce, seo
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
