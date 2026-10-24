@@ -71,6 +71,12 @@ function mee_lang_stringhe_traduci( $tradotto, $originale, $dominio ) {
 		return $tradotto;
 	}
 
+	// [24/10/2026] Solo quando WordPress sa gia' quale pagina mostra (azione 'wp'):
+	// prima i testi chiesti all'avvio (sale, cookie) facevano cadere il sito con un 500.
+	if ( function_exists( 'did_action' ) && ! did_action( 'wp' ) ) {
+		return $tradotto;
+	}
+
 	if ( ! function_exists( 'mee_lang_lingua_corrente' ) || ! function_exists( 'mee_lang_lingua_del_sito' ) || ! function_exists( 'mee_lang_memoria_cerca' ) ) {
 		return $tradotto;
 	}

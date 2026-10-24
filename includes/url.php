@@ -34,7 +34,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_lingua_regex' ) ) {
 	function mee_lang_url_lingua_regex() {
-		return '([a-z]{2}(?:-[a-z]{2,4})?)';
+		/* [24/10/2026] SOLO LE LINGUE ATTIVE. La regola di prima ("due lettere e un
+		   trattino opzionale") prendeva anche "wp-json": le API di WordPress finivano
+		   lette come una lingua e l'editor non riusciva piu' a salvare ("la risposta
+		   non e' JSON valida"). Visto su WordPress vero, le prove in PHP non potevano. */
+		$codici = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		$codici = array_values( array_filter( array_map( 'strtolower', array_map( 'strval', $codici ) ) ) );
+		if ( empty( $codici ) ) {
+			return '(?!)'; // nessuna lingua attiva: la regola non deve prendere niente
+		}
+		return '(' . implode( '|', array_map( 'preg_quote', $codici ) ) . ')';
 	}
 }
 
@@ -294,7 +303,16 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 
 		$id = mee_lang_url_trova( $percorso, $lingua );
 		if ( $id > 0 ) {
-			$vars['p'] = $id;
+			/* [24/10/2026] 'p' da solo cerca fra gli ARTICOLI: una pagina tradotta dava
+			   404 (/en/chi-siamo/, visto su Playground). Pagina = page_id; per gli altri
+			   tipi si dice anche il tipo. */
+			$tipo = function_exists( 'get_post_type' ) ? (string) get_post_type( $id ) : '';
+			if ( 'page' === $tipo ) {
+				$vars['page_id'] = $id;
+				unset( $vars['p'] );
+			} else {
+				$vars['p'] = $id;
+			}
 			unset(
 				$vars['name'],
 				$vars['pagename'],
@@ -308,6 +326,9 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				$vars['post_type'],
 				$vars['s']
 			);
+			if ( 'page' !== $tipo && '' !== $tipo ) {
+				$vars['post_type'] = $tipo;
+			}
 		}
 
 		return $vars;
@@ -475,7 +496,7 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_forse_flush' ) ) {
 	function mee_lang_url_forse_flush() {
-		$versione = '1';
+		$versione = '2'; // [24/10/2026] regole nuove: solo le lingue attive
 		if ( get_option( 'mee_lang_regole_versione' ) === $versione ) {
 			return;
 		}

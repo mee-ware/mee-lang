@@ -348,30 +348,30 @@ ok( in_array( 'mee_lang_url_risolvi', $GLOBALS['__filtri']['request'] ?? array()
 echo "risolvi con regole vecchie\n";
 
 $v = risolvi_vecchie( '/de/chi-siamo/', array( 'pagename' => 'de/chi-siamo', 'error' => '' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 2, '/de/chi-siamo/ apre la COPIA tedesca anche senza regole nuove (avuto p=' . ( $v['p'] ?? 0 ) . ')' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 2, '/de/chi-siamo/ apre la COPIA tedesca anche senza regole nuove (avuto p=' . ( $v['p'] ?? $v['page_id'] ?? 0 ) . ')' );
 ok( ! isset( $v['pagename'] ), 'la ricerca di WordPress viene sostituita: pagename sparisce' );
 ok( ! isset( $v['error'] ), 'risolta la copia, il 404 non resta appeso' );
 
 $v = risolvi_vecchie( '/de/contatti/', array( 'pagename' => 'de/contatti', 'error' => '' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 7, 'copia rinominata: /de/contatti/ arriva a kontakt-de passando dal gruppo (avuto p=' . ( $v['p'] ?? 0 ) . ')' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 7, 'copia rinominata: /de/contatti/ arriva a kontakt-de passando dal gruppo (avuto p=' . ( $v['p'] ?? $v['page_id'] ?? 0 ) . ')' );
 
 $v = risolvi_vecchie( '/de/servizi/', array( 'pagename' => 'de/servizi', 'error' => '' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 9, 'copia SENZA meta mee_lang: si arriva lo stesso al gruppo (avuto p=' . ( $v['p'] ?? 0 ) . ')' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 9, 'copia SENZA meta mee_lang: si arriva lo stesso al gruppo (avuto p=' . ( $v['p'] ?? $v['page_id'] ?? 0 ) . ')' );
 
 $v = risolvi_vecchie( '/de/prezzi/', array( 'pagename' => 'de/prezzi', 'error' => '' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 11, 'copia rinominata E senza meta: si arriva al gruppo (avuto p=' . ( $v['p'] ?? 0 ) . ')' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 11, 'copia rinominata E senza meta: si arriva al gruppo (avuto p=' . ( $v['p'] ?? $v['page_id'] ?? 0 ) . ')' );
 
 $v = risolvi_vecchie( '/de/prodotti/', array( 'pagename' => 'de/prodotti', 'error' => '' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 0, 'copia in BOZZA: non si apre, resta 404' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, 'copia in BOZZA: non si apre, resta 404' );
 
 $v = risolvi_vecchie( '/de/non-esiste/', array( 'pagename' => 'de/non-esiste', 'error' => '' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 0, 'percorso inesistente: resta 404, non si inventa una pagina' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, 'percorso inesistente: resta 404, non si inventa una pagina' );
 
 $v = risolvi_vecchie( '/it/chi-siamo/', array( 'pagename' => 'it/chi-siamo', 'error' => '' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 0, '/it/chi-siamo/: la lingua base NON si risolve con il prefisso' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, '/it/chi-siamo/: la lingua base NON si risolve con il prefisso' );
 
 $v = risolvi_vecchie( '/fr/chi-siamo/', array( 'pagename' => 'fr/chi-siamo', 'error' => '' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 0, '/fr/chi-siamo/: una lingua non attiva resta 404' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, '/fr/chi-siamo/: una lingua non attiva resta 404' );
 
 /* ------------------------------------------------------------------ */
 /* 5. La home tradotta: percorso vuoto                                  */
@@ -388,16 +388,16 @@ ok( ! isset( $v['p'] ), 'la home non passa per p' );
 echo "risolvi con regole nuove\n";
 
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'chi-siamo' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 2, 'regole nuove: /de/chi-siamo/ -> copia tedesca' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 2, 'regole nuove: /de/chi-siamo/ -> copia tedesca' );
 
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => '' ) );
 ok( (int) ( $v['page_id'] ?? 0 ) === 5, 'regole nuove: /de/ -> home tedesca' );
 
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'chi-siamo' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 0, 'regole nuove: /it/chi-siamo/ NON si risolve (lingua base)' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, 'regole nuove: /it/chi-siamo/ NON si risolve (lingua base)' );
 
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'fr', 'mee_lang_percorso' => 'chi-siamo' ) );
-ok( (int) ( $v['p'] ?? 0 ) === 0, 'regole nuove: /fr/chi-siamo/ NON si risolve (lingua non attiva)' );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, 'regole nuove: /fr/chi-siamo/ NON si risolve (lingua non attiva)' );
 
 /* ------------------------------------------------------------------ */
 /* 7. La ricerca diretta                                                */

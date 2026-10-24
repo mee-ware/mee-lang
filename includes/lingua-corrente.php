@@ -104,6 +104,12 @@ function mee_lang_lingua_da_richiesta() {
  * L'ID del post che si sta guardando, o 0 se non c'e' un post (archivi, 404).
  */
 function mee_lang_post_corrente_id() {
+	/* [24/10/2026] Prima che WordPress sappia quale pagina sta aprendo la query non
+	   esiste ancora: get_queried_object_id() cadeva con un errore fatale (500 su tutto
+	   il sito, visto su Playground). Senza query non c'e' un post da guardare. */
+	if ( empty( $GLOBALS['wp_query'] ) && function_exists( 'did_action' ) ) {
+		return 0;
+	}
 	if ( function_exists( 'get_queried_object_id' ) ) {
 		$id = (int) get_queried_object_id();
 		if ( $id > 0 ) {
