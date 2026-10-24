@@ -51,13 +51,13 @@ mee-lang uses native WordPress posts and their meta. None of your content lives 
 
 For those who want to use mee-lang from their code:
 
-* `mee_lang_lingue_attive()` – the active languages on the site, ordered with the site language first.
-* `mee_lang_lingua_corrente()` – the language of the page being viewed.
-* `mee_lang_url_lingua( $url, $lingua )` – the URL of the same page in another language, or an empty string if none.
-* `mee_lang_links_traduzioni( $post_id )` – all translation URLs for a post, language by language.
-* `mee_lang_traduci_testo( $testo, $da, $a )` – translates a sentence using glossary, cache and provider, in that order.
-* `mee_lang_nome_nativo( $codice )` – the language name in its own language (Deutsch), to show to visitors.
-* `mee_lang_nome_tradotto( $codice )` – the language name in Italian (Tedesco), to use in the admin panel.
+* `mee_lang_lingue_attive()`: the active languages on the site, ordered with the site language first.
+* `mee_lang_lingua_corrente()`: the language of the page being viewed.
+* `mee_lang_url_lingua( $url, $lingua )`: the URL of the same page in another language, or an empty string if none.
+* `mee_lang_links_traduzioni( $post_id )`: all translation URLs for a post, language by language.
+* `mee_lang_traduci_testo( $testo, $da, $a )`: translates a sentence using glossary, cache and provider, in that order.
+* `mee_lang_nome_nativo( $codice )`: the language name in its own language (Deutsch), to show to visitors.
+* `mee_lang_nome_tradotto( $codice )`: the language name in Italian (Tedesco), to use in the admin panel.
 
 Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_fornitori`, `mee_lang_nomi_tradotti`, `mee_lang_lingue_base`, `mee_lang_locale_varianti`.
 
@@ -84,6 +84,17 @@ The plugin is not yet published on wordpress.org: this is the description page i
 5. Go to Translate and press the button: the copies are created and the work proceeds automatically.
 
 On activation the plugin does not create pages, does not touch your content and does not call any external server. It writes three options and creates its cache table.
+
+== External services ==
+
+mee-lang translates text only when the site administrator chooses a translation provider and starts a translation. With "Solo a mano (nessuna traduzione automatica)" no external service is ever contacted. When a provider is chosen, the text of the posts, pages, products or strings being translated, the source and target language, and the administrator's own API key are sent directly from the WordPress site to that provider. Nothing passes through our servers.
+
+* **Groq** (`api.groq.com`): [Terms](https://groq.com/terms-of-use/) | [Privacy](https://groq.com/privacy-policy/)
+* **OpenRouter** (`openrouter.ai`): [Terms](https://openrouter.ai/terms) | [Privacy](https://openrouter.ai/privacy)
+* **OpenAI** (`api.openai.com`): [Terms](https://openai.com/policies/terms-of-use/) | [Privacy](https://openai.com/policies/privacy-policy/)
+* **DeepL** (`api-free.deepl.com`): [Terms](https://www.deepl.com/pro-license) | [Privacy](https://www.deepl.com/privacy)
+* **Google Cloud Translation** (`translation.googleapis.com`): [Terms](https://cloud.google.com/terms) | [Privacy](https://policies.google.com/privacy)
+* **Ollama** (`127.0.0.1:11434`): runs on the administrator's own machine; no data leaves the server.
 
 == Frequently Asked Questions ==
 
