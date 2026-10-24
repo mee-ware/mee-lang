@@ -204,7 +204,7 @@ function mee_lang_tp_stringhe( $lingua, $limite = 100, $scarto = 0 ) {
         $parametri[] = 0;
     }
     if ( mee_lang_tp_tabella_esiste( $tabelle['gettext'] ) && mee_lang_tp_tabella_esiste( $tabelle['originali'] ) ) {
-        $fonti[] = "SELECT o.`original` AS `originale`, g.`translated_string` AS `traduzione`, 'gettext' AS `origine`, g.`id` AS `riga` FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelles['originali']}` AS o ON o.id = g.original_id WHERE g.translated_string != %s";
+        $fonti[] = "SELECT o.`original` AS `originale`, g.`translated_string` AS `traduzione`, 'gettext' AS `origine`, g.`id` AS `riga` FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelle['originali']}` AS o ON o.id = g.original_id WHERE g.translated_string != %s";
         $parametri[] = '';
     }
     if ( empty( $fonti ) ) {
