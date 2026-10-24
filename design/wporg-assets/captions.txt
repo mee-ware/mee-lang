@@ -1,0 +1,6 @@
+== Screenshots ==
+
+1. Translate your pages in one go: pick the language, and mee-lang creates the copies of everything not yet translated.
+2. Choose the languages your site speaks. The site language is the original and is never removed.
+3. Language switcher on the front end: each page links to its translation, with a flag for each language.
+4. Import: mee-lang looks for other multilingual plugins on the site and tells you what it can bring over.
