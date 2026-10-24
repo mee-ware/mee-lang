@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Dati strutturati JSON-LD per le pagine e le relative traduzioni.
  */
@@ -190,6 +195,7 @@ function mee_lang_ld_stampa() {
 	printf(
 		'<script type="%s">%s</script>',
 		esc_attr( 'application/ld+json' ),
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON con JSON_HEX_*: esc_html o wp_kses lo rovinerebbero dentro lo script
 		$json
 	);
 }

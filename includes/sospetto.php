@@ -251,7 +251,7 @@ if ( ! function_exists( 'mee_lang_sospetto_uguale' ) ) {
  */
 if ( ! function_exists( 'mee_lang_sospetto_normale' ) ) {
 	function mee_lang_sospetto_normale( $testo ) {
-		$testo = strip_tags( (string) $testo );
+		$testo = wp_strip_all_tags( (string) $testo );
 		$testo = function_exists( 'mb_strtolower' ) ? mb_strtolower( $testo, 'UTF-8' ) : strtolower( $testo );
 		$testo = preg_replace( '/\s+/u', ' ', $testo );
 		if ( ! is_string( $testo ) ) {

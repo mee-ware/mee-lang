@@ -167,11 +167,11 @@ if ( ! function_exists( 'mee_lang_url_permalink' ) ) {
 			}
 		}
 
-		$pezzi     = function_exists( 'wp_parse_url' ) ? wp_parse_url( (string) $url_base ) : parse_url( (string) $url_base );
+		$pezzi     = wp_parse_url( (string) $url_base );
 		$percorso  = is_array( $pezzi ) && isset( $pezzi['path'] ) ? (string) $pezzi['path'] : '';
 
 		/* Se il sito sta in una sottocartella, quella non fa parte dello slug. */
-		$casa      = function_exists( 'wp_parse_url' ) ? wp_parse_url( home_url( '/' ) ) : parse_url( home_url( '/' ) );
+		$casa      = wp_parse_url( home_url( '/' ) );
 		$casa_path = is_array( $casa ) && isset( $casa['path'] ) ? (string) $casa['path'] : '';
 		if ( '' !== $casa_path && '/' !== $casa_path && 0 === strpos( $percorso, $casa_path ) ) {
 			$percorso = substr( $percorso, strlen( $casa_path ) );
@@ -216,7 +216,7 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 		$richiesto = urldecode( $richiesto );
 
 		/* La cartella del sito, se il sito sta in una sottocartella. */
-		$casa      = function_exists( 'wp_parse_url' ) ? wp_parse_url( home_url( '/' ) ) : parse_url( home_url( '/' ) );
+		$casa      = wp_parse_url( home_url( '/' ) );
 		$casa_path = is_array( $casa ) && isset( $casa['path'] ) ? (string) $casa['path'] : '';
 		if ( '' !== $casa_path && '/' !== $casa_path && 0 === strpos( $richiesto, $casa_path ) ) {
 			$richiesto = substr( $richiesto, strlen( $casa_path ) );
@@ -470,7 +470,7 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 		}
 
 		$richiesto = (string) strtok( $richiesto, '?' );
-		$giusto_p  = function_exists( 'wp_parse_url' ) ? wp_parse_url( $giusto ) : parse_url( $giusto );
+		$giusto_p  = wp_parse_url( $giusto );
 		$giusto_p  = is_array( $giusto_p ) && isset( $giusto_p['path'] ) ? (string) $giusto_p['path'] : '';
 
 		if ( '' === $giusto_p ) {

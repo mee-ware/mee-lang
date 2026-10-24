@@ -31,6 +31,8 @@ if ( ! function_exists( 'add_filter' ) ) {
 	function add_filter( $tag, $cb, $p = 10, $a = 1 ) { $GLOBALS['__filtri'][ $tag ][] = $cb; return true; }
 }
 if ( ! function_exists( '__' ) ) { function __( $t, $d = null ) { return $t; } }
+/* Stub di test: in WordPress c'e' wp_strip_all_tags; qui basta strip_tags per le frasi di prova. */
+if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $t ) { return strip_tags( $t ); } }
 
 require_once __DIR__ . '/../includes/sospetto.php';
 

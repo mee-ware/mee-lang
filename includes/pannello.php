@@ -488,8 +488,11 @@ function mee_lang_asset_pannello( $gancio ) {
 			'nonce'           => wp_create_nonce( 'mee_lang_coda' ),
 			'ogniQuanto'      => 2000,
 			'quantiPerVolta'  => 3,
+			/* translators: 1: pagine tradotte, 2: pagine totali, 3: nome della lingua. */
 			'avanzamento'     => __( 'Tradotte %1$d pagine su %2$d in %3$s', 'mee-lang' ),
+			/* translators: 1: pagine tradotte, 2: nome della lingua. */
 			'fatto'           => __( 'Fatto: %1$d pagine tradotte in %2$s.', 'mee-lang' ),
+			/* translators: 1: pagine tradotte, 2: nome della lingua, 3: pagine non riuscite. */
 			'fattoMale'       => __( 'Fatto: %1$d pagine tradotte in %2$s, %3$d non riuscite.', 'mee-lang' ),
 			'fermato'         => __( 'Lavoro fermato.', 'mee-lang' ),
 			'erroreCoda'      => __( 'La traduzione si e\' fermata: ricarica la pagina e riprova.', 'mee-lang' ),
@@ -504,9 +507,13 @@ function mee_lang_asset_pannello( $gancio ) {
 			'importOgni'      => 2000,
 			'importProvaInCorso' => __( 'Sto guardando cosa si puo\' importare...', 'mee-lang' ),
 			'importErrore'    => __( 'Non sono riuscito a leggere l\'altro plugin. Riprova fra un minuto.', 'mee-lang' ),
+			/* translators: 1: pagine importate, 2: pagine totali. */
 			'importAvanzamento' => __( 'Importate %1$d pagine su %2$d', 'mee-lang' ),
+			/* translators: 1: stringhe importate, 2: stringhe totali. */
 			'importStringhe'  => __( 'Pagine importate. Adesso le stringhe: %1$d su %2$d', 'mee-lang' ),
+			/* translators: 1: gruppi importati, 2: stringhe importate. */
 			'importFatto'     => __( 'Fatto: %1$d gruppi importati, %2$d stringhe. Le tue traduzioni sono di mee-lang.', 'mee-lang' ),
+			/* translators: 1: gruppi importati, 2: gruppi saltati. */
 			'importFattoMale' => __( 'Fatto: %1$d gruppi importati, %2$d saltati.', 'mee-lang' ),
 			'importFermato'   => __( 'Import fermato.', 'mee-lang' ),
 		)
@@ -729,8 +736,7 @@ function mee_lang_stampa_linguette( $scheda ) {
 	echo '<nav class="nav-tab-wrapper mee-lang-linguette">';
 	foreach ( mee_lang_schede() as $chiave => $nome ) {
 		$classe = ( $chiave === $scheda ) ? ' nav-tab-active' : '';
-		$adesso = ( $chiave === $scheda ) ? ' aria-current="page"' : '';
-		echo '<a class="nav-tab mee-lang-linguetta' . esc_attr( $classe ) . '" href="' . esc_url( add_query_arg( 'scheda', $chiave, $indirizzo ) ) . '"' . $adesso . '>';
+		echo '<a class="nav-tab mee-lang-linguetta' . esc_attr( $classe ) . '" href="' . esc_url( add_query_arg( 'scheda', $chiave, $indirizzo ) ) . '"' . ( ( $chiave === $scheda ) ? ' aria-current="page"' : '' ) . '>';
 		echo esc_html( $nome );
 		echo '</a>';
 	}
@@ -2147,7 +2153,7 @@ function mee_lang_import_riassunto_prova( $prova ) {
 		echo '<p class="mee-lang-nota">';
 		printf(
 			/* translators: %d: quanti gruppi hanno una sola pagina valida. */
-			esc_html( _n( 'Un gruppo ha una sola pagina valida e lo salto.', '%d gruppi hanno una sola pagina valida e li salto.', $orfani, 'mee-lang' ) ),
+			esc_html( _n( '%d gruppo ha una sola pagina valida e lo salto.', '%d gruppi hanno una sola pagina valida e li salto.', $orfani, 'mee-lang' ) ),
 			(int) $orfani
 		);
 		echo '</p>';
@@ -2803,7 +2809,7 @@ function mee_lang_salva_impostazioni() {
 		if ( function_exists( 'current_time' ) ) {
 			update_option( 'mee_lang_chiave_quando', (string) current_time( 'd/m/Y' ) );
 		} else {
-			update_option( 'mee_lang_chiave_quando', date( 'd/m/Y' ) );
+			update_option( 'mee_lang_chiave_quando', gmdate( 'd/m/Y' ) );
 		}
 	}
 

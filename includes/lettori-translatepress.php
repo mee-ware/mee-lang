@@ -148,6 +148,7 @@ function mee_lang_tp_conta_lingua( $lingua ) {
             "SELECT COUNT(*) FROM `{$tabelle['dizionario']}` WHERE `status` != %d",
             0
         );
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
         $dizionario = (int) $wpdb->get_var( $query );
     }
     if ( mee_lang_tp_tabella_esiste( $tabelle['gettext'] ) && mee_lang_tp_tabella_esiste( $tabelle['originali'] ) ) {
@@ -155,6 +156,7 @@ function mee_lang_tp_conta_lingua( $lingua ) {
             "SELECT COUNT(*) FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelle['originali']}` AS o ON o.id = g.original_id WHERE g.translated_string != %s",
             ''
         );
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
         $gettext = (int) $wpdb->get_var( $query );
     }
 
@@ -211,6 +213,7 @@ function mee_lang_tp_stringhe( $lingua, $limite = 100, $scarto = 0 ) {
     $sql = implode( ' UNION ALL ', $fonti ) . ' ORDER BY `origine`, `riga` LIMIT %d OFFSET %d';
     $parametri[] = $limite;
     $parametri[] = $scarto;
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
     $risultati = $wpdb->get_results( $wpdb->prepare( $sql, ...$parametri ) );
     $fuori     = array();
     foreach ( (array) $risultati as $riga ) {
