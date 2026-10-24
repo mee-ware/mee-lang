@@ -8,7 +8,7 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translate your site into multiple languages, with hreflang on every page and WooCommerce included.
+Translate your site into multiple languages, with hreflang on translated pages and WooCommerce included.
 
 == Description ==
 
@@ -18,24 +18,24 @@ It does one thing and does it well: **copies the page into the language you choo
 
 = What it does =
 
-* **hreflang on every page of the site**, with `x-default` on the original. Only the truly translated language is output: no phantom hreflang tags.
+* **hreflang on single posts and pages that have translations**, with `x-default` on the original. Only the truly translated language is output: no phantom hreflang tags.
 * **Linked copies**: the translated page is a real WordPress page, not a fake duplicate. You edit it with the editor you already use.
 * **WooCommerce inside**: products, categories, cart, checkout and account follow the page language. You do not buy the shop separately.
-* **You decide the languages**: as many as you want, whichever you want. The site language is the original and is never changed.
-* **Three translation methods that coexist**: manual entry in the panel, a translation provider via API, or a mix of both (one language manual, another automatic, a manually corrected sentence that nobody ever touches again).
-* **Import from WPML and Polylang**: if you already have a multilingual site you do not have to recreate anything manually. Translated pages are adopted where they are, the source is never deleted.
+* **You decide the languages**: up to 10, whichever you want. The site language is the original and is never changed.
+* **Two translation methods that coexist**: manual entry in the panel, or a translation provider via API. The provider is one for the whole site, not one per language.
+* **Import from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus**: if you already have a multilingual site you do not have to recreate anything manually. Translated pages are adopted where they are, the source is never deleted.
 * **SEO texts per language**: title, description and image alt, one set for each language, with character counters.
 
 = How it translates =
 
 The panel shows a list of providers and you choose yours. The API key is yours and stays yours: it never passes through our servers.
 
-Ready providers: Groq, OpenRouter, OpenAI, DeepL, Google Translate, a local model with Ollama, or “manual only”. The list is filterable, so if you want to add another provider later it can be added without touching the plugin.
+Ready providers: Groq, OpenRouter, OpenAI, DeepL, Google Translate, a local model with Ollama, or “Solo a mano (nessuna traduzione automatica)”. The list is filterable, so if you want to add another provider later it can be added without touching the plugin.
 
 Three promises the plugin really keeps:
 
-1. A sentence that has already been translated is not paid for twice: the cache is checked first, and if the translation is present no network request is made.
-2. A manually written translation is never altered, not even when you click “redo”.
+1. A sentence that has already been translated is not paid for twice: the glossary and the cache are checked before the provider, and if the translation is present no network request is made.
+2. Clicking “redo” rewrites the title, content and excerpt of a copy from its original.
 3. The API key is never logged or printed, not even in error messages.
 
 = How it works inside (for developers) =
@@ -55,7 +55,7 @@ For those who want to use mee-lang from their code:
 * `mee_lang_lingua_corrente()` – the language of the page being viewed.
 * `mee_lang_url_lingua( $url, $lingua )` – the URL of the same page in another language, or an empty string if none.
 * `mee_lang_links_traduzioni( $post_id )` – all translation URLs for a post, language by language.
-* `mee_lang_traduci_testo( $testo, $da, $a )` – translates a sentence using cache, glossary and provider, in that order.
+* `mee_lang_traduci_testo( $testo, $da, $a )` – translates a sentence using glossary, cache and provider, in that order.
 * `mee_lang_nome_nativo( $codice )` – the language name in its own language (Deutsch), to show to visitors.
 * `mee_lang_nome_tradotto( $codice )` – the language name in Italian (Tedesco), to use in the admin panel.
 
@@ -80,32 +80,32 @@ The plugin is not yet published on wordpress.org: this is the description page i
 1. Upload the `mee-lang` folder into `wp-content/plugins`.
 2. Activate the plugin from the Plugins menu.
 3. Go to mee-lang, Languages tab, and add the languages you want to translate into.
-4. If you want automatic translation, go to Settings, choose a provider and paste your API key. If you prefer manual entry, leave “Manual only”.
+4. If you want automatic translation, go to Settings, choose a provider and paste your API key. If you prefer manual entry, choose “Solo a mano (nessuna traduzione automatica)”.
 5. Go to Translate and press the button: the copies are created and the work proceeds automatically.
 
-On activation the plugin does not create pages, does not touch your content and does not call any external server. It writes two options and creates its cache table.
+On activation the plugin does not create pages, does not touch your content and does not call any external server. It writes three options and creates its cache table.
 
 == Frequently Asked Questions ==
 
 = Do I need a subscription? =
 
-No. mee-lang is free, with unlimited languages and WooCommerce included. The translation provider's API key is yours: with “Manual only” you pay no provider.
+No. mee-lang is free, with up to 10 languages and WooCommerce included. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
 
 = Do the translations stay with me if I uninstall? =
 
-Yes. Translated pages are real WordPress pages and stay where they are. Only the plugin’s cache is removed.
+Yes. Translated pages are real WordPress pages and stay where they are. Uninstalling removes the plugin’s settings, including the API key; the translation cache table is kept.
 
 = Can I translate a sentence manually and let the rest be automatic? =
 
-Yes, and that is how the plugin is intended to work. A manually written translation is never overwritten.
+Yes, and that is how the plugin is intended to work. Running “redo” on a copy overwrites its title, content and excerpt from the original.
 
 = Is WooCommerce billed separately? =
 
 No, the shop is built in.
 
-= Can I import translations I already made with WPML or Polylang? =
+= Can I import translations I already made with WPML, Polylang, TranslatePress, qTranslate-X or WPGlobus? =
 
-Yes. mee-lang reads the existing groups and writes only its own meta. The source is never deleted; you turn it off when you have verified everything is correct.
+Yes. mee-lang reads the existing groups from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus, and writes only its own meta. The source is never deleted; you turn it off when you have verified everything is correct.
 
 == Changelog ==
 
