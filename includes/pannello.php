@@ -168,7 +168,11 @@ function mee_lang_elenco_archiviato() {
  * servizio. Un'agenzia lo alza con un filtro, senza toccare il codice.
  */
 function mee_lang_max_lingue() {
-	return max( 1, (int) apply_filters( 'mee_lang_max_lingue', 10 ) );
+	/* [25/10/2026] Decisione del titolare: gratis due lingue (quella del sito
+	   piu' una). Le altre arrivano con un componente a pagamento separato, che
+	   alza il tetto con questo filtro: nel plugin di wordpress.org non c'e'
+	   nessun codice bloccato (regola 5 delle linee guida, niente trialware). */
+	return max( 1, (int) apply_filters( 'mee_lang_max_lingue', 1 ) );
 }
 
 /**

@@ -21,7 +21,7 @@ It does one thing and does it well: **copies the page into the language you choo
 * **hreflang on single posts and pages that have translations**, with `x-default` on the original. Only the truly translated language is output: no phantom hreflang tags.
 * **Linked copies**: the translated page is a real WordPress page, not a fake duplicate. You edit it with the editor you already use.
 * **WooCommerce inside**: products, categories, cart, checkout and account follow the page language. You do not buy the shop separately.
-* **You decide the languages**: up to 10, whichever you want. The site language is the original and is never changed.
+* **You decide the languages**: the site language plus one more, free. More languages come with the mee-lang Pro add-on from mee-table.com. The site language is the original and is never changed.
 * **Two translation methods that coexist**: manual entry in the panel, or a translation provider via API. The provider is one for the whole site, not one per language.
 * **Import from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus**: if you already have a multilingual site you do not have to recreate anything manually. Translated pages are adopted where they are, the source is never deleted.
 * **SEO texts per language**: title, description and image alt, one set for each language, with character counters.
@@ -100,7 +100,7 @@ mee-lang translates text only when the site administrator chooses a translation 
 
 = Do I need a subscription? =
 
-No. mee-lang is free, with up to 10 languages and WooCommerce included. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
+Not for two languages: mee-lang is free for the site language plus one more, WooCommerce included. More languages need the mee-lang Pro add-on, a separate plugin sold on mee-table.com. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
 
 = Do the translations stay with me if I uninstall? =
 
