@@ -1,6 +1,6 @@
 === mee-lang ===
 Contributors: breedartstudios
-Tags: multilingual, translation, hreflang, woocommerce, seo
+Tags: multilingual, translation, translate, woocommerce, hreflang
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -8,35 +8,29 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translate your site into multiple languages, with hreflang on translated pages and WooCommerce included.
+Translation plugin for WordPress and WooCommerce: real pages per language, SEO and AI search ready, side-by-side editor. 2 languages free.
 
 == Description ==
 
-mee-lang is the multilingual plugin that lives on your site. No third‑party server in the middle: the pages, the translations and the API key stay with you.
+**Your site in more languages, ready for Google and for AI search. The shop is included, even in the free version.**
 
-It does one thing and does it well: **copies the page into the language you choose, links it to the original, and tells Google which page is in which language**.
+Most translation plugins stop at "the words are translated". mee-lang goes further: every translation is a real page that Google indexes, AI assistants understand, and your visitors can buy from.
 
-= What it does =
+= Why mee-lang is different =
 
-* **hreflang on single posts and pages that have translations**, with `x-default` on the original. Only the truly translated language is output: no phantom hreflang tags.
-* **Linked copies**: the translated page is a real WordPress page, not a fake duplicate. You edit it with the editor you already use.
-* **WooCommerce inside**: products, categories, cart, checkout and account follow the page language. You do not buy the shop separately.
-* **You decide the languages**: the site language plus one more, free. More languages come with the mee-lang Pro add-on from mee-table.com. The site language is the original and is never changed.
-* **Two translation methods that coexist**: manual entry in the panel, or a translation provider via API. The provider is one for the whole site, not one per language.
-* **Import from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus**: if you already have a multilingual site you do not have to recreate anything manually. Translated pages are adopted where they are, the source is never deleted.
-* **SEO texts per language**: title, description and image alt, one set for each language, with character counters.
+* **Built for SEO in every language.** Each language gets its own address (`/de/page`), its own title, meta description and image alt text, with character counters. hreflang tags and `x-default` are added for you, only for languages that really exist: no phantom tags, no SEO plugin to configure.
+* **Ready for AI search (GEO).** mee-lang adds structured data (JSON-LD) that tells search engines and AI answer engines which page is the translation of which, and in what language. Your pages are understood, not just indexed.
+* **Translate side by side.** The editor shows the original and the translation next to each other, sentence by sentence. One click switches to a stacked view for long blocks.
+* **WooCommerce included, free.** Products, variations, categories, cart, checkout and account follow the visitor's language. No shop add-on to buy.
+* **Real WordPress pages.** A translation is a normal page, edited with the editor you already use. If you ever uninstall, your translated pages are still there.
+* **Your translator, your key.** Translate by hand, or connect DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model with your own API key. Nothing passes through our servers.
+* **Never pay twice for the same sentence.** A glossary and a translation memory are checked first: text already translated is reused, not sent again.
+* **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
+* **Leave WPML or Polylang in minutes.** mee-lang imports translations from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus. It shows a preview first and never deletes the original data.
 
-= How it translates =
+= Free and Pro =
 
-The panel shows a list of providers and you choose yours. The API key is yours and stays yours: it never passes through our servers.
-
-Ready providers: Groq, OpenRouter, OpenAI, DeepL, Google Translate, a local model with Ollama, or “Solo a mano (nessuna traduzione automatica)”. The list is filterable, so if you want to add another provider later it can be added without touching the plugin.
-
-Three promises the plugin really keeps:
-
-1. A sentence that has already been translated is not paid for twice: the glossary and the cache are checked before the provider, and if the translation is present no network request is made.
-2. Clicking “redo” rewrites the title, content and excerpt of a copy from its original.
-3. The API key is never logged or printed, not even in error messages.
+The free version translates your site into one more language (two in total), with every feature above, WooCommerce included. More languages come with the mee-lang Pro add-on from mee-table.com, a one-time purchase.
 
 = How it works inside (for developers) =
 
