@@ -71,13 +71,11 @@ Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forn
 |---|---|---|
 | Price for the webshop | included, 0 EUR | only with a plan starting at 99 EUR/year |
 | Own tables in the database | 1, and it is a cache | at least five (icl_*) |
-| Where translations are stored | in WordPress posts | in custom tables |
+| How translations are linked | three meta fields on normal posts | its own tables (icl_*) |
 | Translation provider | you choose, the key is yours | theirs |
 | Import from WPML | yes | not needed |
 | hreflang | yes, with x-default | yes |
-| If you uninstall | translated pages remain | translations follow the plugin |
 
-The plugin is not yet published on wordpress.org: this is the description page it will use.
 
 == Installation ==
 
@@ -112,7 +110,7 @@ Yes. Translated pages are real WordPress pages and stay where they are. Uninstal
 
 = Can I translate a sentence manually and let the rest be automatic? =
 
-Yes, and that is how the plugin is intended to work. Running “redo” on a copy overwrites its title, content and excerpt from the original.
+Yes. Translate automatically, then open any translated page and correct it by hand in the editor you already use. Use “redo” only to start a copy over: it rebuilds the title, content and excerpt from the original.
 
 = Is WooCommerce billed separately? =
 
