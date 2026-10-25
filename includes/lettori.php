@@ -116,7 +116,10 @@ function mee_lang_lettori_post_valido( $id ) {
 		$stato = (string) $post['post_status'];
 	}
 
-	if ( 'trash' === $stato || 'auto-draft' === $stato ) {
+	/* [25/10/2026] Ordine del titolare: «devi prendere le pagine pubblicate
+	   del sito e basta». Bozze, private, in attesa e cestino restano fuori:
+	   cosi' si importano solo le lingue che il sito mostra davvero online. */
+	if ( 'publish' !== $stato ) {
 		return false;
 	}
 

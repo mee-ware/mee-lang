@@ -761,6 +761,24 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 			}
 		}
 
+		/* [25/10/2026] Le lingue usate da questo gruppo si accendono anche in
+		   mee-lang. Sulla copia di Breed, spento WPML, /it/ e /nl/ davano 404:
+		   pagine collegate ma solo l'inglese attivo. Solo le lingue che hanno
+		   davvero una pagina (una prima versione accendeva tutto l'elenco di
+		   WPML, spagnolo compreso, che Breed non ha). Stessa regola del
+		   pannello (mee_lang_aggiungi_lingua): oltre il limite del piano la
+		   lingua resta spenta. */
+		if ( function_exists( 'mee_lang_aggiungi_lingua' ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
+			$prima_lingue = mee_lang_elenco_archiviato();
+			$dopo_lingue  = $prima_lingue;
+			foreach ( array_keys( $gruppo_finale ) as $lingua_usata ) {
+				$dopo_lingue = mee_lang_aggiungi_lingua( (string) $lingua_usata, $dopo_lingue );
+			}
+			if ( $dopo_lingue !== $prima_lingue ) {
+				update_option( 'mee_lang_lingue', $dopo_lingue );
+			}
+		}
+
 		mee_lang_import_ultimi_toccati( $scritti );
 
 		return true;

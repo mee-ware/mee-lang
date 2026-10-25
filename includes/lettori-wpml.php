@@ -314,9 +314,19 @@ function mee_lang_wpml_lingua_base() {
  * @return array
  */
 function mee_lang_wpml_codici_ignoti() {
+	/* [25/10/2026] Contano solo le lingue che hanno davvero contenuti da
+	   importare: WPML tiene in elenco anche le ~60 lingue mai attivate, e sulla
+	   copia di Breed 31 venivano segnalate come «non le riconosco». */
+	global $wpdb;
+	$usate = array();
+	if ( mee_lang_wpml_tabella_esiste( 'icl_translations' ) ) {
+		$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery -- tabella da $wpdb->prefix, WHERE gia' preparato
+		$usate = (array) $wpdb->get_col( "SELECT DISTINCT language_code FROM {$tabella} WHERE " . mee_lang_wpml_where_tipi() );
+	}
 	$fuori = array();
 	foreach ( mee_lang_wpml_mappa_lingue() as $codice => $nostro ) {
-		if ( '' === $nostro ) {
+		if ( '' === $nostro && in_array( (string) $codice, $usate, true ) ) {
 			$fuori[] = (string) $codice;
 		}
 	}
@@ -327,6 +337,37 @@ function mee_lang_wpml_codici_ignoti() {
 /* -------------------------------------------------------------------------
  * I gruppi di traduzione dei post
  * ---------------------------------------------------------------------- */
+
+/**
+ * [25/10/2026] I soli element_type che mee-lang importa: quelli dei tipi che
+ * traduce (mee_lang_tipi_contenuto(): pagine, articoli, prodotti). Prima si
+ * prendeva ogni "post_%": sulla copia di Breed 5497 gruppi, di cui 13757
+ * allegati, revisioni, voci di menu, stili e cache, contati come contenuti
+ * e come orfani.
+ *
+ * @return array
+ */
+function mee_lang_wpml_tipi_importati() {
+	$tipi = function_exists( 'mee_lang_tipi_contenuto' ) ? array_keys( mee_lang_tipi_contenuto() ) : array( 'page', 'post' );
+	$fuori = array();
+	foreach ( $tipi as $tipo ) {
+		$fuori[] = 'post_' . preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $tipo ) );
+	}
+	return $fuori;
+}
+
+/**
+ * Il pezzo di WHERE "element_type IN (...)" gia' preparato.
+ *
+ * @return string
+ */
+function mee_lang_wpml_where_tipi() {
+	global $wpdb;
+	$tipi = mee_lang_wpml_tipi_importati();
+	$segnaposti = implode( ', ', array_fill( 0, count( $tipi ), '%s' ) );
+	// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- i segnaposti sono %s generati qui, uno per tipo
+	return $wpdb->prepare( "element_type IN ({$segnaposti})", $tipi );
+}
 
 /**
  * I trid dei gruppi di POST, in ordine.
@@ -349,17 +390,16 @@ function mee_lang_wpml_trids( $da = 0, $quanti = 0 ) {
 	$quanti  = (int) $quanti;
 
 	if ( $quanti > 0 ) {
+		$where = mee_lang_wpml_where_tipi();
 		$query = $wpdb->prepare(
-			"SELECT DISTINCT trid FROM {$tabella} WHERE element_type LIKE %s ORDER BY trid ASC LIMIT %d, %d",
-			'post\_%',
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where gia' preparato
+			"SELECT DISTINCT trid FROM {$tabella} WHERE {$where} ORDER BY trid ASC LIMIT %d, %d",
 			max( 0, (int) $da ),
 			$quanti
 		);
 	} else {
-		$query = $wpdb->prepare(
-			"SELECT DISTINCT trid FROM {$tabella} WHERE element_type LIKE %s ORDER BY trid ASC",
-			'post\_%'
-		);
+		$where = mee_lang_wpml_where_tipi();
+		$query = "SELECT DISTINCT trid FROM {$tabella} WHERE {$where} ORDER BY trid ASC";
 	}
 
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
@@ -390,7 +430,7 @@ function mee_lang_wpml_quanti_gruppi() {
 	}
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
 	$quanti  = $wpdb->get_var(
-		$wpdb->prepare( "SELECT COUNT(DISTINCT trid) FROM {$tabella} WHERE element_type LIKE %s", 'post\_%' )
+		"SELECT COUNT(DISTINCT trid) FROM {$tabella} WHERE " . mee_lang_wpml_where_tipi()
 	);
 
 	return (int) $quanti;

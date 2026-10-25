@@ -420,6 +420,9 @@ function mondo_wpml() {
 	);
 	$wpdb->regola( 'get_results', 'icl_locale_map', array() );
 	$wpdb->regola( 'get_col', 'SELECT DISTINCT trid', function ( $query ) { return finto_trids( $query ); } );
+	/* [25/10/2026] Le lingue che hanno davvero pagine: solo queste possono essere "ignote". */
+	$GLOBALS['__lingue_con_pagine'] = array( 'en', 'it', 'zz' );
+	$wpdb->regola( 'get_col', 'SELECT DISTINCT language_code', function () { return $GLOBALS['__lingue_con_pagine']; } );
 	$wpdb->regola( 'get_var', 'COUNT(DISTINCT trid)', 6 );
 	$wpdb->regola( 'get_results', 'WHERE trid =', function ( $query ) { return finto_membri( $query ); } );
 	$wpdb->regola( 'get_var', array( 'COUNT(DISTINCT element_id)', "LIKE 'tax\\_%'" ), 3 );
@@ -693,6 +696,9 @@ query_contiene( 'get_results', 'icl_languages', 'le lingue si leggono da icl_lan
 query_contiene( 'get_results', 'default_locale', 'si legge default_locale: e\' li\' che vivono pt_BR e zh_Hant' );
 query_contiene( 'get_results', 'english_name', 'si legge anche english_name, per il nome da mostrare' );
 uguale( array( 'zz' ), mee_lang_wpml_codici_ignoti(), 'la lingua che non conosciamo si conta fra le ignorate' );
+$GLOBALS['__lingue_con_pagine'] = array( 'en', 'it' );
+uguale( array(), mee_lang_wpml_codici_ignoti(), 'una lingua senza pagine non si segnala (Breed: 31 lingue WPML mai usate)' );
+$GLOBALS['__lingue_con_pagine'] = array( 'en', 'it', 'zz' );
 
 echo "== WPML: icl_locale_map comanda su default_locale ==\n";
 azzera_mondo( 'wp_', array( 'icl_translations', 'icl_languages', 'icl_locale_map' ) );
