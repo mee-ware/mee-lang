@@ -1,5 +1,5 @@
 === mee-lang ===
-Contributors: meetable
+Contributors: breedartstudios
 Tags: multilingual, translation, hreflang, woocommerce, seo
 Requires at least: 5.8
 Tested up to: 7.1

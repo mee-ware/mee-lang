@@ -1,11 +1,12 @@
 <?php
 /**
  * Plugin Name: mee-lang
- * Description: Traduci il sito in piu' lingue e fai capire a Google quale pagina e' in quale lingua. Semplice, senza abbonamenti. Sostituisce WPML.
+ * Description: Translate your site into multiple languages, with hreflang on translated pages and WooCommerce included.
  * Version: 0.1.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: mee-table
+ * Author URI: https://mee-table.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: mee-lang
