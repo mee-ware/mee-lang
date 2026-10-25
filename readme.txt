@@ -20,7 +20,7 @@ Most translation plugins stop at "the words are translated". mee-lang goes furth
 
 * **Built for SEO in every language.** Each language gets its own address (`/de/page`), its own title, meta description and image alt text, with character counters. hreflang tags and `x-default` are added for you, only for languages that really exist: no phantom tags, no SEO plugin to configure.
 * **Ready for AI search (GEO).** mee-lang adds structured data (JSON-LD) that tells search engines and AI answer engines which page is the translation of which, and in what language. Your pages are understood, not just indexed.
-* **Translate side by side.** The editor shows the original and the translation next to each other, sentence by sentence. One click switches to a stacked view for long blocks.
+* **Translate side by side.** The editor shows the original and the translation next to each other, paragraph by paragraph. One click switches to a stacked view for long blocks.
 * **WooCommerce included, free.** Products, variations, categories, cart, checkout and account follow the visitor's language. No shop add-on to buy.
 * **Real WordPress pages.** A translation is a normal page, edited with the editor you already use. If you ever uninstall, your translated pages are still there.
 * **Your translator, your key.** Translate by hand, or connect DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model with your own API key. Nothing passes through our servers.
