@@ -16,6 +16,16 @@ Translation plugin for WordPress and WooCommerce: real pages per language, SEO a
 
 Most translation plugins stop at "the words are translated". mee-lang goes further: every translation is a real page that Google indexes, AI assistants understand, and your visitors can buy from.
 
+= The problems it solves =
+
+These are the complaints we read every week in the support forums of other translation plugins. mee-lang is built around them.
+
+* **"An update deleted my translations."** With mee-lang every translation is a normal WordPress page. Updates never touch your originals or your translated pages.
+* **"I have to buy more AI words."** No word packs, no credits to renew. You use your own translator key, or translate by hand for free.
+* **"My /en/ pages redirect in a loop" or "the wrong language shows up."** Each language has its own clean address and hreflang tags only for languages that really exist.
+* **"Leaving WPML means redoing everything."** Import your existing translations from WPML, Polylang, TranslatePress, qTranslate-X or WPGlobus, with a preview before anything is written.
+* **"The shop costs extra."** WooCommerce translation is included, in the free version too.
+
 = Why mee-lang is different =
 
 * **Built for SEO in every language.** Each language gets its own address (`/de/page`), its own title, meta description and image alt text, with character counters. hreflang tags and `x-default` are added for you, only for languages that really exist: no phantom tags, no SEO plugin to configure.
