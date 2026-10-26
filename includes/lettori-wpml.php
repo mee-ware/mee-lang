@@ -714,11 +714,31 @@ function mee_lang_wpml_termine_valido( $riga ) {
 	if ( ! isset( $tipi[ $tipo ] ) || ! function_exists( 'get_term_by' ) ) {
 		return false;
 	}
-	$termine = get_term_by( 'term_taxonomy_id', (int) $riga['element_id'], $tipi[ $tipo ] );
-	if ( ! $termine || is_wp_error( $termine ) || empty( $termine->term_id ) ) {
-		return false;
+	/* [26/10/2026] Prova vera sulla copia di Breed: con WPML acceso get_term_by()
+	   passa dai filtri di WPML e restituisce il termine della lingua corrente
+	   (291 -> 1, 292 -> 1), e tutti i membri del gruppo diventavano lo stesso
+	   termine. La conversione si legge direttamente da term_taxonomy, che
+	   nessun plugin filtra; get_term_by() resta solo come riserva. */
+	global $wpdb;
+	$id = 0;
+	if ( isset( $wpdb ) && is_object( $wpdb ) && ! empty( $wpdb->term_taxonomy ) ) {
+		$id = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- nome tabella dal prefisso WordPress
+				"SELECT term_id FROM {$wpdb->term_taxonomy} WHERE term_taxonomy_id = %d AND taxonomy = %s",
+				(int) $riga['element_id'],
+				$tipi[ $tipo ]
+			)
+		);
 	}
-	return array( 'id' => (int) $termine->term_id, 'tassonomia' => $tipi[ $tipo ] );
+	if ( $id <= 0 ) {
+		$termine = get_term_by( 'term_taxonomy_id', (int) $riga['element_id'], $tipi[ $tipo ] );
+		if ( ! $termine || is_wp_error( $termine ) || empty( $termine->term_id ) ) {
+			return false;
+		}
+		$id = (int) $termine->term_id;
+	}
+	return array( 'id' => $id, 'tassonomia' => $tipi[ $tipo ] );
 }
 
 /** Legge e normalizza un trid di termini WPML. */

@@ -60,6 +60,15 @@ function mee_lang_lingua_corrente() {
 		}
 	}
 
+	/* Gli archivi non hanno un post corrente da cui leggere la lingua. Per
+	   /it/slug/ e /nl/slug/ la fonte e' il prefisso dell'indirizzo. */
+	if ( function_exists( 'mee_lang_url_da_indirizzo' ) ) {
+		$da_indirizzo = mee_lang_url_da_indirizzo();
+		if ( is_array( $da_indirizzo ) && ! empty( $da_indirizzo[0] ) ) {
+			return (string) $da_indirizzo[0];
+		}
+	}
+
 	/* 4. ?lang= nell'indirizzo, sanificato. */
 	$richiesta = mee_lang_lingua_da_richiesta();
 	if ( '' !== $richiesta ) {
