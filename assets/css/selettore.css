@@ -90,3 +90,20 @@
 	border-top: 1px solid rgba(0, 0, 0, 0.08);
 	margin-top: 24px;
 }
+
+/*
+ * [26/10/2026] IL CARATTERE E' QUELLO DEL TEMA.
+ * Ordine del titolare: «se scrivi il nome della lingua deve prendere lo stesso font che usiamo
+ * nel sito». Stessa strada gia' usata in casa per i campi del widget di mee-table
+ * (meetab-style.css: font-family: inherit !important): non si impone un carattere nostro, si
+ * eredita quello del tema, qualunque sia. Se un tema mise tutto in un <ul> con un font suo,
+ * il selettore lo segue invece di stonare.
+ */
+.mee-lang-selettore,
+.mee-lang-selettore-elenco,
+.mee-lang-selettore-elenco li,
+.mee-lang-selettore-elenco a,
+.mee-lang-selettore-elenco .mee-lang-nome-lingua {
+	font-family: inherit !important;
+	letter-spacing: inherit;
+}
