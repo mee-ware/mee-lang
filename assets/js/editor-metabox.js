@@ -118,19 +118,19 @@
 		vai();
 	});
 
-	/* --- 4. all'accensione: rimetto la scelta delle foto --- */
+	/* --- 4. all'accensione: rimetto SOLO la scelta delle foto ---
+	   [26/10/2026] QUI NON SI APRE PIU' IL RIQUADRO DA SOLO.
+	   Causa trovata con Playwright: questo giro clicca da solo il pulsante "Meta Boxes" a ogni
+	   apertura di una pagina, anche senza che il titolare clicchi "Traduci questa pagina". Il
+	   riquadro di traduzione con i blocchi della pagina di Breed e' molto lungo e, dentro il
+	   contenitore con disposizione in colonna dell'editor, lascia alla tela un'altezza quasi
+	   nulla: le foto della pagina sparivano dalla vista. L'apertura del riquadro resta SOLO
+	   sul clic del bottone (punto 3b), che ha gia' il suo riprova in vai(). */
 	document.addEventListener('DOMContentLoaded', function () {
 		var scelta = '0';
 		try { scelta = window.localStorage.getItem(CHIAVE_FOTO) || '0'; } catch (e) {}
 		document.querySelectorAll('[data-mee-lang-metabox]').forEach(function (riquadro) {
 			aggiornaFoto(riquadro, scelta === '1');
 		});
-		/* l'editor a blocchi costruisce i riquadri dopo: si riprova per un po'. */
-		var giri = 0;
-		var attesa = window.setInterval(function () {
-			giri += 1;
-			apriRiquadri();
-			if (giri > 12 || document.querySelector('#mee-lang-traduzione')) { window.clearInterval(attesa); }
-		}, 700);
 	});
 }());

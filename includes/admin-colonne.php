@@ -246,40 +246,21 @@ function mee_lang_admin_avviso_editor() {
 	}
 	?>
 	<style>
-		/* [26/10/2026] L'editor a blocchi occupa tutto lo schermo e copre quello che sta sopra:
-		   la barra e' FISSA in alto, sotto la barra di WordPress, e nessuno la copre piu'. */
-		/* La testata dell'editor a blocchi e' fissa a 32px: se la barra sta li' sopra, la copre.
-		   Quindi si sposta in giu' la testata e tutto il resto scende con lei. */
-		body.mee-lang-barra-attiva .interface-interface-skeleton { top: 66px !important; }
-		body.mee-lang-barra-attiva .edit-post-layout,
-		body.mee-lang-barra-attiva .block-editor-editor-skeleton { top: 66px !important; }
-		body.mee-lang-barra-attiva #wpcontent { padding-top: 34px; }
-		/* Anche il menu' di sinistra e la barra di WordPress devono stare sotto la nostra:
-		   altrimenti la barra copre le prime voci del menu'. */
-		body.mee-lang-barra-attiva #adminmenuwrap { margin-top: 32px; }
-		body.mee-lang-barra-attiva #wpfooter { padding-top: 32px; }
-		@media screen and (max-width: 782px) {
-			body.mee-lang-barra-attiva #adminmenuwrap { margin-top: 46px; }
-		}
+		/* [26/10/2026] LA BARRA NON DEVE TOCCARE IL LAYOUT DELL'EDITORE.
+		   Avevo spostato con !important la testata dell'editor e il contenitore: risultato, la
+		   tela dell'editor si era schiacciata a 40 pixel di altezza e le foto della pagina non si
+		   vedevano piu'. Verificato contando le immagini dentro la tela: 2 dentro, ma tela alta 40px.
+		   Ora la barra sta nel flusso normale, sopra il contenuto, e non sposta piu' niente. */
 		#mee-lang-barra-lingua {
-			position: fixed; left: 0; right: 0; top: 32px; height: 32px; z-index: 100000;
 			display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; overflow: hidden;
-			padding: 0 16px; font-size: 13px; line-height: 1;
-			background: #fff; color: #1f2937;
-			border-bottom: 1px solid #dcdfe4; box-shadow: none;
+			padding: 8px 16px; font-size: 13px; line-height: 1;
+			background: #fff; color: #1f2937; border-bottom: 1px solid #dcdfe4;
 		}
-		#mee-lang-barra-lingua .mee-lang-selettore-elenco {
-			display: flex; align-items: center; gap: 14px; margin: 0; padding: 0; list-style: none;
-		}
-		#mee-lang-barra-lingua .mee-lang-voce { display: inline-flex; align-items: center; gap: 5px; margin: 0; }
-		#mee-lang-barra-lingua a { color: #1f2937; text-decoration: none; }
-		#mee-lang-barra-lingua a:hover { text-decoration: underline; }
+		#mee-lang-barra-lingua .mee-lang-voce { display: inline-flex; align-items: center; gap: 5px; }
 		#mee-lang-barra-lingua .mee-lang-voce-attiva .mee-lang-nome-lingua { font-weight: 700; color: #111827; }
 		#mee-lang-barra-lingua .mee-lang-barra-punta { flex: 1 1 auto; }
-		#mee-lang-barra-lingua .mee-lang-barra-azione { color: #4b5563; text-decoration: underline; font-size: 12px; }
-		@media screen and (max-width: 782px) { #mee-lang-barra-lingua { top: 46px; } body.mee-lang-barra-attiva #wpwrap { padding-top: 84px; } }
+		#mee-lang-barra-lingua .mee-lang-barra-azione { color: #1d4ed8; text-decoration: underline; font-size: 12px; }
 	</style>
-	<script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('mee-lang-barra-attiva');});</script>
 	<div id="mee-lang-barra-lingua">
 		<?php
 		/* IL SELETTORE E' GIA' IN CASA: mee_lang_selettore_elenco() disegna lo stesso
