@@ -192,17 +192,31 @@ function mee_lang_admin_filtro_query( $query ) {
  * @return void
  */
 function mee_lang_admin_avviso_editor() {
+	/* [26/10/2026] SU TUTTE LE SCHERMATE DEL PANNELLO, non solo nell'editor.
+	   Il titolare: «io voglio che, quando entro in una pagina, sopra ci deve essere il
+	   selettore della pagina in cui siamo, prima di tutto come WPML». Prima la barra
+	   compariva solo dentro l'editor di un contenuto, e nel resto del pannello non c'era. */
 	$schermo = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	if ( ! $schermo || ! in_array( $schermo->base, array( 'post' ), true ) ) {
+	if ( ! $schermo || ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 		return;
 	}
-	if ( ! in_array( $schermo->post_type, mee_lang_admin_tipi_colonna(), true ) ) {
+	/* Nei nostri schermi e in quelli di modifica. Fuori: niente barra (es. l'accesso). */
+	$dentro = ( 'post' === $schermo->base )
+		|| ( false !== strpos( (string) $schermo->id, 'mee-lang' ) )
+		|| ( false !== strpos( (string) $schermo->id, 'meetab' ) )
+		|| in_array( $schermo->base, array( 'edit', 'edit-tags', 'upload' ), true );
+	if ( ! $dentro ) {
+		return;
+	}
+	/* Nell'editor di un contenuto la lingua e' quella di quel contenuto; altrove e'
+	   la lingua che si sta guardando nel pannello. */
+	if ( 'post' === $schermo->base && ! in_array( $schermo->post_type, mee_lang_admin_tipi_colonna(), true ) ) {
 		return;
 	}
 
 	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna modifica
 	if ( $post_id <= 0 ) {
-		return;
+		$post_id = 0;
 	}
 
 	$lingua = mee_lang_admin_lingua_leggibile( $post_id );
@@ -240,12 +254,29 @@ function mee_lang_admin_avviso_editor() {
 		body.mee-lang-barra-attiva .edit-post-layout,
 		body.mee-lang-barra-attiva .block-editor-editor-skeleton { top: 66px !important; }
 		body.mee-lang-barra-attiva #wpcontent { padding-top: 34px; }
-		#mee-lang-barra-lingua {
-			position: fixed; left: 0; right: 0; top: 32px; height: 34px; z-index: 100000;
-			display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-			padding: 6px 16px; font-size: 13px; line-height: 1.3; color: #fff;
-			background: #1d4ed8; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+		/* Anche il menu' di sinistra e la barra di WordPress devono stare sotto la nostra:
+		   altrimenti la barra copre le prime voci del menu'. */
+		body.mee-lang-barra-attiva #adminmenuwrap { margin-top: 32px; }
+		body.mee-lang-barra-attiva #wpfooter { padding-top: 32px; }
+		@media screen and (max-width: 782px) {
+			body.mee-lang-barra-attiva #adminmenuwrap { margin-top: 46px; }
 		}
+		#mee-lang-barra-lingua {
+			position: fixed; left: 0; right: 0; top: 32px; height: 32px; z-index: 100000;
+			display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; overflow: hidden;
+			padding: 0 16px; font-size: 13px; line-height: 1;
+			background: #fff; color: #1f2937;
+			border-bottom: 1px solid #dcdfe4; box-shadow: none;
+		}
+		#mee-lang-barra-lingua .mee-lang-selettore-elenco {
+			display: flex; align-items: center; gap: 14px; margin: 0; padding: 0; list-style: none;
+		}
+		#mee-lang-barra-lingua .mee-lang-voce { display: inline-flex; align-items: center; gap: 5px; margin: 0; }
+		#mee-lang-barra-lingua a { color: #1f2937; text-decoration: none; }
+		#mee-lang-barra-lingua a:hover { text-decoration: underline; }
+		#mee-lang-barra-lingua .mee-lang-voce-attiva .mee-lang-nome-lingua { font-weight: 700; color: #111827; }
+		#mee-lang-barra-lingua .mee-lang-barra-punta { flex: 1 1 auto; }
+		#mee-lang-barra-lingua .mee-lang-barra-azione { color: #4b5563; text-decoration: underline; font-size: 12px; }
 		@media screen and (max-width: 782px) { #mee-lang-barra-lingua { top: 46px; } body.mee-lang-barra-attiva #wpwrap { padding-top: 84px; } }
 	</style>
 	<script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('mee-lang-barra-attiva');});</script>
@@ -263,9 +294,9 @@ function mee_lang_admin_avviso_editor() {
 		}
 		echo $elenco; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' costruito e scappato da mee_lang_selettore_elenco()
 		?>
-		<span style="flex:1 1 auto;"></span>
+		<span class="mee-lang-barra-punta"></span>
 		<?php if ( '' !== $stanza ) : ?>
-			<a href="<?php echo esc_url( $stanza ); ?>" style="color:#fff;text-decoration:underline;"><?php esc_html_e( 'traduci affiancato', 'mee-lang' ); ?></a>
+			<a href="<?php echo esc_url( $stanza ); ?>" class="mee-lang-barra-azione"><?php esc_html_e( 'traduci affiancato', 'mee-lang' ); ?></a>
 		<?php endif; ?>
 	</div>
 	<?php
@@ -298,6 +329,57 @@ function mee_lang_admin_stile_selettore( $gancio ) {
 	wp_enqueue_style( 'mee-lang-selettore', mee_lang_url_asset( 'assets/css/selettore.css' ), array(), $versione );
 }
 add_action( 'admin_enqueue_scripts', 'mee_lang_admin_stile_selettore' );
+
+/**
+ * [26/10/2026] EDITARE UNA COPIA PORTA DIRETTAMENTE ALLA STANZA AFFIANCATA.
+ *
+ * Ordine del titolare: «appena faccio edit e c'e' questo plugin installato, voglio subito
+ * vedere per ogni paragrafo le due finestre: la lingua originale e la lingua da tradurre,
+ * con la foto accanto, che puo' essere accesa o spenta».
+ *
+ * Quella schermata esiste gia': e' la stanza di mee-lang (editor affiancato, con il
+ * contesto visivo di fianco e il suo bottone per spegnerlo). Qui si evita il giro a vuoto:
+ * chi apre una COPIA (non la lingua del sito) finisce dritto li'. L'originale resta
+ * nell'editor normale, perche' quello lo si scrive, non lo si traduce.
+ *
+ * Si puo' sempre scegliere l'editor normale aggiungendo all'indirizzo &mt_editor=1.
+ *
+ * @return void
+ */
+function mee_lang_admin_porta_alla_stanza() {
+	if ( ! function_exists( 'mee_lang_editor_url' ) ) {
+		return;
+	}
+	/* [26/10/2026] NIENTE get_current_screen() QUI. Su admin_init la schermata non esiste
+	   ancora, quindi la funzione usciva sempre e la stanza non si apriva mai. Si guarda
+	   direttamente cosa c'e' nell'indirizzo. */
+	if ( 'edit' !== ( $_GET['action'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return;
+	}
+	if ( ! isset( $_GET['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return;
+	}
+	if ( isset( $_GET['mt_editor'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return;
+	}
+	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( $post_id <= 0 ) {
+		return;
+	}
+	$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+	$sua  = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
+	if ( '' === $sua || '' === $sito || $sua === $sito ) {
+		return; /* l'originale si scrive nell'editor normale */
+	}
+	$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
+	wp_safe_redirect( mee_lang_editor_url( $base_id, $sua ) );
+	exit;
+}
+
+if ( ! defined( 'MEE_LANG_ADMIN_STANZA' ) ) {
+	define( 'MEE_LANG_ADMIN_STANZA', true );
+	add_action( 'load-post.php', 'mee_lang_admin_porta_alla_stanza' );
+}
 
 if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	define( 'MEE_LANG_ADMIN_COLONNE', true );
