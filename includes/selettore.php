@@ -326,12 +326,32 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 			return $items;
 		}
 
-		$html = mee_lang_selettore();
-		if ( '' === $html ) {
+		/* [26/10/2026] UNA VOLTA SOLA per pagina. Trovato sul sito vero
+		   (Breed, tema Astra): il tema disegna lo STESSO menu' due volte,
+		   una per il desktop e una per il mobile, con due chiamate separate
+		   a wp_nav_menu() sulla stessa posizione - e wp_nav_menu_items parte
+		   per ognuna. Senza questa guardia il selettore usciva due volte.
+		   Stessa soluzione gia' usata in mee_lang_selettore_nel_blocco(): il
+		   primo che passa vince, ed e' il menu' della testata perche' esce
+		   per primo nell'HTML. */
+		static $fatto = false;
+		if ( $fatto ) {
 			return $items;
 		}
 
-		return (string) $items . $html;
+		/* $items sono le voci che il tema mettera' DENTRO un <ul> che ha
+		   gia' disegnato lui: un <nav> intero qui sarebbe HTML non valido
+		   (un nav non e' una voce di lista) ed e' per questo che il
+		   selettore usciva fuori posto. Si avvolge in un <li>, come fosse
+		   un'altra voce del menu'. */
+		$elenco = mee_lang_selettore_elenco();
+		if ( '' === $elenco ) {
+			return $items;
+		}
+
+		$fatto = true;
+
+		return (string) $items . '<li class="menu-item mee-lang-menu-item">' . $elenco . '</li>';
 	}
 }
 

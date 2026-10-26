@@ -218,8 +218,15 @@ $GLOBALS['__option']['mee_lang_selettore_nel_menu'] = 1;
 $con_selettore = mee_lang_selettore_nel_menu( '<ul><li>Home</li></ul>', null );
 ok( 0 === strpos( $con_selettore, '<ul><li>Home</li></ul>' ), 'a interruttore acceso le voci del tema restano al loro posto' );
 ok( false !== strpos( $con_selettore, 'mee-lang-selettore' ), 'e il selettore si appende in fondo' );
+ok( false !== strpos( $con_selettore, '<li class="menu-item mee-lang-menu-item">' ), 'appeso come un <li>, non come un <nav> dentro il <ul> del tema (HTML non valido)' );
+ok( false === strpos( $con_selettore, '<nav' ), 'niente <nav> annidato dentro le voci del menu' );
 
-/* Con una lingua sola non si appende niente, nemmeno acceso. */
+/* Con una lingua sola non si appende niente, nemmeno acceso.
+   [26/10/2026] Attenzione: la guardia statica "una volta sola per pagina"
+   NON deve mascherare questa prova. Qui sotto si controlla con un elenco di
+   UNA lingua sola: se la guardia scattasse per prima (senza controllare i
+   link) il test passerebbe anche con la logica rotta. Si lascia DOPO il
+   test della guardia (piu' sotto) per non confondere le due cose. */
 $GLOBALS['__links'] = array( 'it' => 'https://sito.test/chi-siamo/' );
 ok( 'MENU' === mee_lang_selettore_nel_menu( 'MENU', null ), 'con una lingua sola non si appende niente, anche a interruttore acceso' );
 
@@ -231,6 +238,21 @@ $GLOBALS['__links'] = array(
 $GLOBALS['__admin'] = true;
 ok( 'MENU' === mee_lang_selettore_nel_menu( 'MENU', null ), 'nel pannello di WordPress il menu\' non si tocca' );
 $GLOBALS['__admin'] = false;
+
+/* [26/10/2026] REGRESSIONE VERA (Breed, tema Astra): il tema disegna lo
+   STESSO menu' due volte nella stessa pagina (desktop + mobile) e chiama
+   wp_nav_menu_items due volte. Senza la guardia "una volta sola" il
+   selettore usciva due volte, fuori posto. Questa e' l'ULTIMA prova del
+   blocco apposta: le prove sopra (lingua sola, pannello) devono girare
+   PRIMA che la guardia scatti per sempre in questo script. Qui si chiama la
+   funzione una seconda volta con le stesse due lingue di prima, come farebbe
+   il tema per il menu' mobile: non deve aggiungere un secondo selettore. */
+$GLOBALS['__links'] = array(
+	'it' => 'https://sito.test/chi-siamo/',
+	'en' => 'https://sito.test/chi-siamo-en/',
+);
+$seconda_chiamata = mee_lang_selettore_nel_menu( '<ul><li>Home</li></ul>', null );
+ok( '<ul><li>Home</li></ul>' === $seconda_chiamata, 'una seconda chiamata nella stessa pagina (tema che ridisegna il menu, es. mobile) non duplica il selettore' );
 
 /* ===================================================================== *
  * 5. LE PROVE DEL CONTRATTO (che non si accorci)                        *
