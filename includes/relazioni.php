@@ -243,7 +243,8 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	$nuovo_id = (int) $nuovo_id;
 
 	/* TUTTI i meta dell'originale, tranne i nostri tre. */
-	$meta_nostri = mee_lang_meta_nostri();
+	/* + la copia di sicurezza del testo ripulito dai marcatori (import da WPGlobus/qTranslate): appartiene all'originale. */
+	$meta_nostri = array_merge( mee_lang_meta_nostri(), array( 'mee_lang_testo_prima' ) );
 	$meta        = get_post_meta( $post_id );
 	if ( is_array( $meta ) ) {
 		foreach ( $meta as $chiave => $valori ) {

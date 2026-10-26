@@ -270,6 +270,7 @@ function mee_lang_lettori_funzioni() {
 			'stringhe'        => 'mee_lang_wg_stringhe',
 			'quante_stringhe' => 'mee_lang_wg_quante_stringhe',
 			'dry_run'         => 'mee_lang_wg_dry_run',
+			'testo_base'      => 'mee_lang_wg_testo_base',
 		),
 		'qtranslatex' => array(
 			'nome'            => 'qTranslate',
@@ -283,6 +284,7 @@ function mee_lang_lettori_funzioni() {
 			'stringhe'        => 'mee_lang_qtx_stringhe',
 			'quante_stringhe' => 'mee_lang_qtx_quante_stringhe',
 			'dry_run'         => 'mee_lang_qtx_dry_run',
+			'testo_base'      => 'mee_lang_qtx_testo_base',
 		),
 	);
 
@@ -332,8 +334,10 @@ function mee_lang_lettori() {
 			'nome'     => (string) $lettore['nome'],
 			'presente' => (bool) $presente,
 			/* WPML tiene le stringhe in una tabella sua; Polylang usa i file
-			   .po di WordPress, quindi non c'e' niente da importare. */
-			'stringhe' => ( 'wpml' === $codice ),
+			   .po di WordPress, quindi non c'e' niente da importare.
+			   TranslatePress, WPGlobus e qTranslate hanno SOLO stringhe: prima qui
+			   c'era solo WPML e l'import di quei tre portava 0 stringhe. */
+			'stringhe' => in_array( $codice, array( 'wpml', 'translatepress', 'wpglobus', 'qtranslatex' ), true ),
 			'nota'     => '',
 		);
 	}
@@ -518,4 +522,146 @@ function mee_lang_import_mappa_lingue( $fonte ) {
 	}
 
 	return $fuori;
+}
+
+/* -------------------------------------------------------------------------
+ * Roba comune ai lettori che leggono le traduzioni DENTRO il testo dei post
+ * (qTranslate-X e WPGlobus): [:en]..[:it]..[:] oppure {:en}..{:it}..{:}
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Il testo contiene davvero i marcatori di lingua?
+ *
+ * Un testo senza marcatori NON e' tradotto: i plugin, se glielo chiedi, lo
+ * restituiscono uguale in ogni lingua e un lettore ingenuo lo scambia per una
+ * traduzione (provato su WPGlobus e qTranslate-XT: "Hello world!" tradotto in
+ * italiano come "Hello world!").
+ *
+ * @param string $testo Titolo, contenuto o riassunto.
+ * @return bool
+ */
+function mee_lang_lettori_ha_marcatori( $testo ) {
+	return (bool) preg_match( '/(\{:|\[:|<!--:)[a-z]{2}/', (string) $testo );
+}
+
+/**
+ * I tipi di contenuto da leggere: pagine, articoli, prodotti e ogni tipo
+ * pubblico (mai gli allegati). Prima i lettori guardavano solo 'post': le
+ * PAGINE, che sono quasi tutto il sito, restavano fuori.
+ *
+ * @return array
+ */
+function mee_lang_lettori_tipi_contenuto() {
+	$tipi = array( 'page', 'post' );
+	if ( function_exists( 'get_post_types' ) ) {
+		$pubblici = get_post_types( array( 'public' => true ), 'names' );
+		if ( is_array( $pubblici ) && array() !== $pubblici ) {
+			$tipi = array_values( array_diff( array_values( $pubblici ), array( 'attachment' ) ) );
+		}
+	}
+
+	return $tipi;
+}
+
+/**
+ * I contenuti PUBBLICATI da cui leggere le traduzioni. Bozze, private, in
+ * attesa e cestino restano fuori (ordine del titolare 25/10: solo le pagine
+ * pubblicate).
+ *
+ * @return array Oggetti post.
+ */
+function mee_lang_lettori_contenuti_pubblicati() {
+	global $wpdb;
+	if ( ! isset( $wpdb ) || ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_results' ) ) {
+		return array();
+	}
+	$tipi = mee_lang_lettori_tipi_contenuto();
+	if ( array() === $tipi ) {
+		return array();
+	}
+	/* Si legge dal database e non con get_posts()/WP_Query: qTranslate-XT filtra
+	   il risultato e consegna titolo e testo GIA' nella lingua attiva, senza i
+	   marcatori: l'import non vedeva nessuna traduzione (provato: 0 stringhe su
+	   un sito con tre pagine tradotte). Qui serve il testo crudo, com'e' scritto. */
+	$segnaposto = implode( ',', array_fill( 0, count( $tipi ), '%s' ) );
+	$parametri  = array_merge( array( 'publish' ), $tipi );
+	$sql        = "SELECT ID, post_title, post_content, post_excerpt FROM {$wpdb->posts} WHERE post_status = %s AND post_type IN ({$segnaposto}) ORDER BY ID ASC";
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- testo crudo dei contenuti pubblicati, segnaposto %s per tutti i valori
+	$righe = $wpdb->get_results( $wpdb->prepare( $sql, $parametri ) );
+
+	return is_array( $righe ) ? $righe : array();
+}
+
+/**
+ * Abbina originale e traduzione A SEGMENTI, con lo stesso spezzatore che
+ * usa la coda delle traduzioni: il contenuto di una pagina e' un blocco di
+ * HTML, ma la memoria delle traduzioni si cerca frase per frase. Se si
+ * salvasse il blocco intero, la coda non lo troverebbe mai.
+ *
+ * Se i segmenti dei due testi non sono lo stesso numero (struttura diversa)
+ * si ripiega sul testo intero. Le coppie uguali (non tradotte) e quelle con
+ * un lato vuoto non entrano.
+ *
+ * @param string $originale Testo nella lingua di partenza.
+ * @param string $tradotto  Testo nella lingua di arrivo.
+ * @return array Elenco di array( 'originale' => ..., 'tradotto' => ... ).
+ */
+function mee_lang_lettori_coppie( $originale, $tradotto ) {
+	$originale = (string) $originale;
+	$tradotto  = (string) $tradotto;
+	if ( '' === trim( $originale ) || '' === trim( $tradotto ) || trim( $originale ) === trim( $tradotto ) ) {
+		return array();
+	}
+
+	$coppie = array();
+	if ( function_exists( 'mee_lang_segmenti_da_tradurre' ) ) {
+		$so = mee_lang_segmenti_da_tradurre( $originale );
+		$st = mee_lang_segmenti_da_tradurre( $tradotto );
+		if ( is_array( $so ) && is_array( $st ) && count( $so ) === count( $st ) && count( $so ) > 0 ) {
+			$so = array_values( $so );
+			$st = array_values( $st );
+			foreach ( $so as $i => $segmento ) {
+				$o = isset( $segmento['testo'] ) ? (string) $segmento['testo'] : '';
+				$t = isset( $st[ $i ]['testo'] ) ? (string) $st[ $i ]['testo'] : '';
+				if ( '' !== trim( $o ) && '' !== trim( $t ) && trim( $o ) !== trim( $t ) ) {
+					$coppie[] = array( 'originale' => $o, 'tradotto' => $t );
+				}
+			}
+			return $coppie;
+		}
+	}
+
+	return array( array( 'originale' => $originale, 'tradotto' => $tradotto ) );
+}
+
+/**
+ * Il codice mee-lang di un codice lingua di una fonte (it, en, pt-br...).
+ *
+ * @param string $codice Codice della fonte.
+ * @return string Vuoto se non lo conosciamo.
+ */
+function mee_lang_lettori_codice_nostro( $codice ) {
+	return mee_lang_lettori_codice_da_locale( (string) $codice );
+}
+
+/**
+ * Il testo in lingua base di un testo con i marcatori di lingua, per le fonti
+ * che li usano (WPGlobus, qTranslate). Il lettore SOLO calcola: la scrittura
+ * sta nel motore dell'import (regola d'oro: i lettori non scrivono).
+ *
+ * @param string $fonte 'wpglobus' | 'qtranslatex'.
+ * @param string $testo Il testo con i marcatori.
+ * @return string|null Il testo in lingua base, null se la fonte non usa i marcatori.
+ */
+function mee_lang_lettore_testo_base( $fonte, $testo ) {
+	$base = mee_lang_lettore_chiama( $fonte, 'testo_base', array( (string) $testo ) );
+
+	return is_string( $base ) ? $base : null;
+}
+
+/** La fonte tiene le traduzioni dentro i testi con i marcatori? */
+function mee_lang_lettore_usa_marcatori( $fonte ) {
+	$lettori = mee_lang_lettori_funzioni();
+
+	return isset( $lettori[ strtolower( trim( (string) $fonte ) ) ]['testo_base'] );
 }

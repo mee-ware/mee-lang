@@ -47,17 +47,11 @@ function mee_lang_qtx_lingua_base() {
     return ! empty( $lingue ) ? (string) reset( $lingue ) : '';
 }
 
-/** Restituisce la mappa codice => nome della lingua. */
+/** Restituisce la mappa codice qTranslate => codice mee-lang (vuoto se la lingua non la conosciamo). */
 function mee_lang_qtx_mappa_lingue() {
-    global $q_config;
-    $nomi = isset( $q_config['language_name'] ) ? $q_config['language_name'] : array();
-    $nomi = is_array( $nomi ) ? $nomi : array();
     $mappa = array();
     foreach ( mee_lang_qtx_lingue() as $lingua ) {
-        $nome = isset( $nomi[ $lingua ] ) && is_scalar( $nomi[ $lingua ] )
-            ? trim( (string) $nomi[ $lingua ] )
-            : '';
-        $mappa[ $lingua ] = '' !== $nome ? $nome : $lingua;
+        $mappa[ $lingua ] = mee_lang_qtx_codice_nostro( $lingua );
     }
     return $mappa;
 }
@@ -82,100 +76,72 @@ function mee_lang_qtx_quanti_orfani() {
     return 0;
 }
 
-/** Estrae le versioni linguistiche presenti in un testo. */
+/** Il codice mee-lang di una lingua di qTranslate (it, pt, zh...); vuoto se non la conosciamo. */
+function mee_lang_qtx_codice_nostro( $codice ) {
+    return function_exists( 'mee_lang_lettori_codice_nostro' ) ? mee_lang_lettori_codice_nostro( $codice ) : '';
+}
+
+/**
+ * Estrae le coppie originale/traduzione presenti in un testo.
+ *
+ * Un testo senza i marcatori [:xx] NON e' tradotto: qtranxf_split() lo
+ * restituirebbe uguale in ogni lingua e verrebbe importato come "traduzione"
+ * identica all'originale. Il testo si divide in frasi con lo spezzatore comune
+ * (la memoria delle traduzioni si cerca frase per frase).
+ */
 function mee_lang_qtx_estrai_testo( $testo, $lingue, $base ) {
     $testo = (string) $testo;
-    if ( '' === trim( $testo ) ) {
+    if ( '' === trim( $testo ) || ! function_exists( 'qtranxf_split' ) || ! function_exists( 'mee_lang_lettori_ha_marcatori' ) || ! mee_lang_lettori_ha_marcatori( $testo ) ) {
         return array();
-    }
-    $ha_split = function_exists( 'qtranxf_split' );
-    $parti    = array();
-    if ( $ha_split ) {
-        $divise = qtranxf_split( $testo );
-        if ( is_array( $divise ) ) {
-            $parti = $divise;
-        }
     }
     if ( '' === $base && ! empty( $lingue ) ) {
         $base = (string) $lingue[0];
     }
-    $originale = '';
-    if ( array_key_exists( $base, $parti ) && is_scalar( $parti[ $base ] ) ) {
-        $originale = (string) $parti[ $base ];
-    } elseif ( function_exists( 'qtranxf_use' ) ) {
-        $candidato = qtranxf_use( $base, $testo );
-        if ( is_scalar( $candidato ) ) {
-            $originale = (string) $candidato;
-        }
-    } elseif ( ! empty( $parti ) ) {
-        $primo = reset( $parti );
-        if ( is_scalar( $primo ) ) {
-            $originale = (string) $primo;
-        }
+    $parti = qtranxf_split( $testo );
+    if ( ! is_array( $parti ) || ! isset( $parti[ $base ] ) || ! is_scalar( $parti[ $base ] ) ) {
+        return array();
     }
-    $record = array();
-    if ( $ha_split ) {
-        foreach ( $parti as $lingua => $traduzione ) {
-            $codice = (string) $lingua;
-            if ( ! is_scalar( $traduzione ) || ! in_array( $codice, $lingue, true ) ) {
-                continue;
-            }
-            $traduzione = (string) $traduzione;
-            if ( '' === trim( $traduzione ) ) {
-                continue;
-            }
-            $record[] = array( 'originale' => $originale, 'traduzione' => $traduzione, 'lingua' => $codice );
+    $originale = (string) $parti[ $base ];
+    $record    = array();
+    foreach ( $parti as $lingua => $traduzione ) {
+        $codice = (string) $lingua;
+        if ( $codice === $base || ! is_scalar( $traduzione ) || ! in_array( $codice, $lingue, true ) ) {
+            continue;
         }
-    } elseif ( function_exists( 'qtranxf_use' ) ) {
-        foreach ( $lingue as $lingua ) {
-            $traduzione = qtranxf_use( $lingua, $testo );
-            if ( ! is_scalar( $traduzione ) ) {
-                continue;
-            }
-            $traduzione = (string) $traduzione;
-            if ( '' === trim( $traduzione ) ) {
-                continue;
-            }
-            $record[] = array( 'originale' => $originale, 'traduzione' => $traduzione, 'lingua' => (string) $lingua );
+        foreach ( mee_lang_lettori_coppie( $originale, (string) $traduzione ) as $coppia ) {
+            $record[] = array(
+                'originale' => $coppia['originale'],
+                'tradotto'  => $coppia['tradotto'],
+                /* Codici della FONTE: li mappa il motore dell'import con la mappa
+                   confermata dall'utente (anche per le lingue che non conosciamo). */
+                'lingua_da' => $base,
+                'lingua_a'  => $codice,
+            );
         }
     }
     return $record;
 }
 
-/** Legge titoli e contenuti dei post pubblicati. */
-function mee_lang_qtx_raccogli( $lingue, $base, $limite = 0 ) {
-    if ( ! mee_lang_qtx_presente() || empty( $lingue ) || ! class_exists( 'WP_Query' ) ) {
+/** Legge titoli, contenuti e riassunti dei contenuti PUBBLICATI (pagine, articoli, prodotti). */
+function mee_lang_qtx_raccogli( $lingue, $base ) {
+    if ( ! mee_lang_qtx_presente() || empty( $lingue ) || ! function_exists( 'mee_lang_lettori_contenuti_pubblicati' ) ) {
         return array();
     }
-    $query = new WP_Query( array(
-        'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => -1,
-        'no_found_rows' => true, 'ignore_sticky_posts' => true,
-        'update_post_meta_cache' => false, 'update_post_term_cache' => false,
-    ) );
     $record = array();
-    foreach ( (array) $query->posts as $post ) {
+    foreach ( mee_lang_lettori_contenuti_pubblicati() as $post ) {
         if ( ! is_object( $post ) ) {
             continue;
         }
-        $titolo = isset( $post->post_title ) ? (string) $post->post_title : '';
-        $testi  = array(
-            $titolo,
-            isset( $post->post_content ) ? (string) $post->post_content : '',
-        );
-        foreach ( $testi as $testo ) {
-            $record = array_merge( $record, mee_lang_qtx_estrai_testo( $testo, $lingue, $base ) );
-            if ( $limite > 0 && count( $record ) >= $limite ) {
-                break;
+        foreach ( array( 'post_title', 'post_content', 'post_excerpt' ) as $campo ) {
+            if ( isset( $post->$campo ) ) {
+                $record = array_merge( $record, mee_lang_qtx_estrai_testo( (string) $post->$campo, $lingue, $base ) );
             }
-        }
-        if ( $limite > 0 && count( $record ) >= $limite ) {
-            break;
         }
     }
     return $record;
 }
 
-/** Conta tutte le versioni linguistiche presenti nei post. */
+/** Conta tutte le versioni linguistiche presenti nei contenuti. */
 function mee_lang_qtx_quante_stringhe() {
     if ( ! mee_lang_qtx_presente() ) {
         return 0;
@@ -187,24 +153,19 @@ function mee_lang_qtx_quante_stringhe() {
     return count( mee_lang_qtx_raccogli( $lingue, mee_lang_qtx_lingua_base() ) );
 }
 
-/** Restituisce le stringhe tradotte di una lingua. */
-function mee_lang_qtx_stringhe( $lingua, $limite = 100, $scarto = 0 ) {
-    $limite = (int) $limite;
-    $scarto = max( 0, (int) $scarto );
-    if ( $limite <= 0 || ! mee_lang_qtx_presente() ) {
+/**
+ * Le stringhe tradotte nella forma del motore dell'import: ($da, $quanti),
+ * con $da = posizione di partenza. Prima la funzione prendeva (lingua, limite,
+ * scarto) e il motore la chiamava con (0, 100): non leggeva niente.
+ */
+function mee_lang_qtx_stringhe( $da = 0, $quanti = 100 ) {
+    $da     = max( 0, (int) $da );
+    $quanti = (int) $quanti;
+    if ( $quanti <= 0 || ! mee_lang_qtx_presente() ) {
         return array();
     }
-    $lingua = (string) $lingua;
-    $lingue = mee_lang_qtx_lingue();
-    if ( ! in_array( $lingua, $lingue, true ) ) {
-        return array();
-    }
-    $record = mee_lang_qtx_raccogli(
-        array( $lingua ),
-        mee_lang_qtx_lingua_base(),
-        $scarto + $limite
-    );
-    return array_slice( $record, $scarto, $limite );
+    $record = mee_lang_qtx_raccogli( mee_lang_qtx_lingue(), mee_lang_qtx_lingua_base() );
+    return array_slice( $record, $da, $quanti );
 }
 
 /** Calcola un preventivo con i conteggi per lingua. */
@@ -213,17 +174,36 @@ function mee_lang_qtx_dry_run() {
     $base   = mee_lang_qtx_lingua_base();
     $per    = array();
     foreach ( $lingue as $lingua ) {
-        $per[ $lingua ] = array( 'totale' => 0 );
+        if ( $lingua !== $base ) {
+            $per[ $lingua ] = array( 'totale' => 0 );
+        }
     }
     $record = mee_lang_qtx_raccogli( $lingue, $base );
     foreach ( $record as $riga ) {
-        if ( isset( $per[ $riga['lingua'] ] ) ) {
-            $per[ $riga['lingua'] ]['totale']++;
+        if ( isset( $riga['lingua_a'], $per[ $riga['lingua_a'] ] ) ) {
+            $per[ $riga['lingua_a'] ]['totale']++;
+        }
+    }
+    $ignote = array();
+    foreach ( $lingue as $lingua ) {
+        if ( '' === mee_lang_qtx_codice_nostro( $lingua ) ) {
+            $ignote[] = $lingua;
         }
     }
     return array(
-        'lingue' => count( $lingue ), 'base' => $base, 'gruppi' => 0, 'orfani' => 0,
+        'lingue' => array_keys( $per ), 'base' => $base, 'gruppi' => 0, 'orfani' => 0,
         'stringhe' => count( $record ), 'termini' => 0, 'commenti' => 0, 'post' => 0,
-        'ignote' => 0, 'ignote_post' => 0, 'per_lingua' => $per,
+        'ignote' => $ignote, 'ignote_post' => 0, 'per_lingua' => $per,
     );
+}
+
+/** Il testo in lingua base (senza i marcatori [:xx]); stringa vuota se la lingua base nel testo non c'e'. */
+function mee_lang_qtx_testo_base( $testo ) {
+    if ( ! mee_lang_qtx_presente() || ! function_exists( 'qtranxf_split' ) ) {
+        return '';
+    }
+    $base  = mee_lang_qtx_lingua_base();
+    $parti = qtranxf_split( (string) $testo );
+
+    return ( is_array( $parti ) && isset( $parti[ $base ] ) && is_scalar( $parti[ $base ] ) ) ? (string) $parti[ $base ] : '';
 }

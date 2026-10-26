@@ -396,6 +396,9 @@ ok( (int) ( $v['page_id'] ?? 0 ) === 5, 'regole nuove: /de/ -> home tedesca' );
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'chi-siamo' ) );
 ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, 'regole nuove: /it/chi-siamo/ NON si risolve (lingua base)' );
 
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'non-esiste-per-niente' ) );
+ok( '404' === ( $v['error'] ?? '' ), 'regole nuove: /de/non-esiste/ e\' un 404 vero (prima 200 con la pagina iniziale, contenuto doppio per Google)' );
+
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'fr', 'mee_lang_percorso' => 'chi-siamo' ) );
 ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, 'regole nuove: /fr/chi-siamo/ NON si risolve (lingua non attiva)' );
 
