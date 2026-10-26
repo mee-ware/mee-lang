@@ -73,6 +73,97 @@ function mee_lang_elenco_solo_lingua( $pagine, $argomenti = array() ) {
 	return array_values( $tenute );
 }
 
+/**
+ * [26/10/2026] LE LISTE SI FERMANO ALLA LINGUA CHE SI STA GUARDANDO.
+ *
+ * Perche' esiste: la pagina delle mostre di Breed mostrava "il Segreto di eva"
+ * TRE VOLTE, una per lingua, perche' il filtro di sopra vale solo per get_pages()
+ * (i menu) e la lista principale dei post non passava da nessun filtro. Il
+ * titolare: "le lingue devono essere divise, questo e' un super bug".
+ *
+ * Come: si toglie dalla lista ogni post che ha il NOSTRO meta di lingua e ce l'ha
+ * diverso da quella corrente. Chi il meta non ce l'ha (pagine mai importate,
+ * articoli del tema, prodotti) resta dentro: meglio una riga in piu' che una
+ * pagina che sparisce.
+ *
+ * Dove non si tocca niente: nel pannello, nelle richieste singole (una pagina,
+ * un articolo), nei feed, nelle API e nelle query che non sono quella principale.
+ *
+ * @param WP_Query $query La query di WordPress, per riferimento.
+ */
+function mee_lang_elenco_query_lingua( $query ) {
+	if ( ! is_object( $query ) || ! method_exists( $query, 'set' ) ) {
+		return;
+	}
+	if ( function_exists( 'is_admin' ) && is_admin() ) {
+		return;
+	}
+	if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+		return;
+	}
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+		return;
+	}
+	if ( ! function_exists( 'mee_lang_lingua_corrente' ) || ! function_exists( 'mee_lang_lingua_del_post' ) ) {
+		return;
+	}
+	/* [26/10/2026] NON SOLO LA QUERY PRINCIPALE. La pagina delle mostre di Breed
+	   non passa dalla query principale: la lista la disegna un blocco (Content Views),
+	   con una sua query. Filtrando solo la principale i doppioni restavano. Quindi si
+	   filtrano TUTTE le liste del sito pubblico, tranne quelle che chiedono un post
+	   preciso (una pagina, un articolo) e i feed. */
+	if ( $query->is_singular() || $query->is_feed() || $query->is_embed() ) {
+		return;
+	}
+	foreach ( array( 'p', 'page_id', 'name', 'pagename', 'attachment_id', 'post__in' ) as $preciso ) {
+		if ( $query->get( $preciso ) ) {
+			return;
+		}
+	}
+	/* Un tipo di contenuto chiesto esplicitamente a mano (?post_type=...) non si
+	   filtra: chi lo chiede sa cosa vuole. */
+	if ( $query->get( 'mee_lang_senza_filtro' ) ) {
+		return;
+	}
+
+	$lingua = (string) mee_lang_lingua_corrente();
+	if ( '' === $lingua ) {
+		return;
+	}
+
+	$esistente = $query->get( 'meta_query' );
+	if ( ! is_array( $esistente ) ) {
+		$esistente = array();
+	}
+
+	$nuovo = array(
+		'relation' => 'OR',
+		array(
+			'key'     => 'mee_lang',
+			'value'   => $lingua,
+			'compare' => '=',
+		),
+		array(
+			'key'     => 'mee_lang',
+			'compare' => 'NOT EXISTS',
+		),
+	);
+
+	if ( empty( $esistente ) ) {
+		$query->set( 'meta_query', $nuovo );
+		return;
+	}
+
+	$esistente[] = $nuovo;
+	$query->set( 'meta_query', $esistente );
+}
+
+if ( ! defined( 'MEE_LANG_ELENCHI_QUERY' ) ) {
+	define( 'MEE_LANG_ELENCHI_QUERY', true );
+	add_action( 'pre_get_posts', 'mee_lang_elenco_query_lingua' );
+}
+
+
 if ( ! defined( 'MEE_LANG_ELENCHI' ) ) {
 	define( 'MEE_LANG_ELENCHI', true );
 	/* Due argomenti: get_pages() passa anche gli argomenti della chiamata. */
