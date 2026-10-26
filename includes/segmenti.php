@@ -239,6 +239,21 @@ if ( ! function_exists( 'mee_lang_vale_la_pena' ) ) {
 			return false;
 		}
 
+		/* [26/10/2026] IL RIPIEGO DEI VIDEO NON SI TRADUCE.
+		   Ordine del titolare: «qui dentro c'e' scritto "Your browser does not support the video
+		   tag": che cazzo devo tradurre?». E' il testo che il browser mostra solo se non sa
+		   riprodurre il video: nella pagina non si vede mai, quindi non c'e' niente da tradurre
+		   e non deve stare nell'elenco. */
+		$ripieghi = array(
+			'your browser does not support the video tag.',
+			'your browser does not support the audio tag.',
+			'il tuo browser non supporta il tag video.',
+			'il tuo browser non supporta il tag audio.',
+		);
+		if ( in_array( strtolower( trim( $testo ) ), $ripieghi, true ) ) {
+			return false;
+		}
+
 		/* Il testo senza le entita': `&egrave;` diventa `è`, `&nbsp;` diventa
 		   uno spazio. Si usa per riconoscere il testo che, sotto le entita',
 		   non ha niente dentro. */

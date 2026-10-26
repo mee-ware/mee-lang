@@ -427,7 +427,7 @@ function mee_lang_editor_metabox() {
 		data-da="<?php echo esc_attr( '' !== $altro ? $altro : $sito ); ?>"
 		data-a="<?php echo esc_attr( $sua ); ?>"
 		data-nonce="<?php echo esc_attr( $nonce ); ?>"
-		style="display:grid;grid-template-columns:minmax(0,760px) 220px;gap:28px;align-items:start;max-width:1040px;">
+		style="max-width:760px;">
 
 		<div>
 			<?php foreach ( $blocchi as $blocco ) : ?>
@@ -485,21 +485,6 @@ function mee_lang_editor_metabox() {
 			</p>
 		</div>
 
-		<div data-mee-lang-foto style="font-size:13px;">
-			<?php
-			/* [26/10/2026] IL DISEGNO DELLE FOTO E' IN mee_lang_contesto_html(). Chiamavo
-			   mee_lang_contesto_foto(), che restituisce un ELENCO e non l'HTML: per questo il
-			   riquadro restava vuoto. */
-			if ( function_exists( 'mee_lang_contesto_html' ) ) {
-				echo mee_lang_contesto_html( $base_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML costruito da mee_lang_contesto_html()
-			}
-			?>
-			<p>
-				<button type="button" class="button" data-mee-lang-foto-bottone
-					data-nascondi="<?php echo esc_attr__( 'Nascondi le foto', 'mee-lang' ); ?>"
-					data-mostra="<?php echo esc_attr__( 'Mostra le foto', 'mee-lang' ); ?>"><?php esc_html_e( 'Nascondi le foto', 'mee-lang' ); ?></button>
-			</p>
-		</div>
 	</div>
 	<?php
 }
