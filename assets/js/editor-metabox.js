@@ -77,14 +77,46 @@
 	   Nell'editor a blocchi i riquadri sotto il contenuto stanno chiusi in fondo, sotto la voce
 	   «Meta Boxes»: chi non sa che c'e' non li trova mai. Qui si apre quella voce da sola. */
 	function apriRiquadri() {
-		var pulsanti = document.querySelectorAll('.edit-post-meta-boxes-area__toggle, .edit-post-meta-boxes-area .components-panel__body-toggle');
+		/* Il pulsante non ha una classe fidata: cambia a ogni versione di WordPress.
+		   Verificato sul vero editor: e' un <button> con scritto «Meta Boxes» e aria-expanded=false,
+		   senza classi. Quindi lo si trova dal testo. */
+		var pulsanti = document.querySelectorAll('.edit-post-meta-boxes-area__toggle, .components-panel__body-toggle, button');
 		pulsanti.forEach(function (pulsante) {
-			var espanso = pulsante.getAttribute('aria-expanded');
-			if (espanso === 'false') {
+			var testo = (pulsante.textContent || '').trim();
+			var nostro = /meta box/i.test(testo);
+			if (!nostro) { return; }
+			if (pulsante.getAttribute('aria-expanded') === 'false') {
 				pulsante.click();
 			}
 		});
 	}
+
+	/* --- 3b. il bottone «Traduci questa pagina» porta al riquadro, senza uscire dall'editor --- */
+	document.addEventListener('click', function (evento) {
+		var bottone = evento.target.closest('[data-mee-lang-vai-al-riquadro]');
+		if (!bottone) { return; }
+		evento.preventDefault();
+		apriRiquadri();
+		/* L'apertura dei riquadri e' un cambio di stato di React: lo scorrimento va fatto
+		   DOPO che il contenuto e' stato ridisegnato, se no si scorre verso un riquadro ancora
+		   nascosto (verificato: il riquadro esisteva ma non era in schermo). */
+		var tentativi = 0;
+		function vai() {
+			tentativi += 1;
+			apriRiquadri();
+			var riquadro = document.querySelector('#mee-lang-traduzione');
+			if (!riquadro) {
+				if (tentativi < 10) { window.setTimeout(vai, 400); }
+				return;
+			}
+			var dove = riquadro.getBoundingClientRect();
+			if (dove.width === 0 && tentativi < 10) { window.setTimeout(vai, 400); return; }
+			riquadro.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			var primo = riquadro.querySelector('textarea[data-mee-lang-blocco]');
+			if (primo) { window.setTimeout(function () { primo.focus(); }, 600); }
+		}
+		vai();
+	});
 
 	/* --- 4. all'accensione: rimetto la scelta delle foto --- */
 	document.addEventListener('DOMContentLoaded', function () {

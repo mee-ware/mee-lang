@@ -295,6 +295,9 @@ function mee_lang_admin_avviso_editor() {
 		echo $elenco; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' costruito e scappato da mee_lang_selettore_elenco()
 		?>
 		<span class="mee-lang-barra-punta"></span>
+		<button type="button" class="mee-lang-barra-azione" data-mee-lang-vai-al-riquadro style="background:none;border:0;cursor:pointer;font:inherit;color:#1d4ed8;text-decoration:underline;padding:0;">
+			<?php esc_html_e( 'Traduci questa pagina', 'mee-lang' ); ?>
+		</button>
 		<?php
 		/* [26/10/2026] VIA IL COLLEGAMENTO «traduci affiancato».
 		   Ordine del titolare, due volte: «ho detto che voglio rimanere dentro l'editor normale,
