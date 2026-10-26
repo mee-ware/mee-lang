@@ -295,9 +295,12 @@ function mee_lang_admin_avviso_editor() {
 		echo $elenco; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' costruito e scappato da mee_lang_selettore_elenco()
 		?>
 		<span class="mee-lang-barra-punta"></span>
-		<?php if ( '' !== $stanza ) : ?>
-			<a href="<?php echo esc_url( $stanza ); ?>" class="mee-lang-barra-azione"><?php esc_html_e( 'traduci affiancato', 'mee-lang' ); ?></a>
-		<?php endif; ?>
+		<?php
+		/* [26/10/2026] VIA IL COLLEGAMENTO «traduci affiancato».
+		   Ordine del titolare, due volte: «ho detto che voglio rimanere dentro l'editor normale,
+		   perche' mi porti sempre fuori dal cazzo di editor?». Quel collegamento portava alla
+		   vecchia schermata a pagina intera: si traduce dentro l'editor, e basta. */
+		?>
 	</div>
 	<?php
 }
