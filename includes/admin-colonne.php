@@ -426,9 +426,34 @@ function mee_lang_editor_metabox() {
 				$sorgente = (string) ( $blocco['sorgente'] ?? '' );
 				$tradotto = function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $blocco ) : '';
 				?>
+				<?php
+				/* [26/10/2026] LO STATO DI OGNI BLOCCO, A COLPO D'OCCHIO.
+				   Dalla ricerca sull'usabilita': nessun plugin WordPress lo fa bene, ed e' il
+				   pezzo che distingue mee-lang. Tre stati soli, parole di tutti i giorni:
+				   vuoto (da scrivere), ancora in originale (da tradurre davvero), tradotto. */
+				$stato      = 'vuoto';
+				$stato_txt  = __( 'da scrivere', 'mee-lang' );
+				$stato_col  = '#b45309';
+				$stato_fond = '#fef3c7';
+				if ( '' !== trim( $tradotto ) ) {
+					$stato      = 'tradotto';
+					$stato_txt  = __( 'tradotto', 'mee-lang' );
+					$stato_col  = '#047857';
+					$stato_fond = '#d1fae5';
+					if ( trim( $tradotto ) === trim( $sorgente ) ) {
+						$stato      = 'originale';
+						$stato_txt  = __( 'ancora in originale', 'mee-lang' );
+						$stato_col  = '#b91c1c';
+						$stato_fond = '#fee2e2';
+					}
+				}
+				?>
 				<div style="margin:0 0 22px;">
-					<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;margin:0 0 4px;">
-						<?php echo esc_html( (string) ( $blocco['etichetta'] ?? $chiave ) ); ?>
+					<div style="display:flex;align-items:center;gap:10px;margin:0 0 4px;">
+						<span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;">
+							<?php echo esc_html( (string) ( $blocco['etichetta'] ?? $chiave ) ); ?>
+						</span>
+						<span data-mee-lang-stato="<?php echo esc_attr( $stato ); ?>" style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:<?php echo esc_attr( $stato_fond ); ?>;color:<?php echo esc_attr( $stato_col ); ?>;"><?php echo esc_html( $stato_txt ); ?></span>
 					</div>
 					<div style="font-size:12px;color:#9ca3af;margin:0 0 4px;"><?php echo esc_html( strtoupper( (string) ( $blocco['tipo'] ?? '' ) ) ); ?></div>
 					<div style="padding:8px 12px;background:#f3f4f6;border-left:3px solid #d1d5db;border-radius:4px;font-size:14px;color:#374151;margin:0 0 8px;white-space:pre-wrap;"><?php echo esc_html( $sorgente ); ?></div>
