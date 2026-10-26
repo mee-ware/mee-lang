@@ -301,6 +301,27 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			return $vars;
 		}
 
+		/* Un archivio tassonomico tradotto usa la stessa struttura del termine base,
+		   con la lingua davanti. WPML identifica questi element_id come term_id solo
+		   dopo la conversione fatta dal lettore. */
+		$slug_termine = basename( $percorso );
+		foreach ( array( 'category', 'post_tag', 'product_cat', 'product_tag' ) as $tassonomia ) {
+			if ( ! function_exists( 'get_term_by' ) ) {
+				break;
+			}
+			$termine = get_term_by( 'slug', $slug_termine, $tassonomia );
+			if ( ! $termine || is_wp_error( $termine ) ) {
+				continue;
+			}
+			$termine_id = function_exists( 'mee_lang_woo_termine_in_lingua' ) ? mee_lang_woo_termine_in_lingua( (int) $termine->term_id, $lingua ) : 0;
+			if ( $termine_id > 0 ) {
+				$vars['taxonomy'] = $tassonomia;
+				$vars['term'] = (string) get_term_field( 'slug', $termine_id, $tassonomia );
+				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
+				return $vars;
+			}
+		}
+
 		$id = mee_lang_url_trova( $percorso, $lingua );
 		if ( $id > 0 ) {
 			/* [24/10/2026] 'p' da solo cerca fra gli ARTICOLI: una pagina tradotta dava

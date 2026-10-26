@@ -24,7 +24,7 @@
  *    quelli a testo libero si copiano come sono;
  * 6. categorie e tag di prodotto si traducono come TERMINI VERI della stessa
  *    tassonomia, legati da tre term meta (i termini non hanno i post meta):
- *    `mee_lang_termine`, `mee_lang_termine_base`, `mee_lang_termine_gruppo`;
+ *    `mee_lang`, `mee_lang_base`, `mee_lang_gruppo`;
  * 7. la fonte non si tocca MAI. Disattivare mee-lang non deve rompere il
  *    negozio: se un prodotto tradotto resta orfano, il negozio va avanti.
  *
@@ -404,9 +404,121 @@ if ( ! function_exists( 'mee_lang_woo_lingua_del_termine' ) ) {
 		if ( $term_id <= 0 || ! function_exists( 'get_term_meta' ) ) {
 			return '';
 		}
-		$lingua = get_term_meta( $term_id, 'mee_lang_termine', true );
+		$lingua = get_term_meta( $term_id, 'mee_lang', true );
+		if ( ! is_scalar( $lingua ) || '' === trim( (string) $lingua ) ) {
+			$lingua = get_term_meta( $term_id, 'mee_lang_termine', true );
+		}
 		return is_scalar( $lingua ) ? strtolower( trim( (string) $lingua ) ) : '';
 	}
+}
+
+/**
+ * Le tassonomie pubbliche di mee-lang, indipendenti dall'interruttore WooCommerce.
+ */
+if ( ! function_exists( 'mee_lang_tassonomie_termini' ) ) {
+	function mee_lang_tassonomie_termini() {
+		return array( 'category', 'post_tag', 'product_cat', 'product_tag' );
+	}
+}
+
+/**
+ * L'ID del termine di un gruppo nella lingua chiesta, solo se esiste davvero.
+ */
+if ( ! function_exists( 'mee_lang_termine_in_lingua' ) ) {
+	function mee_lang_termine_in_lingua( $term_id, $lingua ) {
+		$id = mee_lang_woo_termine_in_lingua( $term_id, $lingua );
+		if ( $id <= 0 || ! function_exists( 'get_term' ) ) {
+			return 0;
+		}
+		$termine = get_term( $id );
+		return $termine && ! is_wp_error( $termine ) ? $id : 0;
+	}
+}
+
+/**
+ * Sostituisce un termine con il fratello della lingua visitata.
+ */
+if ( ! function_exists( 'mee_lang_filtra_termini_per_lingua' ) ) {
+	function mee_lang_filtra_termini_per_lingua( $termini ) {
+		$lingua = function_exists( 'mee_lang_lingua_corrente' ) ? (string) mee_lang_lingua_corrente() : '';
+		if ( '' === $lingua || ! is_array( $termini ) ) {
+			return $termini;
+		}
+		$fuori = array();
+		foreach ( $termini as $termine ) {
+			$id = is_object( $termine ) && isset( $termine->term_id ) ? (int) $termine->term_id : (int) $termine;
+			if ( $id <= 0 ) {
+				continue;
+			}
+			$meta_lingua = mee_lang_woo_lingua_del_termine( $id );
+			if ( '' !== $meta_lingua && $meta_lingua !== $lingua ) {
+				$id = mee_lang_termine_in_lingua( $id, $lingua );
+				if ( $id <= 0 ) {
+					continue;
+				}
+			}
+			if ( is_object( $termine ) && function_exists( 'get_term' ) ) {
+				$termine = get_term( $id );
+			}
+			$fuori[] = $termine;
+		}
+		return $fuori;
+	}
+}
+
+/**
+ * Porta i link degli archivi alla lingua del visitatore.
+ */
+if ( ! function_exists( 'mee_lang_term_link' ) ) {
+	function mee_lang_term_link( $url, $term, $tassonomia = '' ) {
+		$id = is_object( $term ) && isset( $term->term_id ) ? (int) $term->term_id : (int) $term;
+		$lingua = $id > 0 ? mee_lang_woo_lingua_del_termine( $id ) : '';
+		if ( '' === $lingua || ! function_exists( 'mee_lang_lingua_del_sito' ) || $lingua === mee_lang_lingua_del_sito() ) {
+			return $url;
+		}
+		$parti = wp_parse_url( (string) $url );
+		if ( ! is_array( $parti ) || empty( $parti['path'] ) ) {
+			return $url;
+		}
+		$casa = wp_parse_url( home_url( '/' ) );
+		$base = is_array( $casa ) && isset( $casa['path'] ) ? trim( (string) $casa['path'], '/' ) : '';
+		$percorso = ltrim( (string) $parti['path'], '/' );
+		if ( '' !== $base && 0 === strpos( $percorso, $base . '/' ) ) {
+			$percorso = substr( $percorso, strlen( $base ) + 1 );
+		}
+		$nuovo = trailingslashit( home_url() ) . $lingua . '/' . $percorso;
+		return trailingslashit( $nuovo );
+	}
+}
+
+/**
+ * Sostituisce le relazioni dei post con i termini disponibili nella lingua corrente.
+ */
+if ( ! function_exists( 'mee_lang_filtra_termini_post' ) ) {
+	function mee_lang_filtra_termini_post( $termini, $post_id = 0, $tassonomia = '' ) {
+		if ( '' !== (string) $tassonomia && ! in_array( (string) $tassonomia, mee_lang_tassonomie_termini(), true ) ) {
+			return $termini;
+		}
+		return mee_lang_filtra_termini_per_lingua( $termini );
+	}
+}
+
+/** Filtra i termini di un post, mantenendo invariati attributi e tassonomie estranee. */
+if ( ! function_exists( 'mee_lang_filtra_wp_get_object_terms' ) ) {
+	function mee_lang_filtra_wp_get_object_terms( $termini, $object_ids, $tassonomie, $args ) {
+		$tassonomie = (array) $tassonomie;
+		if ( ! array_intersect( $tassonomie, mee_lang_tassonomie_termini() ) ) {
+			return $termini;
+		}
+		return mee_lang_filtra_termini_per_lingua( $termini );
+	}
+}
+
+if ( ! defined( 'MEE_LANG_TERMINI_GANCI' ) ) {
+	define( 'MEE_LANG_TERMINI_GANCI', true );
+	add_filter( 'term_link', 'mee_lang_term_link', 10, 3 );
+	add_filter( 'get_the_terms', 'mee_lang_filtra_termini_post', 10, 3 );
+	add_filter( 'wp_get_object_terms', 'mee_lang_filtra_wp_get_object_terms', 10, 4 );
 }
 
 /**
@@ -418,7 +530,10 @@ if ( ! function_exists( 'mee_lang_woo_termini_del_gruppo' ) ) {
 		if ( $term_id <= 0 || ! function_exists( 'get_term_meta' ) ) {
 			return array();
 		}
-		$gruppo = get_term_meta( $term_id, 'mee_lang_termine_gruppo', true );
+		$gruppo = get_term_meta( $term_id, 'mee_lang_gruppo', true );
+		if ( ! is_array( $gruppo ) ) {
+			$gruppo = get_term_meta( $term_id, 'mee_lang_termine_gruppo', true );
+		}
 		if ( ! is_array( $gruppo ) ) {
 			return array();
 		}
@@ -468,8 +583,8 @@ if ( ! function_exists( 'mee_lang_woo_scrivi_gruppo_termini' ) ) {
 			if ( $id <= 0 ) {
 				continue;
 			}
-			update_term_meta( $id, 'mee_lang_termine_gruppo', $gruppo );
-			update_term_meta( $id, 'mee_lang_termine', strtolower( (string) $lingua ) );
+			update_term_meta( $id, 'mee_lang_gruppo', $gruppo );
+			update_term_meta( $id, 'mee_lang', strtolower( (string) $lingua ) );
 		}
 		return $gruppo;
 	}
@@ -533,12 +648,15 @@ if ( ! function_exists( 'mee_lang_woo_traduci_termine' ) ) {
 			wp_update_term( $nuovo_id, $tassonomia, array( 'description' => (string) $termine->description ) );
 		}
 
-		$base = (int) get_term_meta( $term_id, 'mee_lang_termine_base', true );
+		$base = (int) get_term_meta( $term_id, 'mee_lang_base', true );
+		if ( $base <= 0 ) {
+			$base = (int) get_term_meta( $term_id, 'mee_lang_termine_base', true );
+		}
 		if ( $base <= 0 ) {
 			$base = $term_id;
 		}
-		update_term_meta( $nuovo_id, 'mee_lang_termine', $lingua );
-		update_term_meta( $nuovo_id, 'mee_lang_termine_base', $base );
+		update_term_meta( $nuovo_id, 'mee_lang', $lingua );
+		update_term_meta( $nuovo_id, 'mee_lang_base', $base );
 
 		$gruppo          = mee_lang_woo_termini_del_gruppo( $term_id );
 		$gruppo[ mee_lang_woo_lingua_base_del_termine( $term_id ) ] = $base;
@@ -555,7 +673,10 @@ if ( ! function_exists( 'mee_lang_woo_traduci_termine' ) ) {
  */
 if ( ! function_exists( 'mee_lang_woo_lingua_base_del_termine' ) ) {
 	function mee_lang_woo_lingua_base_del_termine( $term_id ) {
-		$base = (int) get_term_meta( (int) $term_id, 'mee_lang_termine_base', true );
+		$base = (int) get_term_meta( (int) $term_id, 'mee_lang_base', true );
+		if ( $base <= 0 ) {
+			$base = (int) get_term_meta( (int) $term_id, 'mee_lang_termine_base', true );
+		}
 		$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		foreach ( mee_lang_woo_termini_del_gruppo( $term_id ) as $lingua => $id ) {
 			if ( (int) $id === $base && '' !== (string) $lingua ) {

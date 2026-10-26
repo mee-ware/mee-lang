@@ -79,6 +79,14 @@ function get_term_meta( $id, $chiave, $singolo = true ) {
 
 	return $singolo ? $valore : array( $valore );
 }
+function get_term_by( $campo, $valore, $tassonomia ) {
+	$map = array( 501 => 201, 502 => 202 );
+	if ( 'term_taxonomy_id' !== $campo || ! isset( $map[ (int) $valore ] ) ) {
+		return false;
+	}
+	return (object) array( 'term_id' => $map[ (int) $valore ], 'taxonomy' => $tassonomia );
+}
+function get_term( $id, $tassonomia = '' ) { return in_array( (int) $id, array( 201, 202 ), true ) ? (object) array( 'term_id' => (int) $id, 'taxonomy' => 'category' ) : null; }
 function get_locale() { return $GLOBALS['__locale']; }
 function apply_filters( $gancio, $valore ) { return $valore; }
 function is_serialized( $valore ) {
@@ -420,12 +428,16 @@ function mondo_wpml() {
 	);
 	$wpdb->regola( 'get_results', 'icl_locale_map', array() );
 	$wpdb->regola( 'get_col', 'SELECT DISTINCT trid', function ( $query ) { return finto_trids( $query ); } );
+	$wpdb->regola( 'get_col', 'SELECT trid FROM', array( 901 ) );
 	/* [25/10/2026] Le lingue che hanno davvero pagine: solo queste possono essere "ignote". */
 	$GLOBALS['__lingue_con_pagine'] = array( 'en', 'it', 'zz' );
 	$wpdb->regola( 'get_col', 'SELECT DISTINCT language_code', function () { return $GLOBALS['__lingue_con_pagine']; } );
 	$wpdb->regola( 'get_var', 'COUNT(DISTINCT trid)', 6 );
+	$wpdb->regola( 'get_results', array( 'element_type, element_id, language_code', 'WHERE trid =' ), array(
+		array( 'element_type' => 'tax_category', 'element_id' => 501, 'language_code' => 'it' ),
+		array( 'element_type' => 'tax_category', 'element_id' => 502, 'language_code' => 'en' ),
+	) );
 	$wpdb->regola( 'get_results', 'WHERE trid =', function ( $query ) { return finto_membri( $query ); } );
-	$wpdb->regola( 'get_var', array( 'COUNT(DISTINCT element_id)', "LIKE 'tax\\_%'" ), 3 );
 	$wpdb->regola( 'get_var', array( 'COUNT(DISTINCT element_id)', "= 'comment'" ), 2 );
 	/* Le stringhe: la regola che combacia per prima e' quella con il filtro.
 	   Se il lettore dimentica il filtro sullo stato, prende la seconda lista,
@@ -805,10 +817,11 @@ uguale( 3, $dry['orfani'], 'tre avanzi (erano quattro)' );
 uguale( 6, $dry['post'], 'sei post da portare dentro (erano quattro: il 46 ne porta due)' );
 uguale( 1, $dry['ignote_post'], 'una pagina sta dietro la lingua che non riconosciamo' );
 uguale( 2, $dry['stringhe'], 'due stringhe tradotte' );
-uguale( 3, $dry['termini'], 'i termini tradotti si contano e basta' );
+uguale( 2, $dry['termini'], 'si contano i termini validi dei gruppi supportati che verranno importati' );
 uguale( 2, $dry['commenti'], 'i commenti si contano e basta' );
 uguale( array( 'zz' ), $dry['ignote'], 'le lingue che non conosciamo sono dette' );
-query_contiene( 'get_var', "LIKE 'tax\\_%'", 'i termini si contano con element_type tax_' );
+query_contiene( 'get_col', 'SELECT trid FROM wp_icl_translations', 'si leggono i gruppi solo dalle tassonomie previste' );
+query_contiene( 'get_results', 'element_type, element_id, language_code', 'i termini WPML si leggono con element_id term_taxonomy_id' );
 query_contiene( 'get_var', "= 'comment'", 'i commenti hanno element_type comment' );
 query_tutte_programmate( 'nessuna query fuori previsione nel preventivo' );
 

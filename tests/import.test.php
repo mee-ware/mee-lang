@@ -550,7 +550,7 @@ ok( 1 === $prova['gia_fatti'], 'un gruppo gia\' importato si conta (1)' );
 ok( 2 === $prova['da_fare'], 'e da fare ne restano due (3 - 1)' );
 ok( false !== strpos( implode( ' ', $prova['problemi'] ), 'gia\' importato' ), 'e lo dice: quelli non li tocca' );
 
-echo "\n--- il preventivo dice termini e commenti che NON importa ---\n";
+echo "\n--- il preventivo dice quanti termini importera' e quanti commenti restano ---\n";
 
 prova_scena();
 $GLOBALS['__lettori']['wpml']['termini']  = 41;
@@ -561,7 +561,7 @@ ok( 41 === $prova['termini'] && 3 === $prova['commenti'], 'i termini e i comment
 ok( array( 'xx', 'zz' ) === $prova['ignote'], 'le lingue che non riconosciamo finiscono in "ignote" (2)' );
 $testo_problemi = implode( ' ', $prova['problemi'] );
 ok( false !== strpos( $testo_problemi, '2 lingue non le riconosco' ), 'e si dice in chiaro che vanno scelte a mano' );
-ok( false !== strpos( $testo_problemi, '41 termini tradotti' ), 'e che i termini restano all\'altro plugin' );
+ok( false !== strpos( $testo_problemi, '41 termini tradotti verranno importati' ), 'e che i termini tradotti verranno importati' );
 ok( false !== strpos( $testo_problemi, '3 commenti tradotti' ), 'e che i commenti restano dove stanno' );
 
 echo "\n--- il riassunto per il pannello ---\n";

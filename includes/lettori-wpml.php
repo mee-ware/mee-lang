@@ -685,13 +685,103 @@ function mee_lang_wpml_quanti_post() {
 	return (int) $statistiche['post'];
 }
 
-/**
- * Quanti termini tradotti ha WPML (si contano, NON si importano).
- *
- * @return int
- */
+/** I trid WPML delle quattro tassonomie supportate, in ordine stabile. */
+function mee_lang_wpml_trids_termini( $da = 0, $quanti = 0 ) {
+	global $wpdb;
+	if ( ! mee_lang_wpml_tabella_esiste( 'icl_translations' ) ) {
+		return array();
+	}
+	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+	$tipi = array( 'tax_category', 'tax_post_tag', 'tax_product_cat', 'tax_product_tag' );
+	$segnaposto = implode( ',', array_fill( 0, count( $tipi ), '%s' ) );
+	$sql = "SELECT trid FROM {$tabella} WHERE element_type IN ({$segnaposto}) GROUP BY trid ORDER BY trid ASC";
+	$valori = $tipi;
+	if ( (int) $quanti > 0 ) {
+		$sql .= ' LIMIT %d, %d';
+		$valori[] = max( 0, (int) $da );
+		$valori[] = max( 1, (int) $quanti );
+	}
+	$query = $wpdb->prepare( $sql, $valori );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, valori preparati
+	$righe = $wpdb->get_col( $query );
+	return is_array( $righe ) ? array_map( 'intval', $righe ) : array();
+}
+
+/** Converte element_id, che per WPML e' term_taxonomy_id, in term_id. */
+function mee_lang_wpml_termine_valido( $riga ) {
+	$tipi = array( 'tax_category' => 'category', 'tax_post_tag' => 'post_tag', 'tax_product_cat' => 'product_cat', 'tax_product_tag' => 'product_tag' );
+	$tipo = isset( $riga['element_type'] ) ? (string) $riga['element_type'] : '';
+	if ( ! isset( $tipi[ $tipo ] ) || ! function_exists( 'get_term_by' ) ) {
+		return false;
+	}
+	$termine = get_term_by( 'term_taxonomy_id', (int) $riga['element_id'], $tipi[ $tipo ] );
+	if ( ! $termine || is_wp_error( $termine ) || empty( $termine->term_id ) ) {
+		return false;
+	}
+	return array( 'id' => (int) $termine->term_id, 'tassonomia' => $tipi[ $tipo ] );
+}
+
+/** Legge e normalizza un trid di termini WPML. */
+function mee_lang_wpml_gruppo_termini( $trid, $mappa, $base_fonte ) {
+	global $wpdb;
+	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+	$sql = "SELECT element_type, element_id, language_code FROM {$tabella} WHERE trid = %d AND element_type IN (%s, %s, %s, %s) ORDER BY element_id ASC";
+	$query = $wpdb->prepare( $sql, (int) $trid, 'tax_category', 'tax_post_tag', 'tax_product_cat', 'tax_product_tag' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, valori preparati
+	$righe = $wpdb->get_results( $query, ARRAY_A );
+	$membri = array();
+	$ignoti = array();
+	foreach ( (array) $righe as $riga ) {
+		$termine = mee_lang_wpml_termine_valido( $riga );
+		if ( ! $termine ) {
+			continue;
+		}
+		$fonte = isset( $riga['language_code'] ) ? (string) $riga['language_code'] : '';
+		$lingua = isset( $mappa[ $fonte ] ) ? (string) $mappa[ $fonte ] : '';
+		$dati = array( 'id' => $termine['id'], 'tassonomia' => $termine['tassonomia'] );
+		if ( '' === $lingua ) {
+			$ignoti[ $fonte ] = $dati;
+		} elseif ( ! isset( $membri[ $lingua ] ) ) {
+			$membri[ $lingua ] = $dati;
+		}
+	}
+	if ( count( $membri ) + count( $ignoti ) < 2 ) {
+		return array();
+	}
+	$membri = mee_lang_lettori_ordina_membri( $membri );
+	$base = mee_lang_lettori_base_gruppo( $membri, $base_fonte );
+	if ( empty( $base ) && ! empty( $membri ) ) {
+		$base = mee_lang_lettori_base_gruppo( $membri, '' );
+	}
+	return array( 'fonte' => 'wpml', 'tipo' => 'termine', 'chiave' => 'wpml:term:' . (int) $trid, 'base' => $base, 'membri' => $membri, 'non_mappati' => $ignoti );
+}
+
+/** Gruppi dei termini a blocchi. */
+function mee_lang_wpml_gruppi_termini( $da = 0, $quanti = 50 ) {
+	$mappa = mee_lang_wpml_mappa_lingue();
+	$base = mee_lang_wpml_lingua_base();
+	$fuori = array();
+	foreach ( mee_lang_wpml_trids_termini( max( 0, (int) $da ), max( 1, (int) $quanti ) ) as $trid ) {
+		$gruppo = mee_lang_wpml_gruppo_termini( $trid, $mappa, $base );
+		if ( $gruppo ) {
+			$fuori[] = $gruppo;
+		}
+	}
+	return $fuori;
+}
+
+/** Conta solo i termini validi appartenenti a gruppi importabili. */
 function mee_lang_wpml_quanti_termini() {
-	return mee_lang_wpml_conta_elementi( 'tax\_%', true );
+	$totale = 0;
+	$mappa = mee_lang_wpml_mappa_lingue();
+	$base = mee_lang_wpml_lingua_base();
+	foreach ( mee_lang_wpml_trids_termini() as $trid ) {
+		$gruppo = mee_lang_wpml_gruppo_termini( $trid, $mappa, $base );
+		if ( $gruppo ) {
+			$totale += count( $gruppo['membri'] ) + count( $gruppo['non_mappati'] );
+		}
+	}
+	return $totale;
 }
 
 /**

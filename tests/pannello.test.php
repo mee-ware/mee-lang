@@ -1929,7 +1929,7 @@ $importa_senza = ob_get_clean();
 ok( false !== strpos( $importa_senza, 'I lettori non sono ancora installati' ), 'senza i lettori la scheda lo dice in chiaro, e non muore' );
 ok( false === strpos( $importa_senza, 'Importa adesso' ), 'senza lettori NON si mostra il bottone di import' );
 ok( false === strpos( $importa_senza, 'mee_lang_import_avvia' ), 'e nemmeno il modulo dell\'avvio' );
-ok( false !== strpos( $importa_senza, 'Cosa NON importo' ), 'il riquadro "Cosa NON importo" si vede lo stesso: e\' un\'informazione, non un bottone' );
+ok( false !== strpos( $importa_senza, 'Termini e contenuti che restano' ), 'il riquadro dei termini e contenuti che restano si vede lo stesso: e\' un\'informazione, non un bottone' );
 
 /* --- adesso i lettori ci sono (finti) --------------------------------- */
 

@@ -458,7 +458,7 @@ ok( $cat_de > 0, 'il termine tedesco nasce (ID ' . $cat_de . ')' );
 ok( get_term( $cat_de, 'product_cat' )->name === 'TRADOTTO(it>de):Vini rossi', 'il nome del termine passa dal motore di traduzione' );
 ok( get_term( $cat_de, 'product_cat' )->description === 'descrizione di Vini rossi', 'la descrizione si copia: e\' testo del cliente' );
 ok( mee_lang_woo_lingua_del_termine( $cat_de ) === 'de', 'il termine tradotto sa di essere in tedesco' );
-ok( (int) get_term_meta( $cat_de, 'mee_lang_termine_base', true ) === $cat, 'il termine tradotto sa qual e\' la sua base' );
+ok( (int) get_term_meta( $cat_de, 'mee_lang_base', true ) === $cat, 'il termine tradotto sa qual e\' la sua base' );
 
 $gruppo_cat = mee_lang_woo_termini_del_gruppo( $cat_de );
 ok( (int) ( $gruppo_cat['it'] ?? 0 ) === $cat && (int) ( $gruppo_cat['de'] ?? 0 ) === $cat_de, 'il gruppo e\' scritto su TUTTI i termini, non solo sull\'ultimo' );

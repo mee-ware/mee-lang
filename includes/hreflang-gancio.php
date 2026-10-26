@@ -29,6 +29,26 @@ if ( ! defined( 'ABSPATH' ) ) {
  * puntato a una pagina che non esiste) e' un guaio per Google, non un aiuto.
  */
 function mee_lang_hreflang_del_post() {
+	if ( ( function_exists( 'is_tax' ) && is_tax() ) || ( function_exists( 'is_category' ) && is_category() ) || ( function_exists( 'is_tag' ) && is_tag() ) ) {
+		$termine = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+		if ( ! is_object( $termine ) || empty( $termine->term_id ) || ! function_exists( 'mee_lang_woo_termini_del_gruppo' ) ) {
+			return '';
+		}
+		$gruppo = mee_lang_woo_termini_del_gruppo( (int) $termine->term_id );
+		if ( count( $gruppo ) < 2 ) {
+			return '';
+		}
+		$traduzioni = array();
+		foreach ( $gruppo as $lingua => $term_id ) {
+			$link = get_term_link( (int) $term_id, (string) $termine->taxonomy );
+			if ( ! is_wp_error( $link ) && is_string( $link ) && '' !== $link ) {
+				$traduzioni[ $lingua ] = $link;
+			}
+		}
+		$lingue = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array_keys( $traduzioni );
+		return mee_lang_hreflang_tags( $lingue, $traduzioni, mee_lang_lingua_del_sito() );
+	}
+
 	$post_id = mee_lang_post_corrente_id();
 	if ( $post_id <= 0 ) {
 		return '';

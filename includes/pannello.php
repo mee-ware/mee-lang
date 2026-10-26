@@ -2175,7 +2175,7 @@ function mee_lang_import_riassunto_prova( $prova ) {
 }
 
 /**
- * Il riquadro "Cosa NON importo": onesto e chiaro. Niente promesse false:
+ * Il riquadro dei contenuti non importati: onesto e chiaro. Niente promesse false:
  * quello che non sappiamo leggere lo diciamo, invece di far finta.
  *
  * @param array $prova Il preventivo, per i numeri di termini e commenti.
@@ -2184,19 +2184,22 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 	$prova    = (array) $prova;
 	$termini  = isset( $prova['termini'] ) ? (int) $prova['termini'] : 0;
 	$commenti = isset( $prova['commenti'] ) ? (int) $prova['commenti'] : 0;
+	$fonte    = isset( $prova['fonte'] ) ? (string) $prova['fonte'] : '';
 
 	/* Gli altri plugin multilingue che NON sappiamo leggere. Si dice il nome,
 	   uno per uno: chi ha Weglot deve ritrovare la parola "Weglot". */
 	$altri = array( 'TranslatePress', 'Weglot', 'qTranslate', 'Bogo', 'WPGlobus', 'MultilingualPress', 'Falange', 'Sublanguage' );
 	?>
 	<div class="mee-lang-importa-non">
-		<h3 class="mee-lang-titolo-piccolo"><?php esc_html_e( 'Cosa NON importo', 'mee-lang' ); ?></h3>
+		<h3 class="mee-lang-titolo-piccolo"><?php esc_html_e( 'Termini e contenuti che restano', 'mee-lang' ); ?></h3>
 		<ul class="mee-lang-importa-elenco">
 			<li>
 				<?php
 				printf(
 					/* translators: %d: quanti termini tradotti (categorie, tag). */
-					esc_html( _n( 'Le categorie e i tag tradotti (%d): mee-lang non ha ancora le traduzioni dei termini. Le conto e te lo dico, non le tocco.', 'Le categorie e i tag tradotti (%d): mee-lang non ha ancora le traduzioni dei termini. Li conto e te lo dico, non li tocco.', $termini, 'mee-lang' ) ),
+					esc_html( 'wpml' === $fonte
+						? _n( 'Le categorie e i tag tradotti (%d) verranno importati.', 'Le categorie e i tag tradotti (%d) verranno importati.', $termini, 'mee-lang' )
+						: _n( 'Le categorie e i tag tradotti (%d) restano nella fonte: questo lettore non li importa ancora.', 'Le categorie e i tag tradotti (%d) restano nella fonte: questo lettore non li importa ancora.', $termini, 'mee-lang' ) ),
 					(int) $termini
 				);
 				?>

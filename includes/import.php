@@ -89,20 +89,30 @@ if ( ! function_exists( 'mee_lang_import_toccati_leggi' ) ) {
  * @return bool
  */
 if ( ! function_exists( 'mee_lang_import_registra_toccati' ) ) {
-	function mee_lang_import_registra_toccati( $id, $post ) {
+	function mee_lang_import_registra_toccati( $id, $post, $termini = array() ) {
 		$id   = (string) $id;
 		$post = array_values( array_unique( array_map( 'intval', (array) $post ) ) );
 		$post = array_values( array_filter( $post ) );
-		if ( '' === $id || array() === $post ) {
+		$termini = (array) $termini;
+		if ( '' === $id || ( array() === $post && array() === $termini ) ) {
 			return false;
 		}
 
 		$toccati = mee_lang_import_toccati_leggi();
 		$prima   = ( isset( $toccati[ $id ]['post'] ) && is_array( $toccati[ $id ]['post'] ) ) ? array_map( 'intval', $toccati[ $id ]['post'] ) : array();
+		$prima_termini = ( isset( $toccati[ $id ]['termini'] ) && is_array( $toccati[ $id ]['termini'] ) ) ? $toccati[ $id ]['termini'] : array();
+		foreach ( $termini as $term_id => $tassonomia ) {
+			$term_id = (int) $term_id;
+			$tassonomia = (string) $tassonomia;
+			if ( $term_id > 0 && in_array( $tassonomia, array( 'category', 'post_tag', 'product_cat', 'product_tag' ), true ) ) {
+				$prima_termini[ $term_id ] = $tassonomia;
+			}
+		}
 
 		$toccati[ $id ] = array(
-			'quando' => time(),
-			'post'   => array_values( array_unique( array_merge( $prima, $post ) ) ),
+			'quando'  => time(),
+			'post'    => array_values( array_unique( array_merge( $prima, $post ) ) ),
+			'termini' => $prima_termini,
 		);
 
 		return (bool) update_option( 'mee_lang_import_toccati', $toccati );
@@ -140,6 +150,9 @@ if ( ! function_exists( 'mee_lang_import_normalizza' ) ) {
 			'creato'           => isset( $lavoro['creato'] ) ? (int) $lavoro['creato'] : 0,
 			'da'               => isset( $lavoro['da'] ) ? (int) $lavoro['da'] : 0,
 			'fase'             => isset( $lavoro['fase'] ) ? (string) $lavoro['fase'] : 'gruppi',
+			'termini'          => isset( $lavoro['termini'] ) ? (int) $lavoro['termini'] : 0,
+			'termini_da'       => isset( $lavoro['termini_da'] ) ? (int) $lavoro['termini_da'] : 0,
+			'termini_fatti'    => isset( $lavoro['termini_fatti'] ) ? (int) $lavoro['termini_fatti'] : 0,
 			'orfani'           => isset( $lavoro['orfani'] ) ? (int) $lavoro['orfani'] : 0,
 			'stringhe'         => isset( $lavoro['stringhe'] ) ? (int) $lavoro['stringhe'] : 0,
 			'stringhe_da'      => isset( $lavoro['stringhe_da'] ) ? (int) $lavoro['stringhe_da'] : 0,
@@ -555,9 +568,13 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 
 		$termini = isset( $prova['termini'] ) ? (int) $prova['termini'] : 0;
 		if ( $termini > 0 ) {
+			$fonte_termini = isset( $prova['fonte'] ) ? (string) $prova['fonte'] : '';
+			$frase_termini = 'wpml' === $fonte_termini
+				? _n( '%d termine tradotto verra\' importato.', '%d termini tradotti verranno importati.', $termini, 'mee-lang' )
+				: _n( '%d termine tradotto resta nella fonte: questo lettore non importa ancora i termini.', '%d termini tradotti restano nella fonte: questo lettore non importa ancora i termini.', $termini, 'mee-lang' );
 			$problemi[] = sprintf(
 				/* translators: %d: quanti termini (categorie, tag) tradotti. */
-				_n( '%d termine tradotto resta all\'altro plugin: le traduzioni dei termini non ci sono ancora.', '%d termini tradotti restano all\'altro plugin: le traduzioni dei termini non ci sono ancora.', $termini, 'mee-lang' ),
+				$frase_termini,
 				$termini
 			);
 		}
@@ -654,14 +671,19 @@ if ( ! function_exists( 'mee_lang_import_membri_validi' ) ) {
 					continue; /* una lingua una volta sola */
 				}
 
-				/* Il post deve esistere ancora: un ID rimasto in una tabella ma
-				   senza post non si adotta. Se `get_post` non c'e' (ambiente
-				   ridotto) ci si fida del lettore, che ha gia' controllato. */
-				if ( function_exists( 'get_post' ) && ! get_post( $id ) ) {
-					continue;
+				/* Anche i termini vengono riverificati al momento dell'import. */
+				if ( 'termine' === ( isset( $gruppo['tipo'] ) ? $gruppo['tipo'] : '' ) ) {
+					$tassonomia = isset( $dati['tassonomia'] ) ? (string) $dati['tassonomia'] : '';
+					if ( ! function_exists( 'get_term' ) || ! get_term( $id, $tassonomia ) ) {
+						continue;
+					}
+					$fuori[ $codice ] = array( 'id' => $id, 'tassonomia' => $tassonomia );
+				} else {
+					if ( function_exists( 'get_post' ) && ! get_post( $id ) ) {
+						continue;
+					}
+					$fuori[ $codice ] = $id;
 				}
-
-				$fuori[ $codice ] = $id;
 			}
 		}
 
@@ -698,10 +720,25 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 
 		/* Gia' tutto nostro: non si scrive una virgola. */
 		$tutti_nostri = true;
-		foreach ( $membri as $id ) {
-			if ( ! mee_lang_import_gia_fatto( $id ) ) {
-				$tutti_nostri = false;
-				break;
+		$termini = 'termine' === ( isset( $gruppo['tipo'] ) ? $gruppo['tipo'] : '' );
+		if ( $termini ) {
+			$atteso = array();
+			foreach ( $membri as $lingua_membro => $dato ) {
+				$atteso[ $lingua_membro ] = is_array( $dato ) ? (int) $dato['id'] : (int) $dato;
+			}
+			foreach ( $membri as $lingua_membro => $dato ) {
+				$id = (int) $atteso[ $lingua_membro ];
+				if ( strtolower( (string) get_term_meta( $id, 'mee_lang', true ) ) !== (string) $lingua_membro || get_term_meta( $id, 'mee_lang_gruppo', true ) !== $atteso ) {
+					$tutti_nostri = false;
+					break;
+				}
+			}
+		} else {
+			foreach ( $membri as $id ) {
+				if ( ! mee_lang_import_gia_fatto( $id ) ) {
+					$tutti_nostri = false;
+					break;
+				}
 			}
 		}
 		if ( $tutti_nostri ) {
@@ -716,7 +753,8 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 		$base_id     = 0;
 		$dichiarata  = isset( $gruppo['base']['lingua'] ) ? (string) $gruppo['base']['lingua'] : '';
 		$dichiarato  = isset( $gruppo['base']['id'] ) ? (int) $gruppo['base']['id'] : 0;
-		foreach ( $membri as $lingua => $id ) {
+		foreach ( $membri as $lingua => $dato ) {
+			$id = is_array( $dato ) ? (int) $dato['id'] : (int) $dato;
 			if ( ( '' !== $dichiarata && $lingua === $dichiarata ) || ( 0 !== $dichiarato && $id === $dichiarato ) ) {
 				$base_lingua = (string) $lingua;
 				$base_id     = (int) $id;
@@ -726,25 +764,28 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 		if ( 0 === $base_id ) {
 			$chiavi      = array_keys( $membri );
 			$base_lingua = (string) $chiavi[0];
-			$base_id     = (int) $membri[ $chiavi[0] ];
+			$base_id     = is_array( $membri[ $chiavi[0] ] ) ? (int) $membri[ $chiavi[0] ]['id'] : (int) $membri[ $chiavi[0] ];
 		}
 
 		$gruppo_finale = array();
-		foreach ( $membri as $lingua => $id ) {
-			$gruppo_finale[ (string) $lingua ] = (int) $id;
+		foreach ( $membri as $lingua => $dato ) {
+			$gruppo_finale[ (string) $lingua ] = $dato;
 		}
 
 		$scritti = array();
-		foreach ( $gruppo_finale as $lingua => $id ) {
+		foreach ( $gruppo_finale as $lingua => $dato ) {
+			$id = is_array( $dato ) ? (int) $dato['id'] : (int) $dato;
+			$aggiorna_meta = $termini ? 'update_term_meta' : 'update_post_meta';
+			$leggi_meta = $termini ? 'get_term_meta' : 'get_post_meta';
 			/* La lingua su OGNI membro. */
-			update_post_meta( $id, 'mee_lang', $lingua );
+			$aggiorna_meta( $id, 'mee_lang', $lingua );
 
 			/* `mee_lang_base` SOLO sulle copie: l'originale non ha quel meta,
 			   come fa mee_lang_crea_traduzione(). Non si cancella mai un
 			   `mee_lang_base` che c'e' gia': in caso di dubbio non si scrive
 			   e non si distrugge. */
-			if ( $id !== $base_id ) {
-				update_post_meta( $id, 'mee_lang_base', $base_id );
+			if ( $id !== $base_id && '' === (string) $leggi_meta( $id, 'mee_lang_base', true ) ) {
+				$aggiorna_meta( $id, 'mee_lang_base', $base_id );
 			}
 
 			$scritti[] = (int) $id;
@@ -753,10 +794,19 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 		/* Il gruppo su OGNI membro, con la funzione che c'e' gia' in
 		   relazioni.php. Se quel modulo non e' ancora arrivato si scrive lo
 		   stesso, con lo stesso formato: `array( lingua => ID )`. */
-		if ( function_exists( 'mee_lang_scrivi_gruppo' ) ) {
+		if ( $termini ) {
+			$gruppo_ids = array();
+			foreach ( $gruppo_finale as $lingua => $dato ) {
+				$gruppo_ids[ $lingua ] = is_array( $dato ) ? (int) $dato['id'] : (int) $dato;
+			}
+			foreach ( $gruppo_ids as $id ) {
+				update_term_meta( $id, 'mee_lang_gruppo', $gruppo_ids );
+			}
+		} elseif ( function_exists( 'mee_lang_scrivi_gruppo' ) ) {
 			mee_lang_scrivi_gruppo( $gruppo_finale );
 		} else {
-			foreach ( $gruppo_finale as $id ) {
+			foreach ( $gruppo_finale as $dato ) {
+				$id = is_array( $dato ) ? (int) $dato['id'] : (int) $dato;
 				update_post_meta( (int) $id, 'mee_lang_gruppo', $gruppo_finale );
 			}
 		}
@@ -895,12 +945,16 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 		$da_fare   = isset( $prova['da_fare'] ) ? (int) $prova['da_fare'] : 0;
 		$stringhe  = isset( $prova['stringhe'] ) ? (int) $prova['stringhe'] : 0;
 		$memoria   = function_exists( 'mee_lang_memoria_salva_a_mano' );
-		$fase      = ( $da_fare > 0 ) ? 'gruppi' : 'stringhe';
+		$termini   = isset( $prova['termini'] ) ? (int) $prova['termini'] : 0;
+		$fase      = ( $da_fare > 0 ) ? 'gruppi' : ( $termini > 0 ? 'termini' : 'stringhe' );
 
 		if ( 'gruppi' === $fase && $stringhe > 0 && $memoria === false ) {
 			$stringhe = 0; /* non si inventa una tabella: si dice e si salta */
 		}
 		if ( 'gruppi' === $fase && $da_fare <= 0 ) {
+			return array();
+		}
+		if ( 'termini' === $fase && $termini <= 0 && $stringhe <= 0 ) {
 			return array();
 		}
 		if ( 'stringhe' === $fase && ( $stringhe <= 0 || ! $memoria ) ) {
@@ -919,6 +973,9 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 			'creato'           => time(),
 			'da'               => 0,
 			'fase'             => $fase,
+			'termini'          => $termini,
+			'termini_da'       => 0,
+			'termini_fatti'    => 0,
 			'orfani'           => isset( $prova['orfani'] ) ? (int) $prova['orfani'] : 0,
 			'stringhe'         => $stringhe,
 			'stringhe_da'      => 0,
@@ -1010,6 +1067,15 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 				__( 'Pagine importate. Adesso le stringhe: %1$d su %2$d', 'mee-lang' ),
 				(int) $lavoro['stringhe_da'],
 				(int) $lavoro['stringhe']
+			);
+		}
+
+		if ( 'termini' === $lavoro['fase'] ) {
+			return sprintf(
+				/* translators: 1: termini elaborati, 2: termini in tutto. */
+				__( 'Termini importati: %1$d su %2$d', 'mee-lang' ),
+				(int) $lavoro['termini_fatti'],
+				(int) $lavoro['termini']
 			);
 		}
 
@@ -1125,7 +1191,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 				if ( (int) $lavoro['fatti'] < (int) $lavoro['totale'] ) {
 					$lavoro['totale'] = (int) $lavoro['fatti'];
 				}
-				$lavoro['fase'] = ( $lavoro['stringhe'] > 0 && function_exists( 'mee_lang_memoria_salva_a_mano' ) ) ? 'stringhe' : 'fine';
+				$lavoro['fase'] = ( $lavoro['termini'] > 0 ) ? 'termini' : ( ( $lavoro['stringhe'] > 0 && function_exists( 'mee_lang_memoria_salva_a_mano' ) ) ? 'stringhe' : 'fine' );
 				if ( 'fine' === $lavoro['fase'] ) {
 					$lavoro['stato'] = 'finito';
 				}
@@ -1133,7 +1199,45 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		}
 
 		/* ---------------------------------------------------------------
-		 * Seconda fase: le stringhe tradotte (a blocchi anche loro)
+		 * Seconda fase: i gruppi di termini WPML
+		 * ------------------------------------------------------------ */
+		if ( 'termini' === $lavoro['fase'] && 'in_corso' === $lavoro['stato'] ) {
+			if ( 'wpml' !== $lavoro['fonte'] || ! function_exists( 'mee_lang_wpml_gruppi_termini' ) || ! function_exists( 'mee_lang_wpml_trids_termini' ) ) {
+				$lavoro['fase'] = ( $lavoro['stringhe'] > 0 && function_exists( 'mee_lang_memoria_salva_a_mano' ) ) ? 'stringhe' : 'fine';
+			} else {
+				$trids = mee_lang_wpml_trids_termini();
+				$gruppi_termine = mee_lang_wpml_gruppi_termini( (int) $lavoro['termini_da'], $quanti );
+				foreach ( $gruppi_termine as $gruppo_termine ) {
+					$lavoro['fatti']++;
+					if ( mee_lang_import_adotta_gruppo( $gruppo_termine, $mappa ) ) {
+						$ids = mee_lang_import_ultimi_toccati();
+						if ( $ids ) {
+							$termini_toccati = array();
+							foreach ( array_merge( (array) $gruppo_termine['membri'], (array) $gruppo_termine['non_mappati'] ) as $dato_termine ) {
+								if ( isset( $dato_termine['id'], $dato_termine['tassonomia'] ) && in_array( (int) $dato_termine['id'], $ids, true ) ) {
+									$termini_toccati[ (int) $dato_termine['id'] ] = (string) $dato_termine['tassonomia'];
+								}
+							}
+							mee_lang_import_registra_toccati( $lavoro['id'], array(), $termini_toccati );
+						}
+						$lavoro['adottati'] += count( $ids );
+					} else {
+						$lavoro['falliti']++;
+					}
+				}
+				$lavoro['termini_da'] += $quanti;
+				$lavoro['termini_fatti'] = min( (int) $lavoro['termini'], (int) $lavoro['termini_fatti'] + array_sum( array_map( function ( $gruppo_termine ) { return count( (array) $gruppo_termine['membri'] ) + count( (array) $gruppo_termine['non_mappati'] ); }, $gruppi_termine ) ) );
+				if ( (int) $lavoro['termini_da'] >= count( $trids ) ) {
+					$lavoro['fase'] = ( $lavoro['stringhe'] > 0 && function_exists( 'mee_lang_memoria_salva_a_mano' ) ) ? 'stringhe' : 'fine';
+				}
+			}
+			if ( 'fine' === $lavoro['fase'] ) {
+				$lavoro['stato'] = 'finito';
+			}
+		}
+
+		/* ---------------------------------------------------------------
+		 * Terza fase: le stringhe tradotte (a blocchi anche loro)
 		 * ------------------------------------------------------------ */
 		if ( 'stringhe' === $lavoro['fase'] && 'in_corso' === $lavoro['stato'] ) {
 			/* Si salva PRIMA di passare alle stringhe: la fase delle stringhe
@@ -1352,6 +1456,8 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 			? array_values( array_unique( array_map( 'intval', $registrazioni[ $id ]['post'] ) ) )
 			: array();
 		$fuori['toccati'] = count( $ids );
+		$termini = ( isset( $registrazioni[ $id ]['termini'] ) && is_array( $registrazioni[ $id ]['termini'] ) ) ? $registrazioni[ $id ]['termini'] : array();
+		$fuori['toccati'] += count( $termini );
 
 		if ( function_exists( 'delete_post_meta' ) ) {
 			foreach ( $ids as $post_id ) {
@@ -1364,6 +1470,23 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 					   cliente. */
 					$fatto = delete_post_meta( (int) $post_id, (string) $chiave );
 					if ( $fatto ) {
+						$tolto = true;
+					}
+				}
+				if ( $tolto ) {
+					$fuori['puliti']++;
+				}
+			}
+		}
+		if ( function_exists( 'delete_term_meta' ) ) {
+			foreach ( $termini as $term_id => $tassonomia ) {
+				$term_id = (int) $term_id;
+				if ( $term_id <= 0 || ! in_array( (string) $tassonomia, array( 'category', 'post_tag', 'product_cat', 'product_tag' ), true ) ) {
+					continue;
+				}
+				$tolto = false;
+				foreach ( mee_lang_import_meta_nostri() as $chiave ) {
+					if ( delete_term_meta( $term_id, (string) $chiave ) ) {
 						$tolto = true;
 					}
 				}
