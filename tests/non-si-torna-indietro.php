@@ -55,4 +55,7 @@ meelang_regola( false !== strpos( $php, "'copie'         => \$copie" ), 'il riqu
 /* [27/10/2026] «La lingua deve apparire, il selettore anche dentro il backend». */
 meelang_regola( false !== strpos( $js, "'mee-lang-pannello-traduzione/mee-lang-traduzione'" ), 'pannello lingua con la tendina aperto da solo', 'il 27/10/2026' );
 
+/* [27/10/2026] «voglio la bandiera anche sopra»: bandierina nella barra nera in alto. */
+meelang_regola( false !== strpos( $php, "add_action( 'admin_bar_menu', 'mee_lang_admin_barra_bandiera'" ), 'bandierina e altre lingue nella barra nera in alto', 'il 27/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

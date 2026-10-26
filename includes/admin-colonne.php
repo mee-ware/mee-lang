@@ -338,6 +338,61 @@ if ( ! defined( 'MEE_LANG_ADMIN_AVVISO' ) ) {
 	add_action( 'in_admin_header', 'mee_lang_admin_avviso_editor' );
 }
 
+/**
+ * [27/10/2026] La bandierina nella barra nera in alto, nell'editor.
+ * Ordine del titolare: «voglio la bandiera anche sopra». La barra in_admin_header resta
+ * coperta dall'editor a blocchi; la barra di amministrazione di WordPress invece si vede.
+ * Voce: bandierina e nome della lingua del contenuto; sotto, le altre lingue (si apre la copia).
+ * Stessi dati della tendina qui sopra (mee_lang_gruppo), niente di nuovo.
+ *
+ * @param WP_Admin_Bar $barra La barra di amministrazione.
+ */
+function mee_lang_admin_barra_bandiera( $barra ) {
+	if ( ! is_admin() || ! is_object( $barra ) || ! function_exists( 'get_current_screen' ) ) {
+		return;
+	}
+	$schermo = get_current_screen();
+	if ( ! $schermo || 'post' !== $schermo->base ) {
+		return;
+	}
+	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura
+	if ( $post_id <= 0 || ! function_exists( 'mee_lang_lingua_del_post' ) ) {
+		return;
+	}
+	$codice = strtolower( (string) mee_lang_lingua_del_post( $post_id ) );
+	if ( '' === $codice ) {
+		return;
+	}
+	$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $codice ) : '';
+	$nome     = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : strtoupper( $codice );
+	$barra->add_node( array(
+		'id'    => 'mee-lang-bandiera',
+		'title' => esc_html( trim( $bandiera . ' ' . $nome ) ),
+		'href'  => false,
+	) );
+	$gruppo = function_exists( 'mee_lang_gruppo' ) ? (array) mee_lang_gruppo( $post_id ) : array();
+	foreach ( $gruppo as $cod => $id ) {
+		$id  = (int) $id;
+		$cod = strtolower( (string) $cod );
+		if ( $id <= 0 || $id === $post_id ) {
+			continue;
+		}
+		$link = get_edit_post_link( $id, 'raw' );
+		if ( ! $link ) {
+			continue;
+		}
+		$b = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $cod ) : '';
+		$n = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $cod ) : strtoupper( $cod );
+		$barra->add_node( array(
+			'parent' => 'mee-lang-bandiera',
+			'id'     => 'mee-lang-bandiera-' . sanitize_key( $cod ),
+			'title'  => esc_html( trim( $b . ' ' . $n ) ),
+			'href'   => $link,
+		) );
+	}
+}
+add_action( 'admin_bar_menu', 'mee_lang_admin_barra_bandiera', 80 );
+
 
 /**
  * Il foglio di stile del selettore serve anche nel pannello: la barra della lingua
