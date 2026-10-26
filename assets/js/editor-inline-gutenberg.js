@@ -77,7 +77,23 @@
 						document.body.appendChild(form);
 						form.submit();
 					}
+					/* La lingua corrente e la tendina per cambiarla: dentro il pannello, sempre visibili. */
+					var lingue = dati.lingue || [];
+					var corrente = lingue.filter(function (l) { return l.attiva; })[0];
+					function cambia(e) {
+						var link = e.target.value;
+						if (link) { window.location.href = link; }
+					}
 					return el(window.wp.editPost.PluginDocumentSettingPanel, { name: 'mee-lang-traduzione', title: dati.etichetta || 'Traduzione' },
+						el('div', { style: { marginBottom: '12px' } },
+							el('p', { style: { margin: '0 0 6px', fontSize: '12px', color: '#6b7280' } }, (corrente ? corrente.bandiera + ' ' : '') + (corrente ? corrente.nome : '')),
+							lingue.length > 1 ? el('select', { onChange: cambia, defaultValue: '', style: { width: '100%' } },
+								el('option', { value: '' }, corrente ? corrente.bandiera + ' ' + corrente.nome : ''),
+								lingue.filter(function (l) { return !l.attiva && l.link; }).map(function (l) {
+									return el('option', { value: l.link, key: l.codice }, l.bandiera + ' ' + l.nome);
+								})
+							) : null
+						),
 						el('button', { type: 'button', className: 'components-button is-primary', onClick: salva, style: { width: '100%', justifyContent: 'center' } }, dati.bottone || 'Salva la traduzione')
 					);
 				}

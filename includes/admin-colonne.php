@@ -565,13 +565,32 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'mee-lang-editor-inline',
 			mee_lang_url_asset( 'assets/js/editor-inline-gutenberg.js' ),
 			array( 'wp-element', 'wp-hooks', 'wp-blocks', 'wp-edit-post', 'wp-plugins' ),
-			mee_lang_versione(),
+			'20261027',
 			true
 		);
 		$chiavi_contenuto = array();
 		foreach ( $mappa as $chiave => $null ) {
 			if ( 0 === strpos( (string) $chiave, 'contenuto-' ) ) {
 				$chiavi_contenuto[] = (string) $chiave;
+			}
+		}
+		/* [27/10/2026] LA LINGUA DENTRO LA BARRA LATERALE DELL'EDITOR.
+		   L'editor a tutto schermo copre la barra in cima: quindi la lingua e le altre lingue
+		   si mettono nel pannello laterale, che si vede anche a tutto schermo. */
+		$lingue_editor = array();
+		if ( function_exists( 'mee_lang_gruppo' ) ) {
+			foreach ( (array) mee_lang_gruppo( $base_id ) as $cod => $id ) {
+				$id = (int) $id;
+				if ( $id <= 0 ) { continue; }
+				$nome_l = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( strtolower( (string) $cod ) ) : strtoupper( (string) $cod );
+				$band_l = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( strtolower( (string) $cod ) ) : '';
+				$lingue_editor[] = array(
+					'codice' => strtolower( (string) $cod ),
+					'nome'   => $nome_l,
+					'bandiera' => $band_l,
+					'link'   => ( $id === $post_id ) ? '' : get_edit_post_link( $id, 'raw' ),
+					'attiva' => ( $id === $post_id ),
+				);
 			}
 		}
 		wp_localize_script( 'mee-lang-editor-inline', 'meeLangInline', array(
@@ -585,6 +604,7 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'a'             => $sua,
 			'nonce'         => wp_create_nonce( 'mee_lang_editor' ),
 			'urlSalvataggio' => admin_url( 'admin-post.php' ),
+			'lingue'        => $lingue_editor,
 		) );
 	} );
 
