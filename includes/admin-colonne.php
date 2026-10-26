@@ -231,6 +231,18 @@ function mee_lang_admin_avviso_editor() {
 			<div style="font-size:15px;font-weight:600;"><?php echo esc_html( $nome ); ?></div>
 			<div style="font-size:13px;opacity:0.9;"><?php echo esc_html( $testo ); ?></div>
 		</div>
+		<?php
+		/* Il posto dove si traduce DAVVERO, con l'originale e la copia uno sopra l'altro:
+		   e' la stanza di mee-lang (editor affiancato), non l'editor a blocchi. */
+		$stanza = '';
+		if ( function_exists( 'mee_lang_editor_url' ) ) {
+			$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
+			$stanza  = mee_lang_editor_url( $base_id, $lingua['codice'] );
+		}
+		?>
+		<?php if ( '' !== $stanza ) : ?>
+			<a href="<?php echo esc_url( $stanza ); ?>" style="padding:8px 16px;border-radius:999px;background:#fff;color:<?php echo esc_attr( $colore ); ?>;text-decoration:none;font-size:14px;font-weight:700;"><?php esc_html_e( 'Traduci affiancato (originale e copia)', 'mee-lang' ); ?></a>
+		<?php endif; ?>
 		<?php if ( count( $gruppo ) > 1 ) : ?>
 			<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
 				<span style="font-size:13px;opacity:0.9;"><?php esc_html_e( 'Altre lingue:', 'mee-lang' ); ?></span>
@@ -254,10 +266,10 @@ function mee_lang_admin_avviso_editor() {
 
 if ( ! defined( 'MEE_LANG_ADMIN_AVVISO' ) ) {
 	define( 'MEE_LANG_ADMIN_AVVISO', true );
-	/* [26/10/2026] Editore a BLOCCHI: edit_form_top non lo stampa nessuno, quindi la
-	   riga non si vedeva. admin_notices passa sia dall'editor a blocchi sia da quello
-	   classico. */
-	add_action( 'admin_notices', 'mee_lang_admin_avviso_editor' );
+	/* [26/10/2026] L'editor a blocchi non stampa edit_form_top, e con admin_notices la barra
+	   si vedeva comparire e poi sparire (lo script dell'editor ripulisce gli avvisi).
+	   in_admin_header sta sopra il contenuto e nessuno lo tocca. */
+	add_action( 'in_admin_header', 'mee_lang_admin_avviso_editor' );
 }
 
 
