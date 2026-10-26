@@ -222,43 +222,59 @@ function mee_lang_admin_avviso_editor() {
 	if ( '' === $nome || $nome === $lingua['codice'] ) {
 		$nome = strtoupper( $lingua['codice'] );
 	}
+
+	/* Dove si traduce DAVVERO, con l'originale e la copia uno sopra l'altro: la stanza
+	   di mee-lang (editor affiancato), non l'editor a blocchi. */
+	$stanza = '';
+	if ( function_exists( 'mee_lang_editor_url' ) ) {
+		$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
+		$stanza  = mee_lang_editor_url( $base_id, $lingua['codice'] );
+	}
 	?>
-	<div style="margin:16px 20px 0;padding:14px 20px;border-radius:8px;background:<?php echo esc_attr( $colore ); ?>;color:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,0.15);">
-		<div style="font-size:22px;font-weight:700;line-height:1.2;">
-			<?php echo esc_html( strtoupper( $lingua['codice'] ) ); ?>
-		</div>
-		<div style="flex:1 1 220px;">
-			<div style="font-size:15px;font-weight:600;"><?php echo esc_html( $nome ); ?></div>
-			<div style="font-size:13px;opacity:0.9;"><?php echo esc_html( $testo ); ?></div>
-		</div>
-		<?php
-		/* Il posto dove si traduce DAVVERO, con l'originale e la copia uno sopra l'altro:
-		   e' la stanza di mee-lang (editor affiancato), non l'editor a blocchi. */
-		$stanza = '';
-		if ( function_exists( 'mee_lang_editor_url' ) ) {
-			$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
-			$stanza  = mee_lang_editor_url( $base_id, $lingua['codice'] );
+	<style>
+		/* [26/10/2026] L'editor a blocchi occupa tutto lo schermo e copre quello che sta sopra:
+		   la barra e' FISSA in alto, sotto la barra di WordPress, e nessuno la copre piu'. */
+		/* La testata dell'editor a blocchi e' fissa a 32px: se la barra sta li' sopra, la copre.
+		   Quindi si sposta in giu' la testata e tutto il resto scende con lei. */
+		body.mee-lang-barra-attiva .interface-interface-skeleton { top: 66px !important; }
+		body.mee-lang-barra-attiva .edit-post-layout,
+		body.mee-lang-barra-attiva .block-editor-editor-skeleton { top: 66px !important; }
+		body.mee-lang-barra-attiva #wpcontent { padding-top: 34px; }
+		#mee-lang-barra-lingua {
+			position: fixed; left: 0; right: 0; top: 32px; height: 34px; z-index: 100000;
+			display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+			padding: 6px 16px; font-size: 13px; line-height: 1.3; color: #fff;
+			background: #1d4ed8; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
 		}
+		@media screen and (max-width: 782px) { #mee-lang-barra-lingua { top: 46px; } body.mee-lang-barra-attiva #wpwrap { padding-top: 84px; } }
+	</style>
+	<script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('mee-lang-barra-attiva');});</script>
+	<div id="mee-lang-barra-lingua">
+		<?php
+		$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
 		?>
-		<?php if ( '' !== $stanza ) : ?>
-			<a href="<?php echo esc_url( $stanza ); ?>" style="padding:8px 16px;border-radius:999px;background:#fff;color:<?php echo esc_attr( $colore ); ?>;text-decoration:none;font-size:14px;font-weight:700;"><?php esc_html_e( 'Traduci affiancato (originale e copia)', 'mee-lang' ); ?></a>
-		<?php endif; ?>
+		<span style="font-size:16px;"><?php echo esc_html( $bandiera ); ?></span>
+		<strong style="font-size:14px;"><?php echo esc_html( $nome ); ?></strong>
+		<span style="font-size:12px;opacity:0.85;"><?php echo esc_html( $testo ); ?></span>
+		<span style="flex:1 1 auto;"></span>
 		<?php if ( count( $gruppo ) > 1 ) : ?>
-			<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-				<span style="font-size:13px;opacity:0.9;"><?php esc_html_e( 'Altre lingue:', 'mee-lang' ); ?></span>
-				<?php foreach ( $gruppo as $codice => $altro_id ) : ?>
-					<?php
-					if ( (int) $altro_id <= 0 || (int) $altro_id === $post_id ) {
-						continue;
-					}
-					$url = get_edit_post_link( (int) $altro_id );
-					if ( ! $url ) {
-						continue;
-					}
-					?>
-					<a href="<?php echo esc_url( $url ); ?>" style="padding:4px 12px;border-radius:999px;background:rgba(255,255,255,0.22);color:#fff;text-decoration:none;font-size:13px;font-weight:600;"><?php echo esc_html( strtoupper( (string) $codice ) ); ?></a>
-				<?php endforeach; ?>
-			</div>
+			<?php foreach ( $gruppo as $codice => $altro_id ) : ?>
+				<?php
+				$codice = strtolower( (string) $codice );
+				if ( (int) $altro_id <= 0 || (int) $altro_id === $post_id ) {
+					continue;
+				}
+				$url = get_edit_post_link( (int) $altro_id );
+				if ( ! $url ) {
+					continue;
+				}
+				$lorobandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $codice ) : strtoupper( $codice );
+				?>
+				<a href="<?php echo esc_url( $url ); ?>" title="<?php echo esc_attr( strtoupper( $codice ) ); ?>" style="text-decoration:none;font-size:16px;line-height:1;"><?php echo esc_html( $lorobandiera ); ?></a>
+			<?php endforeach; ?>
+		<?php endif; ?>
+		<?php if ( '' !== $stanza ) : ?>
+			<a href="<?php echo esc_url( $stanza ); ?>" style="color:#fff;text-decoration:underline;font-size:12px;"><?php esc_html_e( 'traduci affiancato', 'mee-lang' ); ?></a>
 		<?php endif; ?>
 	</div>
 	<?php
