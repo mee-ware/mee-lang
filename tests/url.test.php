@@ -399,6 +399,12 @@ ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, 'regole nuove: /it/chi-siamo/
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'fr', 'mee_lang_percorso' => 'chi-siamo' ) );
 ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 0, 'regole nuove: /fr/chi-siamo/ NON si risolve (lingua non attiva)' );
 
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'non-esiste' ) );
+ok( ( $v['error'] ?? '' ) === '404', 'regole nuove: /de/non-esiste/ (nessuna copia) chiede 404, non la pagina iniziale con 200' );
+
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'prodotti' ) );
+ok( ( $v['error'] ?? '' ) === '404', 'regole nuove: /de/prodotti/ (copia in bozza) chiede 404' );
+
 /* ------------------------------------------------------------------ */
 /* 7. La ricerca diretta                                                */
 /* ------------------------------------------------------------------ */

@@ -350,6 +350,13 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			if ( 'page' !== $tipo && '' !== $tipo ) {
 				$vars['post_type'] = $tipo;
 			}
+		} else {
+			/* [26/10/2026] Trovato provando l'import Polylang su un WordPress vero:
+			   /it/solo-inglese/ (nessuna copia italiana, o copia in bozza) restava con le
+			   sole variabili mee_lang_*: WordPress le vede come una richiesta vuota e
+			   risponde 200 con la pagina iniziale. Un indirizzo tradotto che non esiste
+			   deve dare 404, come promesso sopra. */
+			$vars['error'] = '404';
 		}
 
 		return $vars;
