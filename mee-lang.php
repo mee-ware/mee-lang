@@ -83,6 +83,9 @@ mee_lang_carica( 'seo.php' );
    pagine e articoli e tendina per vedere una lingua sola (26/10/2026). */
 mee_lang_carica( 'admin-colonne.php' );
 
+/* Tradurre la pagina sulla pagina, sotto ogni paragrafo (26/10/2026). */
+mee_lang_carica( 'traduzione-inline.php' );
+
 /* Il motore di traduzione, in ordine di dipendenza: prima come si spezza il
    testo (segmenti) e dove si ricorda cosa e' gia' stato tradotto (memoria),
    poi chi parla col fornitore (traduttore) e infine la coda dei lavori a
