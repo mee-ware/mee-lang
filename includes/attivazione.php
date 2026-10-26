@@ -140,6 +140,11 @@ function mee_lang_cosa_si_cancella() {
 			   acceso dopo la disinstallazione e il plugin viene rimesso, il
 			   selettore ricompare nel menu senza che nessuno l'abbia chiesto. */
 			'mee_lang_selettore_nel_menu',
+			/* [26/10/2026] Le scelte del selettore: bandierine, nomi, grandezza, footer. */
+			'mee_lang_selettore_bandiere',
+			'mee_lang_selettore_nomi',
+			'mee_lang_selettore_grandezza',
+			'mee_lang_selettore_footer',
 			'mee_lang_coda',
 			'mee_lang_db_version',
 			'mee_lang_import',

@@ -229,11 +229,21 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			return '';
 		}
 
-		$html = '<ul class="mee-lang-selettore-elenco" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '"' . $extra . '>';
+		/* [26/10/2026] Ordine del titolare: il selettore deve essere opzionale e personalizzabile.
+		   Si sceglie se mostrare le bandierine, se mostrare il nome della lingua, e la grandezza.
+		   Se si spengono tutte e due le cose restano i nomi: un selettore vuoto non serve a nessuno. */
+		$con_bandiere = (bool) get_option( 'mee_lang_selettore_bandiere', 1 );
+		$con_nomi     = (bool) get_option( 'mee_lang_selettore_nomi', 1 );
+		if ( ! $con_bandiere && ! $con_nomi ) {
+			$con_nomi = true;
+		}
+		$grandezza = (string) get_option( 'mee_lang_selettore_grandezza', 'normale' );
+		$classe    = 'mee-lang-selettore-elenco' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
+		$html = '<ul class="' . esc_attr( $classe ) . '" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '"' . $extra . '>';
 
 		foreach ( $voci as $voce ) {
 			$bandiera = '';
-			if ( '' !== (string) $voce['bandiera'] ) {
+			if ( $con_bandiere && '' !== (string) $voce['bandiera'] ) {
 				/* aria-hidden: la bandiera e' un ornamento, il nome della lingua
 				   e' l'informazione. Un lettore di schermo che legge "bandiera
 				   dell'Italia" prima di "Italiano" e' rumore. */
@@ -241,8 +251,9 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			}
 
 			if ( ! empty( $voce['attiva'] ) ) {
+				$testo_voce = $con_nomi ? (string) $voce['nome'] : strtoupper( (string) $voce['codice'] );
 				$html .= '<li class="mee-lang-voce mee-lang-voce-attiva">' . $bandiera
-					. '<span class="mee-lang-nome-lingua" aria-current="true">' . esc_html( (string) $voce['nome'] ) . '</span></li>';
+					. '<span class="mee-lang-nome-lingua" aria-current="true">' . esc_html( $testo_voce ) . '</span></li>';
 				continue;
 			}
 
@@ -250,7 +261,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 				. '<a href="' . esc_url( (string) $voce['url'] ) . '"'
 				. ' hreflang="' . esc_attr( (string) $voce['codice'] ) . '"'
 				. ' lang="' . esc_attr( (string) $voce['codice'] ) . '">'
-				. esc_html( (string) $voce['nome'] ) . '</a></li>';
+				. esc_html( $con_nomi ? (string) $voce['nome'] : strtoupper( (string) $voce['codice'] ) ) . '</a></li>';
 		}
 
 		$html .= '</ul>';
@@ -431,4 +442,30 @@ if ( ! defined( 'MEE_LANG_SELETTORE' ) ) {
 	add_filter( 'render_block', 'mee_lang_selettore_nel_blocco', 10, 2 );
 	/* Il foglio di stile, sulla parte pubblica. */
 	add_action( 'wp_enqueue_scripts', 'mee_lang_selettore_asset' );
+}
+
+if ( ! function_exists( 'mee_lang_selettore_nel_footer' ) ) {
+	/**
+	 * [26/10/2026] IL SELETTORE IN FONDO ALLA PAGINA, SOPRA IL FOOTER.
+	 *
+	 * Ordine del titolare: «ci dev'essere un selettore anche per il footer in fondo: uno sopra
+	 * il menu e uno sopra il footer, tutti e due opzionali». Questo e' quello del footer: si
+	 * accende dalle impostazioni, e se e' spento non stampa niente.
+	 *
+	 * @return void
+	 */
+	function mee_lang_selettore_nel_footer() {
+		if ( ! get_option( 'mee_lang_selettore_footer', 0 ) ) {
+			return;
+		}
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return;
+		}
+		$html = mee_lang_selettore_elenco();
+		if ( '' === $html ) {
+			return;
+		}
+		echo '<div class="mee-lang-selettore mee-lang-selettore-footer">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML di mee_lang_selettore_elenco()
+	}
+	add_action( 'wp_footer', 'mee_lang_selettore_nel_footer' );
 }

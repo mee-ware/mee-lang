@@ -2012,6 +2012,32 @@ function mee_lang_vista_impostazioni() {
 						<input type="checkbox" name="mee_lang_selettore_nel_menu" id="mee-lang-selettore-menu" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_nel_menu', 0 ) ); ?> />
 						<?php esc_html_e( 'Metti il selettore delle lingue in fondo al menu', 'mee-lang' ); ?>
 					</label>
+					<p style="margin-top:10px;">
+						<label for="mee-lang-selettore-bandiere">
+							<input type="checkbox" name="mee_lang_selettore_bandiere" id="mee-lang-selettore-bandiere" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_bandiere', 1 ) ); ?> />
+							<?php esc_html_e( 'Mostra le bandierine', 'mee-lang' ); ?>
+						</label>
+					</p>
+					<p>
+						<label for="mee-lang-selettore-nomi">
+							<input type="checkbox" name="mee_lang_selettore_nomi" id="mee-lang-selettore-nomi" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_nomi', 1 ) ); ?> />
+							<?php esc_html_e( 'Mostra il nome della lingua', 'mee-lang' ); ?>
+						</label>
+					</p>
+					<p>
+						<label for="mee-lang-selettore-grandezza"><?php esc_html_e( 'Grandezza del selettore', 'mee-lang' ); ?></label>
+						<select name="mee_lang_selettore_grandezza" id="mee-lang-selettore-grandezza">
+							<option value="normale" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'normale' ); ?>><?php esc_html_e( 'Normale', 'mee-lang' ); ?></option>
+							<option value="grande" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'grande' ); ?>><?php esc_html_e( 'Grande', 'mee-lang' ); ?></option>
+						</select>
+					</p>
+					<p>
+						<label for="mee-lang-selettore-footer">
+							<input type="checkbox" name="mee_lang_selettore_footer" id="mee-lang-selettore-footer" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_footer', 0 ) ); ?> />
+							<?php esc_html_e( 'Metti il selettore anche in fondo alla pagina, sopra il footer', 'mee-lang' ); ?>
+						</label>
+					</p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'Scegli tu come mostrarlo: solo bandierine, solo nomi, oppure tutti e due. Se togli entrambi restano i nomi, altrimenti non si capirebbe piu\' niente.', 'mee-lang' ); ?></p>
 					<p class="mee-lang-nota"><?php esc_html_e( 'Se preferisci metterlo dove vuoi tu, lascia spento e usa il blocco [mee_lang_lingue]. Con una lingua sola non compare comunque.', 'mee-lang' ); ?></p>
 				</td>
 			</tr>
@@ -2808,6 +2834,12 @@ function mee_lang_salva_impostazioni() {
 	update_option( 'mee_lang_lingua_chiave', $lingua_chiave );
 	update_option( 'mee_lang_woocommerce', empty( $_POST['mee_lang_woocommerce'] ) ? 0 : 1 );
 	update_option( 'mee_lang_selettore_nel_menu', empty( $_POST['mee_lang_selettore_nel_menu'] ) ? 0 : 1 );
+	/* [26/10/2026] Ordine del titolare: il selettore deve essere opzionale e personalizzabile. */
+	update_option( 'mee_lang_selettore_bandiere', empty( $_POST['mee_lang_selettore_bandiere'] ) ? 0 : 1 );
+	update_option( 'mee_lang_selettore_nomi', empty( $_POST['mee_lang_selettore_nomi'] ) ? 0 : 1 );
+	$mee_grandezza = isset( $_POST['mee_lang_selettore_grandezza'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_selettore_grandezza'] ) ) : 'normale';
+	update_option( 'mee_lang_selettore_grandezza', 'grande' === $mee_grandezza ? 'grande' : 'normale' );
+	update_option( 'mee_lang_selettore_footer', empty( $_POST['mee_lang_selettore_footer'] ) ? 0 : 1 );
 
 	/* La chiave si scrive SOLO se ne e' arrivata una nuova. Un campo vuoto
 	   lascia quella che c'e'. */

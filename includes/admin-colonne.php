@@ -344,3 +344,143 @@ if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	}
 	add_action( 'pre_get_posts', 'mee_lang_admin_filtro_query' );
 }
+
+/**
+ * [26/10/2026] LE DUE FINESTRE DENTRO L'EDITOR, NON IN UN'ALTRA PAGINA.
+ *
+ * Ordine del titolare: «io voglio editare la pagina direttamente nell'editor, non voglio andare
+ * in un'altra pagina. Deve essere dentro l'editor, con le finestre affiancate dentro il cazzo di
+ * editor... e deve poter disabilitare le foto dentro l'editor se danno fastidio. Alla fine io
+ * preferisco avere le foto, pero' con le due finestre dentro l'editor».
+ *
+ * Come: un riquadro (metabox) sotto il contenuto. Per ogni blocco della pagina originale si vede
+ * il testo originale in sola lettura e sotto il campo dove scrivere la traduzione. A destra le
+ * foto della pagina, con il bottone per nasconderle.
+ *
+ * Perche' un metabox e non un pannello laterale dell'editor a blocchi: il metabox riusa il codice
+ * che c'e' gia' (mee_lang_editor_blocchi, mee_lang_editor_tradotto, mee_lang_contesto_foto), non
+ * ha bisogno di compilare JavaScript, e non si rompe a ogni aggiornamento di WordPress.
+ *
+ * @return void
+ */
+function mee_lang_editor_metabox() {
+	$post = get_post();
+	if ( ! is_object( $post ) ) {
+		return;
+	}
+	$post_id = (int) $post->ID;
+	$sito    = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+	$sua     = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
+
+	/* La lingua del sito (l'originale) si scrive normalmente: qui non serve niente. */
+	if ( '' === $sua || $sua === $sito ) {
+		echo '<p>' . esc_html__( 'Questa e\' la versione originale. Le traduzioni si scrivono aprendo la copia della lingua che vuoi.', 'mee-lang' ) . '</p>';
+		if ( function_exists( 'mee_lang_editor_url' ) ) {
+			$gruppo = function_exists( 'mee_lang_gruppo' ) ? mee_lang_gruppo( $post_id ) : array();
+			foreach ( (array) $gruppo as $codice => $altro ) {
+				if ( (int) $altro === $post_id || (int) $altro <= 0 ) {
+					continue;
+				}
+				$link = get_edit_post_link( (int) $altro );
+				if ( ! $link ) {
+					continue;
+				}
+				echo '<p><a class="button" href="' . esc_url( $link ) . '">'
+					. esc_html( sprintf( /* translators: %s: codice lingua */ __( 'Apri la copia %s', 'mee-lang' ), strtoupper( (string) $codice ) ) )
+					. '</a></p>';
+			}
+		}
+		return;
+	}
+
+	/* Serve l'originale: i blocchi si leggono da li'. */
+	$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
+	if ( $base_id <= 0 ) {
+		$base_id = $post_id;
+	}
+	$blocchi = function_exists( 'mee_lang_editor_blocchi' ) ? mee_lang_editor_blocchi( $base_id ) : array();
+	if ( empty( $blocchi ) ) {
+		echo '<p>' . esc_html__( 'Non ci sono blocchi da tradurre in questa pagina.', 'mee-lang' ) . '</p>';
+		return;
+	}
+
+	$altro     = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : $sito;
+	$nonce     = wp_create_nonce( 'mee_lang_editor' );
+	$azione    = admin_url( 'admin-post.php' );
+	$salva_txt = __( 'Salva la traduzione', 'mee-lang' );
+	?>
+	<div data-mee-lang-metabox
+		data-base="<?php echo esc_attr( (string) $base_id ); ?>"
+		data-da="<?php echo esc_attr( '' !== $altro ? $altro : $sito ); ?>"
+		data-a="<?php echo esc_attr( $sua ); ?>"
+		data-nonce="<?php echo esc_attr( $nonce ); ?>"
+		style="display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:start;">
+
+		<div>
+			<?php foreach ( $blocchi as $blocco ) : ?>
+				<?php
+				$chiave   = (string) ( $blocco['chiave'] ?? '' );
+				if ( '' === $chiave ) {
+					continue;
+				}
+				$sorgente = (string) ( $blocco['sorgente'] ?? '' );
+				$tradotto = function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $blocco ) : '';
+				?>
+				<div style="margin:0 0 22px;">
+					<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;margin:0 0 4px;">
+						<?php echo esc_html( (string) ( $blocco['etichetta'] ?? $chiave ) ); ?>
+					</div>
+					<div style="font-size:12px;color:#9ca3af;margin:0 0 4px;"><?php echo esc_html( strtoupper( (string) ( $blocco['tipo'] ?? '' ) ) ); ?></div>
+					<div style="padding:8px 12px;background:#f3f4f6;border-left:3px solid #d1d5db;border-radius:4px;font-size:14px;color:#374151;margin:0 0 8px;white-space:pre-wrap;"><?php echo esc_html( $sorgente ); ?></div>
+					<textarea
+						data-mee-lang-blocco="<?php echo esc_attr( $chiave ); ?>"
+						rows="<?php echo (int) max( 2, min( 10, substr_count( $sorgente, "\n" ) + 2 ) ); ?>"
+						style="width:100%;font-size:14px;"
+						placeholder="<?php echo esc_attr__( 'Scrivi qui la traduzione', 'mee-lang' ); ?>"><?php echo esc_textarea( $tradotto ); ?></textarea>
+				</div>
+			<?php endforeach; ?>
+			<p>
+				<button type="button" class="button button-primary button-large"
+					data-mee-lang-salva
+					data-azione="<?php echo esc_url( $azione ); ?>"
+					data-in-corso="<?php echo esc_attr__( 'Salvo...', 'mee-lang' ); ?>"><?php echo esc_html( $salva_txt ); ?></button>
+			</p>
+		</div>
+
+		<div data-mee-lang-foto style="font-size:13px;">
+			<?php
+			/* [26/10/2026] IL DISEGNO DELLE FOTO E' IN mee_lang_contesto_html(). Chiamavo
+			   mee_lang_contesto_foto(), che restituisce un ELENCO e non l'HTML: per questo il
+			   riquadro restava vuoto. */
+			if ( function_exists( 'mee_lang_contesto_html' ) ) {
+				echo mee_lang_contesto_html( $base_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML costruito da mee_lang_contesto_html()
+			}
+			?>
+			<p>
+				<button type="button" class="button" data-mee-lang-foto-bottone
+					data-nascondi="<?php echo esc_attr__( 'Nascondi le foto', 'mee-lang' ); ?>"
+					data-mostra="<?php echo esc_attr__( 'Mostra le foto', 'mee-lang' ); ?>"><?php esc_html_e( 'Nascondi le foto', 'mee-lang' ); ?></button>
+			</p>
+		</div>
+	</div>
+	<?php
+}
+
+if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
+	define( 'MEE_LANG_EDITOR_METABOX', true );
+	add_action( 'add_meta_boxes', function () {
+		foreach ( mee_lang_admin_tipi_colonna() as $mee_tipo ) {
+			$mee_tipo = preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $mee_tipo ) );
+			if ( '' === $mee_tipo ) {
+				continue;
+			}
+			add_meta_box( 'mee-lang-traduzione', __( 'Traduzione affiancata (mee-lang)', 'mee-lang' ), 'mee_lang_editor_metabox', $mee_tipo, 'normal', 'high' );
+		}
+	} );
+	add_action( 'admin_enqueue_scripts', function ( $gancio ) {
+		if ( ! in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
+		wp_enqueue_script( 'mee-lang-editor-metabox', mee_lang_url_asset( 'assets/js/editor-metabox.js' ), array(), mee_lang_versione(), true );
+	} );
+}

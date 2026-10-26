@@ -79,3 +79,14 @@
 		gap: 2px 10px;
 	}
 }
+
+/* [26/10/2026] Grandezza scelta dal titolare, e il selettore in fondo alla pagina. */
+.mee-lang-selettore-grande { font-size: 1.25em; gap: 18px; }
+.mee-lang-selettore-grande .mee-lang-bandiera { font-size: 1.35em; }
+.mee-lang-selettore-footer {
+	display: flex;
+	justify-content: center;
+	padding: 18px 12px;
+	border-top: 1px solid rgba(0, 0, 0, 0.08);
+	margin-top: 24px;
+}
