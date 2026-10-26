@@ -535,15 +535,7 @@ function mee_lang_editor_metabox() {
 
 if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 	define( 'MEE_LANG_EDITOR_METABOX', true );
-	add_action( 'add_meta_boxes', function () {
-		foreach ( mee_lang_admin_tipi_colonna() as $mee_tipo ) {
-			$mee_tipo = preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $mee_tipo ) );
-			if ( '' === $mee_tipo ) {
-				continue;
-			}
-			add_meta_box( 'mee-lang-traduzione', __( 'Traduci questa pagina', 'mee-lang' ), 'mee_lang_editor_metabox', $mee_tipo, 'normal', 'high' );
-		}
-	} );
+/* [27/10/2026] IL RIQUADRO IN FONDO E' STATO TOLTO: si traduce SOLO coi campi dentro la tela. */
 	add_action( 'admin_enqueue_scripts', function ( $gancio ) {
 		if ( ! in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) ) {
 			return;
@@ -573,15 +565,27 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		wp_enqueue_script(
 			'mee-lang-editor-inline',
 			mee_lang_url_asset( 'assets/js/editor-inline-gutenberg.js' ),
-			array( 'wp-element', 'wp-hooks', 'wp-blocks', 'wp-edit-post' ),
+			array( 'wp-element', 'wp-hooks', 'wp-blocks', 'wp-edit-post', 'wp-plugins' ),
 			mee_lang_versione(),
 			true
 		);
+		$chiavi_contenuto = array();
+		foreach ( $mappa as $chiave => $null ) {
+			if ( 0 === strpos( (string) $chiave, 'contenuto-' ) ) {
+				$chiavi_contenuto[] = (string) $chiave;
+			}
+		}
 		wp_localize_script( 'mee-lang-editor-inline', 'meeLangInline', array(
-			'etichetta'   => __( 'Traduzione', 'mee-lang' ),
-			'placeholder' => __( 'Scrivi qui la traduzione', 'mee-lang' ),
-			'blocchi'     => $mappa,
-			'ordine'      => array(),
+			'etichetta'     => __( 'Traduzione', 'mee-lang' ),
+			'placeholder'   => __( 'Scrivi qui la traduzione', 'mee-lang' ),
+			'bottone'       => __( 'Salva la traduzione', 'mee-lang' ),
+			'chiavi'        => $chiavi_contenuto,
+			'originali'     => array_combine( array_keys( $mappa ), array_column( $mappa, 'originale' ) ),
+			'base'          => (string) $base_id,
+			'da'            => function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : $sito,
+			'a'             => $sua,
+			'nonce'         => wp_create_nonce( 'mee_lang_editor' ),
+			'urlSalvataggio' => admin_url( 'admin-post.php' ),
 		) );
 	} );
 
