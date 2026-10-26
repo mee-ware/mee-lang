@@ -330,57 +330,6 @@ function mee_lang_admin_stile_selettore( $gancio ) {
 }
 add_action( 'admin_enqueue_scripts', 'mee_lang_admin_stile_selettore' );
 
-/**
- * [26/10/2026] EDITARE UNA COPIA PORTA DIRETTAMENTE ALLA STANZA AFFIANCATA.
- *
- * Ordine del titolare: «appena faccio edit e c'e' questo plugin installato, voglio subito
- * vedere per ogni paragrafo le due finestre: la lingua originale e la lingua da tradurre,
- * con la foto accanto, che puo' essere accesa o spenta».
- *
- * Quella schermata esiste gia': e' la stanza di mee-lang (editor affiancato, con il
- * contesto visivo di fianco e il suo bottone per spegnerlo). Qui si evita il giro a vuoto:
- * chi apre una COPIA (non la lingua del sito) finisce dritto li'. L'originale resta
- * nell'editor normale, perche' quello lo si scrive, non lo si traduce.
- *
- * Si puo' sempre scegliere l'editor normale aggiungendo all'indirizzo &mt_editor=1.
- *
- * @return void
- */
-function mee_lang_admin_porta_alla_stanza() {
-	if ( ! function_exists( 'mee_lang_editor_url' ) ) {
-		return;
-	}
-	/* [26/10/2026] NIENTE get_current_screen() QUI. Su admin_init la schermata non esiste
-	   ancora, quindi la funzione usciva sempre e la stanza non si apriva mai. Si guarda
-	   direttamente cosa c'e' nell'indirizzo. */
-	if ( 'edit' !== ( $_GET['action'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return;
-	}
-	if ( ! isset( $_GET['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return;
-	}
-	if ( isset( $_GET['mt_editor'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return;
-	}
-	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( $post_id <= 0 ) {
-		return;
-	}
-	$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
-	$sua  = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
-	if ( '' === $sua || '' === $sito || $sua === $sito ) {
-		return; /* l'originale si scrive nell'editor normale */
-	}
-	$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
-	wp_safe_redirect( mee_lang_editor_url( $base_id, $sua ) );
-	exit;
-}
-
-if ( ! defined( 'MEE_LANG_ADMIN_STANZA' ) ) {
-	define( 'MEE_LANG_ADMIN_STANZA', true );
-	add_action( 'load-post.php', 'mee_lang_admin_porta_alla_stanza' );
-}
-
 if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	define( 'MEE_LANG_ADMIN_COLONNE', true );
 
