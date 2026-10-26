@@ -548,6 +548,47 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		if ( ! in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) ) {
 			return;
 		}
+		/* [27/10/2026] LE FINESTRE DENTRO L'EDITOR. Serve solo sulle COPIE: per l'originale non
+		   c'e' niente da tradurre. I dati (testo di partenza di ogni blocco) vengono passati al
+		   JavaScript, che disegna il campo sotto ogni blocco di testo. */
+		$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( $post_id <= 0 ) {
+			return;
+		}
+		$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+		$sua  = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
+		if ( '' === $sua || '' === $sito || $sua === $sito ) {
+			return;
+		}
+		$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
+		$blocchi = function_exists( 'mee_lang_editor_blocchi' ) ? mee_lang_editor_blocchi( $base_id ) : array();
+		$mappa   = array();
+		foreach ( $blocchi as $b ) {
+			if ( ! isset( $b['chiave'] ) ) { continue; }
+			$mappa[ (string) $b['chiave'] ] = array(
+				'originale' => (string) ( $b['sorgente'] ?? '' ),
+				'tradotto'  => function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $b ) : '',
+			);
+		}
+		wp_enqueue_script(
+			'mee-lang-editor-inline',
+			mee_lang_url_asset( 'assets/js/editor-inline-gutenberg.js' ),
+			array( 'wp-element', 'wp-hooks', 'wp-blocks', 'wp-edit-post' ),
+			mee_lang_versione(),
+			true
+		);
+		wp_localize_script( 'mee-lang-editor-inline', 'meeLangInline', array(
+			'etichetta'   => __( 'Traduzione', 'mee-lang' ),
+			'placeholder' => __( 'Scrivi qui la traduzione', 'mee-lang' ),
+			'blocchi'     => $mappa,
+			'ordine'      => array(),
+		) );
+	} );
+
+	add_action( 'admin_enqueue_scripts', function ( $gancio ) {
+		if ( ! in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
 		wp_enqueue_script( 'mee-lang-editor-metabox', mee_lang_url_asset( 'assets/js/editor-metabox.js' ), array(), mee_lang_versione(), true );
 	} );
 }
