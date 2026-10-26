@@ -285,8 +285,15 @@ function mee_lang_admin_avviso_editor() {
 		/* IL SELETTORE E' GIA' IN CASA: mee_lang_selettore_elenco() disegna lo stesso
 		   elenco del sito, con le stesse bandierine e lo stesso foglio di stile. Qui
 		   si chiama quella, invece di riscriverla. */
-		$elenco = function_exists( 'mee_lang_selettore_elenco' ) ? mee_lang_selettore_elenco( $post_id ) : '';
-		if ( '' === $elenco ) {
+		/* [26/10/2026] UNA LINGUA SOLA, QUELLA IN CUI SIAMO.
+		   Ordine del titolare: «qui in alto ci sono tre lingue e non si capisce; preferirei che
+		   fosse una lingua sola: solo la bandierina in cui ci siamo». Le altre lingue restano
+		   raggiungibili dal selettore dentro la pagina (blocco [mee_lang_lingue]) e dai link. */
+		$bandiera_sola = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
+		$elenco = '<span class="mee-lang-voce mee-lang-voce-attiva">'
+			. '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( $bandiera_sola ) . '</span> '
+			. '<span class="mee-lang-nome-lingua">' . esc_html( $nome ) . '</span></span>';
+		if ( false ) {
 			$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
 			$elenco   = '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( $bandiera ) . '</span>'
 				. '<strong>' . esc_html( $nome ) . '</strong>'
@@ -420,7 +427,7 @@ function mee_lang_editor_metabox() {
 		data-da="<?php echo esc_attr( '' !== $altro ? $altro : $sito ); ?>"
 		data-a="<?php echo esc_attr( $sua ); ?>"
 		data-nonce="<?php echo esc_attr( $nonce ); ?>"
-		style="display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:start;">
+		style="display:grid;grid-template-columns:minmax(0,760px) 220px;gap:28px;align-items:start;max-width:1040px;">
 
 		<div>
 			<?php foreach ( $blocchi as $blocco ) : ?>
@@ -438,7 +445,7 @@ function mee_lang_editor_metabox() {
 				   pezzo che distingue mee-lang. Tre stati soli, parole di tutti i giorni:
 				   vuoto (da scrivere), ancora in originale (da tradurre davvero), tradotto. */
 				$stato      = 'vuoto';
-				$stato_txt  = __( 'da scrivere', 'mee-lang' );
+				$stato_txt  = __( 'vuoto', 'mee-lang' );
 				$stato_col  = '#b45309';
 				$stato_fond = '#fef3c7';
 				if ( '' !== trim( $tradotto ) ) {
@@ -448,7 +455,7 @@ function mee_lang_editor_metabox() {
 					$stato_fond = '#d1fae5';
 					if ( trim( $tradotto ) === trim( $sorgente ) ) {
 						$stato      = 'originale';
-						$stato_txt  = __( 'ancora in originale', 'mee-lang' );
+						$stato_txt  = __( 'da tradurre', 'mee-lang' );
 						$stato_col  = '#b91c1c';
 						$stato_fond = '#fee2e2';
 					}
@@ -505,7 +512,7 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			if ( '' === $mee_tipo ) {
 				continue;
 			}
-			add_meta_box( 'mee-lang-traduzione', __( 'Traduzione affiancata (mee-lang)', 'mee-lang' ), 'mee_lang_editor_metabox', $mee_tipo, 'normal', 'high' );
+			add_meta_box( 'mee-lang-traduzione', __( 'Traduci questa pagina', 'mee-lang' ), 'mee_lang_editor_metabox', $mee_tipo, 'normal', 'high' );
 		}
 	} );
 	add_action( 'admin_enqueue_scripts', function ( $gancio ) {
