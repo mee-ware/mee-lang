@@ -1,104 +1,243 @@
 /*
- * mee-lang - traduzione dentro l'editor, sotto ogni blocco di testo.
- * [27/10/2026] Deve essere INNOCUO: se qualcosa non c'e', non si tocca l'editor.
+ * mee-lang - traduzione dentro l'editor normale di WordPress.
+ * [26/10/2026] Ordine del titolare: «mi deve far vedere l'editor dentro l'editor normale del
+ * WordPress, nel post normale. Deve avere il testo originale più sotto un riquadro con la
+ * traduzione». Quindi:
+ * - sull'ORIGINALE: sotto ogni blocco di testo un riquadro con lo STESSO blocco della pagina
+ *   tradotta (grassetti e link compresi), modificabile. Il tasto Salva di WordPress salva anche
+ *   le traduzioni toccate, con la REST di WordPress, senza uscire dall'editor.
+ * - sulla COPIA: il blocco e' gia' la traduzione; sotto, il riquadro mostra l'originale.
+ * L'abbinamento e' BLOCCO a BLOCCO: stesso posto nell'albero dei blocchi, oppure, se l'albero
+ * della copia e' diverso, l'ennesimo blocco dello stesso tipo. A pezzi di frase (come prima)
+ * le copie fatte con WPML uscivano a frammenti: misurato su Breed, pagina 5621.
+ * Deve essere INNOCUO: se qualcosa non c'e', non si tocca l'editor.
  */
 (function () {
 	'use strict';
-	/* Non rompere mai l'editor: se manca anche un solo pezzo di WordPress, si esce senza fare nulla. */
 	try {
-		if (!window.wp || !window.wp.hooks || !window.wp.element) { return; }
-		if (!window.wp.hooks.addFilter) { return; }
+		if (!window.wp || !window.wp.hooks || !window.wp.element || !window.wp.data || !window.wp.blocks) { return; }
 		var el = window.wp.element.createElement;
 		var Fragment = window.wp.element.Fragment;
 		var useState = window.wp.element.useState;
+		var useEffect = window.wp.element.useEffect;
+		var RichText = window.wp.blockEditor && window.wp.blockEditor.RichText;
 
-		var TIPI_TESTO = ['core/paragraph', 'core/heading', 'core/list', 'core/quote'];
+		/* Il blocco di testo e il nome del suo attributo con il testo. */
+		var ATTRIBUTO = {
+			'core/paragraph': 'content', 'core/heading': 'content', 'core/list-item': 'content',
+			'core/verse': 'content', 'core/preformatted': 'content', 'core/button': 'text'
+		};
 		var dati = window.meeLangInline || {};
-		var chiavi = dati.chiavi || [];
-		var valori = {};
+		var copie = dati.copie || {};
+		var lingue = dati.lingue || [];
+		var corrente = lingue.filter(function (l) { return l.attiva; })[0] || null;
+		var altre = lingue.filter(function (l) { return !l.attiva && copie[l.codice]; });
 
-		function chiavePer(clientId) {
-			try {
-				if (!window.wp.data || !window.wp.data.select) { return ''; }
-				var seleziona = window.wp.data.select('core/block-editor');
-				var blocchi = seleziona && seleziona.getBlocks ? seleziona.getBlocks() : [];
-				var posizione = 0;
-				for (var i = 0; i < blocchi.length; i++) {
-					if (blocchi[i].clientId === clientId) { return posizione < chiavi.length ? chiavi[posizione] : ''; }
-					if (TIPI_TESTO.indexOf(blocchi[i].name) !== -1) { posizione++; }
-				}
-			} catch (e) { return ''; }
-			return '';
+		var stato = { bersaglio: altre.length ? altre[0].codice : '', modifiche: {} };
+		var ascoltatori = [];
+		function avvisa() { ascoltatori.forEach(function (f) { try { f(); } catch (e) {} }); }
+
+		function nomeLingua(cod) {
+			var l = lingue.filter(function (x) { return x.codice === cod; })[0];
+			return l ? (l.bandiera + ' ' + l.nome) : String(cod).toUpperCase();
+		}
+		function html(v) { return v === undefined || v === null ? '' : (v.toString ? v.toString() : String(v)); }
+
+		/* L'albero dei blocchi in fila: [{percorso:'0.1.2', blocco}], solo i blocchi di testo. */
+		function inFila(blocchi, prefisso, fuori) {
+			(blocchi || []).forEach(function (b, i) {
+				var p = prefisso === '' ? String(i) : prefisso + '.' + i;
+				if (ATTRIBUTO[b.name]) { fuori.push({ percorso: p, blocco: b }); }
+				inFila(b.innerBlocks, p, fuori);
+			});
+			return fuori;
 		}
 
-		function CampoTraduzione(props) {
-			var coppia = useState(props.valore || '');
-			return el('div', { className: 'mee-lang-inline-editor', style: { margin: '6px 0 16px', padding: '10px 12px', background: '#f6f7f8', border: '1px dashed #cbd5e1', borderRadius: '6px' } },
-				el('div', { style: { fontSize: '11px', color: '#6b7280', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.04em' } }, dati.etichetta || 'Traduzione'),
-				el('div', { style: { fontSize: '14px', color: '#374151', whiteSpace: 'pre-wrap', marginBottom: '8px' } }, props.originale),
-				el('textarea', {
-					value: coppia[0],
-					onChange: function (e) { coppia[1](e.target.value); if (props.chiave) { valori[props.chiave] = e.target.value; } },
-					rows: Math.max(2, Math.min(8, (props.originale.split('\n').length || 1))),
-					placeholder: dati.placeholder || 'Scrivi qui la traduzione',
-					style: { width: '100%', fontSize: '14px' }
-				})
+		/* Le copie lette una volta sola. */
+		var lette = {};
+		function copia(cod) {
+			if (!lette[cod] && copie[cod]) {
+				var albero = window.wp.blocks.parse(copie[cod].contenuto || '');
+				lette[cod] = { albero: albero, fila: inFila(albero, '', []) };
+			}
+			return lette[cod];
+		}
+
+		/* clientId del blocco nell'editor -> percorso del blocco abbinato nella copia. */
+		var cache = {};
+		function abbinamenti(cod) {
+			var sel = window.wp.data.select('core/block-editor');
+			var c = copia(cod);
+			if (!sel || !c) { return {}; }
+			var miei = inFila(sel.getBlocks(), '', []);
+			var firma = miei.map(function (x) { return x.blocco.clientId; }).join(',');
+			if (cache[cod] && cache[cod].firma === firma) { return cache[cod].mappa; }
+			var perPercorso = {};
+			c.fila.forEach(function (x) { perPercorso[x.percorso] = x; });
+			var contaMio = {};
+			var perTipo = {};
+			c.fila.forEach(function (x) { (perTipo[x.blocco.name] = perTipo[x.blocco.name] || []).push(x); });
+			var mappa = {};
+			miei.forEach(function (x) {
+				var nome = x.blocco.name;
+				var n = contaMio[nome] = (contaMio[nome] || 0) + 1;
+				var stesso = perPercorso[x.percorso];
+				var scelto = (stesso && stesso.blocco.name === nome) ? stesso : (perTipo[nome] || [])[n - 1];
+				if (scelto) { mappa[x.blocco.clientId] = scelto.percorso; }
+			});
+			cache[cod] = { firma: firma, mappa: mappa };
+			return mappa;
+		}
+		function bloccoCopia(cod, percorso) {
+			var c = copia(cod);
+			var trovato = null;
+			(c ? c.fila : []).forEach(function (x) { if (x.percorso === percorso) { trovato = x.blocco; } });
+			return trovato;
+		}
+
+		/* Stesse misure del riquadro di prima: l'aspetto non cambia. */
+		var stileRiquadro = { margin: '6px 0 16px', padding: '10px 12px', background: '#f6f7f8', border: '1px dashed #cbd5e1', borderRadius: '6px' };
+		var stileEtichetta = { fontSize: '11px', color: '#6b7280', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.04em' };
+		var stileTesto = { fontSize: '14px', color: '#374151', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 12px' };
+
+		function Riquadro(props) {
+			var forza = useState(0);
+			useEffect(function () {
+				var f = function () { forza[1](function (n) { return n + 1; }); };
+				ascoltatori.push(f);
+				return function () { ascoltatori = ascoltatori.filter(function (x) { return x !== f; }); };
+			}, []);
+			var cod = dati.ecopia ? dati.da : stato.bersaglio;
+			if (!cod) { return null; }
+			var percorso = abbinamenti(cod)[props.clientId];
+			var suo = percorso ? bloccoCopia(cod, percorso) : null;
+			var valore = '';
+			if (stato.modifiche[cod] && stato.modifiche[cod][percorso] !== undefined) {
+				valore = stato.modifiche[cod][percorso];
+			} else if (suo) {
+				valore = html(suo.attributes[ATTRIBUTO[suo.name]]);
+			}
+
+			if (dati.ecopia) {
+				return el('div', { className: 'mee-lang-inline-editor', style: stileRiquadro },
+					el('div', { style: stileEtichetta }, nomeLingua(cod)),
+					el('div', { style: { fontSize: '14px', color: '#374151', marginBottom: '8px' }, dangerouslySetInnerHTML: { __html: valore } })
+				);
+			}
+			function cambia(nuovo) {
+				if (!percorso) { return; }
+				stato.modifiche[cod] = stato.modifiche[cod] || {};
+				stato.modifiche[cod][percorso] = html(nuovo);
+				forza[1](function (n) { return n + 1; });
+				/* Accende il tasto Salva di WordPress: senza, la pagina non risulta modificata e
+				   Salva non parte (provato: la traduzione non arrivava alla copia). */
+				try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e) {}
+			}
+			var campo = !percorso
+				? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'Questo blocco non c\'e\' nella pagina tradotta')
+				: (RichText
+					? el(RichText, { tagName: 'div', value: valore, onChange: cambia, placeholder: dati.placeholder || 'Scrivi qui la traduzione', style: stileTesto, identifier: 'mee-lang-traduzione' })
+					: el('textarea', { value: valore, onChange: function (e) { cambia(e.target.value); }, rows: 3, style: { width: '100%', fontSize: '14px' } }));
+			return el('div', { className: 'mee-lang-inline-editor', style: stileRiquadro },
+				el('div', { style: stileEtichetta }, nomeLingua(cod)),
+				campo
 			);
 		}
 
 		function conCampo(BlockEdit) {
 			return function (props) {
 				var res = el(BlockEdit, props);
-				if (TIPI_TESTO.indexOf(props.name) === -1) { return res; }
-				var chiave = chiavePer(props.clientId);
-				var originale = (chiave && dati.originali && dati.originali[chiave]) || '';
-				return el(Fragment, {}, res, el(CampoTraduzione, { chiave: chiave, originale: originale, valore: '' }));
+				if (!ATTRIBUTO[props.name]) { return res; }
+				return el(Fragment, {}, res, el(Riquadro, { clientId: props.clientId, name: props.name }));
 			};
 		}
-		window.wp.hooks.addFilter('editor.BlockEdit', 'mee-lang/inline-editor', conCampo);
+		if (corrente && altre.length) {
+			window.wp.hooks.addFilter('editor.BlockEdit', 'mee-lang/inline-editor', conCampo);
+		}
 
-		/* Il salvataggio: un pulsante nella barra laterale, solo se la sidebar esiste. */
-		if (window.wp.plugins && window.wp.editPost && window.wp.plugins.registerPlugin) {
+		/* Il salvataggio: quando WordPress ha salvato la pagina, si salvano anche le copie toccate. */
+		function rimetti(blocchi, prefisso, cambi) {
+			return (blocchi || []).map(function (b, i) {
+				var p = prefisso === '' ? String(i) : prefisso + '.' + i;
+				var interni = rimetti(b.innerBlocks, p, cambi);
+				var attr = {};
+				if (cambi[p] !== undefined && ATTRIBUTO[b.name]) { attr[ATTRIBUTO[b.name]] = cambi[p]; }
+				return window.wp.blocks.cloneBlock(b, attr, interni);
+			});
+		}
+		function salvaTraduzioni() {
+			var codici = Object.keys(stato.modifiche);
+			if (dati.ecopia || !codici.length || !window.wp.apiFetch) { return; }
+			Promise.all(codici.map(function (cod) {
+				var c = copia(cod);
+				var contenuto = window.wp.blocks.serialize(rimetti(c.albero, '', stato.modifiche[cod]));
+				return window.wp.apiFetch({ path: copie[cod].rotta, method: 'POST', data: { content: contenuto } }).then(function () {
+					copie[cod].contenuto = contenuto;
+					delete lette[cod];
+					delete cache[cod];
+					delete stato.modifiche[cod];
+					return cod;
+				});
+			})).then(function (fatte) {
+				var n = window.wp.data.dispatch('core/notices');
+				if (n) { n.createSuccessNotice((dati.salvato || 'Traduzione salvata') + ': ' + fatte.map(nomeLingua).join(', '), { type: 'snackbar' }); }
+				avvisa();
+			}).catch(function () {
+				var n = window.wp.data.dispatch('core/notices');
+				if (n) { n.createErrorNotice(dati.errore || 'Traduzione NON salvata', { type: 'snackbar' }); }
+			});
+		}
+		var stavaSalvando = false;
+		window.wp.data.subscribe(function () {
+			var ed = window.wp.data.select('core/editor');
+			if (!ed || !ed.isSavingPost) { return; }
+			var ora = ed.isSavingPost() && !(ed.isAutosavingPost && ed.isAutosavingPost());
+			if (stavaSalvando && !ora) { salvaTraduzioni(); }
+			stavaSalvando = ora;
+		});
+
+		/* La lingua e la tendina, nel pannello laterale (si vede anche a tutto schermo).
+		   initialOpen: true, verificato nel changelog di Gutenberg (PR #18985). */
+		var Pannello = (window.wp.editor && window.wp.editor.PluginDocumentSettingPanel) || (window.wp.editPost && window.wp.editPost.PluginDocumentSettingPanel);
+		if (window.wp.plugins && window.wp.plugins.registerPlugin && Pannello && corrente) {
 			window.wp.plugins.registerPlugin('mee-lang-pannello-traduzione', {
 				render: function () {
-					var st = useState('');
-					function salva() {
-						if (!dati.urlSalvataggio) { return; }
-						var form = document.createElement('form');
-						form.method = 'post'; form.action = dati.urlSalvataggio; form.style.display = 'none';
-						function c(n, v) { var i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; form.appendChild(i); }
-						c('action', 'mee_lang_editor_salva');
-						c('_wpnonce', dati.nonce || '');
-						c('mee_lang_base', dati.base || '');
-						c('mee_lang_da', dati.da || '');
-						c('mee_lang_a', dati.a || '');
-						c('mee_lang_ritorno', 'editor');
-						Object.keys(valori).forEach(function (k) { c('mee_lang_blocco[' + k + ']', valori[k] || ''); });
-						document.body.appendChild(form);
-						form.submit();
-					}
-					/* La lingua corrente e la tendina per cambiarla: dentro il pannello, sempre visibili. */
-					var lingue = dati.lingue || [];
-					var corrente = lingue.filter(function (l) { return l.attiva; })[0];
-					function cambia(e) {
-						var link = e.target.value;
-						if (link) { window.location.href = link; }
-					}
-					return el(window.wp.editPost.PluginDocumentSettingPanel, { name: 'mee-lang-traduzione', title: dati.etichetta || 'Traduzione' },
-						el('div', { style: { marginBottom: '12px' } },
-							el('p', { style: { margin: '0 0 6px', fontSize: '12px', color: '#6b7280' } }, (corrente ? corrente.bandiera + ' ' : '') + (corrente ? corrente.nome : '')),
-							lingue.length > 1 ? el('select', { onChange: cambia, defaultValue: '', style: { width: '100%' } },
-								el('option', { value: '' }, corrente ? corrente.bandiera + ' ' + corrente.nome : ''),
-								lingue.filter(function (l) { return !l.attiva && l.link; }).map(function (l) {
-									return el('option', { value: l.link, key: l.codice }, l.bandiera + ' ' + l.nome);
-								})
-							) : null
+					var forza = useState(0);
+					function vaiA(e) { if (e.target.value) { window.location.href = e.target.value; } }
+					function bersaglio(e) { stato.bersaglio = e.target.value; forza[1](forza[0] + 1); avvisa(); }
+					return el(Pannello, { name: 'mee-lang-traduzione', title: (corrente.bandiera + ' ' + corrente.nome), initialOpen: true },
+						el('select', { onChange: vaiA, value: '', style: { width: '100%' } },
+							el('option', { value: '' }, corrente.bandiera + ' ' + corrente.nome),
+							lingue.filter(function (l) { return !l.attiva && l.link; }).map(function (l) {
+								return el('option', { value: l.link, key: l.codice }, l.bandiera + ' ' + l.nome);
+							})
 						),
-						el('button', { type: 'button', className: 'components-button is-primary', onClick: salva, style: { width: '100%', justifyContent: 'center' } }, dati.bottone || 'Salva la traduzione')
+						(!dati.ecopia && altre.length > 1) ? el('select', { onChange: bersaglio, value: stato.bersaglio, style: { width: '100%' } },
+							altre.map(function (l) { return el('option', { value: l.codice, key: l.codice }, (dati.traduciIn || 'Traduzione') + ': ' + l.bandiera + ' ' + l.nome); })
+						) : null
 					);
 				}
 			});
 		}
+
+		/* Il pannello parte aperto anche se l'utente l'aveva chiuso in passato. */
+		var ID_PANNELLO = 'plugin-document-setting-panel-mee-lang-pannello-traduzione/mee-lang-traduzione';
+		function apriPannelloLingua() {
+			try {
+				var leggi = window.wp.data.select('core/editor');
+				var scrivi = window.wp.data.dispatch('core/editor');
+				/* Dalla 6.6 il nome vero e' senza il prefisso "plugin-document-setting-panel-"
+				   (misurato nelle preferenze dopo un clic a mano): si aprono tutti e due. */
+				[ID_PANNELLO, 'mee-lang-pannello-traduzione/mee-lang-traduzione'].forEach(function (id) {
+					if (leggi && scrivi && leggi.isEditorPanelOpened && scrivi.toggleEditorPanelOpened && !leggi.isEditorPanelOpened(id)) {
+						scrivi.toggleEditorPanelOpened(id);
+					}
+				});
+			} catch (e) { /* mai rompere l'editor per questo */ }
+		}
+		/* Si riprova per qualche secondo: al domReady le preferenze dell'utente non sono ancora
+		   caricate e il pannello tornava chiuso (misurato su Breed, pagina 7596). */
+		[300, 1500, 3000, 6000].forEach(function (ms) { setTimeout(apriPannelloLingua, ms); });
 	} catch (e) {
 		/* Se il nostro codice fallisce, l'editor deve continuare a funzionare. */
 	}

@@ -539,7 +539,7 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		if ( ! in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) ) {
 			return;
 		}
-		/* [27/10/2026] LE FINESTRE DENTRO L'EDITOR. Serve solo sulle COPIE: per l'originale non
+		/* [27/10/2026] LE FINESTRE DENTRO L'EDITOR. Servono solo sulle COPIE: per l'originale non
 		   c'e' niente da tradurre. I dati (testo di partenza di ogni blocco) vengono passati al
 		   JavaScript, che disegna il campo sotto ogni blocco di testo. */
 		$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -548,23 +548,31 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		}
 		$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		$sua  = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
-		if ( '' === $sua || '' === $sito || $sua === $sito ) {
+		if ( '' === $sua || '' === $sito ) {
 			return;
 		}
+		/* [26/10/2026] LA LINGUA DEVE VEDERSI ANCHE SULL'ORIGINALE.
+		   Prima si usciva subito quando $sua === $sito (l'originale) e lo script non veniva
+		   nemmeno caricato: niente pannello, niente bandierina, in nessun punto dell'editor.
+		   Da qui in poi lo script carica sempre che la lingua sia nota; solo i campi di
+		   traduzione sotto i blocchi restano riservati alle COPIE ($e_copia). */
+		$e_copia = ( $sua !== $sito );
 		$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
-		$blocchi = function_exists( 'mee_lang_editor_blocchi' ) ? mee_lang_editor_blocchi( $base_id ) : array();
 		$mappa   = array();
-		foreach ( $blocchi as $b ) {
-			if ( ! isset( $b['chiave'] ) ) { continue; }
-			$mappa[ (string) $b['chiave'] ] = array(
-				'originale' => (string) ( $b['sorgente'] ?? '' ),
-				'tradotto'  => function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $b ) : '',
-			);
+		if ( $e_copia ) {
+			$blocchi = function_exists( 'mee_lang_editor_blocchi' ) ? mee_lang_editor_blocchi( $base_id ) : array();
+			foreach ( $blocchi as $b ) {
+				if ( ! isset( $b['chiave'] ) ) { continue; }
+				$mappa[ (string) $b['chiave'] ] = array(
+					'originale' => (string) ( $b['sorgente'] ?? '' ),
+					'tradotto'  => function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $b ) : '',
+				);
+			}
 		}
 		wp_enqueue_script(
 			'mee-lang-editor-inline',
 			mee_lang_url_asset( 'assets/js/editor-inline-gutenberg.js' ),
-			array( 'wp-element', 'wp-hooks', 'wp-blocks', 'wp-edit-post', 'wp-plugins' ),
+			array( 'wp-element', 'wp-hooks', 'wp-blocks', 'wp-edit-post', 'wp-plugins', 'wp-data', 'wp-dom-ready', 'wp-api-fetch', 'wp-block-editor', 'wp-editor' ),
 			'20261027',
 			true
 		);
@@ -576,7 +584,8 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		}
 		/* [27/10/2026] LA LINGUA DENTRO LA BARRA LATERALE DELL'EDITOR.
 		   L'editor a tutto schermo copre la barra in cima: quindi la lingua e le altre lingue
-		   si mettono nel pannello laterale, che si vede anche a tutto schermo. */
+		   si mettono nel pannello laterale, che si vede anche a tutto schermo. Questo elenco si
+		   calcola sempre (copia o originale): e' lui che fa vedere la bandierina. */
 		$lingue_editor = array();
 		if ( function_exists( 'mee_lang_gruppo' ) ) {
 			foreach ( (array) mee_lang_gruppo( $base_id ) as $cod => $id ) {
@@ -593,10 +602,53 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 				);
 			}
 		}
+		/* [26/10/2026] Ordine del titolare: «Deve avere il testo originale più sotto un riquadro
+		   con la traduzione». Ogni pezzo di testo dell'originale, con la sua traduzione gia'
+		   scritta in OGNI lingua del gruppo: il JavaScript li abbina ai blocchi per TESTO, non per
+		   posizione (per posizione i blocchi dentro le colonne restavano vuoti). */
+		$segmenti = array();
+		$gruppo_ed = function_exists( 'mee_lang_gruppo' ) ? (array) mee_lang_gruppo( $base_id ) : array();
+		$blocchi_base = function_exists( 'mee_lang_editor_blocchi' ) ? mee_lang_editor_blocchi( $base_id ) : array();
+		foreach ( $blocchi_base as $b ) {
+			if ( 'contenuto' !== ( $b['tipo'] ?? '' ) ) { continue; }
+			$tradotti = array();
+			foreach ( $gruppo_ed as $cod => $id ) {
+				$id = (int) $id;
+				if ( $id <= 0 || $id === $base_id ) { continue; }
+				$tradotti[ strtolower( (string) $cod ) ] = function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $id, $b ) : '';
+			}
+			$segmenti[] = array(
+				'chiave'    => (string) $b['chiave'],
+				'originale' => (string) ( $b['sorgente'] ?? '' ),
+				'tradotti'  => $tradotti,
+			);
+		}
+		/* Le altre pagine del gruppo, intere: il JavaScript abbina BLOCCO a BLOCCO (un paragrafo
+		   dell'originale = lo stesso paragrafo della copia, con grassetti e link) e le salva con
+		   la REST di WordPress quando si preme Salva. Misurato su Breed: le copie fatte con WPML
+		   non hanno gli stessi pezzi di frase dell'originale, ma hanno gli stessi blocchi. */
+		$copie = array();
+		foreach ( $gruppo_ed as $cod => $id ) {
+			$id = (int) $id;
+			if ( $id <= 0 || $id === $post_id ) { continue; }
+			$p = get_post( $id );
+			if ( ! is_object( $p ) || 'trash' === (string) $p->post_status ) { continue; }
+			$copie[ strtolower( (string) $cod ) ] = array(
+				'id'        => $id,
+				'rotta'     => function_exists( 'rest_get_route_for_post' ) ? (string) rest_get_route_for_post( $p ) : '',
+				'contenuto' => (string) $p->post_content,
+			);
+		}
 		wp_localize_script( 'mee-lang-editor-inline', 'meeLangInline', array(
+			'copie'         => $copie,
+			'segmenti'      => $segmenti,
 			'etichetta'     => __( 'Traduzione', 'mee-lang' ),
 			'placeholder'   => __( 'Scrivi qui la traduzione', 'mee-lang' ),
 			'bottone'       => __( 'Salva la traduzione', 'mee-lang' ),
+			/* [26/10/2026] Dice al JavaScript se siamo su una copia: solo li' si disegnano i campi
+			   sotto i blocchi. Senza questo valore il JavaScript non sa se e' una copia o
+			   l'originale, e non mette mai il campo (controllato: 0 campi anche sulla copia). */
+			'ecopia'        => $e_copia,
 			'chiavi'        => $chiavi_contenuto,
 			'originali'     => array_combine( array_keys( $mappa ), array_column( $mappa, 'originale' ) ),
 			'base'          => (string) $base_id,
