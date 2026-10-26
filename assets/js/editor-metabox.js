@@ -61,6 +61,7 @@
 		campo('mee_lang_base', riquadro.getAttribute('data-base'));
 		campo('mee_lang_da', riquadro.getAttribute('data-da'));
 		campo('mee_lang_a', riquadro.getAttribute('data-a'));
+		campo('mee_lang_ritorno', 'editor'); /* si resta nell'editor, non si torna alla stanza */
 
 		riquadro.querySelectorAll('textarea[data-mee-lang-blocco]').forEach(function (area) {
 			campo('mee_lang_blocco[' + area.getAttribute('data-mee-lang-blocco') + ']', area.value);

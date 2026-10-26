@@ -336,8 +336,25 @@ function mee_lang_editor_azione() {
 		$scritti = mee_lang_editor_salva( $copia_id, $da, $a, $sorgente_id, $blocchi );
 	}
 
-	$url = mee_lang_editor_url( $base, $a, $da );
-	$url = add_query_arg( 'esito', $scritti > 0 ? 'scritto' : 'niente', $url );
+	/* [26/10/2026] CHI SALVA DAL RIQUADRO DENTRO L'EDITOR RESTA NELL'EDITOR.
+	   Difetto trovato da Opus leggendo il codice: il riquadro nuovo dentro Gutenberg manda qui, e
+	   qui si tornava sempre alla vecchia schermata a pagina intera. Chi salvava veniva buttato
+	   fuori dall'editor, cioe' l'opposto di quello che il titolare ha ordinato.
+	   Il riquadro adesso manda mee_lang_ritorno=editor: in quel caso si torna sulla copia. */
+	$ritorno_editor = isset( $_POST['mee_lang_ritorno'] ) && 'editor' === sanitize_key( wp_unslash( $_POST['mee_lang_ritorno'] ) );
+	if ( $ritorno_editor && $copia_id > 0 ) {
+		$url = get_edit_post_link( $copia_id, 'raw' );
+		if ( $url ) {
+			$url = add_query_arg( 'mee_lang_esito', $scritti > 0 ? 'scritto' : 'niente', $url );
+		} else {
+			$ritorno_editor = false;
+		}
+	}
+
+	if ( ! $ritorno_editor ) {
+		$url = mee_lang_editor_url( $base, $a, $da );
+		$url = add_query_arg( 'esito', $scritti > 0 ? 'scritto' : 'niente', $url );
+	}
 	if ( function_exists( 'wp_safe_redirect' ) ) {
 		wp_safe_redirect( $url );
 		exit;
