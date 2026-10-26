@@ -314,9 +314,6 @@ function mee_lang_admin_avviso_editor() {
 		endif;
 		?>
 		<span class="mee-lang-barra-punta"></span>
-		<button type="button" class="mee-lang-barra-azione" data-mee-lang-vai-al-riquadro style="background:none;border:0;cursor:pointer;font:inherit;color:#1d4ed8;text-decoration:underline;padding:0;">
-			<?php esc_html_e( 'Traduci questa pagina', 'mee-lang' ); ?>
-		</button>
 		<?php
 		/* [26/10/2026] VIA IL COLLEGAMENTO «traduci affiancato».
 		   Ordine del titolare, due volte: «ho detto che voglio rimanere dentro l'editor normale,
@@ -336,7 +333,9 @@ if ( ! defined( 'MEE_LANG_ADMIN_AVVISO' ) ) {
 	   Misurato: con la barra la tela scendeva a 0 pixel e le foto sparivano; senza barra 742.
 	   Quindi non si usa piu' in_admin_header: il selettore sta dentro il riquadro di
 	   traduzione, dove non sposta niente. */
-	// add_action( 'in_admin_header', 'mee_lang_admin_avviso_editor' ); // disattivato di proposito
+	/* [27/10/2026] LA BARRA TORNA, MA SOLO SE NON ROMPE NULLA. Il colpevole del layout rotto
+	   era il riquadro in fondo che si apriva da solo (ora eliminato), non la barra. */
+	add_action( 'in_admin_header', 'mee_lang_admin_avviso_editor' );
 }
 
 
