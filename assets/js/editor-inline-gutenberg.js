@@ -42,12 +42,22 @@
 		   lingua dei riquadri; scegliere un'altra lingua dal suo menu cambia i riquadri, non apre
 		   un'altra pagina. Sulla copia resta la lingua della copia (la mette gia' il PHP). */
 		function aggiornaBarra() {
-			if (dati.ecopia || !stato.bersaglio) { return; }
+			if (dati.ecopia || !corrente) { return; }
 			var voce = document.querySelector('#wp-admin-bar-mee-lang-bandiera > .ab-item');
-			if (voce) { voce.textContent = nomeLingua(stato.bersaglio); }
+			if (voce) { voce.textContent = nomeLingua(stato.bersaglio || corrente.codice); }
 		}
 		function agganciaBarra() {
-			if (dati.ecopia) { return; }
+			if (dati.ecopia || !corrente) { return; }
+			/* La lingua dell'originale (es. English): niente riquadri, solo la pagina com'e'. */
+			var mia = document.querySelector('#wp-admin-bar-mee-lang-bandiera-' + corrente.codice + ' > a');
+			if (mia && !mia.getAttribute('data-mee-lang')) {
+				mia.setAttribute('data-mee-lang', '1');
+				mia.addEventListener('click', function (e) {
+					e.preventDefault();
+					stato.bersaglio = '';
+					avvisa();
+				});
+			}
 			altre.forEach(function (l) {
 				var a = document.querySelector('#wp-admin-bar-mee-lang-bandiera-' + l.codice + ' > a');
 				if (!a || a.getAttribute('data-mee-lang')) { return; }

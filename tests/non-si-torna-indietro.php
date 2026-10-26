@@ -59,6 +59,9 @@ meelang_regola( false !== strpos( $js, "'mee-lang-pannello-traduzione/mee-lang-t
 meelang_regola( false !== strpos( $php, "add_action( 'admin_bar_menu', 'mee_lang_admin_barra_bandiera'" ), 'bandierina e altre lingue nella barra nera in alto', 'il 27/10/2026' );
 
 /* [27/10/2026] «Io ero nel bandierino italiano, quindi lassopra deve andare la bandierina italiana». */
-meelang_regola( false !== strpos( $js, "voce.textContent = nomeLingua(stato.bersaglio)" ), 'sull\'originale la bandiera in alto e\' la lingua dei riquadri', 'il 27/10/2026' );
+meelang_regola( false !== strpos( $js, "voce.textContent = nomeLingua(stato.bersaglio || corrente.codice)" ), 'sull\'originale la bandiera in alto e\' la lingua dei riquadri', 'il 27/10/2026' );
+
+/* [27/10/2026] «perché è sparito l'inglese»: nel menu in alto ci sono tutte le lingue. */
+meelang_regola( false === strpos( $php, "if ( \$id <= 0 || \$id === \$post_id ) {\n\t\t\tcontinue;\n\t\t}\n\t\t\$link = get_edit_post_link( \$id, 'raw' );\n\t\tif ( ! \$link )" ), 'nel menu in alto c\'e\' anche la lingua della pagina aperta', 'il 27/10/2026' );
 
 exit( $errori > 0 ? 1 : 0 );

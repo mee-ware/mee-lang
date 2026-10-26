@@ -374,7 +374,9 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 	foreach ( $gruppo as $cod => $id ) {
 		$id  = (int) $id;
 		$cod = strtolower( (string) $cod );
-		if ( $id <= 0 || $id === $post_id ) {
+		/* [27/10/2026] «perché è sparito l'inglese»: nell'elenco ci sono TUTTE le lingue, anche
+		   quella della pagina aperta. */
+		if ( $id <= 0 ) {
 			continue;
 		}
 		$link = get_edit_post_link( $id, 'raw' );
