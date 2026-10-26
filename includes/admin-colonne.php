@@ -181,6 +181,86 @@ function mee_lang_admin_filtro_query( $query ) {
 	$query->set( 'meta_query', $esistente );
 }
 
+/**
+ * [26/10/2026] LA LINGUA SI VEDE DENTRO L'EDITOR, IN CIMA.
+ *
+ * Ordine del titolare: «se voglio editare, come edito? non c'e' neanche l'editor
+ * della lingua... adesso dove vedo la lingua?». Aprendo una pagina l'editor di
+ * WordPress non dice niente: ne' se e' l'originale, ne' in che lingua, ne' dove
+ * sono le altre. Qui si mette una riga colorata sopra il contenuto.
+ *
+ * @return void
+ */
+function mee_lang_admin_avviso_editor() {
+	$schermo = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $schermo || ! in_array( $schermo->base, array( 'post' ), true ) ) {
+		return;
+	}
+	if ( ! in_array( $schermo->post_type, mee_lang_admin_tipi_colonna(), true ) ) {
+		return;
+	}
+
+	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna modifica
+	if ( $post_id <= 0 ) {
+		return;
+	}
+
+	$lingua = mee_lang_admin_lingua_leggibile( $post_id );
+	$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+	$base   = ( '' !== $sito && $lingua['codice'] === $sito );
+
+	$gruppo = function_exists( 'mee_lang_gruppo' ) ? mee_lang_gruppo( $post_id ) : array();
+	if ( ! is_array( $gruppo ) ) {
+		$gruppo = array();
+	}
+
+	$colore = $base ? '#1d4ed8' : '#7c3aed';
+	$testo  = $base
+		? __( 'Versione originale', 'mee-lang' )
+		: __( 'Copia tradotta', 'mee-lang' );
+	$nome   = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $lingua['codice'] ) : '';
+	if ( '' === $nome || $nome === $lingua['codice'] ) {
+		$nome = strtoupper( $lingua['codice'] );
+	}
+	?>
+	<div style="margin:16px 20px 0;padding:14px 20px;border-radius:8px;background:<?php echo esc_attr( $colore ); ?>;color:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,0.15);">
+		<div style="font-size:22px;font-weight:700;line-height:1.2;">
+			<?php echo esc_html( strtoupper( $lingua['codice'] ) ); ?>
+		</div>
+		<div style="flex:1 1 220px;">
+			<div style="font-size:15px;font-weight:600;"><?php echo esc_html( $nome ); ?></div>
+			<div style="font-size:13px;opacity:0.9;"><?php echo esc_html( $testo ); ?></div>
+		</div>
+		<?php if ( count( $gruppo ) > 1 ) : ?>
+			<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+				<span style="font-size:13px;opacity:0.9;"><?php esc_html_e( 'Altre lingue:', 'mee-lang' ); ?></span>
+				<?php foreach ( $gruppo as $codice => $altro_id ) : ?>
+					<?php
+					if ( (int) $altro_id <= 0 || (int) $altro_id === $post_id ) {
+						continue;
+					}
+					$url = get_edit_post_link( (int) $altro_id );
+					if ( ! $url ) {
+						continue;
+					}
+					?>
+					<a href="<?php echo esc_url( $url ); ?>" style="padding:4px 12px;border-radius:999px;background:rgba(255,255,255,0.22);color:#fff;text-decoration:none;font-size:13px;font-weight:600;"><?php echo esc_html( strtoupper( (string) $codice ) ); ?></a>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+
+if ( ! defined( 'MEE_LANG_ADMIN_AVVISO' ) ) {
+	define( 'MEE_LANG_ADMIN_AVVISO', true );
+	/* [26/10/2026] Editore a BLOCCHI: edit_form_top non lo stampa nessuno, quindi la
+	   riga non si vedeva. admin_notices passa sia dall'editor a blocchi sia da quello
+	   classico. */
+	add_action( 'admin_notices', 'mee_lang_admin_avviso_editor' );
+}
+
+
 if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	define( 'MEE_LANG_ADMIN_COLONNE', true );
 
