@@ -79,6 +79,10 @@ mee_lang_carica( 'hreflang-gancio.php' );
 mee_lang_carica( 'json-ld.php' );
 mee_lang_carica( 'seo.php' );
 
+/* La lingua si vede anche nel pannello: colonna «Lingua» negli elenchi di
+   pagine e articoli e tendina per vedere una lingua sola (26/10/2026). */
+mee_lang_carica( 'admin-colonne.php' );
+
 /* Il motore di traduzione, in ordine di dipendenza: prima come si spezza il
    testo (segmenti) e dove si ricorda cosa e' gia' stato tradotto (memoria),
    poi chi parla col fornitore (traduttore) e infine la coda dei lavori a
