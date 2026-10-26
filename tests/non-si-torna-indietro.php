@@ -64,4 +64,7 @@ meelang_regola( false !== strpos( $js, "voce.textContent = nomeLingua(stato.bers
 /* [27/10/2026] «perché è sparito l'inglese»: nel menu in alto ci sono tutte le lingue. */
 meelang_regola( false === strpos( $php, "if ( \$id <= 0 || \$id === \$post_id ) {\n\t\t\tcontinue;\n\t\t}\n\t\t\$link = get_edit_post_link( \$id, 'raw' );\n\t\tif ( ! \$link )" ), 'nel menu in alto c\'e\' anche la lingua della pagina aperta', 'il 27/10/2026' );
 
+/* [27/10/2026] «risolvi subito il tuo difetto»: se la copia ha una forma diversa, i riquadri non scalano. */
+meelang_regola( false !== strpos( $js, 'var stessaForma' ) && false !== strpos( $js, 't[i - 1][j - 1] + pt[i][j]' ), 'abbinamento per allineamento, non per posizione, quando le pagine hanno forma diversa', 'il 27/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

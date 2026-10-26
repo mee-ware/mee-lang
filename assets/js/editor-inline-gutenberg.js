@@ -106,19 +106,61 @@
 			var miei = inFila(sel.getBlocks(), '', []);
 			var firma = miei.map(function (x) { return x.blocco.clientId; }).join(',');
 			if (cache[cod] && cache[cod].firma === firma) { return cache[cod].mappa; }
-			var perPercorso = {};
-			c.fila.forEach(function (x) { perPercorso[x.percorso] = x; });
-			var contaMio = {};
-			var perTipo = {};
-			c.fila.forEach(function (x) { (perTipo[x.blocco.name] = perTipo[x.blocco.name] || []).push(x); });
+			/* [27/10/2026] Ordine del titolare: «risolvi subito il tuo difetto». Per posizione, se la
+			   copia ha un blocco in meno (Breed: l'olandese non ha «About Breed Art Studios» e ha due
+			   paragrafi uniti) tutti i riquadri dopo scalavano e mostravano il testo sbagliato.
+			   Ora si allineano le due file come fanno hunalign e Bleualign: programmazione dinamica
+			   su un punteggio fatto di quello che non si traduce (nomi propri, numeri, link). Un
+			   blocco senza un compagno sicuro resta SENZA riquadro pieno: meglio «non c'e'» che
+			   un testo sbagliato. Se le due file hanno la stessa forma si resta per posizione. */
 			var mappa = {};
-			miei.forEach(function (x) {
-				var nome = x.blocco.name;
-				var n = contaMio[nome] = (contaMio[nome] || 0) + 1;
-				var stesso = perPercorso[x.percorso];
-				var scelto = (stesso && stesso.blocco.name === nome) ? stesso : (perTipo[nome] || [])[n - 1];
-				if (scelto) { mappa[x.blocco.clientId] = scelto.percorso; }
-			});
+			var stessaForma = miei.length === c.fila.length && miei.every(function (x, i) { return x.blocco.name === c.fila[i].blocco.name; });
+			if (stessaForma) {
+				miei.forEach(function (x, i) { mappa[x.blocco.clientId] = c.fila[i].percorso; });
+			} else {
+				var segni = function (b) {
+					var h = html(b.attributes[ATTRIBUTO[b.name]]);
+					var s = {};
+					(h.match(/href="[^"]+"/g) || []).forEach(function (t) { s[t] = 1; });
+					var d = document.createElement('div');
+					d.innerHTML = h;
+					((d.textContent || '').match(/\d+|[A-ZÀ-Þ][\wÀ-ſ]{2,}/g) || []).forEach(function (t) { s[t] = 1; });
+					return s;
+				};
+				var punteggio = function (a, b) {
+					if (a.blocco.name !== b.blocco.name) { return 0; }
+					var sa = segni(a.blocco), sb = segni(b.blocco);
+					var ka = Object.keys(sa), kb = Object.keys(sb);
+					/* Stesso tipo senza segni in comune vale poco (0.1): si abbina solo nei buchi fra
+					   due coppie sicure, mai al posto di una coppia sicura. */
+					if (!ka.length || !kb.length) { return 0.1; }
+					var comuni = ka.filter(function (k) { return sb[k]; }).length;
+					var p = comuni / Math.min(ka.length, kb.length);
+					return p >= 0.34 ? 1 + p : (comuni ? 0.1 : 0.05);
+				};
+				var n = miei.length, m = c.fila.length, i, j;
+				var t = [];
+				for (i = 0; i <= n; i++) { t.push([]); for (j = 0; j <= m; j++) { t[i].push(0); } }
+				var pt = [];
+				for (i = 1; i <= n; i++) {
+					pt[i] = [];
+					for (j = 1; j <= m; j++) {
+						pt[i][j] = punteggio(miei[i - 1], c.fila[j - 1]);
+						t[i][j] = Math.max(t[i - 1][j], t[i][j - 1], pt[i][j] ? t[i - 1][j - 1] + pt[i][j] : 0);
+					}
+				}
+				i = n; j = m;
+				while (i > 0 && j > 0) {
+					if (pt[i][j] && t[i][j] === t[i - 1][j - 1] + pt[i][j]) {
+						mappa[miei[i - 1].blocco.clientId] = c.fila[j - 1].percorso;
+						i--; j--;
+					} else if (t[i - 1][j] >= t[i][j - 1]) {
+						i--;
+					} else {
+						j--;
+					}
+				}
+			}
 			cache[cod] = { firma: firma, mappa: mappa };
 			return mappa;
 		}
