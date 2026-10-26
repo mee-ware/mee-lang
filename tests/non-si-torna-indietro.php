@@ -58,4 +58,7 @@ meelang_regola( false !== strpos( $js, "'mee-lang-pannello-traduzione/mee-lang-t
 /* [27/10/2026] «voglio la bandiera anche sopra»: bandierina nella barra nera in alto. */
 meelang_regola( false !== strpos( $php, "add_action( 'admin_bar_menu', 'mee_lang_admin_barra_bandiera'" ), 'bandierina e altre lingue nella barra nera in alto', 'il 27/10/2026' );
 
+/* [27/10/2026] «Io ero nel bandierino italiano, quindi lassopra deve andare la bandierina italiana». */
+meelang_regola( false !== strpos( $js, "voce.textContent = nomeLingua(stato.bersaglio)" ), 'sull\'originale la bandiera in alto e\' la lingua dei riquadri', 'il 27/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

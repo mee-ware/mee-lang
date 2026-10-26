@@ -35,7 +35,31 @@
 
 		var stato = { bersaglio: altre.length ? altre[0].codice : '', modifiche: {} };
 		var ascoltatori = [];
-		function avvisa() { ascoltatori.forEach(function (f) { try { f(); } catch (e) {} }); }
+		function avvisa() { ascoltatori.forEach(function (f) { try { f(); } catch (e) {} }); aggiornaBarra(); }
+
+		/* [27/10/2026] Ordine del titolare: «Io ero nel bandierino italiano, quindi lassopra deve
+		   andare la bandierina italiana». Sull'originale la bandiera nella barra nera in alto e' la
+		   lingua dei riquadri; scegliere un'altra lingua dal suo menu cambia i riquadri, non apre
+		   un'altra pagina. Sulla copia resta la lingua della copia (la mette gia' il PHP). */
+		function aggiornaBarra() {
+			if (dati.ecopia || !stato.bersaglio) { return; }
+			var voce = document.querySelector('#wp-admin-bar-mee-lang-bandiera > .ab-item');
+			if (voce) { voce.textContent = nomeLingua(stato.bersaglio); }
+		}
+		function agganciaBarra() {
+			if (dati.ecopia) { return; }
+			altre.forEach(function (l) {
+				var a = document.querySelector('#wp-admin-bar-mee-lang-bandiera-' + l.codice + ' > a');
+				if (!a || a.getAttribute('data-mee-lang')) { return; }
+				a.setAttribute('data-mee-lang', '1');
+				a.addEventListener('click', function (e) {
+					e.preventDefault();
+					stato.bersaglio = l.codice;
+					avvisa();
+				});
+			});
+			aggiornaBarra();
+		}
 
 		function nomeLingua(cod) {
 			var l = lingue.filter(function (x) { return x.codice === cod; })[0];
@@ -203,6 +227,12 @@
 			window.wp.plugins.registerPlugin('mee-lang-pannello-traduzione', {
 				render: function () {
 					var forza = useState(0);
+					/* La tendina del pannello segue anche la scelta fatta dalla barra in alto. */
+					useEffect(function () {
+						var f = function () { forza[1](function (n) { return n + 1; }); };
+						ascoltatori.push(f);
+						return function () { ascoltatori = ascoltatori.filter(function (x) { return x !== f; }); };
+					}, []);
 					function vaiA(e) { if (e.target.value) { window.location.href = e.target.value; } }
 					function bersaglio(e) { stato.bersaglio = e.target.value; forza[1](forza[0] + 1); avvisa(); }
 					return el(Pannello, { name: 'mee-lang-traduzione', title: (corrente.bandiera + ' ' + corrente.nome), initialOpen: true },
@@ -237,7 +267,7 @@
 		}
 		/* Si riprova per qualche secondo: al domReady le preferenze dell'utente non sono ancora
 		   caricate e il pannello tornava chiuso (misurato su Breed, pagina 7596). */
-		[300, 1500, 3000, 6000].forEach(function (ms) { setTimeout(apriPannelloLingua, ms); });
+		[300, 1500, 3000, 6000].forEach(function (ms) { setTimeout(apriPannelloLingua, ms); setTimeout(agganciaBarra, ms); });
 	} catch (e) {
 		/* Se il nostro codice fallisce, l'editor deve continuare a funzionare. */
 	}
