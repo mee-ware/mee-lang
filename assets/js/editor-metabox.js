@@ -118,6 +118,14 @@
 		vai();
 	});
 
+	/* --- 3c. la tendina delle lingue: si sceglie e si va su quella copia --- */
+	document.addEventListener('change', function (evento) {
+		var tendina = evento.target.closest('[data-mee-lang-cambia-lingua]');
+		if (!tendina) { return; }
+		var dove = tendina.value;
+		if (dove) { window.location.href = dove; }
+	});
+
 	/* --- 4. all'accensione: rimetto SOLO la scelta delle foto ---
 	   [26/10/2026] QUI NON SI APRE PIU' IL RIQUADRO DA SOLO.
 	   Causa trovata con Playwright: questo giro clicca da solo il pulsante "Meta Boxes" a ogni

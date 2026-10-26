@@ -281,6 +281,37 @@ function mee_lang_admin_avviso_editor() {
 				. ' <span style="opacity:0.85;">' . esc_html( $testo ) . '</span>';
 		}
 		echo $elenco; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' costruito e scappato da mee_lang_selettore_elenco()
+
+		/* [26/10/2026] LA TENDINA PER CAMBIARE LINGUA, SEMPRE.
+		   Ordine del titolare: «anche il selettore deve avere un drop-down menu: adesso appare solo
+		   l'italiano, se voglio andare sull'altra lingua come ci vado?». Sulla destra c'e' un menu a
+		   tendina con le lingue della pagina; scegliendone una si apre la copia di quella lingua. */
+		$voci_tendina = array();
+		if ( $post_id > 0 && function_exists( 'mee_lang_gruppo' ) ) {
+			foreach ( (array) $gruppo as $cod_voce => $id_voce ) {
+				$id_voce = (int) $id_voce;
+				if ( $id_voce <= 0 ) {
+					continue;
+				}
+				$link_voce = ( $id_voce === $post_id ) ? '' : get_edit_post_link( $id_voce, 'raw' );
+				$voci_tendina[ strtolower( (string) $cod_voce ) ] = array(
+					'link'  => $link_voce ? $link_voce : '',
+					'nome'  => function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( strtolower( (string) $cod_voce ) ) : strtoupper( (string) $cod_voce ),
+					'nostra' => ( $id_voce === $post_id ),
+				);
+			}
+		}
+		if ( count( $voci_tendina ) > 1 ) :
+			?>
+			<select data-mee-lang-cambia-lingua style="margin-left:8px;font-size:12px;padding:2px 4px;max-width:180px;">
+				<?php foreach ( $voci_tendina as $cod_t => $voce_t ) : ?>
+					<option value="<?php echo esc_attr( '' !== $voce_t['link'] ? $voce_t['link'] : '' ); ?>" <?php selected( ! empty( $voce_t['nostra'] ) ); ?>>
+						<?php echo esc_html( strtoupper( $cod_t ) . ' · ' . $voce_t['nome'] ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			<?php
+		endif;
 		?>
 		<span class="mee-lang-barra-punta"></span>
 		<button type="button" class="mee-lang-barra-azione" data-mee-lang-vai-al-riquadro style="background:none;border:0;cursor:pointer;font:inherit;color:#1d4ed8;text-decoration:underline;padding:0;">
@@ -301,7 +332,11 @@ if ( ! defined( 'MEE_LANG_ADMIN_AVVISO' ) ) {
 	/* [26/10/2026] L'editor a blocchi non stampa edit_form_top, e con admin_notices la barra
 	   si vedeva comparire e poi sparire (lo script dell'editor ripulisce gli avvisi).
 	   in_admin_header sta sopra il contenuto e nessuno lo tocca. */
-	add_action( 'in_admin_header', 'mee_lang_admin_avviso_editor' );
+	/* [26/10/2026] LA BARRA IN CIMA ROMPEVA LA TELA DELL'EDITORE.
+	   Misurato: con la barra la tela scendeva a 0 pixel e le foto sparivano; senza barra 742.
+	   Quindi non si usa piu' in_admin_header: il selettore sta dentro il riquadro di
+	   traduzione, dove non sposta niente. */
+	// add_action( 'in_admin_header', 'mee_lang_admin_avviso_editor' ); // disattivato di proposito
 }
 
 
@@ -403,6 +438,34 @@ function mee_lang_editor_metabox() {
 	$azione    = admin_url( 'admin-post.php' );
 	$salva_txt = __( 'Salva la traduzione', 'mee-lang' );
 	?>
+	<?php
+	/* [26/10/2026] IL SELETTORE DELLA LINGUA, QUI DENTRO. Prima stava in una barra sopra il
+	   contenuto, che rompeva la tela dell'editor. Qui si vede subito e non sposta niente. */
+	$voci_qui = array();
+	if ( function_exists( 'mee_lang_gruppo' ) ) {
+		foreach ( (array) mee_lang_gruppo( $base_id ) as $cod_q => $id_q ) {
+			$id_q = (int) $id_q;
+			if ( $id_q <= 0 ) {
+				continue;
+			}
+			$voci_qui[ strtolower( (string) $cod_q ) ] = array(
+				'link'   => ( $id_q === $post_id ) ? '' : get_edit_post_link( $id_q, 'raw' ),
+				'nome'   => function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( strtolower( (string) $cod_q ) ) : strtoupper( (string) $cod_q ),
+				'nostra' => ( $id_q === $post_id ),
+			);
+		}
+	}
+	?>
+	<div style="display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;">
+		<span style="font-size:13px;color:#6b7280;"><?php esc_html_e( 'Stai traducendo in:', 'mee-lang' ); ?></span>
+		<select data-mee-lang-cambia-lingua style="font-size:14px;padding:4px 8px;">
+			<?php foreach ( $voci_qui as $cod_q => $voce_q ) : ?>
+				<option value="<?php echo esc_attr( (string) $voce_q['link'] ); ?>" <?php selected( ! empty( $voce_q['nostra'] ) ); ?>>
+					<?php echo esc_html( strtoupper( $cod_q ) . ' · ' . $voce_q['nome'] ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+	</div>
 	<div data-mee-lang-metabox
 		data-base="<?php echo esc_attr( (string) $base_id ); ?>"
 		data-da="<?php echo esc_attr( '' !== $altro ? $altro : $sito ); ?>"
