@@ -251,30 +251,21 @@ function mee_lang_admin_avviso_editor() {
 	<script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('mee-lang-barra-attiva');});</script>
 	<div id="mee-lang-barra-lingua">
 		<?php
-		$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
+		/* IL SELETTORE E' GIA' IN CASA: mee_lang_selettore_elenco() disegna lo stesso
+		   elenco del sito, con le stesse bandierine e lo stesso foglio di stile. Qui
+		   si chiama quella, invece di riscriverla. */
+		$elenco = function_exists( 'mee_lang_selettore_elenco' ) ? mee_lang_selettore_elenco( $post_id ) : '';
+		if ( '' === $elenco ) {
+			$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
+			$elenco   = '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( $bandiera ) . '</span>'
+				. '<strong>' . esc_html( $nome ) . '</strong>'
+				. ' <span style="opacity:0.85;">' . esc_html( $testo ) . '</span>';
+		}
+		echo $elenco; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' costruito e scappato da mee_lang_selettore_elenco()
 		?>
-		<span style="font-size:16px;"><?php echo esc_html( $bandiera ); ?></span>
-		<strong style="font-size:14px;"><?php echo esc_html( $nome ); ?></strong>
-		<span style="font-size:12px;opacity:0.85;"><?php echo esc_html( $testo ); ?></span>
 		<span style="flex:1 1 auto;"></span>
-		<?php if ( count( $gruppo ) > 1 ) : ?>
-			<?php foreach ( $gruppo as $codice => $altro_id ) : ?>
-				<?php
-				$codice = strtolower( (string) $codice );
-				if ( (int) $altro_id <= 0 || (int) $altro_id === $post_id ) {
-					continue;
-				}
-				$url = get_edit_post_link( (int) $altro_id );
-				if ( ! $url ) {
-					continue;
-				}
-				$lorobandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $codice ) : strtoupper( $codice );
-				?>
-				<a href="<?php echo esc_url( $url ); ?>" title="<?php echo esc_attr( strtoupper( $codice ) ); ?>" style="text-decoration:none;font-size:16px;line-height:1;"><?php echo esc_html( $lorobandiera ); ?></a>
-			<?php endforeach; ?>
-		<?php endif; ?>
 		<?php if ( '' !== $stanza ) : ?>
-			<a href="<?php echo esc_url( $stanza ); ?>" style="color:#fff;text-decoration:underline;font-size:12px;"><?php esc_html_e( 'traduci affiancato', 'mee-lang' ); ?></a>
+			<a href="<?php echo esc_url( $stanza ); ?>" style="color:#fff;text-decoration:underline;"><?php esc_html_e( 'traduci affiancato', 'mee-lang' ); ?></a>
 		<?php endif; ?>
 	</div>
 	<?php
@@ -288,6 +279,25 @@ if ( ! defined( 'MEE_LANG_ADMIN_AVVISO' ) ) {
 	add_action( 'in_admin_header', 'mee_lang_admin_avviso_editor' );
 }
 
+
+/**
+ * Il foglio di stile del selettore serve anche nel pannello: la barra della lingua
+ * usa le stesse classi del sito, cosi' le bandierine sono identiche.
+ *
+ * @param string $gancio La pagina che WordPress sta caricando.
+ * @return void
+ */
+function mee_lang_admin_stile_selettore( $gancio ) {
+	if ( ! in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) ) {
+		return;
+	}
+	if ( ! function_exists( 'mee_lang_url_asset' ) || ! function_exists( 'wp_enqueue_style' ) ) {
+		return;
+	}
+	$versione = function_exists( 'mee_lang_versione' ) ? mee_lang_versione() : '1';
+	wp_enqueue_style( 'mee-lang-selettore', mee_lang_url_asset( 'assets/css/selettore.css' ), array(), $versione );
+}
+add_action( 'admin_enqueue_scripts', 'mee_lang_admin_stile_selettore' );
 
 if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	define( 'MEE_LANG_ADMIN_COLONNE', true );
