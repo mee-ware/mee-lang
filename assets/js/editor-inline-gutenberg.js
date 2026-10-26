@@ -128,8 +128,15 @@
 					return s;
 				};
 				var punteggio = function (a, b) {
-					if (a.blocco.name !== b.blocco.name) { return 0; }
 					var sa = segni(a.blocco), sb = segni(b.blocco);
+					/* [27/10/2026] Titolo e paragrafo si abbinano solo con almeno 2 segni sicuri in
+					   comune: in italiano «Si tratta di un ampio white cube... 7x8x6 m» e' un titolo,
+					   in inglese un paragrafo, e finiva sotto «About Breed Art Studios». */
+					if (a.blocco.name !== b.blocco.name) {
+						var kx = Object.keys(sa), ky = Object.keys(sb);
+						var cx = kx.filter(function (k) { return sb[k]; }).length;
+						return (cx >= 2 && cx / Math.max(1, Math.min(kx.length, ky.length)) >= 0.34) ? 1 + cx / Math.min(kx.length, ky.length) : 0;
+					}
 					var ka = Object.keys(sa), kb = Object.keys(sb);
 					/* Stesso tipo senza segni in comune vale poco (0.1): si abbina solo nei buchi fra
 					   due coppie sicure, mai al posto di una coppia sicura. */
