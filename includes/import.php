@@ -544,7 +544,9 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		}
 
 		$gruppi = isset( $prova['gruppi'] ) ? (int) $prova['gruppi'] : 0;
-		if ( $gruppi <= 0 ) {
+		/* TranslatePress, WPGlobus e qTranslate non hanno pagine collegate: portano solo
+		   stringhe. Con stringhe da importare "niente da importare" sarebbe falso. */
+		if ( $gruppi <= 0 && ( isset( $prova['stringhe'] ) ? (int) $prova['stringhe'] : 0 ) <= 0 ) {
 			$problemi[] = __( 'Non ci sono pagine tradotte da portare dentro: non c\'e\' niente da importare.', 'mee-lang' );
 		}
 
@@ -1154,6 +1156,16 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 			/* Quando la fonte non ha piu' stringhe, o le abbiamo lette tutte,
 			   il lavoro e' finito. */
 			if ( 0 === (int) $pezzo['lette'] || (int) $lavoro['stringhe_da'] >= (int) $lavoro['stringhe'] ) {
+				/* WPGlobus e qTranslate: le traduzioni sono state lette dai testi
+				   con i marcatori. Adesso i testi si ripuliscono (lingua base,
+				   copia di sicurezza nel meta), se no spento il plugin fonte le
+				   pagine mostrano tutte le lingue insieme. Si registrano per l'annulla. */
+				if ( function_exists( 'mee_lang_lettore_usa_marcatori' ) && mee_lang_lettore_usa_marcatori( $lavoro['fonte'] ) ) {
+					$ripuliti = mee_lang_import_ripulisci_marcatori( $lavoro['fonte'] );
+					if ( array() !== $ripuliti ) {
+						mee_lang_import_registra_toccati( $lavoro['id'], $ripuliti );
+					}
+				}
 				$lavoro['fase']  = 'fine';
 				$lavoro['stato'] = 'finito';
 			}
@@ -1246,7 +1258,8 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 			return $fuori;
 		}
 
-		$mappa = is_array( $mappa ) ? $mappa : array();
+		$mappa     = is_array( $mappa ) ? $mappa : array();
+		$accendere = array();
 
 		foreach ( $stringhe as $riga ) {
 			$riga      = (array) $riga;
@@ -1282,12 +1295,115 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 			$salvata = mee_lang_memoria_salva_a_mano( $originale, $da_lingua, $a_lingua, $tradotto );
 			if ( $salvata ) {
 				$fuori['salvate']++;
+				$accendere[ $a_lingua ] = true;
 			} else {
 				$fuori['saltate']++;
 			}
 		}
 
+		/* Le lingue che hanno almeno una stringa tradotta si accendono in
+		   mee-lang, come per le pagine collegate: TranslatePress, WPGlobus e
+		   qTranslate non hanno pagine, solo stringhe, e senza questo passo
+		   spento il vecchio plugin /it/ e /nl/ davano 301/404. Solo le lingue
+		   che hanno davvero stringhe e dentro il limite del piano. */
+		if ( ! empty( $accendere ) && function_exists( 'mee_lang_aggiungi_lingua' ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
+			$prima_lingue = mee_lang_elenco_archiviato();
+			$dopo_lingue  = $prima_lingue;
+			foreach ( array_keys( $accendere ) as $lingua_usata ) {
+				$dopo_lingue = mee_lang_aggiungi_lingua( (string) $lingua_usata, $dopo_lingue );
+			}
+			if ( $dopo_lingue !== $prima_lingue ) {
+				update_option( 'mee_lang_lingue', $dopo_lingue );
+			}
+		}
+
 		return $fuori;
+	}
+}
+
+/**
+ * Toglie i marcatori di lingua dai contenuti PUBBLICATI, lasciando il testo
+ * nella lingua base (WPGlobus e qTranslate).
+ *
+ * Perche': con questi due plugin il testo di ogni pagina e' UN campo con dentro
+ * tutte le lingue ([:en]..[:it]..[:] oppure {:en}..{:it}..{:}). Spento quel
+ * plugin nessuno toglie i marcatori e la pagina mostra tutte le lingue insieme,
+ * marcatori compresi (provato con il plugin fonte disattivato). Le copie
+ * tradotte, create dal testo dell'originale, nascevano rotte allo stesso modo.
+ *
+ * Il testo di prima NON si perde: va nel meta `mee_lang_testo_prima` del post
+ * (una volta sola) e l'annulla dell'import lo rimette. Se nel testo la lingua
+ * base non c'e' non si svuota niente.
+ *
+ * @param string $fonte 'wpglobus' | 'qtranslatex'.
+ * @return array ID dei post modificati.
+ */
+if ( ! function_exists( 'mee_lang_import_ripulisci_marcatori' ) ) {
+	function mee_lang_import_ripulisci_marcatori( $fonte ) {
+		global $wpdb;
+		if ( ! function_exists( 'mee_lang_lettori_contenuti_pubblicati' ) || ! function_exists( 'mee_lang_lettore_testo_base' ) || ! isset( $wpdb ) || ! is_object( $wpdb ) || ! function_exists( 'update_post_meta' ) ) {
+			return array();
+		}
+		$fatti = array();
+		foreach ( mee_lang_lettori_contenuti_pubblicati() as $post ) {
+			if ( ! is_object( $post ) || empty( $post->ID ) ) {
+				continue;
+			}
+			$prima = array();
+			$dopo  = array();
+			foreach ( array( 'post_title', 'post_content', 'post_excerpt' ) as $campo ) {
+				$testo = isset( $post->$campo ) ? (string) $post->$campo : '';
+				if ( '' === $testo || ! mee_lang_lettori_ha_marcatori( $testo ) ) {
+					continue;
+				}
+				$base = mee_lang_lettore_testo_base( $fonte, $testo );
+				if ( ! is_string( $base ) || '' === trim( $base ) || $base === $testo ) {
+					continue;
+				}
+				$prima[ $campo ] = $testo;
+				$dopo[ $campo ]  = $base;
+			}
+			if ( array() === $dopo ) {
+				continue;
+			}
+			if ( '' === (string) get_post_meta( (int) $post->ID, 'mee_lang_testo_prima', true ) ) {
+				update_post_meta( (int) $post->ID, 'mee_lang_testo_prima', wp_slash( wp_json_encode( $prima ) ) );
+			}
+			$wpdb->update( $wpdb->posts, $dopo, array( 'ID' => (int) $post->ID ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- il testo si riscrive senza i filtri del plugin fonte
+			if ( function_exists( 'clean_post_cache' ) ) {
+				clean_post_cache( (int) $post->ID );
+			}
+			$fatti[] = (int) $post->ID;
+		}
+
+		return $fatti;
+	}
+}
+
+/**
+ * Rimette il testo di prima (annulla di `mee_lang_import_ripulisci_marcatori`).
+ *
+ * @param int $post_id ID del post.
+ * @return bool true se ha rimesso qualcosa.
+ */
+if ( ! function_exists( 'mee_lang_import_ripristina_testo' ) ) {
+	function mee_lang_import_ripristina_testo( $post_id ) {
+		global $wpdb;
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 || ! isset( $wpdb ) || ! is_object( $wpdb ) || ! function_exists( 'get_post_meta' ) ) {
+			return false;
+		}
+		$salvato = json_decode( (string) get_post_meta( $post_id, 'mee_lang_testo_prima', true ), true );
+		if ( ! is_array( $salvato ) || array() === $salvato ) {
+			return false;
+		}
+		$campi = array_intersect_key( $salvato, array_flip( array( 'post_title', 'post_content', 'post_excerpt' ) ) );
+		$wpdb->update( $wpdb->posts, $campi, array( 'ID' => $post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- ripristino del testo originale
+		if ( function_exists( 'clean_post_cache' ) ) {
+			clean_post_cache( $post_id );
+		}
+
+		return true;
 	}
 }
 
@@ -1359,6 +1475,11 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 					continue;
 				}
 				$tolto = false;
+				/* Il testo ripulito dai marcatori (WPGlobus/qTranslate) torna com'era. */
+				if ( mee_lang_import_ripristina_testo( (int) $post_id ) ) {
+					delete_post_meta( (int) $post_id, 'mee_lang_testo_prima' );
+					$tolto = true;
+				}
 				foreach ( mee_lang_import_meta_nostri() as $chiave ) {
 					/* SOLO i nostri: mai icl_*, mai pll_*, mai i meta del
 					   cliente. */

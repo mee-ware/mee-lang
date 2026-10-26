@@ -91,19 +91,9 @@ function mee_lang_wg_lingua_base() {
     return is_scalar( $lingua ) ? trim( (string) $lingua ) : '';
 }
 
-/** Restituisce la mappa codice => nome. */
+/** Restituisce la mappa codice WPGlobus => codice mee-lang (vuoto se la lingua non la conosciamo). */
 function mee_lang_wg_mappa_lingue() {
-    $mappa = array();
-    foreach ( mee_lang_wg_dati_lingue() as $codice => $dato ) {
-        $mappa[ $codice ] = $dato['nome'];
-    }
-    if ( empty( $mappa ) && ! mee_lang_wg_presente() ) {
-        $lingua = get_option( 'WPLANG' );
-        if ( is_scalar( $lingua ) && '' !== trim( (string) $lingua ) ) {
-            $mappa[ trim( (string) $lingua ) ] = trim( (string) $lingua );
-        }
-    }
-    return $mappa;
+    return mee_lang_wg_mappa_codici();
 }
 
 /** WPGlobus non collega post alternativi. */
@@ -115,130 +105,132 @@ function mee_lang_wg_orfani() { return array(); }
 /** Numero di orfani sempre zero. */
 function mee_lang_wg_quanti_orfani() { return 0; }
 
-/** Applica il filtro verificato di WPGlobus. */
+/**
+ * Il testo di un campo in UNA lingua, con l'API di WPGlobus
+ * (WPGlobus_Core::extract_text). Vuoto se quella lingua nel testo non c'e':
+ * mai il ripiego sulla lingua di partenza, se no un testo non tradotto
+ * diventa una "traduzione" uguale all'originale.
+ */
 function mee_lang_wg_testo( $testo, $lingua ) {
-    if ( ! class_exists( 'WPGlobus_Core' ) || ! method_exists( 'WPGlobus_Core', 'text_filter' ) ) {
+    if ( ! class_exists( 'WPGlobus_Core' ) || ! method_exists( 'WPGlobus_Core', 'extract_text' ) ) {
         return null;
     }
-    if ( ! defined( 'WPGlobus::RETURN_IN_DEFAULT_LANGUAGE' ) ) {
-        return null;
-    }
-    $risultato = WPGlobus_Core::text_filter(
-        (string) $testo,
-        (string) $lingua,
-        WPGlobus::RETURN_IN_DEFAULT_LANGUAGE
-    );
-    return is_scalar( $risultato ) ? (string) $risultato : null;
+    $risultato = WPGlobus_Core::extract_text( (string) $testo, (string) $lingua );
+
+    return is_scalar( $risultato ) ? trim( (string) $risultato ) : null;
 }
 
-/** Recupera i post pubblicati da leggere. */
-function mee_lang_wg_post_pubblicati( $limite = 0 ) {
-    if ( ! class_exists( 'WP_Query' ) ) {
-        return array();
-    }
-    $query = new WP_Query(
-        array(
-            'post_type'           => 'post',
-            'post_status'         => 'publish',
-            'posts_per_page'      => $limite > 0 ? (int) $limite : -1,
-            'no_found_rows'       => true,
-            'ignore_sticky_posts' => true,
-        )
-    );
-    return isset( $query->posts ) && is_array( $query->posts ) ? $query->posts : array();
+/** Il codice mee-lang di una lingua di WPGlobus (it, es...); vuoto se non la conosciamo. */
+function mee_lang_wg_codice_nostro( $codice ) {
+    return function_exists( 'mee_lang_lettori_codice_nostro' ) ? mee_lang_lettori_codice_nostro( $codice ) : '';
 }
 
-/** Estrae titolo e contenuto di un post per una lingua. */
-function mee_lang_wg_record_post( $post, $lingua ) {
-    if ( ! is_object( $post ) || ! method_exists( 'WPGlobus_Core', 'text_filter' ) ) {
+/** Restituisce la mappa codice WPGlobus => codice mee-lang (vuoto se la lingua non la conosciamo). */
+function mee_lang_wg_mappa_codici() {
+    $mappa = array();
+    foreach ( mee_lang_wg_lingue() as $lingua ) {
+        $mappa[ $lingua ] = mee_lang_wg_codice_nostro( $lingua );
+    }
+
+    return $mappa;
+}
+
+/**
+ * Tutte le coppie originale/traduzione dei contenuti PUBBLICATI (pagine,
+ * articoli, prodotti), titolo, contenuto e riassunto.
+ *
+ * Solo i testi con i marcatori {:xx}: un testo senza non e' tradotto. Le
+ * coppie sono a frasi (stesso spezzatore della coda delle traduzioni) e il
+ * testo NON si escapa: lo scrive il plugin nella memoria cosi' com'e', e un
+ * `&lt;p&gt;` salvato al posto di `<p>` non si ritrova mai.
+ */
+function mee_lang_wg_raccogli() {
+    if ( ! mee_lang_wg_presente() || ! function_exists( 'mee_lang_lettori_contenuti_pubblicati' ) ) {
         return array();
     }
     $base   = mee_lang_wg_lingua_base();
     $record = array();
-    foreach ( array( 'post_title', 'post_content' ) as $campo ) {
-        if ( ! isset( $post->$campo ) || '' === (string) $post->$campo ) {
+    foreach ( mee_lang_wg_lingue() as $lingua ) {
+        if ( $lingua === $base ) {
             continue;
         }
-        $traduzione = mee_lang_wg_testo( (string) $post->$campo, $lingua );
-        if ( null === $traduzione || '' === $traduzione ) {
-            continue;
+        foreach ( mee_lang_lettori_contenuti_pubblicati() as $post ) {
+            if ( ! is_object( $post ) ) {
+                continue;
+            }
+            foreach ( array( 'post_title', 'post_content', 'post_excerpt' ) as $campo ) {
+                $testo = isset( $post->$campo ) ? (string) $post->$campo : '';
+                if ( '' === trim( $testo ) || ! mee_lang_lettori_ha_marcatori( $testo ) ) {
+                    continue;
+                }
+                $originale  = mee_lang_wg_testo( $testo, $base );
+                $traduzione = mee_lang_wg_testo( $testo, $lingua );
+                if ( null === $originale || null === $traduzione ) {
+                    continue;
+                }
+                foreach ( mee_lang_lettori_coppie( $originale, $traduzione ) as $coppia ) {
+                    $record[] = array(
+                        'originale' => $coppia['originale'],
+                        'tradotto'  => $coppia['tradotto'],
+                        /* Codici della FONTE: li mappa il motore dell'import. */
+                        'lingua_da' => $base,
+                        'lingua_a'  => $lingua,
+                    );
+                }
+            }
         }
-        $originale = $traduzione;
-        if ( '' !== $base && $base !== $lingua ) {
-            $originale = mee_lang_wg_testo( (string) $post->$campo, $base );
-            $originale = null === $originale ? '' : $originale;
-        }
-        $record[] = array(
-            'originale'  => $originale,
-            'traduzione' => $traduzione,
-            'lingua'     => $lingua,
-        );
     }
+
     return $record;
 }
 
-/** Escusa un valore destinato all'output. */
-function mee_lang_wg_esc( $testo ) {
-    $testo = (string) $testo;
-    return function_exists( 'esc_html' )
-        ? esc_html( $testo )
-        : htmlspecialchars( $testo, ENT_QUOTES, 'UTF-8' );
-}
-
-/** Restituisce le stringhe tradotte di una lingua. */
-function mee_lang_wg_stringhe( $lingua, $limite = 100, $scarto = 0 ) {
-    $limite = (int) $limite;
-    $scarto = max( 0, (int) $scarto );
-    if ( $limite <= 0 || ! is_scalar( $lingua ) ) {
+/**
+ * Le stringhe tradotte nella forma del motore dell'import: ($da, $quanti),
+ * con $da = posizione di partenza. Prima la funzione prendeva (lingua, limite,
+ * scarto) e il motore la chiamava con (0, 100): non leggeva niente.
+ */
+function mee_lang_wg_stringhe( $da = 0, $quanti = 100 ) {
+    $da     = max( 0, (int) $da );
+    $quanti = (int) $quanti;
+    if ( $quanti <= 0 ) {
         return array();
     }
-    $lingua = trim( (string) $lingua );
-    $record = array();
-    $post   = mee_lang_wg_post_pubblicati( $limite + $scarto );
-    foreach ( $post as $voce ) {
-        $record = array_merge( $record, mee_lang_wg_record_post( $voce, $lingua ) );
-        if ( count( $record ) >= $limite + $scarto ) {
-            break;
-        }
-    }
-    $record = array_slice( $record, $scarto, $limite );
-    foreach ( $record as &$riga ) {
-        $riga['originale']  = mee_lang_wg_esc( $riga['originale'] );
-        $riga['traduzione'] = mee_lang_wg_esc( $riga['traduzione'] );
-        $riga['lingua']     = mee_lang_wg_esc( $riga['lingua'] );
-    }
-    unset( $riga );
-    return $record;
-}
 
-/** Conta le stringhe di una lingua. */
-function mee_lang_wg_conta_lingua( $lingua ) {
-    $conteggio = 0;
-    foreach ( mee_lang_wg_post_pubblicati() as $post ) {
-        $conteggio += count( mee_lang_wg_record_post( $post, $lingua ) );
-    }
-    return $conteggio;
+    return array_slice( mee_lang_wg_raccogli(), $da, $quanti );
 }
 
 /** Calcola un preventivo con i conteggi per lingua. */
 function mee_lang_wg_dry_run() {
+    $base       = mee_lang_wg_lingua_base();
     $per_lingua = array();
-    $totale     = 0;
     foreach ( mee_lang_wg_lingue() as $lingua ) {
-        $conteggio = mee_lang_wg_conta_lingua( $lingua );
-        $per_lingua[ $lingua ] = array( 'totale' => $conteggio );
-        $totale += $conteggio;
+        if ( $lingua !== $base ) {
+            $per_lingua[ $lingua ] = array( 'totale' => 0 );
+        }
     }
+    $record = mee_lang_wg_raccogli();
+    foreach ( $record as $riga ) {
+        if ( isset( $per_lingua[ $riga['lingua_a'] ] ) ) {
+            $per_lingua[ $riga['lingua_a'] ]['totale']++;
+        }
+    }
+    $ignote = array();
+    foreach ( mee_lang_wg_mappa_codici() as $codice => $nostro ) {
+        if ( '' === $nostro ) {
+            $ignote[] = $codice;
+        }
+    }
+
     return array(
-        'lingue'      => count( $per_lingua ),
-        'base'        => mee_lang_wg_lingua_base(),
+        'lingue'      => array_keys( $per_lingua ),
+        'base'        => $base,
         'gruppi'      => 0,
         'orfani'      => 0,
-        'stringhe'    => $totale,
+        'stringhe'    => count( $record ),
         'termini'     => 0,
         'commenti'    => 0,
         'post'        => 0,
-        'ignote'      => 0,
+        'ignote'      => $ignote,
         'ignote_post' => 0,
         'per_lingua'  => $per_lingua,
     );
@@ -246,6 +238,15 @@ function mee_lang_wg_dry_run() {
 
 /** Conta tutte le stringhe presenti nelle lingue. */
 function mee_lang_wg_quante_stringhe() {
-    $stato = mee_lang_wg_dry_run();
-    return (int) $stato['stringhe'];
+    return count( mee_lang_wg_raccogli() );
+}
+
+/** Il testo in lingua base (senza i marcatori {:xx}); stringa vuota se la lingua base nel testo non c'e'. */
+function mee_lang_wg_testo_base( $testo ) {
+    if ( ! mee_lang_wg_presente() ) {
+        return '';
+    }
+    $fuori = mee_lang_wg_testo( $testo, mee_lang_wg_lingua_base() );
+
+    return null === $fuori ? '' : $fuori;
 }

@@ -43,8 +43,25 @@ function mee_lang_tp_lingua_base() {
         ? trim( (string) $impostazioni['default-language'] )
         : '';
 }
-/** Restituisce la mappa codice => nome, preferendo lo slug pubblico. */
+/** Il codice mee-lang di una lingua di TranslatePress (it_IT diventa it); vuoto se non la conosciamo. */
+function mee_lang_tp_codice_nostro( $codice ) {
+    if ( function_exists( 'mee_lang_lettori_codice_da_locale' ) ) {
+        return mee_lang_lettori_codice_da_locale( $codice );
+    }
+
+    return '';
+}
+/** Restituisce la mappa codice TranslatePress => codice mee-lang (vuoto se la lingua non la conosciamo). */
 function mee_lang_tp_mappa_lingue() {
+    $mappa = array();
+    foreach ( mee_lang_tp_lingue() as $codice ) {
+        $mappa[ $codice ] = mee_lang_tp_codice_nostro( $codice );
+    }
+
+    return $mappa;
+}
+/** Vecchia mappa codice => nome, tenuta per chi la usa. */
+function mee_lang_tp_mappa_nomi() {
     $impostazioni = mee_lang_tp_impostazioni();
     $nomi        = isset( $impostazioni['translation-languages'] ) ? $impostazioni['translation-languages'] : array();
     $slug        = isset( $impostazioni['url-slugs'] ) ? $impostazioni['url-slugs'] : array();
@@ -126,10 +143,14 @@ function mee_lang_tp_tabelle_lingua( $lingua ) {
     }
     $prefisso = (string) $wpdb->prefix;
 
+    /* TranslatePress scrive i nomi delle tabelle SEMPRE in minuscolo e con la lingua
+       di partenza davanti: wp_trp_dictionary_en_us_it_it, wp_trp_gettext_it_it
+       (verificato su TranslatePress 3.3.8). Con le maiuscole e l'ordine inverso su
+       MySQL/Linux non si trovava nessuna tabella e l'import portava 0 stringhe. */
     return array(
         'codice'     => $codice,
-        'dizionario' => $prefisso . 'trp_dictionary_' . $codice . '_' . $base,
-        'gettext'    => $prefisso . 'trp_gettext_' . $codice,
+        'dizionario' => $prefisso . 'trp_dictionary_' . strtolower( $base ) . '_' . strtolower( $codice ),
+        'gettext'    => $prefisso . 'trp_gettext_' . strtolower( $codice ),
         'originali'  => $prefisso . 'trp_gettext_original_strings',
     );
 }
@@ -166,6 +187,9 @@ function mee_lang_tp_conta_lingua( $lingua ) {
 function mee_lang_tp_quante_stringhe() {
     $totale = 0;
     foreach ( mee_lang_tp_lingue() as $lingua ) {
+        if ( $lingua === mee_lang_tp_lingua_base() ) {
+            continue;
+        }
         $conteggio = mee_lang_tp_conta_lingua( $lingua );
         $totale   += (int) $conteggio[0] + (int) $conteggio[1];
     }
@@ -188,8 +212,40 @@ function mee_lang_tp_orfani() {
 function mee_lang_tp_quanti_orfani() {
     return 0;
 }
-/** Restituisce stringhe tradotte del dizionario e di gettext. */
-function mee_lang_tp_stringhe( $lingua, $limite = 100, $scarto = 0 ) {
+/**
+ * Le stringhe tradotte di TUTTE le lingue, come le vuole il motore dell'import:
+ * ($da, $quanti) con $da = posizione di partenza, lingua dopo lingua (la lingua
+ * di partenza non ha tabelle sue e si salta). Prima la funzione prendeva
+ * (lingua, limite, scarto): il motore la chiamava con (0, 100) e non leggeva niente.
+ */
+function mee_lang_tp_stringhe( $da = 0, $quanti = 100 ) {
+    $da     = max( 0, (int) $da );
+    $quanti = (int) $quanti;
+    $base   = mee_lang_tp_lingua_base();
+    $fuori  = array();
+    foreach ( mee_lang_tp_lingue() as $lingua ) {
+        if ( $quanti <= 0 ) {
+            break;
+        }
+        if ( $lingua === $base ) {
+            continue;
+        }
+        $conteggio = mee_lang_tp_conta_lingua( $lingua );
+        $totale    = (int) $conteggio[0] + (int) $conteggio[1];
+        if ( $da >= $totale ) {
+            $da -= $totale;
+            continue;
+        }
+        $pezzo  = mee_lang_tp_stringhe_lingua( $lingua, $quanti, $da );
+        $fuori  = array_merge( $fuori, $pezzo );
+        $quanti -= count( $pezzo );
+        $da      = 0;
+    }
+
+    return $fuori;
+}
+/** Restituisce stringhe tradotte del dizionario e di gettext di UNA lingua. */
+function mee_lang_tp_stringhe_lingua( $lingua, $limite = 100, $scarto = 0 ) {
     global $wpdb;
     $limite  = (int) $limite;
     $scarto  = max( 0, (int) $scarto );
@@ -218,10 +274,13 @@ function mee_lang_tp_stringhe( $lingua, $limite = 100, $scarto = 0 ) {
     $fuori     = array();
     foreach ( (array) $risultati as $riga ) {
         $riga = (array) $riga;
+        /* La forma che l'import si aspetta (la stessa di WPML): originale, tradotto
+           e le due lingue coi codici di TranslatePress (le mappa il motore dell'import). */
         $fuori[] = array(
-            'originale'  => isset( $riga['originale'] ) ? (string) $riga['originale'] : '',
-            'traduzione' => isset( $riga['traduzione'] ) ? (string) $riga['traduzione'] : '',
-            'lingua'     => $tabelle['codice'],
+            'originale' => isset( $riga['originale'] ) ? (string) $riga['originale'] : '',
+            'tradotto'  => isset( $riga['traduzione'] ) ? (string) $riga['traduzione'] : '',
+            'lingua_da' => mee_lang_tp_lingua_base(),
+            'lingua_a'  => $tabelle['codice'],
         );
     }
 
@@ -232,6 +291,9 @@ function mee_lang_tp_dry_run() {
     $per_lingua = array();
     $totale     = 0;
     foreach ( mee_lang_tp_lingue() as $lingua ) {
+        if ( $lingua === mee_lang_tp_lingua_base() ) {
+            continue;
+        }
         $conteggio = mee_lang_tp_conta_lingua( $lingua );
         $per_lingua[ $lingua ] = array(
             'dizionario' => (int) $conteggio[0],
@@ -242,7 +304,7 @@ function mee_lang_tp_dry_run() {
     }
 
     return array(
-        'lingue'      => count( $per_lingua ),
+        'lingue'      => array_keys( $per_lingua ),
         'base'        => mee_lang_tp_lingua_base(),
         'gruppi'      => 0,
         'orfani'      => 0,
@@ -250,7 +312,7 @@ function mee_lang_tp_dry_run() {
         'termini'     => 0,
         'commenti'    => 0,
         'post'        => 0,
-        'ignote'      => 0,
+        'ignote'      => array_keys( array_filter( mee_lang_tp_mappa_lingue(), function ( $v ) { return '' === $v; } ) ),
         'ignote_post' => 0,
         'per_lingua'  => $per_lingua,
     );

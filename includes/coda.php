@@ -213,6 +213,17 @@ if ( ! function_exists( 'mee_lang_coda_crea' ) ) {
 			if ( $id <= 0 ) {
 				continue;
 			}
+			/* Una COPIA (pagina gia' tradotta in un'altra lingua) non e' un originale:
+			   senza questo, la coda della seconda lingua traduceva le copie della
+			   prima e nascevano pagine come chi-siamo-it-nl (provato su TranslatePress,
+			   10 pagine invece di 5). Si traducono solo gli originali, cioe' i post
+			   senza lingua o nella lingua del sito. */
+			if ( function_exists( 'mee_lang_lingua_del_post' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+				$lingua_post = mee_lang_lingua_del_post( $id );
+				if ( '' !== $lingua_post && $lingua_post !== (string) mee_lang_lingua_del_sito() ) {
+					continue;
+				}
+			}
 			if ( mee_lang_coda_ha_copia( $id, $lingua ) ) {
 				continue;
 			}

@@ -329,6 +329,12 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			if ( 'page' !== $tipo && '' !== $tipo ) {
 				$vars['post_type'] = $tipo;
 			}
+		} elseif ( isset( $vars['mee_lang_lingua'] ) ) {
+			/* /it/qualcosa/ che non esiste (o e' in bozza): 404 vero. Senza questo
+			   WordPress non capiva le due variabili nostre e rispondeva 200 con la
+			   pagina iniziale (provato su tre siti: /it/zzz/ dava 200 e il blog),
+			   cioe' un contenuto doppio per Google su ogni indirizzo sbagliato. */
+			$vars['error'] = '404';
 		}
 
 		return $vars;

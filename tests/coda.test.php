@@ -587,6 +587,15 @@ prepara_mondo( 2, array( 101, 102 ) );
 $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de' );
 ok( array() === mee_lang_coda_crea( 'page', 'de', 50 ), 'le pagine che hanno gia\' la copia non si rimettono in coda' );
 
+/* [26/10/2026] Una COPIA (pagina gia' tradotta) non e' un originale: la coda della
+   seconda lingua traduceva le copie della prima e nascevano pagine come
+   chi-siamo-it-nl (provato su TranslatePress: 10 pagine invece di 5). */
+prepara_mondo( 3 );
+$GLOBALS['__meta'][102]['mee_lang'] = 'de'; // la 102 e' una copia tedesca
+$lavoro_fr = mee_lang_coda_crea( 'page', 'fr', 50 );
+ok( is_array( $lavoro_fr ) && 2 === (int) $lavoro_fr['totale'], 'una copia in un\'altra lingua non va in coda: 2 originali su 3, non 3 (' . ( $lavoro_fr['totale'] ?? 'nessun lavoro' ) . ')' );
+ok( ! in_array( 102, (array) ( $lavoro_fr['preparati'] ?? array() ), true ), 'la copia tedesca non e\' fra le pagine preparate' );
+
 /* ===================================================================== *
  * 2. Il lavoro appena creato                                            *
  * ===================================================================== */
