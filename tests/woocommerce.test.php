@@ -350,7 +350,7 @@ ok( mee_lang_woo_crea_traduzione( $prod, 'it' ) === 0, 'la lingua base non si tr
 $copia = mee_lang_woo_crea_traduzione( $prod, 'de' );
 ok( $copia > 0, 'il prodotto tedesco nasce (ID ' . $copia . ')' );
 ok( get_post( $copia )->post_type === 'product', 'la copia e\' un product vero, non una pagina' );
-ok( get_post( $copia )->post_status === 'publish', 'la copia nasce pubblicata' );
+ok( get_post( $copia )->post_status === 'draft', 'la copia nasce in bozza (28/10: mee-lang non pubblica mai da solo)' );
 ok( get_post_meta( $copia, 'mee_lang', true ) === 'de', 'la copia sa di essere in tedesco' );
 ok( (int) get_post_meta( $copia, 'mee_lang_base', true ) === $prod, 'la copia sa qual e\' la sua base' );
 

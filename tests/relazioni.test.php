@@ -316,7 +316,7 @@ $id_de = mee_lang_crea_traduzione( 20, 'de' );
 ok( $id_de > 0, 'la traduzione nasce (ID ' . $id_de . ')' );
 
 $p = get_post( $id_de );
-ok( is_object( $p ) && $p->post_status === 'publish', 'la copia nasce pubblicata' );
+ok( is_object( $p ) && $p->post_status === 'draft', 'la copia nasce in bozza (28/10: mee-lang non pubblica mai da solo)' );
 ok( is_object( $p ) && $p->post_type === 'page', 'la copia ha lo stesso post_type dell\'originale' );
 ok( is_object( $p ) && $p->post_content === '<p>Il nostro menu</p>', 'la copia porta il contenuto' );
 ok( is_object( $p ) && $p->post_excerpt === 'riassunto di menu-di-natale', 'la copia porta il riassunto' );

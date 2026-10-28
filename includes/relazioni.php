@@ -228,7 +228,9 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	$nuovo_id = wp_insert_post(
 		array(
 			'post_type'    => (string) $originale->post_type,
-			'post_status'  => 'publish',
+			/* [28/10/2026] Ordine del titolare: «mee-lang non deve pubblicare mai niente
+			   da solo». La copia nasce in bozza; la pubblica chi la scrive. */
+			'post_status'  => 'draft',
 			'post_title'   => $titolo,
 			'post_content' => (string) $originale->post_content,
 			'post_excerpt' => (string) $originale->post_excerpt,

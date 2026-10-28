@@ -11,7 +11,9 @@ function mee_lang_admin_usabilita_tipi() {
 
 function mee_lang_admin_usabilita_registra_box() {
 	foreach ( mee_lang_admin_usabilita_tipi() as $tipo ) {
-		add_meta_box( 'mee-lang-traduzioni-rapide', __( 'Lingua e traduzioni', 'mee-lang' ), 'mee_lang_admin_usabilita_box', $tipo, 'side', 'high' );
+		/* [28/10/2026] Solo nell'editor classico: in quello a blocchi c'e' gia' il pannello
+		   React «Lingua e traduzioni», e la prova d'uso del 28/10 vedeva due pannelli uguali. */
+		add_meta_box( 'mee-lang-traduzioni-rapide', __( 'Lingua e traduzioni', 'mee-lang' ), 'mee_lang_admin_usabilita_box', $tipo, 'side', 'high', array( '__back_compat_meta_box' => true ) );
 	}
 }
 add_action( 'add_meta_boxes', 'mee_lang_admin_usabilita_registra_box' );
