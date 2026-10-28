@@ -392,6 +392,13 @@ function mee_lang_admin_avviso_editor() {
 		?>
 		<span class="mee-lang-barra-punta"></span>
 		<?php
+		/* [28/10/2026] Rilettura veloce: su una copia tradotta ancora in bozza, il tasto che la
+		   pubblica (clic con gettone) e apre la prossima. */
+		if ( function_exists( 'mee_lang_bozze_bottone_avanti' ) ) {
+			echo mee_lang_bozze_bottone_avanti( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' scappato dalla funzione
+		}
+		?>
+		<?php
 		/* [26/10/2026] VIA IL COLLEGAMENTO «traduci affiancato».
 		   Ordine del titolare, due volte: «ho detto che voglio rimanere dentro l'editor normale,
 		   perche' mi porti sempre fuori dal cazzo di editor?». Quel collegamento portava alla
@@ -447,6 +454,15 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 		'title' => esc_html( trim( $bandiera . ' ' . $nome ) ),
 		'href'  => false,
 	) );
+	/* [28/10/2026] Lo stesso tasto della barra dell'editor, anche nella barra nera di WordPress
+	   (l'editor a blocchi a schermo intero nasconde la barra sotto). */
+	if ( function_exists( 'mee_lang_bozze_da_rivedere' ) && mee_lang_bozze_da_rivedere( $post_id ) ) {
+		$barra->add_node( array(
+			'id'    => 'mee-lang-avanti',
+			'title' => esc_html__( 'Va bene, pubblica e passa alla prossima', 'mee-lang' ),
+			'href'  => mee_lang_bozze_indirizzo_avanti( $post_id ),
+		) );
+	}
 	$gruppo = function_exists( 'mee_lang_gruppo' ) ? (array) mee_lang_gruppo( $post_id ) : array();
 	foreach ( $gruppo as $cod => $id ) {
 		$id  = (int) $id;

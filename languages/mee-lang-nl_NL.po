@@ -1681,3 +1681,100 @@ msgid ""
 msgstr ""
 "Plaatst producten in de wachtrij die nog geen kopie in hun taal hebben. Dit "
 "kan worden gestopt via het tabblad Vertalen."
+
+#: includes/bozze.php
+msgid "Le bozze da rivedere"
+msgstr "Concepten om na te kijken"
+
+#: includes/bozze.php
+msgid "Le traduzioni nascono in bozza: non va online niente finche' non lo decidi tu. «Pulite» vuol dire che non ho trovato blocchi mancanti o ancora nella lingua di partenza; «da guardare» sono quelle da rileggere."
+msgstr "Vertalingen beginnen als concept: er gaat niets online voordat jij het beslist. \"Schoon\" betekent dat ik geen ontbrekende blokken of blokken in de brontaal heb gevonden; \"nakijken\" zijn de pagina's die je nog moet lezen."
+
+#: includes/bozze.php
+#, php-format
+msgid "%d bozza tradotta"
+msgid_plural "%d bozze tradotte"
+msgstr[0] "%d vertaald concept"
+msgstr[1] "%d vertaalde concepten"
+
+#: includes/bozze.php
+#, php-format
+msgid "%d pulita"
+msgid_plural "%d pulite"
+msgstr[0] "%d schoon"
+msgstr[1] "%d schoon"
+
+#: includes/bozze.php
+#, php-format
+msgid "%d da guardare"
+msgid_plural "%d da guardare"
+msgstr[0] "%d nakijken"
+msgstr[1] "%d nakijken"
+
+#: includes/bozze.php
+#, php-format
+msgid "Stai per pubblicare %1$d bozza in %2$s. Va online subito per tutti. Continuare?"
+msgid_plural "Stai per pubblicare %1$d bozze in %2$s. Vanno online subito per tutti. Continuare?"
+msgstr[0] "Je staat op het punt %1$d concept in %2$s te publiceren. Het gaat meteen online voor iedereen. Doorgaan?"
+msgstr[1] "Je staat op het punt %1$d concepten in %2$s te publiceren. Ze gaan meteen online voor iedereen. Doorgaan?"
+
+#: includes/bozze.php
+#, php-format
+msgid "Pubblica tutte le bozze pulite (%d)"
+msgstr "Publiceer alle schone concepten (%d)"
+
+#: includes/bozze.php
+#, php-format
+msgid "Pubblica tutte le bozze (%d)"
+msgstr "Publiceer alle concepten (%d)"
+
+#: includes/bozze.php
+msgid "Fammene vedere 10 a caso"
+msgstr "Toon me er 10 willekeurige"
+
+#: includes/bozze.php
+msgid "da guardare"
+msgstr "nakijken"
+
+#: includes/bozze.php
+msgid "Va bene, pubblica e passa alla prossima"
+msgstr "Goed zo, publiceer en ga naar het volgende"
+
+#: includes/bozze.php
+msgid "Bozze pubblicate."
+msgstr "Concepten gepubliceerd."
+
+#: includes/bozze.php
+msgid "Non ho pubblicato niente."
+msgstr "Ik heb niets gepubliceerd."
+
+#: includes/bozze.php
+msgid "Le bozze sono cambiate mentre decidevi: non ho pubblicato niente. Ricontrolla i numeri e riprova."
+msgstr "De concepten zijn veranderd terwijl je koos: ik heb niets gepubliceerd. Controleer de aantallen en probeer opnieuw."
+
+#: includes/bozze.php
+msgid "Pagina pubblicata. Non ci sono altre bozze da rivedere in questa lingua."
+msgstr "Pagina gepubliceerd. Er zijn geen concepten meer om na te kijken in deze taal."
+
+#: includes/bozze.php
+#, php-format
+msgid "%d bozza pubblicata."
+msgid_plural "%d bozze pubblicate."
+msgstr[0] "%d concept gepubliceerd."
+msgstr[1] "%d concepten gepubliceerd."
+
+#: includes/bozze.php
+msgid "Quando una traduzione e' pronta"
+msgstr "Wanneer een vertaling klaar is"
+
+#: includes/bozze.php
+msgid "Lasciala in bozza, la rivedo io"
+msgstr "Laat het als concept staan, ik kijk het zelf na"
+
+#: includes/bozze.php
+msgid "Pubblicala subito"
+msgstr "Publiceer meteen"
+
+#: includes/bozze.php
+msgid "Vale per le copie create dalla traduzione automatica. Con «Pubblicala subito» vanno online appena tradotte, senza che tu le legga."
+msgstr "Geldt voor kopieen die door automatische vertaling zijn gemaakt. Met \"Publiceer meteen\" gaan ze online zodra ze vertaald zijn, zonder dat je ze leest."
