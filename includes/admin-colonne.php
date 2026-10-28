@@ -693,6 +693,7 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			$copie[ strtolower( (string) $cod ) ] = array(
 				'id'        => $id,
 				'rotta'     => function_exists( 'rest_get_route_for_post' ) ? (string) rest_get_route_for_post( $p ) : '',
+				'titolo'    => (string) $p->post_title,
 				'contenuto' => (string) $p->post_content,
 			);
 		}
@@ -700,6 +701,8 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'copie'         => $copie,
 			'segmenti'      => $segmenti,
 			'etichetta'     => __( 'Traduzione', 'mee-lang' ),
+			'etichettaTitolo' => __( 'Titolo', 'mee-lang' ),
+			'placeholderTitolo' => __( 'Scrivi qui il titolo tradotto', 'mee-lang' ),
 			'placeholder'   => __( 'Scrivi qui la traduzione', 'mee-lang' ),
 			'bottone'       => __( 'Salva la traduzione', 'mee-lang' ),
 			/* [26/10/2026] Dice al JavaScript se siamo su una copia: solo li' si disegnano i campi

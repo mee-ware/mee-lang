@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: mee-lang 0.1.0\n"
+"Language: nl_NL\n"
+"Language-Team: mee-lang contributors\n"
+"PO-Revision-Date: 2026-10-28 00:00+0000\n"
+"Last-Translator: mee-lang contributors\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "lingua del sito"
+msgstr "sitetaal"
+
+msgid "Lingua"
+msgstr "Taal"
+
+msgid "Filtra per lingua"
+msgstr "Op taal filteren"
+
+msgid "Tutte le lingue"
+msgstr "Alle talen"
+
+msgid "Versione originale"
+msgstr "Originele versie"
+
+msgid "Copia tradotta"
+msgstr "Vertaalde kopie"
+
+msgid "Questa e' la versione originale. Le traduzioni si scrivono aprendo la copia della lingua che vuoi."
+msgstr "Dit is de originele versie. Schrijf vertalingen door de kopie in de gewenste taal te openen."
+
+msgid "Apri la copia %s"
+msgstr "Open de kopie %s"
+
+msgid "Non ci sono blocchi da tradurre in questa pagina."
+msgstr "Er zijn geen blokken om op deze pagina te vertalen."
+
+msgid "Salva la traduzione"
+msgstr "Vertaling opslaan"
+
+msgid "Stai traducendo in:"
+msgstr "Je vertaalt naar:"
+
+msgid "vuoto"
+msgstr "leeg"
+
+msgid "tradotto"
+msgstr "vertaald"
+
+msgid "da tradurre"
+msgstr "te vertalen"
+
+msgid "Scrivi qui la traduzione"
+msgstr "Schrijf de vertaling hier"
+
+msgid "Salvo..."
+msgstr "Opslaan..."
+
+msgid "Traduzione"
+msgstr "Vertaling"
+
+msgid "Titolo"
+msgstr "Titel"
+
+msgid "Scrivi qui il titolo tradotto"
+msgstr "Schrijf hier de vertaalde titel"

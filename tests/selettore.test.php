@@ -253,6 +253,10 @@ $GLOBALS['__links'] = array(
 );
 $seconda_chiamata = mee_lang_selettore_nel_menu( '<ul><li>Home</li></ul>', null );
 ok( '<ul><li>Home</li></ul>' === $seconda_chiamata, 'una seconda chiamata nella stessa pagina (tema che ridisegna il menu, es. mobile) non duplica il selettore' );
+$menu_mobile = mee_lang_selettore_nel_menu( '<ul><li>Home mobile</li></ul>', (object) array( 'theme_location' => 'mobile', 'menu_id' => 'menu-mobile' ) );
+ok( false !== strpos( $menu_mobile, 'mee-lang-selettore' ), 'una posizione mobile distinta riceve il suo selettore' );
+$menu_mobile_duplicato = mee_lang_selettore_nel_menu( '<ul><li>Home mobile</li></ul>', (object) array( 'theme_location' => 'mobile', 'menu_id' => 'menu-mobile' ) );
+ok( '<ul><li>Home mobile</li></ul>' === $menu_mobile_duplicato, 'una seconda chiamata della stessa posizione mobile non duplica il selettore' );
 
 /* ===================================================================== *
  * 5. LE PROVE DEL CONTRATTO (che non si accorci)                        *

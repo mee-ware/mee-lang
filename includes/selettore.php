@@ -314,7 +314,7 @@ if ( ! function_exists( 'mee_lang_selettore_shortcode' ) ) {
  * Nel pannello di WordPress non fa niente (li' i menu' sono un'altra cosa).
  *
  * @param string $items Le voci del menu' gia' pronte.
- * @param mixed  $args  Gli argomenti del menu' (non li usiamo).
+ * @param mixed  $args  Gli argomenti del menu' (posizione e ID identificano l'istanza).
  * @return string Le voci, con il selettore in fondo se e' il caso.
  */
 if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
@@ -326,16 +326,19 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 			return $items;
 		}
 
-		/* [26/10/2026] UNA VOLTA SOLA per pagina. Trovato sul sito vero
-		   (Breed, tema Astra): il tema disegna lo STESSO menu' due volte,
-		   una per il desktop e una per il mobile, con due chiamate separate
-		   a wp_nav_menu() sulla stessa posizione - e wp_nav_menu_items parte
-		   per ognuna. Senza questa guardia il selettore usciva due volte.
-		   Stessa soluzione gia' usata in mee_lang_selettore_nel_blocco(): il
-		   primo che passa vince, ed e' il menu' della testata perche' esce
-		   per primo nell'HTML. */
-		static $fatto = false;
-		if ( $fatto ) {
+		/* [28/10/2026] Una sola volta per istanza del menu'. La guardia del
+		   26/10 era globale e saltava la seconda posizione, spesso quella mobile
+		   di Astra. Posizione e ID distinguono desktop e mobile, mentre due
+		   chiamate identiche continuano a produrre un solo selettore. */
+		static $fatti = array();
+		$posizione = is_object( $args ) && isset( $args->theme_location ) ? (string) $args->theme_location : '';
+		$menu_id   = is_object( $args ) && isset( $args->menu_id ) ? (string) $args->menu_id : '';
+		if ( is_array( $args ) ) {
+			$posizione = isset( $args['theme_location'] ) ? (string) $args['theme_location'] : '';
+			$menu_id   = isset( $args['menu_id'] ) ? (string) $args['menu_id'] : '';
+		}
+		$istanza = $posizione . '|' . $menu_id;
+		if ( isset( $fatti[ $istanza ] ) ) {
 			return $items;
 		}
 
@@ -349,7 +352,7 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 			return $items;
 		}
 
-		$fatto = true;
+		$fatti[ $istanza ] = true;
 
 		return (string) $items . '<li class="menu-item mee-lang-menu-item">' . $elenco . '</li>';
 	}

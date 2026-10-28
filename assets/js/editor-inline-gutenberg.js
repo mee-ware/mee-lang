@@ -33,7 +33,7 @@
 		var corrente = lingue.filter(function (l) { return l.attiva; })[0] || null;
 		var altre = lingue.filter(function (l) { return !l.attiva && copie[l.codice]; });
 
-		var stato = { bersaglio: altre.length ? altre[0].codice : '', modifiche: {} };
+		var stato = { bersaglio: altre.length ? altre[0].codice : '', modifiche: {}, titoli: {} };
 		var ascoltatori = [];
 		function avvisa() { ascoltatori.forEach(function (f) { try { f(); } catch (e) {} }); aggiornaBarra(); }
 
@@ -249,16 +249,24 @@
 			});
 		}
 		function salvaTraduzioni() {
-			var codici = Object.keys(stato.modifiche);
+			var codici = Array.from(new Set(Object.keys(stato.modifiche).concat(Object.keys(stato.titoli))));
 			if (dati.ecopia || !codici.length || !window.wp.apiFetch) { return; }
 			Promise.all(codici.map(function (cod) {
-				var c = copia(cod);
-				var contenuto = window.wp.blocks.serialize(rimetti(c.albero, '', stato.modifiche[cod]));
-				return window.wp.apiFetch({ path: copie[cod].rotta, method: 'POST', data: { content: contenuto } }).then(function () {
-					copie[cod].contenuto = contenuto;
-					delete lette[cod];
-					delete cache[cod];
+				var payload = {};
+				if (stato.modifiche[cod]) {
+					var c = copia(cod);
+					payload.content = window.wp.blocks.serialize(rimetti(c.albero, '', stato.modifiche[cod]));
+				}
+				if (stato.titoli[cod] !== undefined) { payload.title = stato.titoli[cod]; }
+				return window.wp.apiFetch({ path: copie[cod].rotta, method: 'POST', data: payload }).then(function () {
+					if (payload.content !== undefined) {
+						copie[cod].contenuto = payload.content;
+						delete lette[cod];
+						delete cache[cod];
+					}
+					if (payload.title !== undefined) { copie[cod].titolo = payload.title; }
 					delete stato.modifiche[cod];
+					delete stato.titoli[cod];
 					return cod;
 				});
 			})).then(function (fatte) {
@@ -294,6 +302,15 @@
 					}, []);
 					function vaiA(e) { if (e.target.value) { window.location.href = e.target.value; } }
 					function bersaglio(e) { stato.bersaglio = e.target.value; forza[1](forza[0] + 1); avvisa(); }
+					function cambiaTitolo(e) {
+						var cod = stato.bersaglio;
+						if (!cod) { return; }
+						stato.titoli[cod] = e.target.value;
+						forza[1](forza[0] + 1);
+						try { window.wp.data.dispatch('core/editor').editPost({ meeLangToccoTitolo: Date.now() }); } catch (err) {}
+					}
+					var codTitolo = !dati.ecopia ? stato.bersaglio : '';
+					var valoreTitolo = codTitolo ? (stato.titoli[codTitolo] !== undefined ? stato.titoli[codTitolo] : (copie[codTitolo].titolo || '')) : '';
 					return el(Pannello, { name: 'mee-lang-traduzione', title: (corrente.bandiera + ' ' + corrente.nome), initialOpen: true },
 						el('select', { onChange: vaiA, value: '', style: { width: '100%' } },
 							el('option', { value: '' }, corrente.bandiera + ' ' + corrente.nome),
@@ -301,8 +318,12 @@
 								return el('option', { value: l.link, key: l.codice }, l.bandiera + ' ' + l.nome);
 							})
 						),
-						(!dati.ecopia && altre.length > 1) ? el('select', { onChange: bersaglio, value: stato.bersaglio, style: { width: '100%' } },
+						(!dati.ecopia && altre.length) ? el('select', { onChange: bersaglio, value: stato.bersaglio, style: { width: '100%' } },
 							altre.map(function (l) { return el('option', { value: l.codice, key: l.codice }, (dati.traduciIn || 'Traduzione') + ': ' + l.bandiera + ' ' + l.nome); })
+						) : null,
+						(!dati.ecopia && codTitolo) ? el('div', { style: { marginTop: '12px' } },
+							el('label', { htmlFor: 'mee-lang-titolo-tradotto', style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Titolo'),
+							el('textarea', { id: 'mee-lang-titolo-tradotto', value: valoreTitolo, onChange: cambiaTitolo, rows: 2, style: { width: '100%' }, placeholder: dati.placeholderTitolo || '' })
 						) : null
 					);
 				}

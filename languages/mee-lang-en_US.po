@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: mee-lang 0.1.0\n"
+"Language: en_US\n"
+"Language-Team: mee-lang contributors\n"
+"PO-Revision-Date: 2026-10-28 00:00+0000\n"
+"Last-Translator: mee-lang contributors\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "lingua del sito"
+msgstr "site language"
+
+msgid "Lingua"
+msgstr "Language"
+
+msgid "Filtra per lingua"
+msgstr "Filter by language"
+
+msgid "Tutte le lingue"
+msgstr "All languages"
+
+msgid "Versione originale"
+msgstr "Original version"
+
+msgid "Copia tradotta"
+msgstr "Translated copy"
+
+msgid "Questa e' la versione originale. Le traduzioni si scrivono aprendo la copia della lingua che vuoi."
+msgstr "This is the original version. Write translations by opening the copy in the language you want."
+
+msgid "Apri la copia %s"
+msgstr "Open the %s copy"
+
+msgid "Non ci sono blocchi da tradurre in questa pagina."
+msgstr "There are no blocks to translate on this page."
+
+msgid "Salva la traduzione"
+msgstr "Save translation"
+
+msgid "Stai traducendo in:"
+msgstr "You are translating into:"
+
+msgid "vuoto"
+msgstr "empty"
+
+msgid "tradotto"
+msgstr "translated"
+
+msgid "da tradurre"
+msgstr "needs translation"
+
+msgid "Scrivi qui la traduzione"
+msgstr "Write the translation here"
+
+msgid "Salvo..."
+msgstr "Saving..."
+
+msgid "Traduzione"
+msgstr "Translation"
+
+msgid "Titolo"
+msgstr "Title"
+
+msgid "Scrivi qui il titolo tradotto"
+msgstr "Write the translated title here"
