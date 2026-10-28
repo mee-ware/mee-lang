@@ -87,10 +87,14 @@ function mee_lang_admin_colonna( $colonne ) {
 		$nuove[ $chiave ] = $etichetta;
 		if ( 'title' === $chiave || 'cb' === $chiave ) {
 			$nuove['mee_lang_lingua'] = __( 'Lingua', 'mee-lang' );
+			$nuove['mee_lang_traduzioni'] = __( 'Traduzioni', 'mee-lang' );
 		}
 	}
 	if ( ! isset( $nuove['mee_lang_lingua'] ) ) {
 		$nuove['mee_lang_lingua'] = __( 'Lingua', 'mee-lang' );
+	}
+	if ( ! isset( $nuove['mee_lang_traduzioni'] ) ) {
+		$nuove['mee_lang_traduzioni'] = __( 'Traduzioni', 'mee-lang' );
 	}
 	return $nuove;
 }
@@ -103,11 +107,84 @@ function mee_lang_admin_colonna( $colonne ) {
  * @return void
  */
 function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
-	if ( 'mee_lang_lingua' !== $colonna ) {
+	if ( 'mee_lang_lingua' === $colonna ) {
+		$lingua = mee_lang_admin_lingua_leggibile( (int) $post_id );
+		echo esc_html( $lingua['testo'] );
 		return;
 	}
-	$lingua = mee_lang_admin_lingua_leggibile( (int) $post_id );
-	echo esc_html( $lingua['testo'] );
+	if ( 'mee_lang_traduzioni' === $colonna ) {
+		if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+			return;
+		}
+		$attive = mee_lang_lingue_attive();
+		if ( ! is_array( $attive ) || empty( $attive ) ) {
+			return;
+		}
+		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+		$gruppo = function_exists( 'mee_lang_gruppo' ) ? (array) mee_lang_gruppo( (int) $post_id ) : array();
+		$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( (int) $post_id ) : (int) $post_id;
+		if ( '' !== $sito && ! empty( $gruppo[ $sito ] ) && get_post( (int) $gruppo[ $sito ] ) ) {
+			$base_id = (int) $gruppo[ $sito ];
+		}
+		if ( $base_id <= 0 ) { $base_id = (int) $post_id; }
+		$gruppo = function_exists( 'mee_lang_gruppo' ) ? (array) mee_lang_gruppo( $base_id ) : $gruppo;
+		$stati_gruppo = function_exists( 'mee_lang_stato_gruppo' ) ? (array) mee_lang_stato_gruppo( $base_id ) : array();
+
+		echo '<div class="mee-lang-admin-traduzioni-lista">';
+		foreach ( $attive as $codice ) {
+			$codice = preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $codice ) );
+			if ( '' === $codice ) {
+				continue;
+			}
+			$nome = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : '';
+			if ( '' === $nome || $nome === $codice ) {
+				$nome = strtoupper( $codice );
+			}
+
+			$id_voce = isset( $gruppo[ $codice ] ) ? (int) $gruppo[ $codice ] : 0;
+			$post_voce = $id_voce > 0 ? get_post( $id_voce ) : null;
+			$esiste  = ( $post_voce instanceof WP_Post && 'trash' !== $post_voce->post_status );
+
+			if ( ! $esiste && ( '' !== $sito && $codice === $sito ) && $id_voce <= 0 ) {
+				$id_voce = $base_id;
+				$esiste = true;
+			}
+
+			$stato_cod = isset( $stati_gruppo[ $codice ]['stato'] ) ? (string) $stati_gruppo[ $codice ]['stato'] : '';
+			$stato_testo = '';
+			$link        = '';
+
+			if ( '' !== $sito && $codice === $sito ) {
+				$stato_testo = __( 'Lingua del sito', 'mee-lang' );
+			} elseif ( 'base' === $stato_cod ) {
+				$stato_testo = __( 'Base', 'mee-lang' );
+			} elseif ( ( $esiste && 'ok' === $stato_cod ) || ( $esiste && '' === $stato_cod ) ) {
+				$stato_testo = __( 'Aggiornata', 'mee-lang' );
+			} elseif ( $esiste && 'da_aggiornare' === $stato_cod ) {
+				$stato_testo = __( 'Da aggiornare', 'mee-lang' );
+			} else {
+				$stato_testo = __( 'Da tradurre', 'mee-lang' );
+			}
+
+			if ( $esiste && $id_voce > 0 ) {
+				$link = get_edit_post_link( $id_voce, 'raw' );
+			} elseif ( function_exists( 'mee_lang_editor_url' ) ) {
+				$lingua_base_post = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : '';
+				if ( '' === $lingua_base_post ) { $lingua_base_post = $sito; }
+				$link = mee_lang_editor_url( $base_id, $codice, $lingua_base_post );
+			}
+
+			echo '<span class="mee-lang-traduzione-voce">';
+			echo '<strong class="mee-lang-traduzione-nome">' . esc_html( $nome ) . '</strong>: ';
+			if ( '' !== $link ) {
+				echo '<a href="' . esc_url( $link ) . '" class="mee-lang-traduzione-link">' . esc_html( $stato_testo ) . '</a>';
+			} else {
+				echo '<span class="mee-lang-traduzione-stato">' . esc_html( $stato_testo ) . '</span>';
+			}
+			echo '</span>';
+		}
+		echo '</div>';
+	}
 }
 
 /**
@@ -414,6 +491,17 @@ function mee_lang_admin_stile_selettore( $gancio ) {
 	wp_enqueue_style( 'mee-lang-selettore', mee_lang_url_asset( 'assets/css/selettore.css' ), array(), $versione );
 }
 add_action( 'admin_enqueue_scripts', 'mee_lang_admin_stile_selettore' );
+
+/** Stili della colonna Traduzioni, limitati agli elenchi gestiti da mee-lang. */
+function mee_lang_admin_stile_traduzioni( $gancio ) {
+	if ( ! in_array( $gancio, array( 'edit.php' ), true ) || ! function_exists( 'wp_register_style' ) ) {
+		return;
+	}
+	wp_register_style( 'mee-lang-admin-traduzioni', false, array(), function_exists( 'mee_lang_versione' ) ? mee_lang_versione() : '1' );
+	wp_enqueue_style( 'mee-lang-admin-traduzioni' );
+	wp_add_inline_style( 'mee-lang-admin-traduzioni', '.mee-lang-admin-traduzioni-lista{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;line-height:1.4}.mee-lang-traduzione-voce{display:inline-flex;flex-wrap:wrap;gap:0 3px;padding:1px 4px;border:1px solid #8c8f94;border-radius:3px}.mee-lang-traduzione-nome{font-weight:600}.mee-lang-traduzione-link{text-decoration:underline}.mee-lang-traduzione-stato{font-weight:500}' );
+}
+add_action( 'admin_enqueue_scripts', 'mee_lang_admin_stile_traduzioni' );
 
 if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	define( 'MEE_LANG_ADMIN_COLONNE', true );

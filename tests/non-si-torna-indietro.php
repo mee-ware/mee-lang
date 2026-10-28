@@ -40,8 +40,11 @@ function meelang_regola( $condizione, $cosa, $quando ) {
 }
 
 $js  = meelang_leggi( 'assets/js/editor-inline-gutenberg.js' );
+$metajs = meelang_leggi( 'assets/js/editor-metabox.js' );
+$linguajs = meelang_leggi( 'assets/js/editor-lingua.js' );
 $php = meelang_leggi( 'includes/admin-colonne.php' );
-if ( '' === $js || '' === $php ) {
+$ux  = meelang_leggi( 'includes/admin-usabilita.php' );
+if ( '' === $js || '' === $metajs || '' === $linguajs || '' === $php || '' === $ux ) {
 	echo "NON PROVATO: mancano i file dell'editor\n";
 	exit( 1 );
 }
@@ -57,6 +60,15 @@ meelang_regola( false !== strpos( $js, "'mee-lang-pannello-traduzione/mee-lang-t
 
 /* [27/10/2026] «voglio la bandiera anche sopra»: bandierina nella barra nera in alto. */
 meelang_regola( false !== strpos( $php, "add_action( 'admin_bar_menu', 'mee_lang_admin_barra_bandiera'" ), 'bandierina e altre lingue nella barra nera in alto', 'il 27/10/2026' );
+
+/* [27/10/2026] Le misure vedono davvero i tre difetti: lista, accesso mancante, lingua in creazione. */
+meelang_regola( false !== strpos( $php, "'mee_lang_traduzioni'" ) && false !== strpos( $php, 'Da aggiornare' ) && false !== strpos( $php, 'Da tradurre' ), 'la lista misura la colonna Traduzioni e distingue copie obsolete da quelle mancanti', 'il 27/10/2026' );
+meelang_regola( false !== strpos( $php, 'mee_lang_stato_gruppo' ) && false !== strpos( $php, 'Da tradurre' ) && false !== strpos( $php, 'font-size:12px' ) && false !== strpos( $php, 'flex-wrap:wrap' ), 'la lista legge gli stati e misura carattere minimo e ritorno a capo', 'il 27/10/2026' );
+meelang_regola( false !== strpos( $ux, 'mee_lang_nuova_lingua' ) && false !== strpos( $ux, 'mee_lang_nuova_base' ), 'la nuova pagina permette di scegliere lingua e pagina originale', 'il 27/10/2026' );
+meelang_regola( false !== strpos( $linguajs, 'PluginDocumentSettingPanel' ) && false !== strpos( $linguajs, 'openGeneralSidebar' ) && false !== strpos( $ux, 'rest_after_insert_' ), 'la lingua è visibile nel pannello dell’editor e si salva tramite REST', 'il 27/10/2026' );
+meelang_regola( false !== strpos( $ux, "'post-new.php' === \$pagenow" ) && false !== strpos( $ux, 'mee_lang_nuova_lingua' ), 'nell’editor Nuova pagina i controlli compaiono anche col post provvisorio di WordPress', 'il 27/10/2026' );
+meelang_regola( false !== strpos( $ux, 'Questa pagina non è collegata a una pagina originale.' ) && false !== strpos( $ux, 'mee-lang-collega-base' ), 'una pagina tradotta senza originale mostra l’avviso e il controllo per collegarla', 'il 27/10/2026' );
+meelang_regola( false !== strpos( $ux, 'mee_lang_editor_url' ) && false !== strpos( $ux, 'Da tradurre' ) && false !== strpos( $php, 'font-size:12px' ), 'dall’editor una lingua mancante apre la schermata di traduzione già selezionata, con etichette da 12px', 'il 27/10/2026' );
 
 /* [27/10/2026] «Io ero nel bandierino italiano, quindi lassopra deve andare la bandierina italiana». */
 meelang_regola( false !== strpos( $js, "voce.textContent = nomeLingua(stato.bersaglio || corrente.codice)" ), 'sull\'originale la bandiera in alto e\' la lingua dei riquadri', 'il 27/10/2026' );
