@@ -9,6 +9,7 @@
 	var SelectControl = wp.components.SelectControl;
 	var Notice = wp.components.Notice;
 	var dati = window.meeLangUsabilita || {};
+	var T = dati.testi || {};
 
 	function LinguaPanel() {
 		var meta = useSelect(function (select) { return select('core/editor').getEditedPostAttribute('meta') || {}; }, []);
@@ -25,14 +26,14 @@
 		var linguaCorrente = meta.mee_lang_editor_lingua || dati.linguaCorrente || dati.linguaSito || '';
 		var baseCorrente = String(meta.mee_lang_editor_base || '0');
 		var scelteLingua = (dati.lingue || []).map(function (lingua) { return { label: lingua.label, value: lingua.value }; });
-		var scelteBase = [{ label: 'Nessun collegamento', value: '0' }].concat((dati.fonti || []).map(function (fonte) { return { label: fonte.label, value: String(fonte.value) }; }));
+		var scelteBase = [{ label: T.nessuno || 'Nessun collegamento', value: '0' }].concat((dati.fonti || []).map(function (fonte) { return { label: fonte.label, value: String(fonte.value) }; }));
 		var aggiorna = function (chiave, valore) {
 			wp.data.dispatch('core/editor').editPost({ meta: Object.assign({}, meta, { [chiave]: valore }) });
 		};
-		return el(Panel, { name: 'mee-lang-lingua', title: 'Lingua e traduzioni', className: 'mee-lang-editor-lingua' },
-			dati.modificabile ? el(SelectControl, { label: 'Lingua di questa pagina', value: linguaCorrente, options: scelteLingua, onChange: function (valore) { aggiorna('mee_lang_editor_lingua', valore); } }) : el('p', null, 'Lingua di questa pagina: ' + linguaCorrente.toUpperCase()),
-			dati.modificabile ? el(SelectControl, { label: 'Collega alla pagina originale', value: baseCorrente, options: scelteBase, onChange: function (valore) { aggiorna('mee_lang_editor_base', parseInt(valore, 10) || 0); } }) : null,
-			dati.modificabile ? el('p', null, 'La lingua scelta si salva insieme alla pagina. Se la colleghi a un originale, mee-lang aggiorna il gruppo delle traduzioni.') : null
+		return el(Panel, { name: 'mee-lang-lingua', title: T.pannello || 'Lingua e traduzioni', className: 'mee-lang-editor-lingua' },
+			dati.modificabile ? el(SelectControl, { label: T.lingua || 'Lingua di questa pagina', value: linguaCorrente, options: scelteLingua, onChange: function (valore) { aggiorna('mee_lang_editor_lingua', valore); } }) : el('p', null, (T.lingua || 'Lingua di questa pagina') + ': ' + linguaCorrente.toUpperCase()),
+			dati.modificabile ? el(SelectControl, { label: T.collega || 'Collega alla pagina originale', value: baseCorrente, options: scelteBase, onChange: function (valore) { aggiorna('mee_lang_editor_base', parseInt(valore, 10) || 0); } }) : null,
+			dati.modificabile ? el('p', null, T.spiega || 'La lingua scelta si salva insieme alla pagina. Se la colleghi a un originale, mee-lang aggiorna il gruppo delle traduzioni.') : null
 		);
 	}
 

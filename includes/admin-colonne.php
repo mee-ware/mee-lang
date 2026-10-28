@@ -792,6 +792,13 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'etichettaTitolo' => __( 'Titolo', 'mee-lang' ),
 			'placeholderTitolo' => __( 'Scrivi qui il titolo tradotto', 'mee-lang' ),
 			'placeholder'   => __( 'Scrivi qui la traduzione', 'mee-lang' ),
+			/* [28/10/2026] Le frasi dell'editor arrivano tradotte da qui: nel JavaScript l'italiano
+			   resta solo come riserva (prova d'uso del 28/10: con l'amministrazione in inglese
+			   uscivano in italiano). */
+			'manca'         => __( "Questo blocco non c'e' nella pagina tradotta", 'mee-lang' ),
+			'salvato'       => __( 'Traduzione salvata', 'mee-lang' ),
+			'errore'        => __( 'Traduzione NON salvata', 'mee-lang' ),
+			'traduciIn'     => __( 'Traduzione', 'mee-lang' ),
 			'bottone'       => __( 'Salva la traduzione', 'mee-lang' ),
 			/* [26/10/2026] Dice al JavaScript se siamo su una copia: solo li' si disegnano i campi
 			   sotto i blocchi. Senza questo valore il JavaScript non sa se e' una copia o
