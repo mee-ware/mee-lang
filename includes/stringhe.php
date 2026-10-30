@@ -63,10 +63,9 @@ function mee_lang_stringhe_traduci( $tradotto, $originale, $dominio ) {
 		return $tradotto;
 	}
 
-	if ( (string) $dominio === 'woocommerce' ) {
-		return $tradotto;
-	}
-
+	/* [30/10/2026] Anche il dominio woocommerce passa di qui: prima era escluso e
+	   le sue frasi (oltre le 16 di woocommerce-negozio.php) restavano nella lingua
+	   del .po e senza posto dove tradurle. Il filtro del negozio gira DOPO (30). */
 	if ( function_exists( 'is_admin' ) && is_admin() ) {
 		return $tradotto;
 	}
@@ -111,7 +110,8 @@ function mee_lang_stringhe_traduci( $tradotto, $originale, $dominio ) {
 		return $risultato;
 	}
 
-	if ( is_string( $originale ) && trim( $originale ) !== '' && $originale !== $tradotto ) {
+	/* Anche quando il .po non ha tradotto (originale uguale al testo): e' il caso di WooCommerce senza pacchetto lingua. */
+	if ( is_string( $originale ) && trim( $originale ) !== '' ) {
 		$risultato_orig = mee_lang_memoria_cerca( $originale, 'en', $lingua );
 		if ( is_array( $risultato_orig ) && isset( $risultato_orig['tradotto'] ) && is_string( $risultato_orig['tradotto'] ) && trim( $risultato_orig['tradotto'] ) !== '' ) {
 			return $risultato_orig['tradotto'];

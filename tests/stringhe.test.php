@@ -76,6 +76,7 @@ if ( ! function_exists( 'get_permalink' ) ) { function get_permalink( $id = 0 ) 
 $GLOBALS['__memoria'] = array(
 	'Leggi tutto|it|en' => 'Read more',
 	'Search|en|de'      => 'Suchen',
+	'Order notes|en|en' => 'Notes about your order',
 );
 $GLOBALS['__opzioni'] = array();
 if ( ! function_exists( 'mee_lang_memoria_cerca' ) ) {
@@ -105,14 +106,16 @@ ok( gt( 'Leggi tutto', 'Read more' ) === 'Leggi tutto', 'nella lingua del sito i
 $GLOBALS['__queried'] = 21;   /* copia inglese */
 ok( gt( 'Leggi tutto', 'Read more' ) === 'Read more', 'sulla copia inglese «Leggi tutto» diventa «Read more» dalla memoria' );
 ok( gt( 'Cerca', 'Search' ) === 'Cerca', 'un testo che la memoria non ha resta com\'e\' (mai una chiamata di rete)' );
-ok( gt( 'Aggiungi al carrello', 'Add to cart', 'woocommerce' ) === 'Aggiungi al carrello', 'i testi di WooCommerce non si toccano qui: li fa gia\' woocommerce-negozio.php' );
+ok( gt( 'Add to cart', 'Add to cart', 'woocommerce' ) === 'Add to cart', 'WooCommerce senza traduzione in memoria resta com\'e\'' );
+ok( gt( 'Order notes', 'Order notes', 'woocommerce' ) === 'Notes about your order', 'WooCommerce: una frase FUORI dalle 16 del negozio si traduce dalla memoria' );
 ok( gt( '', '' ) === '', 'un testo vuoto resta vuoto' );
 
 if ( function_exists( 'mee_lang_stringhe_salva_viste' ) ) { mee_lang_stringhe_salva_viste(); }
 $viste = get_option( 'mee_lang_stringhe_da_tradurre', array() );
 ok( is_array( $viste ) && isset( $viste['en']['Cerca'] ), 'il testo mancante «Cerca» finisce nell\'elenco da tradurre in inglese' );
 ok( ! isset( $viste['en']['Leggi tutto'] ), 'un testo gia\' tradotto NON finisce nell\'elenco' );
-ok( ! isset( $viste['en']['Aggiungi al carrello'] ), 'i testi di WooCommerce non finiscono nell\'elenco' );
+ok( isset( $viste['en']['Add to cart'] ), 'WooCommerce: la frase mancante finisce nell\'elenco da tradurre' );
+ok( ! isset( $viste['en']['Order notes'] ), 'WooCommerce: la frase gia\' tradotta NON finisce nell\'elenco' );
 
 $GLOBALS['__admin'] = true;
 ok( gt( 'Leggi tutto', 'Read more' ) === 'Leggi tutto', 'IN AMMINISTRAZIONE i testi non si toccano' );
