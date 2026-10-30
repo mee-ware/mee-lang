@@ -394,7 +394,9 @@ function mee_lang_bozze_voce_editor() {
 	}
 	return array(
 		'testo' => __( 'Va bene, pubblica e passa alla prossima', 'mee-lang' ),
-		'url'   => mee_lang_bozze_indirizzo_avanti( $post_id ),
+		/* wp_nonce_url() torna l'indirizzo con &amp;: va bene in un href, NON in window.location.href
+		   del JavaScript (il clic apriva "...&amp;post=11" e non pubblicava niente). */
+		'url'   => wp_specialchars_decode( mee_lang_bozze_indirizzo_avanti( $post_id ), ENT_QUOTES ),
 	);
 }
 

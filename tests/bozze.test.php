@@ -40,6 +40,13 @@ function wp_update_post( $dati, $err = false ) {
 }
 function mee_lang_lingua_del_post( $id ) { return isset( $GLOBALS['__post'][ $id ] ) ? $GLOBALS['__post'][ $id ][1] : ''; }
 function mee_lang_lingua_del_sito() { return 'it'; }
+/* WordPress: wp_nonce_url() restituisce l'indirizzo GIA' con &amp; (passa da esc_html). */
+function admin_url( $p = '' ) { return 'https://sito.test/wp-admin/' . $p; }
+function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args, '', '&' ); }
+function wp_nonce_url( $url, $azione ) { return str_replace( '&', '&amp;', $url . '&_wpnonce=NONCE' ); }
+function esc_url( $u ) { return str_replace( '&amp;', '&#038;', str_replace( '&', '&amp;', str_replace( '&amp;', '&', (string) $u ) ) ); }
+function esc_html__( $t, $d = null ) { return $t; }
+function wp_specialchars_decode( $s, $q = ENT_NOQUOTES ) { return htmlspecialchars_decode( (string) $s, $q ); }
 
 require_once __DIR__ . '/../includes/segmenti.php';
 require_once __DIR__ . '/../includes/sospetto.php';
@@ -90,6 +97,17 @@ $GLOBALS['__opzioni']['mee_lang_quando_pronta'] = 'bozza';
 ok( false === mee_lang_bozze_dopo_traduzione( 10 ) && 'draft' === $GLOBALS['__post'][10][0], 'con «bozza» la copia appena tradotta resta bozza' );
 $GLOBALS['__opzioni']['mee_lang_quando_pronta'] = 'subito';
 ok( true === mee_lang_bozze_dopo_traduzione( 10 ) && 'publish' === $GLOBALS['__post'][10][0], 'con «subito» la copia appena tradotta va online' );
+
+/* --- 3b. La voce del menu Opzioni dell'editor ----------------------------- */
+/* [30/10/2026] Il clic apriva admin-post.php?action=...&amp;post=11&amp;_wpnonce=... con le &amp;
+   LETTERALI (il JavaScript fa window.location.href): il gancio non trovava il post e la bozza
+   restava bozza. Visto nell'editor a blocchi su Playground. */
+$GLOBALS['__post'][10][0] = 'draft';
+$_GET['post'] = '10';
+$voce = mee_lang_bozze_voce_editor();
+ok( ! empty( $voce['url'] ) && false === strpos( $voce['url'], '&amp;' ), 'l\'indirizzo per il JavaScript non ha &amp; letterali' );
+ok( false !== strpos( (string) ( $voce['url'] ?? '' ), '&post=10&_wpnonce=NONCE' ), 'porta il post e il gettone come parametri veri' );
+ok( false !== strpos( mee_lang_bozze_bottone_avanti( 10 ), 'action=mee_lang_bozze_avanti&#038;post=10' ), 'il tasto nella barra (HTML) resta com\'era: nell\'attributo href le & sono entita\' (esc_url)' );
 
 /* --- 4. I fili collegati ------------------------------------------------ */
 $radice  = dirname( __DIR__ );
