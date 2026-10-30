@@ -708,7 +708,8 @@ function mee_lang_links_traduzioni( $post_id ) {
 		}
 		$links[ (string) $lingua ] = esc_url( $url );
 	}
-	return $links;
+	/* Chi sa di pagine servite in ogni lingua anche senza copia (WooCommerce) le aggiunge. */
+	return function_exists( 'apply_filters' ) ? (array) apply_filters( 'mee_lang_links_traduzioni', $links, (int) $post_id ) : $links;
 }
 
 /**

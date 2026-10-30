@@ -250,13 +250,131 @@ if ( ! function_exists( 'mee_lang_woo_cassa_risolvi' ) ) {
 			if ( '' === $uri && function_exists( 'get_post' ) && get_post( $id ) ) {
 				$uri = (string) get_post( $id )->post_name;
 			}
-			if ( '' !== $uri && $uri === $percorso && 'publish' === (string) get_post_status( $id ) ) {
+			if ( '' === $uri || 'publish' !== (string) get_post_status( $id ) ) {
+				continue;
+			}
+			if ( $uri === $percorso ) {
 				$vars['page_id'] = $id;
 				unset( $vars['error'], $vars['pagename'], $vars['name'], $vars['p'] );
 				return $vars;
 			}
+			/* [30/10/2026] Gli endpoint: /de/my-account/orders/, /de/checkout/order-received/7/.
+			   Il primo pezzo dopo la pagina deve essere un endpoint vero di WooCommerce (elenco
+			   preso da WC()->query), il resto e' il suo valore (il numero d'ordine). */
+			if ( 0 === strpos( $percorso, $uri . '/' ) ) {
+				$pezzi = explode( '/', substr( $percorso, strlen( $uri ) + 1 ), 2 );
+				$var   = mee_lang_woo_variabile_endpoint( $pezzi[0] );
+				if ( '' !== $var ) {
+					$vars['page_id'] = $id;
+					$vars[ $var ]    = isset( $pezzi[1] ) ? trim( $pezzi[1], '/' ) : '';
+					unset( $vars['error'], $vars['pagename'], $vars['name'], $vars['p'] );
+					return $vars;
+				}
+			}
 		}
 		return $vars;
+	}
+}
+
+/**
+ * La variabile di WooCommerce di un endpoint ("orders" => "orders", "order-received" => ...).
+ * Stringa vuota se quel pezzo di indirizzo non e' un endpoint.
+ */
+if ( ! function_exists( 'mee_lang_woo_variabile_endpoint' ) ) {
+	function mee_lang_woo_variabile_endpoint( $pezzo ) {
+		if ( ! function_exists( 'WC' ) || ! is_object( WC() ) || ! is_object( WC()->query ) ) {
+			return '';
+		}
+		foreach ( (array) WC()->query->get_query_vars() as $variabile => $slug ) {
+			if ( (string) $slug === (string) $pezzo ) {
+				return (string) $variabile;
+			}
+		}
+		return '';
+	}
+}
+
+/**
+ * Un indirizzo del sito con la lingua davanti (o senza, per la lingua del sito).
+ * Toglie prima un eventuale prefisso di lingua attiva: mai /de/de/cart/.
+ */
+if ( ! function_exists( 'mee_lang_woo_url_con_lingua' ) ) {
+	function mee_lang_woo_url_con_lingua( $url, $lingua ) {
+		$url    = (string) $url;
+		$lingua = strtolower( trim( (string) $lingua ) );
+		$casa   = trailingslashit( home_url() );
+		if ( '' === $url || '' === $lingua || 0 !== strpos( $url, $casa ) ) {
+			return $url;
+		}
+		$resto  = substr( $url, strlen( $casa ) );
+		$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		if ( preg_match( '#^([a-z]{2}(?:-[a-z0-9]+)?)(?:/|$|\?)#i', $resto, $m ) && in_array( strtolower( $m[1] ), $attive, true ) ) {
+			$resto = ltrim( substr( $resto, strlen( $m[1] ) ), '/' );
+		}
+		return ( $lingua === mee_lang_woo_lingua_base() ) ? $casa . $resto : $casa . $lingua . '/' . $resto;
+	}
+}
+
+/**
+ * [30/10/2026] Il link a Carrello, Cassa, Il mio account (e Negozio) senza copia tradotta
+ * porta la lingua: il menu, wc_get_cart_url() e gli endpoint dell'account partono tutti da
+ * get_permalink() di quella pagina. Senza questo, da /de/ si finiva su /cart/ in italiano
+ * (e /de/checkout/ con il carrello vuoto rimandava a /cart/).
+ */
+if ( ! function_exists( 'mee_lang_woo_cassa_page_link' ) ) {
+	function mee_lang_woo_cassa_page_link( $url, $post_id = 0 ) {
+		if ( ( function_exists( 'is_admin' ) && is_admin() ) || ! empty( $GLOBALS['mee_lang_woo_senza_prefisso'] ) ) {
+			return $url;
+		}
+		if ( function_exists( 'mee_lang_woo_attivo' ) && ! mee_lang_woo_attivo() ) {
+			return $url;
+		}
+		$id = is_object( $post_id ) ? (int) $post_id->ID : (int) $post_id;
+		if ( ! in_array( $id, mee_lang_woo_pagine_cassa_ids(), true ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
+			return $url;
+		}
+		$lingua = (string) mee_lang_lingua_corrente();
+		if ( '' === $lingua || $lingua === mee_lang_woo_lingua_base() ) {
+			return $url;
+		}
+		return mee_lang_woo_url_con_lingua( $url, $lingua );
+	}
+}
+
+/**
+ * [30/10/2026] Il selettore (e hreflang) su Negozio, Carrello, Cassa, Account: tutte le
+ * lingue attive, perche' quelle pagine ora si servono in ogni lingua anche senza copia
+ * (mee_lang_woo_cassa_risolvi). Le copie vere restano quelle che sono.
+ */
+if ( ! function_exists( 'mee_lang_woo_links_cassa' ) ) {
+	function mee_lang_woo_links_cassa( $links, $post_id = 0 ) {
+		if ( ( function_exists( 'is_admin' ) && is_admin() ) || ! is_array( $links ) ) {
+			return $links;
+		}
+		if ( function_exists( 'mee_lang_woo_attivo' ) && ! mee_lang_woo_attivo() ) {
+			return $links;
+		}
+		$base = (int) $post_id;
+		if ( ! in_array( $base, mee_lang_woo_pagine_cassa_ids(), true ) || ! function_exists( 'mee_lang_lingue_attive' ) ) {
+			return $links;
+		}
+		$sito                                 = mee_lang_woo_lingua_base();
+		$GLOBALS['mee_lang_woo_senza_prefisso'] = true;
+		$grezzo                               = (string) get_permalink( $base );
+		unset( $GLOBALS['mee_lang_woo_senza_prefisso'] );
+		if ( '' === $grezzo ) {
+			return $links;
+		}
+		$fuori = array();
+		foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
+			$lingua = (string) $lingua;
+			if ( $lingua !== $sito && isset( $links[ $lingua ] ) ) {
+				$fuori[ $lingua ] = $links[ $lingua ];
+				continue;
+			}
+			$fuori[ $lingua ] = esc_url( mee_lang_woo_url_con_lingua( $grezzo, $lingua ) );
+		}
+		return $fuori;
 	}
 }
 
@@ -1201,6 +1319,8 @@ if ( ! defined( 'MEE_LANG_WOO_NEGOZIO' ) ) {
 	   dell'idea: WPML/Polylang non rimandano all'originale, vedi il commit. */
 	add_filter( 'request', 'mee_lang_woo_cassa_risolvi', 6 );
 	add_action( 'template_redirect', 'mee_lang_woo_cassa_senza_rimando', 0 );
+	add_filter( 'page_link', 'mee_lang_woo_cassa_page_link', 20, 2 );
+	add_filter( 'mee_lang_links_traduzioni', 'mee_lang_woo_links_cassa', 10, 2 );
 
 	/* L'email dell'ordine nella lingua dell'ordine. */
 	add_filter( 'determine_locale', 'mee_lang_woo_locale_ordine', 10, 1 );

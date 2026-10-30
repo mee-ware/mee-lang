@@ -100,6 +100,41 @@ $GLOBALS['__queried'] = 55;
 mee_lang_woo_cassa_senza_rimando();
 ok( empty( $GLOBALS['__rimossi'] ), 'una pagina che non e\' di WooCommerce: il rimando resta' );
 
+echo "== [30/10/2026] gli endpoint: /de/my-account/orders/, /de/checkout/order-received/7/ ==\n";
+/* WooCommerce registra gli endpoint come variabile => pezzo di indirizzo. */
+class Prova_Woo_Query { public function get_query_vars() { return array( 'orders' => 'orders', 'order-received' => 'order-received' ); } }
+class Prova_Woo { public $query; public function __construct() { $this->query = new Prova_Woo_Query(); } }
+function WC() { static $w = null; if ( null === $w ) { $w = new Prova_Woo(); } return $w; }
+$GLOBALS['__post'][12]->post_status = 'publish';
+$v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'my-account/orders' ) );
+ok( 12 === ( $v['page_id'] ?? 0 ) && array_key_exists( 'orders', $v ) && '' === $v['orders'] && ! isset( $v['error'] ), '/de/my-account/orders/: pagina dell\'account con l\'endpoint orders' );
+$v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'checkout/order-received/7' ) );
+ok( 11 === ( $v['page_id'] ?? 0 ) && '7' === ( $v['order-received'] ?? '' ), '/de/checkout/order-received/7/: la cassa con il numero d\'ordine nell\'endpoint' );
+$v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'checkout/pagina-inventata' ) );
+ok( ! isset( $v['page_id'] ) && '404' === ( $v['error'] ?? '' ), 'un pezzo che non e\' un endpoint di WooCommerce resta 404' );
+
+echo "== [30/10/2026] i link alle pagine di cassa portano la lingua (menu, wc_get_cart_url, endpoint) ==\n";
+function mee_lang_lingua_corrente() { return $GLOBALS['__lc']; }
+$GLOBALS['__lc'] = 'de';
+ok( 'https://sito.test/de/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/cart/', 10 ), 'sotto /de/ il link al carrello senza copia e\' /de/cart/' );
+ok( 'https://sito.test/de/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/de/cart/', 10 ), 'senza prefisso doppio se c\'e\' gia\'' );
+ok( 'https://sito.test/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/cart/', 55 ), 'una pagina che non e\' di WooCommerce non si tocca' );
+$GLOBALS['__lc'] = 'en';
+ok( 'https://sito.test/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/cart/', 10 ), 'nella lingua del sito nessun prefisso' );
+$GLOBALS['__lc'] = 'de';
+$GLOBALS['__is_admin'] = true;
+ok( 'https://sito.test/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/cart/', 10 ), 'nel pannello non si tocca' );
+$GLOBALS['__is_admin'] = false;
+
+echo "== [30/10/2026] il selettore sulle pagine di cassa mostra TUTTE le lingue attive ==\n";
+function get_permalink( $id = 0 ) { return 'https://sito.test/' . $GLOBALS['__post'][ (int) $id ]->post_name . '/'; }
+function esc_url( $u ) { return $u; }
+$lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/de/cart/' ), 10 );
+ok( 'https://sito.test/cart/' === ( $lk['en'] ?? '' ), 'la lingua del sito punta all\'indirizzo senza prefisso' );
+ok( 'https://sito.test/de/cart/' === ( $lk['de'] ?? '' ) && 'https://sito.test/it/cart/' === ( $lk['it'] ?? '' ), 'le altre lingue attive hanno l\'indirizzo con prefisso, anche senza copia' );
+$lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/chi-siamo/' ), 55 );
+ok( array( 'en' => 'https://sito.test/chi-siamo/' ) === $lk, 'una pagina che non e\' di cassa resta com\'e\'' );
+
 echo "== i ganci ==\n";
 $tag = array();
 foreach ( $GLOBALS['__ganci'] as $t => $l ) {
