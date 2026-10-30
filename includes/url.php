@@ -160,7 +160,12 @@ if ( ! function_exists( 'mee_lang_url_permalink' ) ) {
 		if ( function_exists( 'mee_lang_base_id' ) ) {
 			$base_id = (int) mee_lang_base_id( $post->ID );
 			if ( $base_id > 0 && $base_id !== (int) $post->ID ) {
+				/* [30/10/2026] Indirizzo GREZZO della base: il filtro page_link delle pagine di
+				   WooCommerce (Carrello, Shop...) le prefissa con la lingua che si guarda e qui
+				   uscirebbe /de/en/shop/. */
+				$GLOBALS['mee_lang_permalink_grezzo'] = true;
 				$suo = get_permalink( $base_id );
+				unset( $GLOBALS['mee_lang_permalink_grezzo'] );
 				if ( is_string( $suo ) && '' !== $suo ) {
 					$url_base = $suo;
 				}

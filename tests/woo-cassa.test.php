@@ -33,7 +33,7 @@ function get_queried_object_id() { return (int) $GLOBALS['__queried']; }
 function get_post( $p = 0 ) { $id = is_object( $p ) ? (int) $p->ID : (int) $p; return $GLOBALS['__post'][ $id ] ?? null; }
 function get_post_status( $id ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? $p->post_status : false; }
 function get_post_type( $id ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? $p->post_type : false; }
-function get_post_meta( $id, $k = '', $s = false ) { return ''; }
+function get_post_meta( $id, $k = '', $s = false ) { return $GLOBALS['__meta'][ (int) $id ][ $k ] ?? ''; }
 function get_posts( $a = array() ) { return array(); }
 function get_post_types( $a = array(), $o = 'names' ) { return array( 'post' => 'post', 'page' => 'page' ); }
 function trailingslashit( $s ) { return rtrim( (string) $s, '/\\' ) . '/'; }
@@ -44,6 +44,7 @@ function add_action( $t, $c, $p = 10, $a = 1 ) { return add_filter( $t, $c, $p, 
 function remove_action( $t, $c, $p = 10 ) { $GLOBALS['__rimossi'][] = $t . ':' . $c; return true; }
 function apply_filters( $t, $v ) { return $v; }
 function __return_false() { return false; }
+function has_filter( $t, $c = false ) { return false; }
 
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/relazioni.php';
@@ -127,13 +128,23 @@ ok( 'https://sito.test/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.te
 $GLOBALS['__is_admin'] = false;
 
 echo "== [30/10/2026] il selettore sulle pagine di cassa mostra TUTTE le lingue attive ==\n";
-function get_permalink( $id = 0 ) { return 'https://sito.test/' . $GLOBALS['__post'][ (int) $id ]->post_name . '/'; }
+/* Come WordPress con il nostro filtro page_link: se nessuno chiede l'indirizzo grezzo, quello
+   della pagina di cassa esce gia' col prefisso della lingua che si sta guardando (en qui = base). */
+function get_permalink( $id = 0 ) { $u = 'https://sito.test/' . $GLOBALS['__post'][ (int) $id ]->post_name . '/'; return empty( $GLOBALS['mee_lang_permalink_grezzo'] ) ? mee_lang_woo_cassa_page_link( $u, (int) $id ) : $u; }
 function esc_url( $u ) { return $u; }
 $lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/de/cart/' ), 10 );
 ok( 'https://sito.test/cart/' === ( $lk['en'] ?? '' ), 'la lingua del sito punta all\'indirizzo senza prefisso' );
 ok( 'https://sito.test/de/cart/' === ( $lk['de'] ?? '' ) && 'https://sito.test/it/cart/' === ( $lk['it'] ?? '' ), 'le altre lingue attive hanno l\'indirizzo con prefisso, anche senza copia' );
 $lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/chi-siamo/' ), 55 );
 ok( array( 'en' => 'https://sito.test/chi-siamo/' ) === $lk, 'una pagina che non e\' di cassa resta com\'e\'' );
+
+echo "== [30/10/2026] la copia tedesca del carrello non prende il prefisso due volte (/de/en/cart/) ==\n";
+$GLOBALS['__post'][20] = (object) array( 'ID' => 20, 'post_name' => 'cart-de', 'post_status' => 'publish', 'post_type' => 'page' );
+$GLOBALS['__meta'][20] = array( 'mee_lang' => 'de', 'mee_lang_base' => 10 );
+$GLOBALS['__meta'][10] = array( 'mee_lang' => 'en' );
+$GLOBALS['__lc'] = 'it'; /* si guarda la pagina in italiano: il filtro page_link prefisserebbe la base con /it/ */
+ok( 'https://sito.test/de/cart/' === mee_lang_url_permalink( 'https://sito.test/cart-de/', 20 ), 'l\'indirizzo della copia tedesca nasce dall\'indirizzo GREZZO della base: /de/cart/, non /de/it/cart/' );
+$GLOBALS['__lc'] = 'en';
 
 echo "== i ganci ==\n";
 $tag = array();

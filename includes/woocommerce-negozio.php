@@ -323,7 +323,7 @@ if ( ! function_exists( 'mee_lang_woo_url_con_lingua' ) ) {
  */
 if ( ! function_exists( 'mee_lang_woo_cassa_page_link' ) ) {
 	function mee_lang_woo_cassa_page_link( $url, $post_id = 0 ) {
-		if ( ( function_exists( 'is_admin' ) && is_admin() ) || ! empty( $GLOBALS['mee_lang_woo_senza_prefisso'] ) ) {
+		if ( ( function_exists( 'is_admin' ) && is_admin() ) || ! empty( $GLOBALS['mee_lang_permalink_grezzo'] ) ) {
 			return $url;
 		}
 		if ( function_exists( 'mee_lang_woo_attivo' ) && ! mee_lang_woo_attivo() ) {
@@ -359,9 +359,9 @@ if ( ! function_exists( 'mee_lang_woo_links_cassa' ) ) {
 			return $links;
 		}
 		$sito                                 = mee_lang_woo_lingua_base();
-		$GLOBALS['mee_lang_woo_senza_prefisso'] = true;
+		$GLOBALS['mee_lang_permalink_grezzo'] = true;
 		$grezzo                               = (string) get_permalink( $base );
-		unset( $GLOBALS['mee_lang_woo_senza_prefisso'] );
+		unset( $GLOBALS['mee_lang_permalink_grezzo'] );
 		if ( '' === $grezzo ) {
 			return $links;
 		}
