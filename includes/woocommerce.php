@@ -56,7 +56,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! function_exists( 'mee_lang_woo_attivo' ) ) {
 	function mee_lang_woo_attivo() {
 		$c_e = class_exists( 'WooCommerce' ) || function_exists( 'wc_get_product' );
-		$acceso = (bool) get_option( 'mee_lang_woocommerce', 0 );
+		/* [30/10/2026] Di serie ACCESO (il readme promette il negozio incluso): il valore 0 c'e'
+		   solo se l'utente l'ha salvato spento. */
+		$acceso = (bool) get_option( 'mee_lang_woocommerce', 1 );
 		return (bool) apply_filters( 'mee_lang_woo_attivo', ( $c_e && $acceso ) );
 	}
 }

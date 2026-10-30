@@ -321,6 +321,13 @@ echo "attivo\n";
 ok( mee_lang_woo_attivo() === true, 'con WooCommerce e l\'interruttore acceso, il modulo e\' attivo' );
 update_option( 'mee_lang_woocommerce', 0 );
 ok( mee_lang_woo_attivo() === false, 'interruttore spento: il modulo non tocca niente' );
+/* [30/10/2026] Il readme promette il negozio incluso: di serie e' ACCESO. Un sito che l'ha
+   salvato spento (valore 0 gia' scritto) resta spento; uno che non ha mai deciso (opzione
+   assente) lo trova acceso. */
+unset( $GLOBALS['__opzioni']['mee_lang_woocommerce'] );
+ok( mee_lang_woo_attivo() === true, 'opzione mai scritta: il negozio e\' acceso di serie (il readme lo promette)' );
+update_option( 'mee_lang_woocommerce', 0 );
+ok( mee_lang_woo_attivo() === false, 'chi l\'ha salvato spento lo ritrova spento' );
 update_option( 'mee_lang_woocommerce', 1 );
 
 ok( in_array( 'product', mee_lang_woo_tipi(), true ), 'i prodotti sono fra i tipi che si traducono' );

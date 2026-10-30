@@ -1906,7 +1906,7 @@ function mee_lang_vista_impostazioni() {
 	$lingua_tast = mee_lang_lingua_valida( get_option( 'mee_lang_lingua_chiave', '' ), mee_lang_sito() );
 	$attive      = mee_lang_lingue_attive();
 	$woo         = mee_lang_woocommerce_attivo();
-	$woo_acceso  = (bool) get_option( 'mee_lang_woocommerce', 0 );
+	$woo_acceso  = (bool) get_option( 'mee_lang_woocommerce', 1 );
 	$indirizzo   = admin_url( 'admin-post.php' );
 	$nome_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lingua_tast ) : strtoupper( $lingua_tast );
 	?>

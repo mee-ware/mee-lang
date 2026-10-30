@@ -1043,7 +1043,7 @@ if ( ! function_exists( 'mee_lang_woo_salva_negozio' ) ) {
 if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 	function mee_lang_woo_vista_negozio() {
 		$c_e_woo   = mee_lang_woo_negozio_c_e();
-		$acceso    = (bool) get_option( 'mee_lang_woocommerce', 0 );
+		$acceso    = (bool) get_option( 'mee_lang_woocommerce', 1 );
 		$sito      = mee_lang_woo_lingua_base();
 		$attive    = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array( $sito );
 		$indirizzo = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : '';
