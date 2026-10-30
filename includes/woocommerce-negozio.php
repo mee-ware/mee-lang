@@ -188,6 +188,95 @@ if ( ! function_exists( 'mee_lang_woo_pagina_option_lingua' ) ) {
 	}
 }
 
+/**
+ * Gli ID delle pagine di WooCommerce come sono scritti nelle option (le pagine
+ * originali, senza il filtro della lingua: serve la base, non la copia).
+ */
+if ( ! function_exists( 'mee_lang_woo_pagine_cassa_ids' ) ) {
+	function mee_lang_woo_pagine_cassa_ids() {
+		$ids = array();
+		foreach ( array( 'shop', 'cart', 'checkout', 'myaccount', 'terms' ) as $nome ) {
+			$id = (int) get_option( 'woocommerce_' . $nome . '_page_id' );
+			if ( $id > 0 ) {
+				$ids[] = $id;
+			}
+		}
+		return $ids;
+	}
+}
+
+/**
+ * Carrello, Cassa, Il mio account senza copia tradotta: /it/cart/ resta su
+ * /it/cart/ e mostra la pagina originale, invece di finire sull'inglese.
+ *
+ * Causa trovata (url.php): per /it/cart/ non c'e' nessuna copia, quindi
+ * `mee_lang_url_risolvi()` risponde 404; WordPress su un 404 indovina l'indirizzo
+ * (redirect_guess_404_permalink) e manda con un 301 a /cart/. Anche se la pagina
+ * si aprisse, `mee_lang_url_redirect_canonico()` e redirect_canonical la
+ * riporterebbero a /cart/, perche' il permalink della base non ha la lingua.
+ * Qui, SOLO per le pagine di WooCommerce, la richiesta si risolve sulla pagina
+ * originale (filtro `request` dopo il nostro) e si spegne il rimando canonico.
+ * La lingua del contesto resta quella dell'indirizzo (vedi lingua-corrente.php).
+ *
+ * shortcut: gli endpoint (/it/checkout/order-received/12/) non sono gestiti,
+ * solo l'indirizzo esatto della pagina; da estendere se serve.
+ */
+if ( ! function_exists( 'mee_lang_woo_cassa_risolvi' ) ) {
+	function mee_lang_woo_cassa_risolvi( $vars ) {
+		if ( ! is_array( $vars ) || ( function_exists( 'is_admin' ) && is_admin() ) ) {
+			return $vars;
+		}
+		if ( ! empty( $vars['page_id'] ) || ! empty( $vars['p'] ) ) {
+			return $vars; /* gia' risolta (esiste la copia tradotta). */
+		}
+		if ( function_exists( 'mee_lang_woo_attivo' ) && ! mee_lang_woo_attivo() ) {
+			return $vars;
+		}
+
+		$lingua   = isset( $vars['mee_lang_lingua'] ) ? strtolower( trim( (string) $vars['mee_lang_lingua'] ) ) : '';
+		$percorso = isset( $vars['mee_lang_percorso'] ) ? urldecode( trim( (string) $vars['mee_lang_percorso'], '/' ) ) : '';
+		if ( '' === $lingua && function_exists( 'mee_lang_url_da_indirizzo' ) ) {
+			list( $lingua, $percorso ) = mee_lang_url_da_indirizzo();
+		}
+		if ( '' === $lingua || '' === $percorso || $lingua === mee_lang_woo_lingua_base() ) {
+			return $vars;
+		}
+		if ( ! function_exists( 'mee_lang_lingue_attive' ) || ! in_array( $lingua, (array) mee_lang_lingue_attive(), true ) ) {
+			return $vars;
+		}
+
+		foreach ( mee_lang_woo_pagine_cassa_ids() as $id ) {
+			$uri = function_exists( 'get_page_uri' ) ? (string) get_page_uri( $id ) : '';
+			if ( '' === $uri && function_exists( 'get_post' ) && get_post( $id ) ) {
+				$uri = (string) get_post( $id )->post_name;
+			}
+			if ( '' !== $uri && $uri === $percorso && 'publish' === (string) get_post_status( $id ) ) {
+				$vars['page_id'] = $id;
+				unset( $vars['error'], $vars['pagename'], $vars['name'], $vars['p'] );
+				return $vars;
+			}
+		}
+		return $vars;
+	}
+}
+
+/**
+ * Su quelle pagine niente rimando verso l'indirizzo senza lingua.
+ */
+if ( ! function_exists( 'mee_lang_woo_cassa_senza_rimando' ) ) {
+	function mee_lang_woo_cassa_senza_rimando() {
+		if ( ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
+			return;
+		}
+		$da = mee_lang_url_da_indirizzo();
+		if ( empty( $da[0] ) || ! in_array( (int) get_queried_object_id(), mee_lang_woo_pagine_cassa_ids(), true ) ) {
+			return;
+		}
+		remove_action( 'template_redirect', 'mee_lang_url_redirect_canonico', 1 );
+		add_filter( 'redirect_canonical', '__return_false' );
+	}
+}
+
 /* -------------------------------------------------------------------------
  * Le stringhe di WooCommerce
  * ---------------------------------------------------------------------- */
@@ -1107,6 +1196,11 @@ if ( ! defined( 'MEE_LANG_WOO_NEGOZIO' ) ) {
 	add_filter( 'option_woocommerce_checkout_page_id', 'mee_lang_woo_pagina_option_lingua', 10, 1 );
 	add_filter( 'option_woocommerce_myaccount_page_id', 'mee_lang_woo_pagina_option_lingua', 10, 1 );
 	add_filter( 'option_woocommerce_terms_page_id', 'mee_lang_woo_pagina_option_lingua', 10, 1 );
+
+	/* Cassa e carrello senza copia: restano sull'indirizzo della lingua. Fonte
+	   dell'idea: WPML/Polylang non rimandano all'originale, vedi il commit. */
+	add_filter( 'request', 'mee_lang_woo_cassa_risolvi', 6 );
+	add_action( 'template_redirect', 'mee_lang_woo_cassa_senza_rimando', 0 );
 
 	/* L'email dell'ordine nella lingua dell'ordine. */
 	add_filter( 'determine_locale', 'mee_lang_woo_locale_ordine', 10, 1 );
