@@ -317,7 +317,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			if ( $termine_id > 0 ) {
 				$vars['taxonomy'] = $tassonomia;
 				$vars['term'] = (string) get_term_field( 'slug', $termine_id, $tassonomia );
-				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
+				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
 				return $vars;
 			}
 		}
@@ -458,6 +458,12 @@ if ( ! function_exists( 'mee_lang_url_trova' ) ) {
 					return $copia;
 				}
 			}
+		}
+
+		/* Ripiego per prodotti e tipi con prefisso ("shop/slug"): l'ultima parte. */
+		if ( false !== strpos( $percorso, '/' ) ) {
+			$parti = explode( '/', $percorso );
+			return mee_lang_url_trova( (string) end( $parti ), $lingua );
 		}
 
 		return 0;
