@@ -48,6 +48,11 @@ if os.environ.get('WOO', '1') == '1':
     steps.append({"step": "installPlugin",
                   "pluginData": {"resource": "wordpress.org/plugins", "slug": "woocommerce"}})
 
+# 1b. Yoast SEO: serve a vedere og/twitter per lingua (mee-lang/includes/seo.php).
+if os.environ.get('YOAST', '1') == '1':
+    steps.append({"step": "installPlugin",
+                  "pluginData": {"resource": "wordpress.org/plugins", "slug": "wordpress-seo"}})
+
 # 2. Il sito: indirizzi leggibili, nome, porta giusta.
 steps.append({"step": "setSiteOptions", "options": {
     "permalink_structure": "/%postname%/",
@@ -142,6 +147,11 @@ $art = wp_insert_post( array(
 update_post_meta( $art, 'mee_lang', 'it' );
 $art_en = mee_lang_crea_traduzione( $art, 'en' );
 
+/* [30/10/2026] Le copie nascono in BOZZA (regola del titolare): la dimostrazione
+   le pubblica a mano, come farebbe chi scrive, per poter aprire /de/... da visitatore. */
+foreach ( array( $chi_en, $chi_de, $home_en, $home_de, $blog_en, $art_en ) as $copia ) {
+    wp_update_post( array( 'ID' => $copia, 'post_status' => 'publish' ) );
+}
 flush_rewrite_rules( true );
 echo 'CORE ' . wp_json_encode( array(
     'pagina' => $chi, 'pagina_en' => $chi_en, 'pagina_de' => $chi_de,
@@ -162,6 +172,7 @@ steps.append({"step": "runPHP", "code": core})
 woo = """<?php
 require_once '/wordpress/wp-load.php';
 if ( class_exists( 'WooCommerce' ) && function_exists( 'mee_lang_woo_crea_traduzione' ) ) {
+    update_option( 'mee_lang_woocommerce', 1 ); /* l'interruttore del negozio, spento di serie */
     $prod = wp_insert_post( array(
         'post_type' => 'product', 'post_status' => 'publish', 'post_title' => 'Barolo Riserva',
         'post_name' => 'barolo-riserva',
@@ -188,6 +199,11 @@ if ( class_exists( 'WooCommerce' ) && function_exists( 'mee_lang_woo_crea_traduz
     if ( $shop > 0 ) {
         update_post_meta( $shop, 'mee_lang', 'it' );
         $shop_de = mee_lang_crea_traduzione( $shop, 'de' );
+    }
+    foreach ( array( $prod_de, $shop_de ) as $copia ) {
+        if ( $copia > 0 ) {
+            wp_update_post( array( 'ID' => $copia, 'post_status' => 'publish' ) );
+        }
     }
     flush_rewrite_rules( true );
     echo 'WOO ' . wp_json_encode( array(
