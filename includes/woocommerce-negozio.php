@@ -1098,8 +1098,8 @@ if ( ! defined( 'MEE_LANG_WOO_NEGOZIO' ) ) {
 
 	/* Le stringhe del negozio: solo il dominio woocommerce, e dentro il filtro
 	   non si chiama mai la rete (vedi mee_lang_woo_traduci_stringa). */
-	add_filter( 'gettext', 'mee_lang_woo_traduci_stringa', 10, 3 );
-	add_filter( 'gettext_with_context', 'mee_lang_woo_traduci_stringa_con_contesto', 10, 4 );
+	add_filter( 'gettext', 'mee_lang_woo_traduci_stringa', 30, 3 );
+	add_filter( 'gettext_with_context', 'mee_lang_woo_traduci_stringa_con_contesto', 30, 4 );
 
 	/* Le cinque pagine di WooCommerce: solo sul front-end. */
 	add_filter( 'option_woocommerce_shop_page_id', 'mee_lang_woo_pagina_option_lingua', 10, 1 );
