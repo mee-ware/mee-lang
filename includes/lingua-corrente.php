@@ -51,21 +51,23 @@ function mee_lang_lingua_corrente() {
 		}
 	}
 
+	/* [30/10/2026] Il prefisso dell'indirizzo (/de/...) comanda sul meta del post: una pagina
+	   senza copia (Shop, Carrello) si serve sotto il prefisso con il meta della sua lingua
+	   base, e le stringhe restavano nella lingua base. Dove la copia esiste le due cose
+	   coincidono. */
+	if ( function_exists( 'mee_lang_url_da_indirizzo' ) ) {
+		$col_prefisso = mee_lang_url_da_indirizzo();
+		if ( is_array( $col_prefisso ) && ! empty( $col_prefisso[0] ) ) {
+			return (string) $col_prefisso[0];
+		}
+	}
+
 	/* 3. Il nostro meta sul post che si sta guardando. */
 	$post_id = mee_lang_post_corrente_id();
 	if ( $post_id > 0 ) {
 		$lingua = mee_lang_lingua_del_post( $post_id );
 		if ( '' !== $lingua ) {
 			return $lingua;
-		}
-	}
-
-	/* Gli archivi non hanno un post corrente da cui leggere la lingua. Per
-	   /it/slug/ e /nl/slug/ la fonte e' il prefisso dell'indirizzo. */
-	if ( function_exists( 'mee_lang_url_da_indirizzo' ) ) {
-		$da_indirizzo = mee_lang_url_da_indirizzo();
-		if ( is_array( $da_indirizzo ) && ! empty( $da_indirizzo[0] ) ) {
-			return (string) $da_indirizzo[0];
 		}
 	}
 
@@ -118,6 +120,15 @@ function mee_lang_post_corrente_id() {
 	   il sito, visto su Playground). Senza query non c'e' un post da guardare. */
 	if ( empty( $GLOBALS['wp_query'] ) && function_exists( 'did_action' ) ) {
 		return 0;
+	}
+	/* [30/10/2026] Su un archivio l'oggetto interrogato e' un termine (o un autore) e
+	   get_queried_object_id() ne da' l'ID: il termine 17 non e' la pagina 17. Si accetta
+	   solo un vero post (visto su Playground: categoria tedesca con lang en-GB). */
+	if ( function_exists( 'get_queried_object' ) ) {
+		$oggetto = get_queried_object();
+		if ( is_object( $oggetto ) && ! isset( $oggetto->post_type ) ) {
+			return 0;
+		}
 	}
 	if ( function_exists( 'get_queried_object_id' ) ) {
 		$id = (int) get_queried_object_id();

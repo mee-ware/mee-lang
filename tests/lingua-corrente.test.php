@@ -318,5 +318,40 @@ $out = mee_lang_switch_locale( 'it_IT' );
 ok( $out === 'en_GB', 'Ajax dalla parte pubblica: il locale si cambia' );
 $GLOBALS['__ajax'] = false;
 
+/* ---------------------------------------------------------------- *
+ * [30/10/2026] Cose viste sul WordPress vero (Playground)          *
+ * ---------------------------------------------------------------- */
+echo "archivi e pagine WooCommerce senza copia\n";
+$GLOBALS['__admin'] = false;
+$GLOBALS['__oggetto'] = null;
+if ( ! function_exists( 'get_queried_object' ) ) {
+	function get_queried_object() { return $GLOBALS['__oggetto']; }
+}
+if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
+	function mee_lang_url_da_indirizzo() { return $GLOBALS['__da_indirizzo'] ?? array( '', '' ); }
+}
+
+/* 1. Su un archivio (categoria) l'ID interrogato e' quello del TERMINE: il termine 21 non e'
+   la pagina 21 (inglese). Prima la categoria tedesca usciva con lang en-GB. */
+post_finto( 21, 'Contact', 'contact' );
+update_post_meta( 21, 'mee_lang', 'en' );
+vai_su( 21 );
+$GLOBALS['__oggetto'] = (object) array( 'term_id' => 21, 'taxonomy' => 'product_cat', 'slug' => 'vini' );
+$GLOBALS['__da_indirizzo'] = array( 'de', 'product-category/vini' );
+ok( mee_lang_post_corrente_id() === 0, 'su un archivio di termini non c\'e\' nessun post corrente (l\'ID e\' del termine)' );
+ok( mee_lang_lingua_corrente() === 'de', 'la categoria sotto /de/ e\' tedesca, non inglese perche\' un post con lo stesso numero lo e\'' );
+
+/* 2. Pagina senza copia servita sotto un prefisso (/de/cart/): comanda l'indirizzo, non il meta
+   della pagina originale (it). Prima /de/shop/ e /en/shop/ restavano in lingua base. */
+post_finto( 5, 'Shop', 'shop' );
+update_post_meta( 5, 'mee_lang', 'it' );
+vai_su( 5 );
+$GLOBALS['__oggetto'] = $GLOBALS['__post'][5];
+$GLOBALS['__da_indirizzo'] = array( 'en', 'shop' );
+ok( mee_lang_lingua_corrente() === 'en', 'sotto /en/ la pagina originale senza copia resta nella lingua dell\'indirizzo' );
+$GLOBALS['__da_indirizzo'] = array( '', '' );
+ok( mee_lang_lingua_corrente() === 'it', 'senza prefisso vale il meta della pagina (it)' );
+$GLOBALS['__oggetto'] = null;
+
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );
