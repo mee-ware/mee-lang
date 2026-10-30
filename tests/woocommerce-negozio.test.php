@@ -664,5 +664,76 @@ $_REQUEST = array( 'mee_lang_woo_fai' => 'inventata', '_wpnonce' => 'NONCE-mee_l
 try { mee_lang_woo_salva_negozio(); } catch ( RuntimeException $e ) { $esito = $e->getMessage(); }
 ok( ( $GLOBALS['__ritorno']['esito'] ?? '' ) === 'non_valido' && empty( $GLOBALS['__coda'] ), 'una mossa inventata non accoda e non scrive niente' );
 
+/* ---------------------------------------------------------------- *
+ * [30/10/2026] I pacchetti lingua di WooCommerce e di WordPress     *
+ * ---------------------------------------------------------------- */
+echo "pacchetti lingua\n";
+/* Le funzioni di WordPress che servono (wp-admin/includes/translation-install.php e update.php,
+   class-language-pack-upgrader.php): qui finte, registrano le chiamate. */
+$GLOBALS['__pacchetti'] = array( 'scaricati' => array(), 'rete' => true, 'aggiornati' => array(), 'offerte' => array() );
+function wp_download_language_pack( $locale ) { if ( ! $GLOBALS['__pacchetti']['rete'] ) { return false; } $GLOBALS['__pacchetti']['scaricati'][] = $locale; return $locale; }
+function wp_update_plugins() { return null; }
+function delete_site_transient( $n ) { return true; }
+function wp_get_translation_updates() { return $GLOBALS['__pacchetti']['rete'] ? $GLOBALS['__pacchetti']['offerte'] : array(); }
+class Automatic_Upgrader_Skin {}
+class Language_Pack_Upgrader {
+	public function __construct( $skin = null ) {}
+	public function bulk_upgrade( $offerte ) { foreach ( $offerte as $o ) { $GLOBALS['__pacchetti']['aggiornati'][] = $o->language . ':' . $o->slug; } return true; }
+}
+$GLOBALS['__pacchetti']['offerte'] = array(
+	(object) array( 'type' => 'plugin', 'slug' => 'woocommerce', 'language' => 'de_DE' ),
+	(object) array( 'type' => 'plugin', 'slug' => 'woocommerce', 'language' => 'fr_FR' ),
+	(object) array( 'type' => 'plugin', 'slug' => 'altro-plugin', 'language' => 'de_DE' ),
+	(object) array( 'type' => 'plugin', 'slug' => 'woocommerce', 'language' => 'ja' ),
+);
+$GLOBALS['__is_admin'] = true;
+$GLOBALS['__puo']      = true;
+unset( $GLOBALS['__opzioni']['mee_lang_pacchetti'] );
+
+mee_lang_woo_pacchetti_lingua();
+$scaricati = $GLOBALS['__pacchetti']['scaricati'];
+sort( $scaricati );
+ok( array( 'de_DE', 'fr_FR', 'it_IT' ) === $scaricati, 'si scaricano i pacchetti di WordPress di tutte le lingue attive, la lingua del sito compresa (' . implode( ',', $scaricati ) . ')' );
+ok( array( 'de_DE:woocommerce', 'fr_FR:woocommerce' ) === $GLOBALS['__pacchetti']['aggiornati'], 'e solo i pacchetti di WooCommerce di quelle lingue (non altri plugin, non lingue non attive)' );
+ok( 1 === (int) ( get_option( 'mee_lang_pacchetti', array() )['ok'] ?? 0 ), 'l\'esito e\' scritto: fatto' );
+
+$GLOBALS['__pacchetti']['scaricati'] = array();
+$GLOBALS['__pacchetti']['aggiornati'] = array();
+mee_lang_woo_pacchetti_lingua();
+ok( empty( $GLOBALS['__pacchetti']['scaricati'] ) && empty( $GLOBALS['__pacchetti']['aggiornati'] ), 'con le stesse lingue non si riscarica niente' );
+
+echo "pacchetti lingua: senza rete non si rompe niente\n";
+$GLOBALS['__pacchetti']['rete'] = false;
+unset( $GLOBALS['__opzioni']['mee_lang_pacchetti'] );
+$errore = '';
+try { mee_lang_woo_pacchetti_lingua(); } catch ( Throwable $e ) { $errore = $e->getMessage(); }
+$stato = get_option( 'mee_lang_pacchetti', array() );
+ok( '' === $errore && 0 === (int) ( $stato['ok'] ?? 1 ) && '' !== (string) ( $stato['nota'] ?? '' ), 'offline: nessun errore, esito scritto come non riuscito con la nota' );
+$GLOBALS['__pacchetti']['rete'] = true;
+mee_lang_woo_pacchetti_lingua();
+ok( empty( $GLOBALS['__pacchetti']['scaricati'] ), 'dopo un tentativo fallito non si riprova subito (12 ore)' );
+$stato['quando'] = time() - 13 * 3600;
+update_option( 'mee_lang_pacchetti', $stato );
+mee_lang_woo_pacchetti_lingua();
+ok( count( $GLOBALS['__pacchetti']['scaricati'] ) === 3, 'passate le 12 ore si riprova' );
+
+echo "pacchetti lingua: dove NON si fa niente\n";
+$GLOBALS['__pacchetti']['scaricati'] = array();
+unset( $GLOBALS['__opzioni']['mee_lang_pacchetti'] );
+$GLOBALS['__is_admin'] = false;
+mee_lang_woo_pacchetti_lingua();
+ok( empty( $GLOBALS['__pacchetti']['scaricati'] ), 'sul sito pubblico: niente' );
+$GLOBALS['__is_admin'] = true;
+$GLOBALS['__puo']      = false;
+mee_lang_woo_pacchetti_lingua();
+ok( empty( $GLOBALS['__pacchetti']['scaricati'] ), 'senza il permesso di gestire il sito: niente' );
+$GLOBALS['__puo'] = true;
+$GLOBALS['__opzioni']['mee_lang_woocommerce'] = 0;
+mee_lang_woo_pacchetti_lingua();
+ok( empty( $GLOBALS['__pacchetti']['scaricati'] ), 'negozio spento: niente' );
+$GLOBALS['__opzioni']['mee_lang_woocommerce'] = 1;
+$su_shutdown = array_column( $GLOBALS['__ganci']['action']['shutdown'] ?? array(), 'cb' );
+ok( in_array( 'mee_lang_woo_pacchetti_lingua', $su_shutdown, true ), 'agganciato a shutdown (dopo la risposta, il pannello non aspetta)' );
+
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );

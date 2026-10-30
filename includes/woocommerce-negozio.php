@@ -1297,6 +1297,111 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 }
 
 /* -------------------------------------------------------------------------
+ * I pacchetti lingua (WordPress e WooCommerce)
+ * ---------------------------------------------------------------------- */
+
+/**
+ * [30/10/2026] Quando una lingua e' attiva e WooCommerce c'e', scarica da
+ * translate.wordpress.org il pacchetto lingua di WordPress e quello di WooCommerce.
+ *
+ * Perche': senza i file .mo il negozio parla inglese anche sulla pagina italiana
+ * («Add to cart», «Showing the single result»). Il modo documentato e' quello di
+ * WordPress stesso, che Polylang usa allo stesso modo:
+ *  - wp-admin/includes/translation-install.php: wp_download_language_pack( $locale )
+ *    scarica e installa il pacchetto del core con Language_Pack_Upgrader;
+ *  - wp-includes/update.php: wp_get_translation_updates() elenca i pacchetti di
+ *    plugin e temi disponibili per le lingue installate (dopo wp_update_plugins());
+ *  - wp-admin/includes/class-language-pack-upgrader.php: Language_Pack_Upgrader::
+ *    bulk_upgrade() li installa (la stessa strada di async_upgrade()).
+ *
+ * Gira solo nel pannello, per chi puo' gestire il sito, dopo la risposta (shutdown), e solo
+ * quando le lingue sono cambiate. Senza rete non si rompe niente: scrive l'esito
+ * nell'opzione `mee_lang_pacchetti` e riprova dopo 12 ore.
+ */
+if ( ! function_exists( 'mee_lang_woo_pacchetti_lingua' ) ) {
+	function mee_lang_woo_pacchetti_lingua() {
+		if ( ! function_exists( 'is_admin' ) || ! is_admin() || ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( function_exists( 'mee_lang_woo_attivo' ) && ! mee_lang_woo_attivo() ) {
+			return;
+		}
+		if ( ! function_exists( 'mee_lang_lingue_attive' ) || ! function_exists( 'mee_lang_locale_di' ) ) {
+			return;
+		}
+
+		$locali = array();
+		foreach ( (array) mee_lang_lingue_attive() as $codice ) {
+			$locale = (string) mee_lang_locale_di( $codice );
+			if ( '' !== $locale && 'en_US' !== $locale ) {
+				$locali[ $locale ] = $locale;
+			}
+		}
+		$locali = array_values( $locali );
+		if ( empty( $locali ) ) {
+			return;
+		}
+
+		$firma = md5( implode( ',', $locali ) );
+		$stato = get_option( 'mee_lang_pacchetti', array() );
+		$stato = is_array( $stato ) ? $stato : array();
+		if ( isset( $stato['firma'] ) && $firma === $stato['firma'] ) {
+			if ( ! empty( $stato['ok'] ) || ( time() - (int) ( $stato['quando'] ?? 0 ) ) < 12 * 3600 ) {
+				return;
+			}
+		}
+		/* Si segna subito: due richieste del pannello insieme non scaricano due volte. */
+		update_option( 'mee_lang_pacchetti', array( 'firma' => $firma, 'ok' => 0, 'quando' => time(), 'nota' => 'in corso' ), false );
+
+		$nota = '';
+		try {
+			if ( defined( 'ABSPATH' ) ) {
+				foreach ( array( 'wp-admin/includes/file.php', 'wp-admin/includes/misc.php', 'wp-admin/includes/translation-install.php', 'wp-admin/includes/update.php', 'wp-admin/includes/class-wp-upgrader.php' ) as $file ) {
+					if ( file_exists( ABSPATH . $file ) ) {
+						require_once ABSPATH . $file;
+					}
+				}
+			}
+			if ( ! function_exists( 'wp_download_language_pack' ) || ! function_exists( 'wp_get_translation_updates' ) || ! class_exists( 'Language_Pack_Upgrader' ) ) {
+				throw new RuntimeException( 'funzioni di WordPress non disponibili' );
+			}
+
+			$scaricati = 0;
+			foreach ( $locali as $locale ) {
+				if ( false !== wp_download_language_pack( $locale ) ) {
+					$scaricati++;
+				}
+			}
+
+			/* Ricontrollo fresco: i pacchetti dei plugin si offrono solo per le lingue gia' installate. */
+			if ( function_exists( 'delete_site_transient' ) ) {
+				delete_site_transient( 'update_plugins' );
+			}
+			if ( function_exists( 'wp_update_plugins' ) ) {
+				wp_update_plugins();
+			}
+			$offerte = array();
+			foreach ( (array) wp_get_translation_updates() as $offerta ) {
+				if ( is_object( $offerta ) && 'plugin' === ( $offerta->type ?? '' ) && 'woocommerce' === ( $offerta->slug ?? '' ) && in_array( (string) ( $offerta->language ?? '' ), $locali, true ) ) {
+					$offerte[] = $offerta;
+				}
+			}
+			if ( ! empty( $offerte ) ) {
+				$aggiornatore = new Language_Pack_Upgrader( new Automatic_Upgrader_Skin() );
+				$aggiornatore->bulk_upgrade( $offerte );
+			}
+			if ( 0 === $scaricati && empty( $offerte ) ) {
+				$nota = 'nessun pacchetto scaricato (rete o permessi sui file)';
+			}
+		} catch ( Throwable $e ) {
+			$nota = $e->getMessage();
+		}
+
+		update_option( 'mee_lang_pacchetti', array( 'firma' => $firma, 'ok' => '' === $nota ? 1 : 0, 'quando' => time(), 'locali' => $locali, 'nota' => $nota ), false );
+	}
+}
+
+/* -------------------------------------------------------------------------
  * Ganci
  * ---------------------------------------------------------------------- */
 
@@ -1319,6 +1424,7 @@ if ( ! defined( 'MEE_LANG_WOO_NEGOZIO' ) ) {
 	   dell'idea: WPML/Polylang non rimandano all'originale, vedi il commit. */
 	add_filter( 'request', 'mee_lang_woo_cassa_risolvi', 6 );
 	add_action( 'template_redirect', 'mee_lang_woo_cassa_senza_rimando', 0 );
+	add_action( 'shutdown', 'mee_lang_woo_pacchetti_lingua' );
 	add_filter( 'page_link', 'mee_lang_woo_cassa_page_link', 20, 2 );
 	add_filter( 'mee_lang_links_traduzioni', 'mee_lang_woo_links_cassa', 10, 2 );
 
