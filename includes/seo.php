@@ -778,6 +778,15 @@ if ( ! defined( 'MEE_LANG_SEO' ) ) {
 	/* Con Yoast o RankMath attivi non stampiamo niente: gli diamo il testo. */
 	add_filter( 'wpseo_title', 'mee_lang_seo_filtro_yoast_titolo' );
 	add_filter( 'wpseo_metadesc', 'mee_lang_seo_filtro_yoast_descrizione' );
+	/* Anche le anteprime social di Yoast (og e twitter) con gli stessi testi.
+	   Filtri: https://github.com/Yoast/wordpress-seo/blob/trunk/src/presenters/open-graph/title-presenter.php
+	   (wpseo_opengraph_title), .../open-graph/description-presenter.php (wpseo_opengraph_desc),
+	   .../twitter/title-presenter.php (wpseo_twitter_title), .../twitter/description-presenter.php
+	   (wpseo_twitter_description). */
+	add_filter( 'wpseo_opengraph_title', 'mee_lang_seo_filtro_yoast_titolo' );
+	add_filter( 'wpseo_opengraph_desc', 'mee_lang_seo_filtro_yoast_descrizione' );
+	add_filter( 'wpseo_twitter_title', 'mee_lang_seo_filtro_yoast_titolo' );
+	add_filter( 'wpseo_twitter_description', 'mee_lang_seo_filtro_yoast_descrizione' );
 	add_filter( 'rank_math/frontend/title', 'mee_lang_seo_filtro_rankmath_titolo' );
 	add_filter( 'rank_math/frontend/description', 'mee_lang_seo_filtro_rankmath_descrizione' );
 
