@@ -259,5 +259,15 @@ ok( ! isset( $v['error'] ), 'tag: l\'errore vecchio sparisce' );
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'product-category/inesistente' ) );
 ok( '404' === ( $v['error'] ?? '' ), 'categoria inesistente: 404 vero' );
 
+echo "categoria senza lingua e senza copia (nata prima di mee-lang)\n";
+/* [30/10/2026] Sul sito vero una categoria che esisteva prima del plugin non ha il meta di lingua
+   ne' il gruppo: sotto /de/ dava 404 anche se i suoi prodotti si vedevano. E' neutra: si serve. */
+termine_finto( 44, 'accessori', 'product_cat', '', array() );
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'product-category/accessori' ) );
+ok( 'product_cat' === ( $v['taxonomy'] ?? '' ) && 'accessori' === ( $v['term'] ?? '' ) && ! isset( $v['error'] ), '/de/product-category/accessori/ (senza lingua ne\' copia) si apre sulla categoria stessa' );
+termine_finto( 45, 'borse', 'product_cat', 'it', array( 'it' => 45 ) );
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'product-category/borse' ) );
+ok( '404' === ( $v['error'] ?? '' ), 'una categoria ITALIANA senza copia tedesca resta 404 (non si mostra la lingua sbagliata)' );
+
 echo $ko ? "\nFALLITE: $ko\n" : "\nTutto ok\n";
 exit( $ko ? 1 : 0 );

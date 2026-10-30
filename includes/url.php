@@ -319,6 +319,13 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				continue;
 			}
 			$termine_id = function_exists( 'mee_lang_woo_termine_in_lingua' ) ? mee_lang_woo_termine_in_lingua( (int) $termine->term_id, $lingua ) : 0;
+			/* [30/10/2026] Un termine senza lingua e senza gruppo (nato prima del plugin) e'
+			   neutro: si serve com'e', invece del 404. Uno con la sua lingua e senza copia
+			   in questa resta 404: non si mostra la lingua sbagliata. */
+			if ( $termine_id <= 0 && function_exists( 'mee_lang_woo_lingua_del_termine' ) && function_exists( 'mee_lang_woo_termini_del_gruppo' )
+				&& '' === mee_lang_woo_lingua_del_termine( (int) $termine->term_id ) && empty( mee_lang_woo_termini_del_gruppo( (int) $termine->term_id ) ) ) {
+				$termine_id = (int) $termine->term_id;
+			}
 			if ( $termine_id > 0 ) {
 				$vars['taxonomy'] = $tassonomia;
 				$vars['term'] = (string) get_term_field( 'slug', $termine_id, $tassonomia );
