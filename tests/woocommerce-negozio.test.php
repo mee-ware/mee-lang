@@ -326,6 +326,18 @@ class wpdb_negozio_finto {
 
 $GLOBALS['wpdb'] = new wpdb_negozio_finto();
 
+/* [30/10/2026] Il salvataggio a mano nella memoria: qui si registra chi lo chiama (la memoria vera
+   scrive con update()/insert() che il $wpdb finto non ha) e si mette anche nella memoria finta. */
+if ( ! function_exists( 'mee_lang_memoria_salva_a_mano' ) ) {
+	function mee_lang_memoria_salva_a_mano( $originale, $da, $a, $tradotto ) {
+		global $wpdb;
+		$GLOBALS['__salvate'][] = array( (string) $originale, (string) $da, (string) $a, (string) $tradotto );
+		$wpdb->righe[ mee_lang_impronta_testo( $originale, $da, $a ) ] = (string) $tradotto;
+		return true;
+	}
+}
+$GLOBALS['__salvate'] = array();
+
 /* --- I file veri del plugin --------------------------------------------- */
 
 require __DIR__ . '/../includes/lingue.php';
@@ -663,6 +675,47 @@ $_POST    = array( 'mee_lang_woo_fai' => 'inventata' );
 $_REQUEST = array( 'mee_lang_woo_fai' => 'inventata', '_wpnonce' => 'NONCE-mee_lang_woo_negozio' );
 try { mee_lang_woo_salva_negozio(); } catch ( RuntimeException $e ) { $esito = $e->getMessage(); }
 ok( ( $GLOBALS['__ritorno']['esito'] ?? '' ) === 'non_valido' && empty( $GLOBALS['__coda'] ), 'una mossa inventata non accoda e non scrive niente' );
+
+/* ---------------------------------------------------------------- *
+ * [30/10/2026] Le frasi del negozio da tradurre, nella scheda       *
+ * ---------------------------------------------------------------- */
+echo "frasi del negozio nella scheda Negozio\n";
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'fr' );
+$GLOBALS['__opzioni']['mee_lang_woocommerce'] = 1;
+$GLOBALS['__opzioni']['mee_lang_stringhe_da_tradurre'] = array( 'de' => array( 'Leggi tutto' => true, '<b>Brutto</b>' => true ), 'fr' => array( 'Leggi tutto' => true ) );
+$GLOBALS['__woo_c_e'] = true;
+$GLOBALS['__is_admin'] = true;
+ob_start();
+mee_lang_woo_vista_negozio();
+$html3 = ob_get_clean();
+ok( strpos( $html3, 'Le frasi del negozio' ) !== false, 'la scheda ha la sezione delle frasi da tradurre' );
+ok( substr_count( $html3, 'widefat striped mee-lang-tabella-negozio' ) >= 2, 'la tabella delle frasi usa le stesse classi di quella dei prodotti (nessuno stile nuovo)' );
+ok( strpos( $html3, 'Aggiungi al carrello' ) !== false, 'ci sono le frasi di WooCommerce dell\'elenco' );
+ok( strpos( $html3, 'Leggi tutto' ) !== false, 'ci sono anche le frasi raccolte dal sito (opzione mee_lang_stringhe_da_tradurre)' );
+ok( strpos( $html3, '&lt;b&gt;Brutto&lt;/b&gt;' ) !== false && strpos( $html3, '<b>Brutto</b>' ) === false, 'una frase con un tag si escapa' );
+ok( strpos( $html3, 'name="mee_lang_woo_frase[' ) !== false && strpos( $html3, 'value="frasi"' ) !== false, 'un campo per frase e lingua e la mossa «frasi»' );
+
+$GLOBALS['__salvate'] = array();
+$GLOBALS['__ritorno'] = array();
+$GLOBALS['__puo']     = true;
+$chiave = md5( 'Aggiungi al carrello' );
+$_POST    = array( 'mee_lang_woo_fai' => 'frasi', 'mee_lang_woo_frase' => array(
+	$chiave                  => array( 'de' => ' In den Warenkorb ', 'fr' => '', 'xx' => 'lingua inventata' ),
+	md5( 'frase inventata' ) => array( 'de' => 'non deve entrare' ),
+) );
+$_REQUEST = array( 'mee_lang_woo_fai' => 'frasi', '_wpnonce' => 'NONCE-mee_lang_woo_negozio' );
+$esito = '';
+try { mee_lang_woo_salva_negozio(); } catch ( RuntimeException $e ) { $esito = $e->getMessage(); }
+ok( array( array( 'Aggiungi al carrello', 'it', 'de', 'In den Warenkorb' ) ) === $GLOBALS['__salvate'], 'si salva SOLO la frase dell\'elenco, nella lingua attiva, ripulita, come scritta a mano (' . count( $GLOBALS['__salvate'] ) . ' salvataggi)' );
+ok( ( $GLOBALS['__ritorno']['esito'] ?? '' ) === 'salvato', 'e si torna alla scheda con il messaggio' );
+/* (mee_lang_woo_frase_in_memoria tiene la risposta per la richiesta: qui si guarda la memoria stessa) */
+$trovata = mee_lang_memoria_cerca( 'Aggiungi al carrello', 'it', 'de' );
+ok( is_array( $trovata ) && 'In den Warenkorb' === ( $trovata['tradotto'] ?? '' ), 'la traduzione scritta e\' nella memoria, dove la cerca il filtro del negozio' );
+$_POST['mee_lang_woo_frase'] = 'non-un-array';
+$GLOBALS['__salvate'] = array();
+try { mee_lang_woo_salva_negozio(); } catch ( RuntimeException $e ) { $esito = $e->getMessage(); }
+ok( empty( $GLOBALS['__salvate'] ), 'un valore che non e\' una tabella non salva niente' );
+$GLOBALS['__is_admin'] = false;
 
 /* ---------------------------------------------------------------- *
  * [30/10/2026] I pacchetti lingua di WooCommerce e di WordPress     *

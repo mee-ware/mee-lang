@@ -458,17 +458,6 @@ if ( ! function_exists( 'mee_lang_woo_stringhe_da_tradurre' ) ) {
 			}
 		}
 
-		$elenco = array();
-		foreach ( mee_lang_woo_frasi_negozio() as $nome => $varianti ) {
-			$elenco[] = (string) $nome;
-			foreach ( (array) $varianti as $testo ) {
-				$testo = trim( (string) $testo );
-				if ( '' !== $testo ) {
-					$elenco[] = $testo;
-				}
-			}
-		}
-
 		$elenco = array_values( array_unique( array_filter( $elenco, 'strlen' ) ) );
 
 		/**
@@ -714,6 +703,30 @@ if ( ! function_exists( 'mee_lang_woo_stringhe_mancanti' ) ) {
 			'mancanti' => count( $mancanti ),
 			'elenco'   => $mancanti,
 		);
+	}
+}
+
+/**
+ * [30/10/2026] Le frasi che la scheda Negozio fa tradurre: quelle dell'elenco del negozio e quelle
+ * che il sito ha raccolto da solo sulle pagine tradotte (opzione mee_lang_stringhe_da_tradurre,
+ * scritta da stringhe.php) per le lingue chieste. Torna array md5 => testo, al massimo 150.
+ */
+if ( ! function_exists( 'mee_lang_woo_frasi_da_mostrare' ) ) {
+	function mee_lang_woo_frasi_da_mostrare( $lingue ) {
+		$fuori = array();
+		foreach ( array_keys( mee_lang_woo_frasi_negozio() ) as $frase ) {
+			$fuori[ md5( (string) $frase ) ] = (string) $frase;
+		}
+		$viste = get_option( 'mee_lang_stringhe_da_tradurre', array() );
+		foreach ( (array) $lingue as $lingua ) {
+			foreach ( ( is_array( $viste ) && isset( $viste[ $lingua ] ) && is_array( $viste[ $lingua ] ) ) ? array_keys( $viste[ $lingua ] ) : array() as $testo ) {
+				$testo = trim( (string) $testo );
+				if ( '' !== $testo && count( $fuori ) < 150 ) {
+					$fuori[ md5( $testo ) ] = $testo;
+				}
+			}
+		}
+		return $fuori;
 	}
 }
 
@@ -1141,6 +1154,29 @@ if ( ! function_exists( 'mee_lang_woo_salva_negozio' ) ) {
 			return;
 		}
 
+		if ( 'frasi' === $fai ) {
+			$sito   = mee_lang_woo_lingua_base();
+			$attive = array_diff( array_map( 'strtolower', (array) mee_lang_lingue_attive() ), array( $sito ) );
+			$lista  = mee_lang_woo_frasi_da_mostrare( $attive );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- il gettone e' controllato sopra (check_admin_referer)
+			$inviate = ( isset( $_POST['mee_lang_woo_frase'] ) && is_array( $_POST['mee_lang_woo_frase'] ) ) ? wp_unslash( $_POST['mee_lang_woo_frase'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ogni valore passa da sanitize_text_field qui sotto
+			foreach ( $inviate as $chiave => $per_lingua ) {
+				/* Solo frasi che la scheda ha mostrato e solo lingue attive: il resto si ignora. */
+				if ( ! is_array( $per_lingua ) || ! isset( $lista[ (string) $chiave ] ) ) {
+					continue;
+				}
+				foreach ( $per_lingua as $lingua => $testo ) {
+					$lingua = strtolower( (string) $lingua );
+					$testo  = is_scalar( $testo ) ? trim( sanitize_text_field( (string) $testo ) ) : '';
+					if ( '' !== $testo && in_array( $lingua, $attive, true ) ) {
+						mee_lang_memoria_salva_a_mano( $lista[ (string) $chiave ], $sito, $lingua, $testo );
+					}
+				}
+			}
+			mee_lang_woo_torna_al_negozio( 'salvato' );
+			return;
+		}
+
 		if ( 'traduci' === $fai ) {
 			$messe = mee_lang_woo_negozio_coda();
 			mee_lang_woo_torna_al_negozio( ( $messe > 0 ) ? 'accodato' : 'niente' );
@@ -1277,6 +1313,38 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 				);
 				?>
 			</p>
+
+			<h3 class="mee-lang-sottotitolo"><?php esc_html_e( 'Le frasi del negozio', 'mee-lang' ); ?></h3>
+			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-form-negozio-frasi">
+				<input type="hidden" name="action" value="mee_lang_woo_negozio" />
+				<input type="hidden" name="mee_lang_woo_fai" value="frasi" />
+				<?php wp_nonce_field( 'mee_lang_woo_negozio' ); ?>
+				<table class="widefat striped mee-lang-tabella-negozio">
+					<thead>
+						<tr>
+							<th scope="col"><?php echo esc_html( mee_lang_woo_nome_lingua( $sito ) ); ?></th>
+							<?php foreach ( $lingue as $codice ) : ?>
+								<th scope="col"><?php echo esc_html( mee_lang_woo_nome_lingua( $codice ) ); ?></th>
+							<?php endforeach; ?>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( mee_lang_woo_frasi_da_mostrare( $lingue ) as $chiave => $frase ) : ?>
+							<tr>
+								<td><?php echo esc_html( $frase ); ?></td>
+								<?php foreach ( $lingue as $codice ) : ?>
+									<td>
+										<input type="text" class="regular-text" name="mee_lang_woo_frase[<?php echo esc_attr( $chiave ); ?>][<?php echo esc_attr( $codice ); ?>]" value="<?php echo esc_attr( mee_lang_woo_frase_in_memoria( $frase, $codice ) ); ?>" />
+									</td>
+								<?php endforeach; ?>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+				<p>
+					<button type="submit" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Salva', 'mee-lang' ); ?></button>
+				</p>
+			</form>
 
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-form-negozio-traduci">
 				<input type="hidden" name="action" value="mee_lang_woo_negozio" />
