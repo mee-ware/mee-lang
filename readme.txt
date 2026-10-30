@@ -30,13 +30,13 @@ These are the complaints we read every week in the support forums of other trans
 
 * **Built for SEO in every language.** Each language gets its own address (`/de/page`), its own title, meta description and image alt text, with character counters. hreflang tags and `x-default` are added for you, only for languages that really exist: no phantom tags, no SEO plugin to configure.
 * **Ready for AI search (GEO).** mee-lang adds structured data (JSON-LD) that tells search engines and AI answer engines which page is the translation of which, and in what language. Your pages are understood, not just indexed.
-* **Translate side by side.** The editor shows the original and the translation next to each other, paragraph by paragraph. One click switches to a stacked view for long blocks.
+* **Translate paragraph by paragraph.** The editor shows the original above and the translation below, paragraph by paragraph. One click switches to a side-by-side view.
 * **WooCommerce included, free.** Products, variations, categories, cart, checkout and account follow the visitor's language. No shop add-on to buy.
 * **Real WordPress pages.** A translation is a normal page, edited with the editor you already use. If you ever uninstall, your translated pages are still there.
 * **Your translator, your key.** Translate by hand, or connect DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model with your own API key. Nothing passes through our servers.
 * **Never pay twice for the same sentence.** A glossary and a translation memory are checked first: text already translated is reused, not sent again.
 * **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
-* **Leave WPML or Polylang in minutes.** mee-lang imports translations from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus. It shows a preview first and never deletes the original data.
+* **Leave WPML or Polylang in minutes.** mee-lang imports translations from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus. It shows a preview first, keeps a copy of the original data and can be undone.
 
 = Free and Pro =
 
@@ -118,7 +118,7 @@ No, the shop is built in.
 
 = Can I import translations I already made with WPML, Polylang, TranslatePress, qTranslate-X or WPGlobus? =
 
-Yes. mee-lang reads the existing groups from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus, and writes only its own meta. The source is never deleted; you turn it off when you have verified everything is correct.
+Yes. mee-lang reads the existing groups from WPML, Polylang, TranslatePress, qTranslate-X and WPGlobus, and writes only its own meta. The source is kept: mee-lang keeps a copy and the import can be undone. You turn it off when you have verified everything is correct.
 
 == Changelog ==
 
