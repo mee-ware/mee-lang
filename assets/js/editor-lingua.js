@@ -38,6 +38,13 @@
 	}
 
 	wp.plugins.registerPlugin('mee-lang-editor-lingua', { render: LinguaPanel });
+	// L'editor a blocchi copre la barra della lingua: il tasto «pubblica e passa alla prossima» sta anche nel menu Opzioni.
+	var Voce = (wp.editor && wp.editor.PluginMoreMenuItem) || wp.editPost.PluginMoreMenuItem;
+	if (dati.avanti && dati.avanti.url && Voce) {
+		wp.plugins.registerPlugin('mee-lang-bozze-avanti', { render: function () {
+			return el(Voce, { onClick: function () { window.location.href = dati.avanti.url; } }, dati.avanti.testo);
+		} });
+	}
 	if (dati.nuovo && wp.domReady && wp.data.dispatch('core/edit-post').openGeneralSidebar) {
 		wp.domReady(function () { wp.data.dispatch('core/edit-post').openGeneralSidebar('edit-post/document'); });
 	}

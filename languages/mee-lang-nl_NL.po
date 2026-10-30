@@ -20,7 +20,7 @@ msgid ""
 "Translate your site into multiple languages, with hreflang on translated "
 "pages and WooCommerce included."
 msgstr ""
-"Vertaal uw website naar meerdere talen, inclusief hreflang op vertaalde "
+"Vertaal je website naar meerdere talen, inclusief hreflang op vertaalde "
 "pagina's en WooCommerce inbegrepen."
 
 #. Author of the plugin
@@ -177,7 +177,7 @@ msgid ""
 "La lingua scelta si salva insieme alla pagina. Se la colleghi a un "
 "originale, mee-lang aggiorna il gruppo delle traduzioni."
 msgstr ""
-"De gekozen taal wordt samen met de pagina opgeslagen. Als u deze aan een "
+"De gekozen taal wordt samen met de pagina opgeslagen. Als je deze aan een "
 "origineel koppelt, werkt mee-lang de vertaalgroep bij."
 
 #: includes/admin-usabilita.php:83
@@ -202,7 +202,7 @@ msgstr "Taal van deze pagina: %s"
 #: includes/pannello.php:3045 includes/pannello.php:3073
 #: includes/pannello.php:3117 includes/woocommerce-negozio.php:922
 msgid "Non hai i permessi per fare questa modifica."
-msgstr "U heeft niet de juiste rechten om deze wijziging door te voeren."
+msgstr "Je hebt niet de juiste rechten om deze wijziging door te voeren."
 
 #: includes/coda.php:95
 msgid "Il motore di traduzione non e' ancora caricato."
@@ -392,7 +392,7 @@ msgid ""
 "scelta resta."
 msgstr ""
 "Gestapeld werkt fijner; naast elkaar zie je alles in één oogopslag. Kies wat"
-" u prettig vindt; de keuze wordt onthouden."
+" jij prettig vindt; de keuze wordt onthouden."
 
 #: includes/editor.php:579
 msgid "Un campo lasciato vuoto non cancella niente: la frase che c'era resta."
@@ -527,8 +527,8 @@ msgid ""
 "Fatto: %1$d gruppi importati, %2$d stringhe. Le tue traduzioni sono di mee-"
 "lang."
 msgstr ""
-"Klaar: %1$d groepen geïmporteerd, %2$d strings. Uw vertalingen zijn van mee-"
-"lang."
+"Klaar: %1$d groepen geïmporteerd, %2$d strings. Jouw vertalingen zijn van "
+"mee-lang."
 
 #. translators: 1: stringhe importate, 2: stringhe in tutto.
 #. translators: 1: stringhe importate, 2: stringhe totali.
@@ -591,7 +591,7 @@ msgid ""
 "Hai gia' aggiunto tutte le lingue che puoi. Togline una per aggiungerne "
 "un'altra."
 msgstr ""
-"U heeft al het maximum aantal talen toegevoegd. Verwijder er een om een "
+"Je hebt al het maximum aantal talen toegevoegd. Verwijder er een om een "
 "andere toe te voegen."
 
 #: includes/pannello.php:362
@@ -609,7 +609,7 @@ msgid ""
 "Copia creata. Ora puoi scrivere la traduzione a mano, oppure collegare un "
 "servizio di traduzione automatica."
 msgstr ""
-"Kopie gemaakt. U kunt nu zelf de vertaling schrijven of een automatische "
+"Kopie gemaakt. Je kunt nu zelf de vertaling schrijven of een automatische "
 "vertaaldienst koppelen."
 
 #: includes/pannello.php:365
@@ -621,7 +621,7 @@ msgid ""
 "Foto e impaginazione aggiornate. La traduzione che avevi scritto non e' "
 "stata toccata."
 msgstr ""
-"Afbeeldingen en opmaak bijgewerkt. Uw geschreven vertaling is niet "
+"Afbeeldingen en opmaak bijgewerkt. Jouw geschreven vertaling is niet "
 "aangepast."
 
 #: includes/pannello.php:367
@@ -645,8 +645,8 @@ msgid ""
 "Traduzione avviata. Puoi chiudere questa pagina: il lavoro riprende quando "
 "torni."
 msgstr ""
-"Vertaling gestart. U kunt deze pagina sluiten: het proces gaat verder "
-"wanneer u terugkeert."
+"Vertaling gestart. Je kunt deze pagina sluiten: het proces gaat verder "
+"wanneer je terugkeert."
 
 #: includes/pannello.php:374
 msgid ""
@@ -681,8 +681,8 @@ msgid ""
 "Import avviato. Puoi chiudere questa pagina: il lavoro riprende quando "
 "torni."
 msgstr ""
-"Import gestart. U kunt deze pagina sluiten: het proces gaat verder wanneer u"
-" terugkeert."
+"Import gestart. Je kunt deze pagina sluiten: het proces gaat verder wanneer "
+"je terugkeert."
 
 #: includes/pannello.php:386
 msgid "Import fermato. Le pagine gia' importate restano dove sono."
@@ -698,7 +698,7 @@ msgstr ""
 
 #: includes/pannello.php:388
 msgid "Non c'era niente da importare: le lingue le scegli tu in \"Lingue\"."
-msgstr "Er was niets te importeren: u kiest de talen zelf bij \"Talen\"."
+msgstr "Er was niets te importeren: je kiest de talen zelf bij \"Talen\"."
 
 #: includes/pannello.php:472 includes/pannello.php:836
 msgid ""
@@ -712,7 +712,7 @@ msgid ""
 "Rifare questa pagina da capo? La traduzione che hai scritto a mano va persa:"
 " il titolo e il testo tornano quelli della lingua base."
 msgstr ""
-"Deze pagina opnieuw aanmaken? Uw handmatige vertaling gaat verloren: de "
+"Deze pagina opnieuw aanmaken? Je handmatige vertaling gaat verloren: de "
 "titel en tekst worden weer die van de bronstaal."
 
 #: includes/pannello.php:474 includes/pannello.php:1307
@@ -783,7 +783,7 @@ msgstr "Import gestopt."
 
 #: includes/pannello.php:532
 msgid "Non hai i permessi per aprire questa pagina."
-msgstr "U heeft geen rechten om deze pagina te bekijken."
+msgstr "Je hebt geen rechten om deze pagina te bekijken."
 
 #: includes/pannello.php:628
 msgid "mee-lang: le lingue del sito"
@@ -802,8 +802,8 @@ msgstr[1] "%1$d in %2$s"
 #, php-format
 msgid "Hai %d pagina da aggiornare"
 msgid_plural "Hai %d pagine da aggiornare"
-msgstr[0] "U heeft %d pagina om bij te werken"
-msgstr[1] "U heeft %d pagina's om bij te werken"
+msgstr[0] "Je hebt %d pagina om bij te werken"
+msgstr[1] "Je hebt %d pagina's om bij te werken"
 
 #. translators: 1: quante pagine, 2: il nome della lingua (Deutsch).
 #: includes/pannello.php:697
@@ -842,7 +842,7 @@ msgid ""
 "La lingua del sito e' %s. Aggiungi qui le lingue in cui vuoi tradurre il "
 "sito."
 msgstr ""
-"De taal van de site is %s. Voeg hier de talen toe waarin u de site wilt "
+"De taal van de site is %s. Voeg hier de talen toe waarin je de site wilt "
 "vertalen."
 
 #: includes/pannello.php:823
@@ -863,7 +863,7 @@ msgstr "Taal toevoegen"
 
 #: includes/pannello.php:848
 msgid "Le hai gia' aggiunte tutte."
-msgstr "U heeft ze allemaal al toegevoegd."
+msgstr "Je hebt ze allemaal al toegevoegd."
 
 #: includes/pannello.php:854
 msgid "Lingua da aggiungere"
@@ -914,8 +914,8 @@ msgid ""
 "Qui tradurrai i contenuti del sito. Prima pero' serve una lingua: vai nella "
 "scheda Lingue e aggiungine una."
 msgstr ""
-"Hier vertaalt u de inhoud van de site. Maar heeft u eerst een taal nodig: ga"
-" naar het tabblad Talen en voeg er een toe."
+"Hier vertaal je de inhoud van de site. Maar heb je eerst een taal nodig: ga "
+"naar het tabblad Talen en voeg er een toe."
 
 #. translators: 1: quante gia' tradotte, 2: la parola
 #. (pagine/articoli/prodotti), 3: quante in tutto, 4: il nome della lingua.
@@ -929,8 +929,8 @@ msgid ""
 "Il lavoro va avanti da solo. Puoi anche chiudere questa pagina: riprende "
 "quando torni."
 msgstr ""
-"Het proces loopt automatisch door. U kunt deze pagina sluiten: het gaat "
-"verder wanneer u terugkeert."
+"Het proces loopt automatisch door. Je kunt deze pagina sluiten: het gaat "
+"verder wanneer je terugkeert."
 
 #. translators: %d: quante pagine non sono riuscite.
 #: includes/pannello.php:1182
@@ -956,10 +956,10 @@ msgid ""
 "un fornitore, il testo si traduce da solo a blocchi e puoi seguire "
 "l'avanzamento qui sopra; se no, le pagine si creano vuote e le scrivi tu."
 msgstr ""
-"Maak kopieën van alles wat nog niet is vertaald. Als u een provider heeft "
-"gekoppeld, wordt de tekst automatisch in blokken vertaald en kunt u "
+"Maak kopieën van alles wat nog niet is vertaald. Als je een provider hebt "
+"gekoppeld, wordt de tekst automatisch in blokken vertaald en kun je "
 "hierboven de voortgang volgen; zo niet, dan worden de pagina's leeg "
-"aangemaakt en schrijft u ze zelf."
+"aangemaakt en schrijf je ze zelf."
 
 #: includes/pannello.php:1235
 msgid "I contenuti"
@@ -1001,7 +1001,7 @@ msgstr "Zelf schrijven"
 #: includes/pannello.php:1313
 #, php-format
 msgid "Ne mostriamo %d per volta: gli altri li trovi traducendo questi."
-msgstr "We tonen er %d tegelijk: de andere vindt u door deze te vertalen."
+msgstr "We tonen er %d tegelijk: de andere vind je door deze te vertalen."
 
 #: includes/pannello.php:1451
 msgid "fatto"
@@ -1052,8 +1052,8 @@ msgid ""
 "quello che scrivi tu resta tuo."
 msgstr ""
 "Schrijf hier de titel en beschrijving die Google toont, en de beschrijving "
-"van de foto's (de \"alt-tekst\") per taal. U schrijft deze zelf: wat u "
-"schrijft, blijft van u."
+"van de foto's (de \"alt-tekst\") per taal. Je schrijft deze zelf: wat je "
+"schrijft, blijft van jou."
 
 #: includes/pannello.php:1712
 msgid "Mostra"
@@ -1073,7 +1073,7 @@ msgstr "Openen"
 
 #: includes/pannello.php:1779
 msgid "A mano (gratis, decidi tu)"
-msgstr "Handmatig (gratis, u beslist)"
+msgstr "Handmatig (gratis, jij beslist)"
 
 #: includes/pannello.php:1898
 msgid "Come si traduce"
@@ -1083,7 +1083,7 @@ msgstr "Hoe te vertalen"
 msgid ""
 "Nessuna traduzione automatica: le pagine si creano vuote e le scrivi tu."
 msgstr ""
-"Geen automatische vertaling: pagina's worden leeg aangemaakt en u schrijft "
+"Geen automatische vertaling: pagina's worden leeg aangemaakt en je schrijft "
 "ze zelf."
 
 #: includes/pannello.php:1917
@@ -1094,11 +1094,11 @@ msgstr "Sjabloon"
 #: includes/pannello.php:1927
 #, php-format
 msgid "Consigliato: %s. Se lo lasci vuoto usiamo questo."
-msgstr "Aanbevolen: %s. Als u dit leeg laat, gebruiken we deze."
+msgstr "Aanbevolen: %s. Als je dit leeg laat, gebruiken we deze."
 
 #: includes/pannello.php:1937
 msgid "La tua chiave API"
-msgstr "Uw API-sleutel"
+msgstr "Jouw API-sleutel"
 
 #. translators: %s: la data in cui la chiave e' stata salvata.
 #: includes/pannello.php:1948
@@ -1122,15 +1122,15 @@ msgstr "Plak de nieuwe sleutel hier en sla op."
 msgid ""
 "La chiave e' tua e resta sul tuo sito. Non la vediamo e non la usiamo noi."
 msgstr ""
-"De sleutel is van u en blijft op uw website staan. Wij kunnen deze niet zien"
-" of gebruiken."
+"De sleutel is van jou en blijft op jouw website staan. Wij kunnen deze niet "
+"zien of gebruiken."
 
 #: includes/pannello.php:1972
 msgid ""
 "Se lasci il campo vuoto la chiave che c'e' resta: non si cancella per "
 "sbaglio."
 msgstr ""
-"Als u het veld leeg laat, blijft de huidige sleutel behouden: deze wordt "
+"Als je het veld leeg laat, blijft de huidige sleutel behouden: deze wordt "
 "niet per ongeluk gewist."
 
 #: includes/pannello.php:1978
@@ -1190,16 +1190,16 @@ msgid ""
 "Scegli tu come mostrarlo: solo bandierine, solo nomi, oppure tutti e due. Se"
 " togli entrambi restano i nomi, altrimenti non si capirebbe piu' niente."
 msgstr ""
-"Kies zelf hoe u deze wilt weergeven: alleen vlaggen, alleen namen, of beide."
-" Als u beide uitschakelt, blijven de namen zichtbaar, anders wordt het "
-"onbegrijpelijk."
+"Kies zelf hoe je deze wilt weergeven: alleen vlaggen, alleen namen, of "
+"beide. Als je beide uitschakelt, blijven de namen zichtbaar, anders wordt "
+"het onbegrijpelijk."
 
 #: includes/pannello.php:2041
 msgid ""
 "Se preferisci metterlo dove vuoi tu, lascia spento e usa il blocco "
 "[mee_lang_lingue]. Con una lingua sola non compare comunque."
 msgstr ""
-"Als u deze liever ergens anders plaatst, laat dit dan uitgeschakeld en "
+"Als je deze liever ergens anders plaatst, laat dit dan uitgeschakeld en "
 "gebruik de block [mee_lang_lingue]. Bij slechts één taal verschijnt deze "
 "sowieso niet."
 
@@ -1320,8 +1320,8 @@ msgid ""
 "passare a mee-lang, esporta i testi e li rimettiamo dentro a mano."
 msgstr ""
 "Deze plugins worden niet ondersteund: %s. De vertalingen blijven daar "
-"achter. Als u wilt overstappen naar mee-lang, exporteer dan de teksten zodat"
-" we deze handmatig kunnen terugzetten."
+"achter. Als je wilt overstappen naar mee-lang, exporteer dan de teksten "
+"zodat we deze handmatig kunnen terugzetten."
 
 #: includes/pannello.php:2291
 msgid "Cosa ho trovato"
@@ -1333,7 +1333,7 @@ msgid ""
 "niente da importare: le lingue le scegli tu in \"Lingue\"."
 msgstr ""
 "Er is geen andere meertalige plugin gevonden op deze website. Er valt niets "
-"te importeren: u kiest de talen zelf onder \"Talen\"."
+"te importeren: je kiest de talen zelf onder \"Talen\"."
 
 #. translators: %s: nome dell'altro plugin.
 #: includes/pannello.php:2318
@@ -1355,7 +1355,7 @@ msgid ""
 "non importarle. Finche' non le confermi non parto."
 msgstr ""
 "Deze talen worden niet herkend: geef aan welke taal dit is, of kies ervoor "
-"om ze niet te importeren. Zolang u niets bevestigt, starten we niet."
+"om ze niet te importeren. Zolang je niets bevestigt, starten we niet."
 
 #: includes/pannello.php:2352
 msgid "Non importare questa lingua"
@@ -1371,11 +1371,11 @@ msgid_plural ""
 "Se non confermi niente, %d pagine restano fuori: quelle pagine non le porto "
 "dentro."
 msgstr[0] ""
-"Als u niets bevestigt, blijft %d pagina achter: die pagina wordt niet "
+"Als je niets bevestigt, blijft %d pagina achter: die pagina wordt niet "
 "geïmporteerd."
 msgstr[1] ""
-"Als u niets bevestigt, blijven %d pagina's achter: die pagina's worden niet "
-"geïmporteerd."
+"Als je niets bevestigt, blijven %d pagina's achter: die pagina's worden niet"
+" geïmporteerd."
 
 #: includes/pannello.php:2376
 msgid "Importa adesso"
@@ -1386,8 +1386,8 @@ msgid ""
 "L'import va avanti da solo. Puoi anche chiudere questa pagina: riprende "
 "quando torni."
 msgstr ""
-"Het importeren gaat automatisch door. U kunt deze pagina sluiten: het gaat "
-"verder wanneer u terugkeert."
+"Het importeren gaat automatisch door. Je kunt deze pagina sluiten: het gaat "
+"verder wanneer je terugkeert."
 
 #: includes/pannello.php:2409
 msgid "Ferma l'import"
@@ -1418,7 +1418,7 @@ msgid ""
 "Quando hai controllato che le pagine sono a posto, puoi spegnere l'altro "
 "plugin: le traduzioni sono di mee-lang."
 msgstr ""
-"Wanneer u heeft gecontroleerd dat de pagina's in orde zijn, kunt u de andere"
+"Wanneer je hebt gecontroleerd dat de pagina's in orde zijn, kun je de andere"
 " plugin uitschakelen: de vertalingen zijn nu van mee-lang."
 
 #: includes/pannello.php:2608 includes/pannello.php:2641
@@ -1476,7 +1476,7 @@ msgid ""
 "Gira sul tuo computer: nessuna chiave, niente esce dal tuo sito. Modello "
 "consigliato: llama3.1."
 msgstr ""
-"Draait op uw computer: geen sleutel, niets verlaat uw site. Aanbevolen "
+"Draait op jouw computer: geen sleutel, niets verlaat jouw site. Aanbevolen "
 "model: llama3.1."
 
 #: includes/traduttore.php:97
@@ -1501,7 +1501,7 @@ msgstr "De provider reageert momenteel niet."
 #: includes/traduttore.php:486
 msgid "La chiave e' stata rifiutata. Controlla di averla copiata tutta."
 msgstr ""
-"De sleutel is geweigerd. Controleer of u deze volledig hebt gekopieerd."
+"De sleutel is geweigerd. Controleer of je deze volledig hebt gekopieerd."
 
 #: includes/traduttore.php:492
 msgid "Il fornitore sta ricevendo troppe richieste. Riprovo fra poco."
@@ -1562,8 +1562,8 @@ msgid ""
 "Non c'e' nessun fornitore da provare: hai scelto di scrivere le traduzioni a"
 " mano."
 msgstr ""
-"Er is geen provider om te proberen: u hebt ervoor gekozen om de vertalingen "
-"met de hand te schrijven."
+"Er is geen provider om te proberen: je hebt ervoor gekozen om de vertalingen"
+" met de hand te schrijven."
 
 #: includes/traduttore.php:1145
 msgid "Manca la chiave del fornitore scelto. Incollala e salva, poi riprova."
@@ -1660,8 +1660,8 @@ msgid ""
 "C'e' una sola lingua: aggiungine una in Lingue e il negozio si potra' "
 "tradurre."
 msgstr ""
-"Er is slechts één taal: voeg er een toe bij Talen en de winkel kan worden "
-"vertaald."
+"Er is slechts één taal: voeg er een toe bij Talen en je kunt de winkel "
+"vertalen."
 
 #. translators: 1: traduzioni di frasi che mancano, 2: frasi in tutto, 3:
 #. elenco delle lingue.
@@ -1679,8 +1679,8 @@ msgid ""
 "Mette in coda i prodotti che non hanno ancora una copia nella loro lingua. "
 "Si puo' fermare dalla scheda Traduci."
 msgstr ""
-"Plaatst producten in de wachtrij die nog geen kopie in hun taal hebben. Dit "
-"kan worden gestopt via het tabblad Vertalen."
+"Plaatst producten in de wachtrij die nog geen kopie in hun taal hebben. Je "
+"kunt dit stoppen via het tabblad Vertalen."
 
 #: includes/bozze.php
 msgid "Le bozze da rivedere"

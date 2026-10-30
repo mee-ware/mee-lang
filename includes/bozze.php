@@ -384,6 +384,21 @@ function mee_lang_bozze_bottone_avanti( $post_id ) {
 }
 
 /**
+ * Lo stesso tasto per la voce del menu «Opzioni» dell'editor a blocchi (che copre la barra della lingua).
+ * Testo e indirizzo identici al tasto della barra; array vuoto se non c'e' niente da rivedere.
+ */
+function mee_lang_bozze_voce_editor() {
+	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura
+	if ( $post_id <= 0 || ! mee_lang_bozze_da_rivedere( $post_id ) ) {
+		return array();
+	}
+	return array(
+		'testo' => __( 'Va bene, pubblica e passa alla prossima', 'mee-lang' ),
+		'url'   => mee_lang_bozze_indirizzo_avanti( $post_id ),
+	);
+}
+
+/**
  * Rilettura veloce: pubblica QUESTA pagina (gesto esplicito: clic con gettone) e apre
  * la bozza successiva della stessa lingua. Se non ce ne sono altre, torna alla scheda Traduci.
  */
