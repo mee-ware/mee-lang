@@ -359,6 +359,18 @@ ok( get_post( $id_fr )->post_name === 'menu-di-natale-fr', 'lo slug resta origin
  * ---------------------------------------------------------------- */
 echo "link traduzioni\n";
 
+/* [30/10/2026] Le copie nascono in BOZZA e una bozza risponde 404: il suo indirizzo NON
+   deve finire in hreflang e nel selettore (visto su Playground: /de/chi-siamo/ in bozza
+   era linkato da hreflang e da "Deutsch"). */
+$GLOBALS['__post'][ $id_orig ]->post_status = 'publish';
+$links_bozza = mee_lang_links_traduzioni( 20 );
+ok( ! isset( $links_bozza['de'], $links_bozza['fr'] ) && isset( $links_bozza['it'] ), 'le copie in bozza non compaiono fra i link (404 per il visitatore)' );
+foreach ( (array) get_post_meta( $id_orig, 'mee_lang_gruppo', true ) as $copia_id ) {
+	if ( isset( $GLOBALS['__post'][ (int) $copia_id ] ) ) {
+		$GLOBALS['__post'][ (int) $copia_id ]->post_status = 'publish';
+	}
+}
+
 $links = mee_lang_links_traduzioni( 20 );
 ok( count( $links ) === 4, 'ci sono i link delle quattro lingue (it, de, es, fr)' );
 ok( isset( $links['it'], $links['de'], $links['es'], $links['fr'] ), 'i link ci sono per it, de, es e fr' );

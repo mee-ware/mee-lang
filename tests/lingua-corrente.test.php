@@ -262,12 +262,13 @@ ok( mee_lang_url_lingua( 'https://sito.test/contatti/', 'xx' ) === '', 'una ling
 ok( mee_lang_url_lingua( 'https://sito.test/contatti/', '' ) === '', 'senza lingua non si inventa niente' );
 ok( strpos( mee_lang_url_lingua( 'https://sito.test/contatti/', 'es' ), '?lang=' ) === false, 'e non contiene nessun ?lang=' );
 
-/* Una traduzione che esiste nel gruppo ma e' una bozza: il link resta. */
+/* Una traduzione che esiste nel gruppo ma e' una bozza: NON si linka. [30/10/2026] Prima il link
+   restava; da quando le copie nascono in bozza (28/10) quell'indirizzo risponde 404 al visitatore. */
 $id_de = post_finto( 22, 'Kontakt', 'kontakt', 'draft' );
 update_post_meta( $id_de, 'mee_lang', 'de' );
 update_post_meta( $id_it, 'mee_lang_gruppo', array( 'it' => 20, 'en' => 21, 'de' => 22 ) );
 vai_su( 20 );
-ok( mee_lang_url_lingua( 'https://sito.test/contatti/', 'de' ) === 'https://sito.test/de/kontakt/', 'anche una copia in bozza ha il suo indirizzo (il link non si inventa, si prende)' );
+ok( mee_lang_url_lingua( 'https://sito.test/contatti/', 'de' ) === '', 'una copia in bozza non ha indirizzo da dare (404): torna stringa vuota' );
 
 /* ---------------------------------------------------------------- *
  * 5. Locale                                                        *
