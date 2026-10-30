@@ -47,7 +47,7 @@ $GLOBALS['__corrente_id']    = 0;
 if ( ! function_exists( 'get_option' ) ) { function get_option( $n, $d = false ) { return $GLOBALS['__opzioni'][ $n ] ?? $d; } }
 if ( ! function_exists( 'get_locale' ) ) { function get_locale() { return $GLOBALS['__locale']; } }
 if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
-if ( ! function_exists( 'add_filter' ) ) { function add_filter( $t, $c, $p = 10, $a = 1 ) { return true; } }
+if ( ! function_exists( 'add_filter' ) ) { function add_filter( $t, $c, $p = 10, $a = 1 ) { $GLOBALS['__filtri'][ $t ][] = $c; return true; } }
 if ( ! function_exists( 'add_action' ) ) { function add_action( $t, $c, $p = 10, $a = 1 ) { return true; } }
 if ( ! function_exists( 'has_filter' ) ) { function has_filter( $t, $c = false ) { return false; } }
 if ( ! function_exists( 'switch_to_locale' ) ) { function switch_to_locale( $l ) { return true; } }
@@ -479,6 +479,16 @@ ok( 'Chi siamo' === mee_lang_seo_filtro_rankmath_titolo( 'Titolo di RankMath' ),
 ok( 'Siamo un ristorante di pesce.' === mee_lang_seo_filtro_rankmath_descrizione( 'Descrizione di RankMath' ), 'e la nostra description' );
 $GLOBALS['__corrente_id'] = 203;
 ok( 'Descrizione di RankMath' === mee_lang_seo_filtro_rankmath_descrizione( 'Descrizione di RankMath' ), 'senza la nostra, RankMath tiene la sua' );
+
+/* Anteprime social di Yoast: og e twitter prendono gli stessi testi. */
+foreach ( array(
+	'wpseo_opengraph_title'     => 'mee_lang_seo_filtro_yoast_titolo',
+	'wpseo_twitter_title'       => 'mee_lang_seo_filtro_yoast_titolo',
+	'wpseo_opengraph_desc'      => 'mee_lang_seo_filtro_yoast_descrizione',
+	'wpseo_twitter_description' => 'mee_lang_seo_filtro_yoast_descrizione',
+) as $gancio => $funzione ) {
+	ok( in_array( $funzione, $GLOBALS['__filtri'][ $gancio ] ?? array(), true ), "$gancio e' agganciato a $funzione" );
+}
 
 /* =====================================================================
  * 16. La lingua corrente quando chi chiama non la dice.
