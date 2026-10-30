@@ -628,6 +628,12 @@ if ( ! function_exists( 'mee_lang_coda_traduci_pagina' ) ) {
 			return __( 'non e\' stato possibile salvare la traduzione', 'mee-lang' );
 		}
 
+		/* [28/10/2026] La copia resta in bozza, a meno che l'utente abbia scelto lui
+		   «Pubblicala subito» nelle Impostazioni: la decisione e' di bozze.php. */
+		if ( function_exists( 'mee_lang_bozze_dopo_traduzione' ) ) {
+			mee_lang_bozze_dopo_traduzione( $copia_id );
+		}
+
 		return true;
 	}
 }

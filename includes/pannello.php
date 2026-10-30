@@ -385,6 +385,11 @@ function mee_lang_messaggi_esito() {
 		'import_avviato'    => __( 'Import avviato. Puoi chiudere questa pagina: il lavoro riprende quando torni.', 'mee-lang' ),
 		'import_fermato'    => __( 'Import fermato. Le pagine gia\' importate restano dove sono.', 'mee-lang' ),
 		'import_annullato'  => __( 'Import annullato: ho tolto solo i dati di mee-lang. Le pagine e le traduzioni dell\'altro plugin restano dove sono.', 'mee-lang' ),
+		/* [28/10/2026] Le bozze tradotte: pubblicare in blocco, sempre per scelta dell'utente. */
+		'bozze_pubblicate'  => __( 'Bozze pubblicate.', 'mee-lang' ),
+		'bozze_niente'      => __( 'Non ho pubblicato niente.', 'mee-lang' ),
+		'bozze_cambiate'    => __( 'Le bozze sono cambiate mentre decidevi: non ho pubblicato niente. Ricontrolla i numeri e riprova.', 'mee-lang' ),
+		'bozze_finite'      => __( 'Pagina pubblicata. Non ci sono altre bozze da rivedere in questa lingua.', 'mee-lang' ),
 		'import_niente'     => __( 'Non c\'era niente da importare: le lingue le scegli tu in "Lingue".', 'mee-lang' ),
 	);
 }
@@ -781,7 +786,18 @@ function mee_lang_stampa_esito() {
 		}
 	}
 
-	$bene   = in_array( $esito, array( 'aggiunta', 'tolta', 'salvate', 'tradotta', 'aggiornata', 'rifatta', 'seo_salvato', 'alt_salvato', 'import_avviato', 'import_annullato' ), true );
+	if ( 'bozze_pubblicate' === $esito ) {
+		$quante = mee_lang_quante_creazioni();
+		if ( $quante > 0 ) {
+			$frase = sprintf(
+				/* translators: %d: quante bozze sono state pubblicate. */
+				_n( '%d bozza pubblicata.', '%d bozze pubblicate.', $quante, 'mee-lang' ),
+				$quante
+			);
+		}
+	}
+
+	$bene   = in_array( $esito, array( 'aggiunta', 'tolta', 'salvate', 'tradotta', 'aggiornata', 'rifatta', 'seo_salvato', 'alt_salvato', 'import_avviato', 'import_annullato', 'bozze_pubblicate', 'bozze_finite' ), true );
 	$classe = $bene ? 'notice-success' : 'notice-warning';
 	echo '<div class="notice ' . esc_attr( $classe ) . ' is-dismissible"><p>' . esc_html( $frase ) . '</p></div>';
 }
@@ -1231,6 +1247,13 @@ function mee_lang_vista_traduci() {
 		</p>
 	</form>
 	<p class="mee-lang-nota"><?php esc_html_e( 'Crea le copie di tutto quello che non e\' ancora tradotto. Se hai collegato un fornitore, il testo si traduce da solo a blocchi e puoi seguire l\'avanzamento qui sopra; se no, le pagine si creano vuote e le scrivi tu.', 'mee-lang' ); ?></p>
+
+	<?php
+	/* [28/10/2026] Le bozze tradotte da rivedere e pubblicare (bozze.php). */
+	if ( function_exists( 'mee_lang_bozze_vista' ) ) {
+		mee_lang_bozze_vista();
+	}
+	?>
 
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'I contenuti', 'mee-lang' ); ?></h2>
 
@@ -2005,6 +2028,29 @@ function mee_lang_vista_impostazioni() {
 				</td>
 			</tr>
 			<?php endif; ?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Quando una traduzione e\' pronta', 'mee-lang' ); ?></th>
+				<td>
+					<?php
+					/* [28/10/2026] Di serie la copia resta in bozza. «Subito» e' una scelta SUA: salvata
+					   qui, e' lei che autorizza mee-lang a pubblicare le copie appena tradotte. */
+					$quando_pronta = function_exists( 'mee_lang_quando_pronta' ) ? mee_lang_quando_pronta() : 'bozza';
+					?>
+					<p>
+						<label for="mee-lang-quando-bozza">
+							<input type="radio" name="mee_lang_quando_pronta" id="mee-lang-quando-bozza" value="bozza" <?php checked( 'bozza', $quando_pronta ); ?> />
+							<?php esc_html_e( 'Lasciala in bozza, la rivedo io', 'mee-lang' ); ?>
+						</label>
+					</p>
+					<p>
+						<label for="mee-lang-quando-subito">
+							<input type="radio" name="mee_lang_quando_pronta" id="mee-lang-quando-subito" value="subito" <?php checked( 'subito', $quando_pronta ); ?> />
+							<?php esc_html_e( 'Pubblicala subito', 'mee-lang' ); ?>
+						</label>
+					</p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'Vale per le copie create dalla traduzione automatica. Con «Pubblicala subito» vanno online appena tradotte, senza che tu le legga.', 'mee-lang' ); ?></p>
+				</td>
+			</tr>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Selettore di lingua', 'mee-lang' ); ?></th>
 				<td>
@@ -2833,6 +2879,8 @@ function mee_lang_salva_impostazioni() {
 	update_option( 'mee_lang_glossario', $glossario );
 	update_option( 'mee_lang_lingua_chiave', $lingua_chiave );
 	update_option( 'mee_lang_woocommerce', empty( $_POST['mee_lang_woocommerce'] ) ? 0 : 1 );
+	/* [28/10/2026] «Subito» solo se l'utente l'ha scelto lui; ogni altro valore e' «bozza». */
+	update_option( 'mee_lang_quando_pronta', ( isset( $_POST['mee_lang_quando_pronta'] ) && 'subito' === wp_unslash( $_POST['mee_lang_quando_pronta'] ) ) ? 'subito' : 'bozza' );
 	update_option( 'mee_lang_selettore_nel_menu', empty( $_POST['mee_lang_selettore_nel_menu'] ) ? 0 : 1 );
 	/* [26/10/2026] Ordine del titolare: il selettore deve essere opzionale e personalizzabile. */
 	update_option( 'mee_lang_selettore_bandiere', empty( $_POST['mee_lang_selettore_bandiere'] ) ? 0 : 1 );

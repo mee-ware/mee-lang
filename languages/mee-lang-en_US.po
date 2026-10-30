@@ -1650,3 +1650,100 @@ msgid ""
 msgstr ""
 "Queues products that do not have a copy in their language yet. It can be "
 "stopped from the Translate tab."
+
+#: includes/bozze.php
+msgid "Le bozze da rivedere"
+msgstr "Drafts to review"
+
+#: includes/bozze.php
+msgid "Le traduzioni nascono in bozza: non va online niente finche' non lo decidi tu. «Pulite» vuol dire che non ho trovato blocchi mancanti o ancora nella lingua di partenza; «da guardare» sono quelle da rileggere."
+msgstr "Translations start as drafts: nothing goes online until you decide. \"Clean\" means I found no missing blocks or blocks still in the source language; \"to check\" are the ones to read again."
+
+#: includes/bozze.php
+#, php-format
+msgid "%d bozza tradotta"
+msgid_plural "%d bozze tradotte"
+msgstr[0] "%d translated draft"
+msgstr[1] "%d translated drafts"
+
+#: includes/bozze.php
+#, php-format
+msgid "%d pulita"
+msgid_plural "%d pulite"
+msgstr[0] "%d clean"
+msgstr[1] "%d clean"
+
+#: includes/bozze.php
+#, php-format
+msgid "%d da guardare"
+msgid_plural "%d da guardare"
+msgstr[0] "%d to check"
+msgstr[1] "%d to check"
+
+#: includes/bozze.php
+#, php-format
+msgid "Stai per pubblicare %1$d bozza in %2$s. Va online subito per tutti. Continuare?"
+msgid_plural "Stai per pubblicare %1$d bozze in %2$s. Vanno online subito per tutti. Continuare?"
+msgstr[0] "You are about to publish %1$d draft in %2$s. It goes online right away for everyone. Continue?"
+msgstr[1] "You are about to publish %1$d drafts in %2$s. They go online right away for everyone. Continue?"
+
+#: includes/bozze.php
+#, php-format
+msgid "Pubblica tutte le bozze pulite (%d)"
+msgstr "Publish all clean drafts (%d)"
+
+#: includes/bozze.php
+#, php-format
+msgid "Pubblica tutte le bozze (%d)"
+msgstr "Publish all drafts (%d)"
+
+#: includes/bozze.php
+msgid "Fammene vedere 10 a caso"
+msgstr "Show me 10 at random"
+
+#: includes/bozze.php
+msgid "da guardare"
+msgstr "to check"
+
+#: includes/bozze.php
+msgid "Va bene, pubblica e passa alla prossima"
+msgstr "Looks good, publish and go to the next"
+
+#: includes/bozze.php
+msgid "Bozze pubblicate."
+msgstr "Drafts published."
+
+#: includes/bozze.php
+msgid "Non ho pubblicato niente."
+msgstr "I did not publish anything."
+
+#: includes/bozze.php
+msgid "Le bozze sono cambiate mentre decidevi: non ho pubblicato niente. Ricontrolla i numeri e riprova."
+msgstr "The drafts changed while you were deciding: I did not publish anything. Check the numbers and try again."
+
+#: includes/bozze.php
+msgid "Pagina pubblicata. Non ci sono altre bozze da rivedere in questa lingua."
+msgstr "Page published. There are no more drafts to review in this language."
+
+#: includes/bozze.php
+#, php-format
+msgid "%d bozza pubblicata."
+msgid_plural "%d bozze pubblicate."
+msgstr[0] "%d draft published."
+msgstr[1] "%d drafts published."
+
+#: includes/bozze.php
+msgid "Quando una traduzione e' pronta"
+msgstr "When a translation is ready"
+
+#: includes/bozze.php
+msgid "Lasciala in bozza, la rivedo io"
+msgstr "Leave it as a draft, I will review it"
+
+#: includes/bozze.php
+msgid "Pubblicala subito"
+msgstr "Publish it right away"
+
+#: includes/bozze.php
+msgid "Vale per le copie create dalla traduzione automatica. Con «Pubblicala subito» vanno online appena tradotte, senza che tu le legga."
+msgstr "Applies to copies created by automatic translation. With \"Publish it right away\" they go online as soon as they are translated, without you reading them."

@@ -79,4 +79,9 @@ meelang_regola( false === strpos( $php, "if ( \$id <= 0 || \$id === \$post_id ) 
 /* [27/10/2026] «risolvi subito il tuo difetto»: se la copia ha una forma diversa, i riquadri non scalano. */
 meelang_regola( false !== strpos( $js, 'var stessaForma' ) && false !== strpos( $js, 't[i - 1][j - 1] + pt[i][j]' ), 'abbinamento per allineamento, non per posizione, quando le pagine hanno forma diversa', 'il 27/10/2026' );
 
+/* [28/10/2026] Dopo una traduzione di massa non si pubblica una per una, ma mee-lang non pubblica MAI da solo. */
+$bozze = meelang_leggi( 'includes/bozze.php' );
+meelang_regola( false !== strpos( $bozze, 'Pubblica tutte le bozze pulite (%d)' ) && false !== strpos( $bozze, 'Pubblica tutte le bozze (%d)' ) && false !== strpos( $bozze, 'Fammene vedere 10 a caso' ) && false !== strpos( $bozze, 'Va bene, pubblica e passa alla prossima' ), 'le bozze tradotte si pubblicano in blocco (pulite, tutte), se ne vedono 10 a caso e c\'e\' il tasto «pubblica e passa alla prossima»', 'il 28/10/2026' );
+meelang_regola( false !== strpos( $bozze, "'subito' === get_option( 'mee_lang_quando_pronta', 'bozza' )" ), 'di serie una traduzione pronta resta in bozza; «subito» solo se lo sceglie l\'utente', 'il 28/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

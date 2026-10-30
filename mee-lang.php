@@ -137,6 +137,8 @@ mee_lang_carica( 'editor.php' );
 mee_lang_carica( 'contesto.php' );
 mee_lang_carica( 'sospetto.php' );
 mee_lang_carica( 'selettore.php' );
+/* [28/10/2026] Le bozze tradotte: rivederle e pubblicarle in blocco, solo con un gesto dell'utente. */
+mee_lang_carica( 'bozze.php' );
 
 /**
  * Carica le traduzioni dell'interfaccia del plugin.
