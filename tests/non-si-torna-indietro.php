@@ -84,4 +84,7 @@ $bozze = meelang_leggi( 'includes/bozze.php' );
 meelang_regola( false !== strpos( $bozze, 'Pubblica tutte le bozze pulite (%d)' ) && false !== strpos( $bozze, 'Pubblica tutte le bozze (%d)' ) && false !== strpos( $bozze, 'Fammene vedere 10 a caso' ) && false !== strpos( $bozze, 'Va bene, pubblica e passa alla prossima' ), 'le bozze tradotte si pubblicano in blocco (pulite, tutte), se ne vedono 10 a caso e c\'e\' il tasto «pubblica e passa alla prossima»', 'il 28/10/2026' );
 meelang_regola( false !== strpos( $bozze, "'subito' === get_option( 'mee_lang_quando_pronta', 'bozza' )" ), 'di serie una traduzione pronta resta in bozza; «subito» solo se lo sceglie l\'utente', 'il 28/10/2026' );
 
+/* [30/10/2026] «Why is this control room (8 m²) not translated»: la didascalia della foto ha il suo riquadro. */
+meelang_regola( false !== strpos( $js, "'core/image': 'caption'" ) && false !== strpos( $js, 'daTradurre(props.name, props.attributes)' ), 'sotto la didascalia di una foto c\'e\' il riquadro della traduzione, la foto non si tocca', 'il 30/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

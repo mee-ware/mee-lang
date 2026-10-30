@@ -25,8 +25,14 @@
 		/* Il blocco di testo e il nome del suo attributo con il testo. */
 		var ATTRIBUTO = {
 			'core/paragraph': 'content', 'core/heading': 'content', 'core/list-item': 'content',
-			'core/verse': 'content', 'core/preformatted': 'content', 'core/button': 'text'
+			'core/verse': 'content', 'core/preformatted': 'content', 'core/button': 'text',
+			/* [30/10/2026] La didascalia della foto («Control room 8 m2» su Breed): la foto non si tocca. */
+			'core/image': 'caption'
 		};
+		/* Una foto senza didascalia non ha niente da tradurre: niente riquadro vuoto sotto. */
+		function daTradurre(nome, attributi) {
+			return !!ATTRIBUTO[nome] && (nome !== 'core/image' || html(attributi && attributi.caption) !== '');
+		}
 		var dati = window.meeLangInline || {};
 		var copie = dati.copie || {};
 		var lingue = dati.lingue || [];
@@ -81,7 +87,7 @@
 		function inFila(blocchi, prefisso, fuori) {
 			(blocchi || []).forEach(function (b, i) {
 				var p = prefisso === '' ? String(i) : prefisso + '.' + i;
-				if (ATTRIBUTO[b.name]) { fuori.push({ percorso: p, blocco: b }); }
+				if (daTradurre(b.name, b.attributes)) { fuori.push({ percorso: p, blocco: b }); }
 				inFila(b.innerBlocks, p, fuori);
 			});
 			return fuori;
@@ -230,7 +236,7 @@
 		function conCampo(BlockEdit) {
 			return function (props) {
 				var res = el(BlockEdit, props);
-				if (!ATTRIBUTO[props.name]) { return res; }
+				if (!daTradurre(props.name, props.attributes)) { return res; }
 				return el(Fragment, {}, res, el(Riquadro, { clientId: props.clientId, name: props.name }));
 			};
 		}
