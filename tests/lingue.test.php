@@ -74,5 +74,19 @@ foreach ( array_keys( $disp ) as $codice ) {
 }
 ok( array() === $senza_nome, 'ogni lingua dell\'elenco ha il nome nativo (' . implode( ',', $senza_nome ) . ')' );
 
+/* [30/10/2026] La lingua del SITO non cambia quando WordPress cambia il locale per la pagina
+   (switch_to_locale): prima, con il pacchetto tedesco installato, sotto /de/ il sito diventava
+   "tedesco", la richiesta non trovava piu' la pagina e /de/shop/ usciva come blog (Playground). */
+$GLOBALS['__locale'] = 'de_DE';
+$GLOBALS['__opzioni']['WPLANG'] = 'it_IT';
+$GLOBALS['__cambiato'] = true;
+if ( ! function_exists( 'is_locale_switched' ) ) { function is_locale_switched() { return (bool) $GLOBALS['__cambiato']; } }
+ok( mee_lang_lingua_del_sito() === 'it', 'a locale cambiato per la pagina la lingua del sito resta quella di WPLANG (it)' );
+$GLOBALS['__cambiato'] = false;
+ok( mee_lang_lingua_del_sito() === 'de', 'a locale non cambiato vale get_locale() com\'e\'' );
+$GLOBALS['__cambiato'] = true;
+$GLOBALS['__opzioni']['WPLANG'] = '';
+ok( mee_lang_lingua_del_sito() === 'en', 'WPLANG vuoto = inglese, come fa WordPress' );
+
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );

@@ -106,7 +106,17 @@ function mee_lang_locale_varianti() {
  * it_IT => it, de_DE => de, pt_BR => pt-br (vedi mee_lang_locale_varianti).
  */
 function mee_lang_lingua_del_sito() {
-	$locale = str_replace( '-', '_', (string) get_locale() );
+	$locale = (string) get_locale();
+	/* [30/10/2026] Il locale cambia per la pagina (switch_to_locale, solo se il pacchetto
+	   lingua e' installato): la lingua del SITO e' quella delle Impostazioni, non quella di
+	   chi guarda. Come WordPress: costante WPLANG, poi opzione, poi inglese. */
+	if ( function_exists( 'is_locale_switched' ) && ( isset( $GLOBALS['wp_locale_switcher'] ) || ! class_exists( 'WP_Locale_Switcher' ) ) && is_locale_switched() ) {
+		$locale = defined( 'WPLANG' ) ? (string) WPLANG : (string) get_option( 'WPLANG', '' );
+		if ( '' === $locale ) {
+			$locale = 'en_US';
+		}
+	}
+	$locale = str_replace( '-', '_', $locale );
 	$varianti = mee_lang_locale_varianti();
 	if ( isset( $varianti[ $locale ] ) ) {
 		return (string) $varianti[ $locale ];
