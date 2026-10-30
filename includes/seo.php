@@ -514,6 +514,21 @@ function mee_lang_seo_filtro_yoast_titolo( $titolo ) {
 }
 
 /**
+ * [30/10/2026] og:locale di Yoast nella lingua della pagina (de_DE sulla copia tedesca).
+ * Yoast legge get_locale() una volta e sulle pagine tradotte restava il locale del sito.
+ */
+function mee_lang_seo_filtro_yoast_locale( $locale ) {
+	if ( function_exists( 'is_admin' ) && is_admin() ) {
+		return $locale;
+	}
+	$lingua = function_exists( 'mee_lang_lingua_corrente' ) ? (string) mee_lang_lingua_corrente() : '';
+	if ( '' === $lingua || ! function_exists( 'mee_lang_lingua_del_sito' ) || $lingua === (string) mee_lang_lingua_del_sito() || ! function_exists( 'mee_lang_locale_di' ) ) {
+		return $locale;
+	}
+	return mee_lang_locale_di( $lingua );
+}
+
+/**
  * Filtro della descrizione di Yoast: il nostro vince solo se c'e'.
  */
 function mee_lang_seo_filtro_yoast_descrizione( $descrizione ) {
@@ -787,6 +802,7 @@ if ( ! defined( 'MEE_LANG_SEO' ) ) {
 	add_filter( 'wpseo_opengraph_desc', 'mee_lang_seo_filtro_yoast_descrizione' );
 	add_filter( 'wpseo_twitter_title', 'mee_lang_seo_filtro_yoast_titolo' );
 	add_filter( 'wpseo_twitter_description', 'mee_lang_seo_filtro_yoast_descrizione' );
+	add_filter( 'wpseo_locale', 'mee_lang_seo_filtro_yoast_locale' );
 	add_filter( 'rank_math/frontend/title', 'mee_lang_seo_filtro_rankmath_titolo' );
 	add_filter( 'rank_math/frontend/description', 'mee_lang_seo_filtro_rankmath_descrizione' );
 

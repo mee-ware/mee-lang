@@ -490,6 +490,17 @@ foreach ( array(
 	ok( in_array( $funzione, $GLOBALS['__filtri'][ $gancio ] ?? array(), true ), "$gancio e' agganciato a $funzione" );
 }
 
+/* [30/10/2026] og:locale di Yoast: sulla pagina tedesca e' de_DE, non il locale del sito. */
+post_finto( 205, 'Kontakt', 'kontakt-de', 'page' );
+update_post_meta( 205, 'mee_lang', 'de' );
+$GLOBALS['__singolare']   = true;
+$GLOBALS['__admin']       = false;
+$GLOBALS['__corrente_id'] = 205;
+ok( 'de_DE' === mee_lang_seo_filtro_yoast_locale( 'it_IT' ), 'og:locale sulla pagina tedesca: de_DE' );
+$GLOBALS['__corrente_id'] = 201;
+ok( 'it_IT' === mee_lang_seo_filtro_yoast_locale( 'it_IT' ), 'og:locale sulla pagina nella lingua del sito: com\'era' );
+ok( in_array( 'mee_lang_seo_filtro_yoast_locale', $GLOBALS['__filtri']['wpseo_locale'] ?? array(), true ), 'wpseo_locale e\' agganciato' );
+
 /* =====================================================================
  * 16. La lingua corrente quando chi chiama non la dice.
  * ================================================================== */
