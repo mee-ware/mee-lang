@@ -160,7 +160,10 @@ function mee_lang_elenco_query_lingua( $query ) {
 
 if ( ! defined( 'MEE_LANG_ELENCHI_QUERY' ) ) {
 	define( 'MEE_LANG_ELENCHI_QUERY', true );
-	add_action( 'pre_get_posts', 'mee_lang_elenco_query_lingua' );
+	/* Priorita' 20: WooCommerce trasforma /shop/ da pagina in archivio prodotti a
+	   priorita' 10. Prima di allora page_id era pieno e la lista del negozio
+	   usciva senza filtro (originale e copie insieme). */
+	add_action( 'pre_get_posts', 'mee_lang_elenco_query_lingua', 20 );
 }
 
 

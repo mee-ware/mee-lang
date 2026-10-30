@@ -34,7 +34,7 @@ $GLOBALS['__filtri'] = array();
 if ( ! function_exists( 'add_filter' ) ) {
 	function add_filter( $tag, $cb, $p = 10, $a = 1 ) { $GLOBALS['__filtri'][ $tag ][] = $cb; return true; }
 }
-if ( ! function_exists( 'add_action' ) ) { function add_action( $t, $c, $p = 10, $a = 1 ) { return true; } }
+if ( ! function_exists( 'add_action' ) ) { function add_action( $t, $c, $p = 10, $a = 1 ) { $GLOBALS['__azioni'][ $t ][ $c ] = $p; return true; } }
 if ( ! function_exists( 'do_action' ) ) { function do_action( $t ) { return null; } }
 if ( ! function_exists( 'has_filter' ) ) { function has_filter( $tag, $cb = false ) { return ! empty( $GLOBALS['__filtri'][ $tag ] ); } }
 if ( ! function_exists( 'apply_filters' ) ) {
@@ -98,6 +98,10 @@ function ids_di( $pagine ) {
 
 echo "elenchi di pagine per lingua\n";
 
+/* [30/10/2026] Il negozio WooCommerce: /shop/ nasce come pagina (page_id pieno) e WooCommerce la
+   trasforma in archivio prodotti a priorita' 10. Se il nostro filtro gira prima, vede page_id e
+   non filtra: l'elenco usciva con originale e copie insieme (visto su Playground). */
+ok( ( $GLOBALS['__azioni']['pre_get_posts']['mee_lang_elenco_query_lingua'] ?? 0 ) > 10, 'il filtro delle liste gira DOPO WooCommerce (priorita\' oltre 10), cosi\' vede /shop/ gia\' trasformato in archivio' );
 ok( has_filter( 'get_pages', 'mee_lang_elenco_solo_lingua' ) === true, 'il filtro get_pages e\' agganciato (il menu dei temi passa da li\')' );
 
 $GLOBALS['__queried'] = 20;   /* pagina italiana */
