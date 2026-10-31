@@ -130,6 +130,11 @@ class wpdb_finto_lettori {
 		$this->ultima_query    = '';
 	}
 
+	/* Come regola(), ma vince sulle regole gia' scritte dal mondo. */
+	public function regola_prima( $metodo, $contiene, $risposta ) {
+		$this->regola( $metodo, $contiene, $risposta );
+		array_unshift( $this->regole, array_pop( $this->regole ) );
+	}
 	public function regola( $metodo, $contiene, $risposta ) {
 		if ( is_string( $contiene ) ) {
 			$contiene = array( $contiene );
@@ -801,6 +806,23 @@ foreach ( $stringhe as $stringa ) {
 uguale( 2, mee_lang_wpml_quante_stringhe(), 'il numero di stringhe e\' quello che poi si legge' );
 query_contiene( 'get_var', 'COUNT(*)', 'il numero lo conta il database' );
 query_contiene( 'get_var', 'INNER JOIN', 'il conteggio unisce le due tabelle, come la lettura' );
+
+echo "== WPML: una riga scartata non fa perdere la posizione (beam, 31/10/2026) ==\n";
+mondo_wpml();
+$GLOBALS['wpdb']->regola_prima(
+	'get_results',
+	'icl_string_translations',
+	array(
+		array( 'originale' => 'Prenota', 'lingua_da' => 'it', 'tradotto' => 'Reserve', 'lingua_a' => 'zz' ),
+		array( 'originale' => 'Vuota', 'lingua_da' => 'it', 'tradotto' => '', 'lingua_a' => 'de' ),
+		array( 'originale' => 'Carrello', 'lingua_da' => 'it', 'tradotto' => 'Warenkorb', 'lingua_a' => 'de' ),
+	)
+);
+$righe = mee_lang_wpml_stringhe( 0, 100 );
+uguale( 3, count( $righe ), 'tre righe lette dal database, tre righe restituite: l\'import avanza della posizione giusta' );
+uguale( '', $righe[0]['tradotto'], 'la lingua sconosciuta torna vuota, e il motore la scarta' );
+uguale( '', $righe[1]['tradotto'], 'la traduzione vuota torna vuota' );
+uguale( 'Warenkorb', $righe[2]['tradotto'], 'la riga buona passa intera' );
 
 echo "== WPML: il preventivo (dry-run) ==\n";
 mondo_wpml();

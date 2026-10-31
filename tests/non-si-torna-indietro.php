@@ -109,4 +109,10 @@ meelang_regola( false !== strpos( $el, "add_filter( \"get_{\$mee_lang_verso}_pos
 $tp = meelang_leggi( 'includes/lettori-translatepress.php' );
 meelang_regola( false !== strpos( $tp, 'g.`translated` AS `traduzione`' ) && false === strpos( $tp, 'translated_string' ), 'l\'import da TranslatePress legge la colonna giusta delle frasi (translated)', 'il 31/10/2026' );
 
+/* [31/10/2026] Trovati da beam: righe WPML scartate restituite vuote (non perse), varianti spente restano spente. */
+$wpml = meelang_leggi( 'includes/lettori-wpml.php' );
+meelang_regola( false === strpos( $wpml, 'continue; /* lingua che non conosciamo' ) && false !== strpos( $wpml, '$tradotto  = \'\';' ), 'l\'import delle frasi WPML non si ferma a meta\' quando un blocco e\' tutto da scartare', 'il 31/10/2026' );
+$woo = meelang_leggi( 'includes/woocommerce.php' );
+meelang_regola( false !== strpos( $woo, '\'private\' === $variante->post_status ) ? \'private\' : \'publish\'' ) && false !== strpos( $woo, '\'meta_key\' => \'_mee_lang_variante_di\', \'meta_value\' => $id' ), 'una variante spenta nel negozio resta spenta anche nelle altre lingue', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

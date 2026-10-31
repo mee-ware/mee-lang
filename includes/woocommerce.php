@@ -353,7 +353,8 @@ if ( ! function_exists( 'mee_lang_woo_crea_varianti' ) ) {
 			$nuova  = wp_insert_post(
 				array(
 					'post_type'    => 'product_variation',
-					'post_status'  => 'publish',
+					/* Lo stato dell'originale: una variante spenta (private) resta spenta anche tradotta (beam, 31/10). */
+					'post_status'  => ( isset( $variante->post_status ) && 'private' === $variante->post_status ) ? 'private' : 'publish',
 					'post_title'   => $titolo,
 					'post_content' => isset( $variante->post_content ) ? (string) $variante->post_content : '',
 					'post_excerpt' => isset( $variante->post_excerpt ) ? (string) $variante->post_excerpt : '',
@@ -1066,6 +1067,15 @@ if ( ! function_exists( 'mee_lang_woo_allinea_copie' ) ) {
 		$base = (int) get_post_meta( $id, 'mee_lang_base', true );
 		if ( $base > 0 && $base !== $id ) {
 			return; // e' una copia: si allinea dall'originale, non il contrario
+		}
+		/* Variante accesa o spenta nell'originale: le sue traduzioni la seguono. */
+		if ( 'product_variation' === get_post_type( $id ) ) {
+			$stato = 'private' === get_post_status( $id ) ? 'private' : 'publish';
+			foreach ( get_posts( array( 'post_type' => 'product_variation', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => '_mee_lang_variante_di', 'meta_value' => $id ) ) as $tradotta ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key,WordPress.DB.SlowDBQuery.slow_query_meta_value -- poche varianti, solo al salvataggio
+				if ( get_post_status( (int) $tradotta ) !== $stato ) {
+					wp_update_post( array( 'ID' => (int) $tradotta, 'post_status' => $stato ) );
+				}
+			}
 		}
 		foreach ( mee_lang_woo_copie_di( $id ) as $copia ) {
 			if ( mee_lang_woo_sincronizza_prezzi( $copia ) && function_exists( 'wc_delete_product_transients' ) ) {

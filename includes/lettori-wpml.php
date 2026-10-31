@@ -932,17 +932,18 @@ function mee_lang_wpml_stringhe( $da = 0, $quanti = 100 ) {
 	foreach ( $righe as $riga ) {
 		$originale = isset( $riga['originale'] ) ? (string) $riga['originale'] : '';
 		$tradotto  = isset( $riga['tradotto'] ) ? (string) $riga['tradotto'] : '';
-		/* Doppia rete: se il database restituisse comunque una riga vuota
-		   (WPML vecchio, filtro cambiato), qui non passa lo stesso. */
-		if ( '' === trim( $originale ) || '' === trim( $tradotto ) ) {
-			continue;
-		}
 		$da_fonte = isset( $riga['lingua_da'] ) ? (string) $riga['lingua_da'] : '';
 		$a_fonte  = isset( $riga['lingua_a'] ) ? (string) $riga['lingua_a'] : '';
 		$da       = ( isset( $mappa[ $da_fonte ] ) && '' !== (string) $mappa[ $da_fonte ] ) ? (string) $mappa[ $da_fonte ] : '';
 		$a        = ( isset( $mappa[ $a_fonte ] ) && '' !== (string) $mappa[ $a_fonte ] ) ? (string) $mappa[ $a_fonte ] : '';
-		if ( '' === $da || '' === $a ) {
-			continue; /* lingua che non conosciamo: non si indovina */
+		/* Riga vuota o lingua che non conosciamo: non si importa, ma si
+		   restituisce VUOTA invece di saltarla. L'import avanza la posizione
+		   di quante righe riceve: una riga saltata qui faceva rileggere il
+		   blocco, e un blocco tutto da scartare chiudeva l'import a meta'
+		   (trovato da beam, 31/10/2026). La riga vuota la scarta il motore. */
+		if ( '' === trim( $originale ) || '' === trim( $tradotto ) || '' === $da || '' === $a ) {
+			$originale = '';
+			$tradotto  = '';
 		}
 		$fuori[] = array(
 			'originale' => $originale,

@@ -451,6 +451,19 @@ $rifatte         = mee_lang_woo_crea_varianti( $prod2, $copia2, 'fr' );
 ok( count( $rifatte ) === 2, 'rifare le varianti ritrova le stesse due' );
 ok( count( mee_lang_woo_varianti_di( $copia2 ) ) === $prima_conteggio, 'e NON ne crea altre (idempotente)' );
 
+/* [31/10/2026] Una variante spenta resta spenta anche tradotta, e la segue quando cambia. */
+$v3 = post_finto( 203, 'Maglietta - XL', 'maglietta-xl', 'private', 'product_variation', $prod2 );
+mee_lang_woo_crea_varianti( $prod2, $copia2, 'fr' );
+$v3_fr = mee_lang_woo_variante_tradotta( $v3, $copia2 );
+ok( $v3_fr > 0 && 'private' === get_post_status( $v3_fr ), 'la variante spenta nasce spenta anche in francese (non si vende per sbaglio)' );
+ok( 'publish' === get_post_status( mee_lang_woo_variante_tradotta( $v1, $copia2 ) ), 'quella accesa resta accesa' );
+wp_update_post( array( 'ID' => $v3, 'post_status' => 'publish' ) );
+mee_lang_woo_allinea_copie( $v3 );
+ok( 'publish' === get_post_status( $v3_fr ), 'accesa nell\'originale, si accende anche la traduzione' );
+wp_update_post( array( 'ID' => $v3, 'post_status' => 'private' ) );
+mee_lang_woo_allinea_copie( $v3 );
+ok( 'private' === get_post_status( $v3_fr ), 'spenta nell\'originale, si spegne anche la traduzione' );
+
 /* ---------------------------------------------------------------- *
  * 5. I termini: categorie e tag tradotti come termini veri         *
  * ---------------------------------------------------------------- */
