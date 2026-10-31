@@ -2101,7 +2101,7 @@ echo "\n--- cosa NON importo: onesto e chiaro ---\n";
 ok( false !== strpos( $importa, 'categorie e i tag tradotti (41)' ), 'il riquadro cita i termini tradotti (41)' );
 ok( false !== strpos( $importa, 'commenti tradotti (3)' ), 'e i commenti tradotti (3)' );
 ok( false !== strpos( $importa, 'restano dove sono' ), 'e dice che i commenti restano dove sono' );
-ok( false !== strpos( $importa, 'TranslatePress' ) && false !== strpos( $importa, 'Weglot' ) && false !== strpos( $importa, 'Sublanguage' ), 'e i plugin che non sappiamo leggere, col loro nome' );
+ok( false !== strpos( $importa, 'TranslatePress' ) && false !== strpos( $importa, 'Weglot' ) && false !== strpos( $importa, 'Falange' ), 'e i plugin che non sappiamo leggere, col loro nome' );
 ok( false !== strpos( $importa, 'Le traduzioni restano loro' ), 'senza promesse false: le traduzioni di quegli altri restano loro' );
 
 echo "\n--- il modulo: gettone e permesso ---\n";

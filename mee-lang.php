@@ -110,6 +110,7 @@ mee_lang_carica( 'lettori-translatepress.php' );
    dentro il contenuto dei post, quindi si legge con la LORO API quando sono attivi. */
 mee_lang_carica( 'lettori-wpglobus.php' );
 mee_lang_carica( 'lettori-qtranslatex.php' );
+mee_lang_carica( 'lettori-sublanguage.php' );
 mee_lang_carica( 'lettori.php' );
 mee_lang_carica( 'import.php' );
 
