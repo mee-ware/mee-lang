@@ -2640,6 +2640,13 @@ function mee_lang_js_importa() {
 
 				if ( 'in_corso' === ( risposta.data || {} ).stato ) {
 					window.setTimeout( unPezzo, ogni );
+				} else if ( 'finito' === ( risposta.data || {} ).stato ) {
+					/* [31/10/2026] Finito: si ricarica la scheda, cosi' si vede subito il risultato vero
+					   (lingue accese, vecchio plugin spento). Prima restavano «Ferma l'import» e il menu
+					   di Polylang finche' non si ricaricava a mano (srwebdemo). */
+					window.setTimeout( function () {
+						window.location.href = window.location.pathname + '?page=mee-lang&scheda=importa';
+					}, 1500 );
 				}
 			} )
 			.catch( function () {

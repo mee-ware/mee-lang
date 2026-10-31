@@ -121,6 +121,10 @@ meelang_regola( false !== strpos( $pannello_tetto, "apply_filters( 'mee_lang_max
 
 /* [31/10/2026] srwebdemo: "/" -> /en/home-2/ -> "/" senza fine dopo l'import da Polylang. */
 $url_casa = meelang_leggi( 'includes/url.php' );
-meelang_regola( false !== strpos( $url_casa, "(int) $post->ID === (int) get_option( 'page_on_front' )" ), 'la pagina iniziale non va mai in giro senza fine fra "/" e la sua lingua', 'il 31/10/2026' );
+meelang_regola( false !== strpos( $url_casa, '(int) $post->ID === (int) get_option( \'page_on_front\' )' ), 'la pagina iniziale non va mai in giro senza fine fra "/" e la sua lingua', 'il 31/10/2026' );
+
+/* [31/10/2026] srwebdemo: a import finito la scheda restava con «Ferma l'import» e il menu di Polylang. */
+$pannello_fine = meelang_leggi( 'includes/pannello.php' );
+meelang_regola( false !== strpos( $pannello_fine, "?page=mee-lang&scheda=importa';" ), 'a import finito la pagina si ricarica da sola e mostra il risultato vero', 'il 31/10/2026' );
 
 exit( $errori > 0 ? 1 : 0 );
