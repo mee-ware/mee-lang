@@ -115,4 +115,8 @@ meelang_regola( false === strpos( $wpml, 'continue; /* lingua che non conosciamo
 $woo = meelang_leggi( 'includes/woocommerce.php' );
 meelang_regola( false !== strpos( $woo, '\'private\' === $variante->post_status ) ? \'private\' : \'publish\'' ) && false !== strpos( $woo, '\'meta_key\' => \'_mee_lang_variante_di\', \'meta_value\' => $id' ), 'una variante spenta nel negozio resta spenta anche nelle altre lingue', 'il 31/10/2026' );
 
+/* [31/10/2026] «Take out the free limit»: nessun tetto di lingue di serie. */
+$pannello_tetto = meelang_leggi( 'includes/pannello.php' );
+meelang_regola( false !== strpos( $pannello_tetto, "apply_filters( 'mee_lang_max_lingue', 999 )" ), 'nessun tetto di lingue nel plugin: l\'import accende tutte le lingue che trova', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

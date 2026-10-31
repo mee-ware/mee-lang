@@ -172,7 +172,9 @@ function mee_lang_max_lingue() {
 	   piu' una). Le altre arrivano con un componente a pagamento separato, che
 	   alza il tetto con questo filtro: nel plugin di wordpress.org non c'e'
 	   nessun codice bloccato (regola 5 delle linee guida, niente trialware). */
-	return max( 1, (int) apply_filters( 'mee_lang_max_lingue', 1 ) );
+	/* [31/10/2026] Ordine del titolare: «Take out the free limit». Nessun tetto
+	   di serie; il filtro resta per chi lo vuole abbassare. */
+	return max( 1, (int) apply_filters( 'mee_lang_max_lingue', 999 ) );
 }
 
 /**
