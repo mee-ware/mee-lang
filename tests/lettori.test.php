@@ -311,8 +311,8 @@ require __DIR__ . '/../includes/lettori.php';
 echo "== lo smistatore senza nessun lettore caricato (prova 17) ==\n";
 $lettori = mee_lang_lettori();
 /* [17/10/2026] Le fonti sono CINQUE: WPML, Polylang, TranslatePress, WPGlobus e qTranslate. */
-ok( is_array( $lettori ) && 5 === count( $lettori ), 'mee_lang_lettori() torna cinque fonti senza morire' );
-ok( isset( $lettori['wpml'] ) && isset( $lettori['polylang'] ) && isset( $lettori['translatepress'] ) && isset( $lettori['wpglobus'] ) && isset( $lettori['qtranslatex'] ), 'le cinque fonti sono wpml, polylang, translatepress, wpglobus e qtranslatex' );
+ok( is_array( $lettori ) && 6 === count( $lettori ), 'mee_lang_lettori() torna sei fonti senza morire' );
+ok( isset( $lettori['wpml'] ) && isset( $lettori['polylang'] ) && isset( $lettori['translatepress'] ) && isset( $lettori['wpglobus'] ) && isset( $lettori['qtranslatex'] ) && isset( $lettori['multilingualpress'] ), 'le sei fonti sono wpml, polylang, translatepress, wpglobus, qtranslatex e multilingualpress' );
 ok( false === $lettori['translatepress']['presente'], 'senza TranslatePress, translatepress non e\' presente (niente fatal)' );
 ok( false === $lettori['wpml']['presente'], 'senza il file di WPML, wpml non e\' presente (niente fatal)' );
 ok( false === $lettori['polylang']['presente'], 'senza il file di Polylang, polylang non e\' presente' );

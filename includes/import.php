@@ -1508,20 +1508,31 @@ if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 			'translatepress' => array( 'translatepress-multilingual/' ),
 			'wpglobus'       => array( 'wpglobus/' ),
 			'qtranslatex'    => array( 'qtranslate-xt', 'qtranslate-x/' ),
+			'multilingualpress' => array( 'multilingual-press/' ),
 		);
 		$fonte = strtolower( (string) $fonte );
 		if ( ! isset( $cartelle[ $fonte ] ) ) {
 			return array();
 		}
 		$trovati = array();
-		foreach ( (array) get_option( 'active_plugins', array() ) as $plugin ) {
-			foreach ( $cartelle[ $fonte ] as $inizio ) {
-				if ( 0 === strpos( (string) $plugin, $inizio ) ) {
-					$trovati[] = (string) $plugin;
+		$elenchi_plugin = array( (array) get_option( 'active_plugins', array() ) );
+		if ( function_exists( 'get_site_option' ) ) {
+			$elenchi_plugin[] = (array) get_site_option( 'active_sitewide_plugins', array() );
+		}
+		foreach ( $elenchi_plugin as $lista ) {
+			foreach ( $lista as $chiave => $valore ) {
+				$plugin = is_int( $chiave ) ? (string) $valore : (string) $chiave;
+				if ( '' === $plugin ) {
+					continue;
+				}
+				foreach ( $cartelle[ $fonte ] as $inizio ) {
+					if ( 0 === strpos( $plugin, $inizio ) ) {
+						$trovati[] = $plugin;
+					}
 				}
 			}
 		}
-		return $trovati;
+		return array_values( array_unique( $trovati ) );
 	}
 }
 
