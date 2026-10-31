@@ -288,6 +288,22 @@ function mee_lang_lettori_funzioni() {
 			'dry_run'         => 'mee_lang_qtx_dry_run',
 			'testo_base'      => 'mee_lang_qtx_testo_base',
 		),
+		/* [31/10/2026] Falang: traduzioni dentro i meta della stessa pagina, lette
+		   con il prefisso del locale (_en_US_post_title, ...). Modello di stringhe,
+		   nessun gruppo di post. */
+		'falang' => array(
+			'nome'            => 'Falang',
+			'presente'        => 'mee_lang_falang_presente',
+			'mappa'           => 'mee_lang_falang_mappa_lingue',
+			'lingue'          => 'mee_lang_falang_lingue',
+			'base'            => 'mee_lang_falang_lingua_base',
+			'gruppi'          => 'mee_lang_falang_gruppi',
+			'quanti_gruppi'   => 'mee_lang_falang_quanti_gruppi',
+			'orfani'          => 'mee_lang_falang_orfani',
+			'stringhe'        => 'mee_lang_falang_stringhe',
+			'quante_stringhe' => 'mee_lang_falang_quante_stringhe',
+			'dry_run'         => 'mee_lang_falang_dry_run',
+		),
 	);
 
 	return apply_filters( 'mee_lang_lettori_funzioni', $lettori );
@@ -339,7 +355,7 @@ function mee_lang_lettori() {
 			   .po di WordPress, quindi non c'e' niente da importare.
 			   TranslatePress, WPGlobus e qTranslate hanno SOLO stringhe: prima qui
 			   c'era solo WPML e l'import di quei tre portava 0 stringhe. */
-			'stringhe' => in_array( $codice, array( 'wpml', 'translatepress', 'wpglobus', 'qtranslatex' ), true ),
+			'stringhe' => in_array( $codice, array( 'wpml', 'translatepress', 'wpglobus', 'qtranslatex', 'falang' ), true ),
 			'nota'     => '',
 		);
 	}

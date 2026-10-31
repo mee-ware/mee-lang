@@ -1508,6 +1508,7 @@ if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 			'translatepress' => array( 'translatepress-multilingual/' ),
 			'wpglobus'       => array( 'wpglobus/' ),
 			'qtranslatex'    => array( 'qtranslate-xt', 'qtranslate-x/' ),
+			'falang'         => array( 'falang/' ),
 		);
 		$fonte = strtolower( (string) $fonte );
 		if ( ! isset( $cartelle[ $fonte ] ) ) {
