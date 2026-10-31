@@ -992,6 +992,14 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 		$lavori[ $lavoro['id'] ] = $lavoro;
 		mee_lang_import_scrivi( $lavori );
 
+		/* [31/10/2026] Le lingue accese PRIMA dell'import: l'annulla spegne solo quelle che ha
+		   acceso l'import (provato con Polylang su WordPress vero: restava acceso l'inglese). */
+		if ( function_exists( 'mee_lang_elenco_archiviato' ) ) {
+			$lingue_prima                  = (array) get_option( 'mee_lang_import_lingue_prima', array() );
+			$lingue_prima[ $lavoro['id'] ] = mee_lang_elenco_archiviato();
+			update_option( 'mee_lang_import_lingue_prima', $lingue_prima, false );
+		}
+
 		/* La mappa confermata vive in un'option sua: e' piccola (una riga per
 		   lingua) e serve a riprendere il lavoro dopo. */
 		$lingue                  = mee_lang_import_lingue_leggi();
@@ -1631,6 +1639,18 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		$lingue = mee_lang_import_lingue_leggi();
 		unset( $lingue[ $id ] );
 		update_option( 'mee_lang_import_lingue', $lingue );
+
+		/* Si spengono le lingue che ha acceso questo import, e solo quelle. */
+		$lingue_prima = (array) get_option( 'mee_lang_import_lingue_prima', array() );
+		if ( isset( $lingue_prima[ $id ] ) && is_array( $lingue_prima[ $id ] ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
+			$ora     = mee_lang_elenco_archiviato();
+			$tornano = array_values( array_intersect( $ora, $lingue_prima[ $id ] ) );
+			if ( $tornano !== $ora ) {
+				update_option( 'mee_lang_lingue', $tornano );
+			}
+		}
+		unset( $lingue_prima[ $id ] );
+		update_option( 'mee_lang_import_lingue_prima', $lingue_prima, false );
 
 		return $fuori;
 	}

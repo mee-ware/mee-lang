@@ -829,6 +829,32 @@ ok( 'wpml-roba-loro' === prova_meta_di( 10, 'icl_translations' ), 'IL META DELL\
 ok( 'impaginazione-del-cliente' === prova_meta_di( 10, '_elementor_data' ), 'e il meta del cliente (Elementor) pure: non si distrugge niente' );
 ok( false === mee_lang_import_lavoro( $lavoro['id'] ), 'il lavoro annullato non resta in elenco' );
 
+echo "\n--- annullare spegne le lingue che ha acceso l'import (31/10) ---\n";
+
+/* Le due funzioni del pannello, come sono in includes/pannello.php (qui il pannello non c'e'). */
+if ( ! function_exists( 'mee_lang_elenco_archiviato' ) ) {
+	function mee_lang_elenco_archiviato() {
+		return array_values( array_unique( (array) get_option( 'mee_lang_lingue', array() ) ) );
+	}
+}
+if ( ! function_exists( 'mee_lang_aggiungi_lingua' ) ) {
+	function mee_lang_aggiungi_lingua( $codice, $lingue = null ) {
+		$lingue = (array) $lingue;
+		if ( ! in_array( $codice, $lingue, true ) ) {
+			$lingue[] = $codice;
+		}
+		return $lingue;
+	}
+}
+prova_scena();
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'fr' ); /* una lingua accesa a mano prima */
+$lavoro = mee_lang_import_avvia( 'wpml', 25 );
+$pezzo  = mee_lang_import_un_pezzo( $lavoro['id'], 25 );
+$accese = (array) get_option( 'mee_lang_lingue', array() );
+ok( count( $accese ) > 1 && in_array( 'fr', $accese, true ), 'l\'import accende le lingue dei gruppi e lascia quella di prima' );
+mee_lang_import_annulla( $lavoro['id'] );
+ok( array( 'fr' ) === array_values( (array) get_option( 'mee_lang_lingue', array() ) ), 'l\'annulla spegne SOLO le lingue accese dall\'import: resta quella di prima' );
+
 echo "\n--- pulire i lavori vecchi (prova 18) ---\n";
 
 prova_scena();

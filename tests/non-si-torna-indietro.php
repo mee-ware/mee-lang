@@ -101,4 +101,8 @@ meelang_regola( false !== strpos( $woo, "'woocommerce_variation_set_stock', 'mee
 $sel = meelang_leggi( 'includes/selettore.php' );
 meelang_regola( false !== strpos( $sel, "get_option( 'mee_lang_selettore_forma', 'affiancate' )" ) && false !== strpos( $sel, '<details class="' ) && false !== strpos( $sel, "Locale::getDisplayLanguage" ), 'il selettore si sceglie a tendina o affiancato, col nome nella sua lingua o in quella della pagina', 'il 31/10/2026' );
 
+/* [31/10/2026] Articolo precedente/successivo nella lingua dell'articolo (prova Polylang su WordPress vero). */
+$el = meelang_leggi( 'includes/elenchi.php' );
+meelang_regola( false !== strpos( $el, "add_filter( \"get_{\$mee_lang_verso}_post_where\", 'mee_lang_adiacente_where' );" ), 'i link articolo precedente/successivo restano nella lingua dell\'articolo', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

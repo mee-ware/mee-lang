@@ -167,6 +167,41 @@ if ( ! defined( 'MEE_LANG_ELENCHI_QUERY' ) ) {
 }
 
 
+/**
+ * «Articolo precedente / successivo» nella lingua che si guarda.
+ *
+ * [31/10/2026] Provato con l'import da Polylang su WordPress vero: sotto l'articolo inglese i
+ * link precedente/successivo portavano all'articolo italiano. get_adjacent_post() non passa da
+ * pre_get_posts, quindi qui si usano i suoi filtri join/where, con la stessa regola degli elenchi:
+ * stessa lingua, oppure contenuto senza lingua.
+ */
+if ( ! function_exists( 'mee_lang_adiacente_join' ) ) {
+	function mee_lang_adiacente_join( $join ) {
+		global $wpdb;
+		if ( is_admin() || '' === (string) mee_lang_lingua_corrente() ) {
+			return $join;
+		}
+		return $join . " LEFT JOIN {$wpdb->postmeta} AS mee_lang_pm ON ( p.ID = mee_lang_pm.post_id AND mee_lang_pm.meta_key = 'mee_lang' )";
+	}
+}
+if ( ! function_exists( 'mee_lang_adiacente_where' ) ) {
+	function mee_lang_adiacente_where( $where ) {
+		global $wpdb;
+		$lingua = (string) mee_lang_lingua_corrente();
+		if ( is_admin() || '' === $lingua ) {
+			return $where;
+		}
+		return $where . $wpdb->prepare( ' AND ( mee_lang_pm.meta_value = %s OR mee_lang_pm.post_id IS NULL )', $lingua );
+	}
+}
+if ( ! defined( 'MEE_LANG_ADIACENTI' ) ) {
+	define( 'MEE_LANG_ADIACENTI', true );
+	foreach ( array( 'previous', 'next' ) as $mee_lang_verso ) {
+		add_filter( "get_{$mee_lang_verso}_post_join", 'mee_lang_adiacente_join' );
+		add_filter( "get_{$mee_lang_verso}_post_where", 'mee_lang_adiacente_where' );
+	}
+}
+
 if ( ! defined( 'MEE_LANG_ELENCHI' ) ) {
 	define( 'MEE_LANG_ELENCHI', true );
 	/* Due argomenti: get_pages() passa anche gli argomenti della chiamata. */
