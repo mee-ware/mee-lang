@@ -99,6 +99,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 		echo '<p><label for="mee-lang-collega-base"><strong>' . esc_html__( 'Collega alla pagina originale', 'mee-lang' ) . '</strong></label></p>';
 		mee_lang_admin_usabilita_scelta_base( $post, 0, 'mee-lang-collega-base' );
 	}
+	/* translators: %s: nome della lingua della pagina. */
 	echo '<p>' . esc_html( sprintf( __( 'Lingua di questa pagina: %s', 'mee-lang' ), function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $lingua_post ) : strtoupper( $lingua_post ) ) ) . '</p><ul class="mee-lang-editor-traduzioni">';
 	foreach ( $lingue as $codice ) {
 		$codice = sanitize_key( (string) $codice );

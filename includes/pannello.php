@@ -2270,7 +2270,9 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 				printf(
 					/* translators: %d: quanti termini tradotti (categorie, tag). */
 					esc_html( 'wpml' === $fonte
+						/* translators: %d: quanti termini tradotti (categorie, tag). */
 						? _n( 'Le categorie e i tag tradotti (%d) verranno importati.', 'Le categorie e i tag tradotti (%d) verranno importati.', $termini, 'mee-lang' )
+						/* translators: %d: quanti termini tradotti (categorie, tag). */
 						: _n( 'Le categorie e i tag tradotti (%d) restano nella fonte: questo lettore non li importa ancora.', 'Le categorie e i tag tradotti (%d) restano nella fonte: questo lettore non li importa ancora.', $termini, 'mee-lang' ) ),
 					(int) $termini
 				);

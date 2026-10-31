@@ -430,6 +430,7 @@ function mee_lang_wpml_quanti_gruppi() {
 	}
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
 	$quanti  = $wpdb->get_var(
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- nome tabella dal prefisso WordPress, condizione gia' preparata in mee_lang_wpml_where_tipi()
 		"SELECT COUNT(DISTINCT trid) FROM {$tabella} WHERE " . mee_lang_wpml_where_tipi()
 	);
 
@@ -701,6 +702,7 @@ function mee_lang_wpml_trids_termini( $da = 0, $quanti = 0 ) {
 		$valori[] = max( 0, (int) $da );
 		$valori[] = max( 1, (int) $quanti );
 	}
+	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql e' una stringa fissa con segnaposti, i valori passano da prepare()
 	$query = $wpdb->prepare( $sql, $valori );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, valori preparati
 	$righe = $wpdb->get_col( $query );
@@ -746,6 +748,7 @@ function mee_lang_wpml_gruppo_termini( $trid, $mappa, $base_fonte ) {
 	global $wpdb;
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
 	$sql = "SELECT element_type, element_id, language_code FROM {$tabella} WHERE trid = %d AND element_type IN (%s, %s, %s, %s) ORDER BY element_id ASC";
+	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql e' una stringa fissa con segnaposti, i valori passano da prepare()
 	$query = $wpdb->prepare( $sql, (int) $trid, 'tax_category', 'tax_post_tag', 'tax_product_cat', 'tax_product_tag' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, valori preparati
 	$righe = $wpdb->get_results( $query, ARRAY_A );

@@ -586,7 +586,7 @@ function mee_lang_lettori_contenuti_pubblicati() {
 	$segnaposto = implode( ',', array_fill( 0, count( $tipi ), '%s' ) );
 	$parametri  = array_merge( array( 'publish' ), $tipi );
 	$sql        = "SELECT ID, post_title, post_content, post_excerpt FROM {$wpdb->posts} WHERE post_status = %s AND post_type IN ({$segnaposto}) ORDER BY ID ASC";
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- testo crudo dei contenuti pubblicati, segnaposto %s per tutti i valori
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery -- testo crudo dei contenuti pubblicati, segnaposto %s per tutti i valori
 	$righe = $wpdb->get_results( $wpdb->prepare( $sql, $parametri ) );
 
 	return is_array( $righe ) ? $righe : array();

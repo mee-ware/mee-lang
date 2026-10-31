@@ -572,7 +572,9 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		if ( $termini > 0 ) {
 			$fonte_termini = isset( $prova['fonte'] ) ? (string) $prova['fonte'] : '';
 			$frase_termini = 'wpml' === $fonte_termini
+				/* translators: %d: quanti termini tradotti (categorie, tag). */
 				? _n( '%d termine tradotto verra\' importato.', '%d termini tradotti verranno importati.', $termini, 'mee-lang' )
+				/* translators: %d: quanti termini tradotti (categorie, tag). */
 				: _n( '%d termine tradotto resta nella fonte: questo lettore non importa ancora i termini.', '%d termini tradotti restano nella fonte: questo lettore non importa ancora i termini.', $termini, 'mee-lang' );
 			$problemi[] = sprintf(
 				/* translators: %d: quanti termini (categorie, tag) tradotti. */
