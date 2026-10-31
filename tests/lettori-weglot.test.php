@@ -1,6 +1,6 @@
 <?php
 /**
- * Lettore di Weglot: fake in, normalizzato out.
+ * Lettore di Weglot: fake in, normalizzato out, e import dei file esportati.
  */
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'DAY_IN_SECONDS', 86400 );
@@ -33,6 +33,16 @@ function esc_html( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES, 'UTF
 function __( $t, $d = '' ) { return $t; }
 function _n( $a, $b, $n, $d = '' ) { return 1 === (int) $n ? $a : $b; }
 function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $k ) ); }
+
+// Upload dir di prova.
+$base_upload = __DIR__ . '/_tmp-wg-upload';
+if ( ! is_dir( $base_upload ) ) { mkdir( $base_upload, 0777, true ); }
+if ( ! is_dir( $base_upload . '/mee-lang' ) ) { mkdir( $base_upload . '/mee-lang', 0777, true ); }
+$GLOBALS['mee_lang_test_upload_base'] = $base_upload;
+function wp_upload_dir() {
+	global $mee_lang_test_upload_base;
+	return array( 'basedir' => $mee_lang_test_upload_base );
+}
 
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/lettori.php';
@@ -71,10 +81,69 @@ ok( array( 'fr', 'it' ) === $dry['lingue'], 'dry_run lingue fr,it: ' . json_enco
 ok( 2 === $dry['stringhe'], 'dry_run stringhe 2' );
 ok( 0 === $dry['gruppi'], 'zero gruppi' );
 
+echo "== 5. CSV esportato da Weglot ==\n";
 unset( $GLOBALS['__wg2_stringhe'] );
 unset( $GLOBALS['__wg2_opzioni'] );
 unset( $GLOBALS['__wg2_presente'] );
-ok( 0 === mee_lang_wg2_quante_stringhe(), 'senza cache: zero stringhe' );
+@unlink( $base_upload . '/mee-lang/weglot-righe.json' );
 
+$csv = "word_from;word_to;quality;type;url\n" .
+	"Hello <wg-1>world</wg-1>;Ciao <wg-1>mondo</wg-1>;Automatic;Meta (SEO);https://example.com\n";
+$righe_csv = mee_lang_wg2_parse_csv( $csv, 'en_es.csv' );
+ok( 1 === count( $righe_csv ), 'CSV: una riga' );
+ok( 'Hello world' === ( $righe_csv[0]['originale'] ?? '' ), 'CSV: wg tags tolti da originale' );
+ok( 'Ciao mondo' === ( $righe_csv[0]['tradotto'] ?? '' ), 'CSV: wg tags tolti da tradotto' );
+ok( 'en' === ( $righe_csv[0]['lingua_da'] ?? '' ) && 'es' === ( $righe_csv[0]['lingua_a'] ?? '' ), 'CSV: lingua da nome file' );
+
+mee_lang_wg2_salva_righe( $righe_csv, false );
+$s = mee_lang_wg2_stringhe( 0, 100 );
+ok( 1 === count( $s ) && 'Hello world' === ( $s[0]['originale'] ?? '' ), 'JSON: stringhe lette dal file' );
+ok( 1 === mee_lang_wg2_quante_stringhe(), 'JSON: quante_stringhe coerente' );
+
+echo "== 6. XLIFF 1.2 ==\n";
+$xliff12 = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+	. '<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">' . "\n"
+	. '  <file original="x" source-language="en" target-language="fr" datatype="plaintext">' . "\n"
+	. '    <body>' . "\n"
+	. '      <trans-unit id="1">' . "\n"
+	. '        <source>Hello <wg-2>world</wg-2></source>' . "\n"
+	. '        <target>Bonjour <wg-2>monde</wg-2></target>' . "\n"
+	. '      </trans-unit>' . "\n"
+	. '    </body>' . "\n"
+	. '  </file>' . "\n"
+	. '</xliff>' . "\n";
+$righe_x1 = mee_lang_wg2_parse_xliff( $xliff12, 'ignora.csv' );
+ok( 1 === count( $righe_x1 ), 'XLIFF 1.2: una riga' );
+ok( 'Hello world' === ( $righe_x1[0]['originale'] ?? '' ), 'XLIFF 1.2: wg tolto' );
+ok( 'Bonjour monde' === ( $righe_x1[0]['tradotto'] ?? '' ), 'XLIFF 1.2: target' );
+ok( 'en' === ( $righe_x1[0]['lingua_da'] ?? '' ) && 'fr' === ( $righe_x1[0]['lingua_a'] ?? '' ), 'XLIFF 1.2: lingue dagli attributi file' );
+
+echo "== 7. XLIFF 2.0 ==\n";
+$xliff20 = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+	. '<xliff version="2.0" srcLang="en" trgLang="it" xmlns="urn:oasis:names:tc:xliff:document:2.0">' . "\n"
+	. '  <file id="f1">' . "\n"
+	. '    <unit id="1">' . "\n"
+	. '      <segment>' . "\n"
+	. '        <source>Hi <wg-1>there</wg-1></source>' . "\n"
+	. '        <target>Ciao <wg-1>la</wg-1></target>' . "\n"
+	. '      </segment>' . "\n"
+	. '    </unit>' . "\n"
+	. '  </file>' . "\n"
+	. '</xliff>' . "\n";
+$righe_x2 = mee_lang_wg2_parse_xliff( $xliff20 );
+ok( 1 === count( $righe_x2 ), 'XLIFF 2.0: una riga' );
+ok( 'Hi there' === ( $righe_x2[0]['originale'] ?? '' ), 'XLIFF 2.0: wg tolto' );
+ok( 'Ciao la' === ( $righe_x2[0]['tradotto'] ?? '' ), 'XLIFF 2.0: target' );
+ok( 'en' === ( $righe_x2[0]['lingua_da'] ?? '' ) && 'it' === ( $righe_x2[0]['lingua_a'] ?? '' ), 'XLIFF 2.0: lingue da xliff' );
+
+echo "== 8. riga vuota mantiene la posizione ==\n";
+$csv2 = "word_from;word_to;quality;type;url\n" .
+	"Hello;Ciao;Automatic;Meta;u\n" .
+	";;Automatic;Meta;u\n";
+$righe2 = mee_lang_wg2_parse_csv( $csv2, 'en_es.csv' );
+ok( 2 === count( $righe2 ), 'CSV: due righe anche se la seconda e vuota' );
+ok( '' === ( $righe2[1]['originale'] ?? 'X' ) && '' === ( $righe2[1]['tradotto'] ?? 'X' ), 'CSV: riga vuota restituita vuota' );
+
+mee_lang_wg2_cancella_righe();
 echo "\n" . ( 0 === $ko ? "TUTTO VERDE\n" : "$ko prove ROSSE\n" );
 exit( 0 === $ko ? 0 : 1 );

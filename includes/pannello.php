@@ -68,6 +68,7 @@ add_action( 'admin_post_mee_lang_salva_alt', 'mee_lang_salva_alt_azione' );
    e il permesso si controllano DENTRO le funzioni: qui si dice solo chi
    risponde a cosa. */
 add_action( 'admin_post_mee_lang_import_avvia', 'mee_lang_import_avvia_azione' );
+add_action( 'admin_post_mee_lang_weglot_carica', 'mee_lang_weglot_carica_azione' );
 add_action( 'admin_post_mee_lang_import_ferma', 'mee_lang_import_ferma_azione' );
 add_action( 'admin_post_mee_lang_import_annulla', 'mee_lang_import_annulla_azione' );
 add_action( 'wp_ajax_mee_lang_import_pezzo', 'mee_lang_import_pezzo_ajax' );
@@ -2373,6 +2374,22 @@ function mee_lang_vista_importa() {
 		</ul>
 	<?php endif; ?>
 
+	<?php if ( isset( $presenti['weglot'] ) && current_user_can( 'manage_options' ) ) : ?>
+		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-importa-avvia" enctype="multipart/form-data">
+			<input type="hidden" name="action" value="mee_lang_weglot_carica" />
+			<?php wp_nonce_field( 'mee_lang_weglot_carica' ); ?>
+			<p class="mee-lang-scelta">
+				<label class="mee-lang-etichetta"><?php esc_html_e( 'Carica i file esportati da Weglot', 'mee-lang' ); ?></label>
+				<input type="file" name="mee_lang_weglot_file[]" multiple accept=".csv,.xliff,.xlf" />
+			</p>
+			<p class="mee-lang-azione">
+				<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
+					<?php esc_html_e( 'Carica', 'mee-lang' ); ?>
+				</button>
+			</p>
+		</form>
+	<?php endif; ?>
+
 	<?php if ( array() !== $presenti ) : ?>
 
 		<?php foreach ( $presenti as $codice => $dati ) : ?>
@@ -2776,6 +2793,51 @@ function mee_lang_import_avvia_azione() {
 	mee_lang_torna_al_pannello( 'importa', 'import_niente' );
 }
 
+/**
+ * "Carica i file esportati da Weglot": riceve uno o piu file CSV/XLIFF, li analizza
+ * e salva le righe nel JSON degli upload (wp_upload_dir()/mee-lang/weglot-righe.json).
+ */
+function mee_lang_weglot_carica_azione() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+	}
+	check_admin_referer( 'mee_lang_weglot_carica' );
+
+	$raccolte = array();
+	if ( isset( $_FILES['mee_lang_weglot_file'] ) && is_array( $_FILES['mee_lang_weglot_file'] ) ) {
+		$file = $_FILES['mee_lang_weglot_file'];
+		$nomi = isset( $file['name'] ) ? (array) $file['name'] : array();
+		$tmp  = isset( $file['tmp_name'] ) ? (array) $file['tmp_name'] : array();
+		$err  = isset( $file['error'] ) ? (array) $file['error'] : array();
+		$n    = count( $nomi );
+		for ( $i = 0; $i < $n; $i++ ) {
+			$errore = isset( $err[ $i ] ) ? (int) $err[ $i ] : UPLOAD_ERR_NO_FILE;
+			if ( UPLOAD_ERR_OK !== $errore ) {
+				continue;
+			}
+			$percorso_tmp = isset( $tmp[ $i ] ) ? (string) $tmp[ $i ] : '';
+			$nome         = isset( $nomi[ $i ] ) ? (string) $nomi[ $i ] : '';
+			if ( '' === $percorso_tmp || ! is_uploaded_file( $percorso_tmp ) ) {
+				continue; /* solo file arrivati davvero col modulo */
+			}
+			$contenuto = @file_get_contents( $percorso_tmp );
+			if ( ! is_string( $contenuto ) ) {
+				continue;
+			}
+			$righe = function_exists( 'mee_lang_wg2_parse_file' ) ? mee_lang_wg2_parse_file( $contenuto, $nome ) : array();
+			if ( is_array( $righe ) ) {
+				$raccolte = array_merge( $raccolte, $righe );
+			}
+		}
+	}
+	if ( function_exists( 'mee_lang_wg2_salva_righe' ) ) {
+		mee_lang_wg2_salva_righe( $raccolte, false );
+	}
+
+	if ( function_exists( 'mee_lang_torna_al_pannello' ) ) {
+		mee_lang_torna_al_pannello( 'importa', 'import_niente' );
+	}
+}
 /**
  * "Ferma l'import": da quel momento il pezzo successivo non fa niente. Le
  * pagine gia' importate restano dove sono.

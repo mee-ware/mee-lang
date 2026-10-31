@@ -230,18 +230,60 @@ function mee_lang_wg2_quanti_gruppi() {
 	return 0;
 }
 /** Weglot non produce gruppi orfani. */
-function mee_lang_wg2_orfani() {
-	return array();
-}
 /** Numero di orfani sempre zero. */
 function mee_lang_wg2_quanti_orfani() {
 	return 0;
 }
 
 /** Legge la cache locale di Weglot o i fake dei test. */
-function mee_lang_wg2_raccogli() {
+/** Percorso del file JSON con le righe esportate da Weglot. */
+function mee_lang_wg2_percorso_righe() {
+	$base = '';
+	if ( function_exists( 'wp_upload_dir' ) ) {
+		$caricamenti = wp_upload_dir();
+		if ( is_array( $caricamenti ) ) {
+			if ( isset( $caricamenti['basedir'] ) && is_scalar( $caricamenti['basedir'] ) ) {
+				$base = (string) $caricamenti['basedir'];
+			} elseif ( isset( $caricamenti['path'] ) && is_scalar( $caricamenti['path'] ) ) {
+				$base = (string) $caricamenti['path'];
+			} elseif ( isset( $caricamenti['dir'] ) && is_scalar( $caricamenti['dir'] ) ) {
+				$base = (string) $caricamenti['dir'];
+			}
+		}
+	}
+	if ( '' === $base && isset( $GLOBALS['mee_lang_upload_dir'] ) && is_scalar( $GLOBALS['mee_lang_upload_dir'] ) ) {
+		$base = (string) $GLOBALS['mee_lang_upload_dir'];
+	}
+	if ( '' === $base ) {
+		$base = sys_get_temp_dir();
+	}
+
+	return rtrim( $base, '/\\' ) . '/mee-lang/weglot-righe.json';
+}
+
+/** Legge le righe dal JSON (o dal fake globale dei test vecchi). */
+function mee_lang_wg2_leggi_righe() {
+	$percorso = mee_lang_wg2_percorso_righe();
+	$fuori    = array();
+	if ( is_string( $percorso ) && file_exists( $percorso ) ) {
+		$grezzo = file_get_contents( $percorso );
+		$dati   = is_string( $grezzo ) ? json_decode( $grezzo, true ) : null;
+		if ( is_array( $dati ) ) {
+			foreach ( $dati as $riga ) {
+				$riga = (array) $riga;
+				$fuori[] = array(
+					'originale' => isset( $riga['originale'] ) ? (string) $riga['originale'] : ( isset( $riga['word_from'] ) ? (string) $riga['word_from'] : '' ),
+					'tradotto'  => isset( $riga['tradotto'] ) ? (string) $riga['tradotto'] : ( isset( $riga['word_to'] ) ? (string) $riga['word_to'] : '' ),
+					'lingua_da' => isset( $riga['lingua_da'] ) ? (string) $riga['lingua_da'] : ( isset( $riga['lingua_from'] ) ? (string) $riga['lingua_from'] : ( isset( $riga['from'] ) ? (string) $riga['from'] : '' ) ),
+					'lingua_a'  => isset( $riga['lingua_a'] ) ? (string) $riga['lingua_a'] : ( isset( $riga['lingua_to'] ) ? (string) $riga['lingua_to'] : ( isset( $riga['to'] ) ? (string) $riga['to'] : '' ) ),
+				);
+			}
+
+			return $fuori;
+		}
+	}
+
 	if ( isset( $GLOBALS['__wg2_stringhe'] ) && is_array( $GLOBALS['__wg2_stringhe'] ) ) {
-		$fuori = array();
 		foreach ( $GLOBALS['__wg2_stringhe'] as $riga ) {
 			$riga = (array) $riga;
 			$fuori[] = array(
@@ -251,11 +293,14 @@ function mee_lang_wg2_raccogli() {
 				'lingua_a'  => isset( $riga['lingua_a'] ) ? (string) $riga['lingua_a'] : '',
 			);
 		}
-
-		return $fuori;
 	}
 
-	return array();
+	return $fuori;
+}
+
+/** Legge la cache locale di Weglot o i fake dei test. */
+function mee_lang_wg2_raccogli() {
+	return mee_lang_wg2_leggi_righe();
 }
 
 /** Le stringhe tradotte per il motore dell'import. */
@@ -313,4 +358,216 @@ function mee_lang_wg2_dry_run() {
 /** Conta le stringhe locali. */
 function mee_lang_wg2_quante_stringhe() {
 	return count( mee_lang_wg2_raccogli() );
+}
+
+
+/** Alias: percorso del file delle righe. */
+
+/** Stacca solo i tag <wg-N> ... </wg-N>, lasciando il resto. */
+function mee_lang_wg2_stacca_wg( $testo ) {
+	$testo = (string) $testo;
+	$testo = preg_replace( '/<\/?wg-\d+\b[^>]*>/i', '', $testo );
+
+	return (string) $testo;
+}
+
+/** Lingua da e lingua a dal nome del file CSV: <from>_<to>.csv */
+function mee_lang_wg2_lingue_da_nome_file( $nome_file ) {
+	$base  = basename( (string) $nome_file );
+	$nome  = preg_replace( '/\.[^.]+$/', '', $base );
+	$parti = explode( '_', (string) $nome, 2 );
+	if ( 2 > count( $parti ) ) {
+		return array( '', '' );
+	}
+
+	return array( trim( (string) $parti[0] ), trim( (string) $parti[1] ) );
+}
+
+/** Estrae le lingue dal contenuto XLIFF (1.2 o 2.0). */
+function mee_lang_wg2_lingue_xliff( $contenuto ) {
+	$src = '';
+	$trg = '';
+	if ( preg_match( '/<xliff\b[^>]*\bsrcLang\s*=\s*"(?:[^"]*)"(?![^>]*\bsrcLang)/si', $contenuto, $m ) ) {
+		// placeholder: fallback regex below wins
+	}
+	if ( preg_match( '/<xliff\b[^>]*?\bsrcLang\s*=\s*"([^"]*)"/si', (string) $contenuto, $m ) ) {
+		$src = (string) $m[1];
+	}
+	if ( preg_match( '/<xliff\b[^>]*?\btrgLang\s*=\s*"([^"]*)"/si', (string) $contenuto, $m ) ) {
+		$trg = (string) $m[1];
+	}
+	if ( '' === $src ) {
+		if ( preg_match( '/<file\b[^>]*?\bsource-language\s*=\s*"([^"]*)"/si', (string) $contenuto, $m ) ) {
+			$src = (string) $m[1];
+		}
+	}
+	if ( '' === $trg ) {
+		if ( preg_match( '/<file\b[^>]*?\btarget-language\s*=\s*"([^"]*)"/si', (string) $contenuto, $m ) ) {
+			$trg = (string) $m[1];
+		}
+	}
+
+	return array( trim( $src ), trim( $trg ) );
+}
+
+/** Normalizza un record. */
+function mee_lang_wg2_riga_normale( $originale, $tradotto, $da, $a ) {
+	return array(
+		'originale' => (string) $originale,
+		'tradotto'  => (string) $tradotto,
+		'lingua_da' => (string) $da,
+		'lingua_a'  => (string) $a,
+	);
+}
+
+/** Parser CSV di Weglot. */
+function mee_lang_wg2_parse_csv( $contenuto, $nome_file = '' ) {
+	$lingue    = mee_lang_wg2_lingue_da_nome_file( $nome_file );
+	$da        = $lingue[0];
+	$a         = $lingue[1];
+	$linee     = preg_split( '/\r\n|\r|\n/', (string) $contenuto );
+	if ( ! is_array( $linee ) ) {
+		return array();
+	}
+	$linee     = array_values( $linee );
+	if ( empty( $linee ) ) {
+		return array();
+	}
+	$intestazione = str_getcsv( (string) array_shift( $linee ), ';', '"', '\\' );
+	$intestazione = is_array( $intestazione ) ? $intestazione : array();
+	$colonne      = array();
+	foreach ( $intestazione as $indice => $nome ) {
+		$chiave = strtolower( trim( (string) $nome ) );
+		$chiave = trim( $chiave, "\"'" );
+		if ( '' !== $chiave && ! isset( $colonne[ $chiave ] ) ) {
+			$colonne[ $chiave ] = (int) $indice;
+		}
+	}
+	$idx_from = isset( $colonne['word_from'] ) ? (int) $colonne['word_from'] : 0;
+	$idx_to   = isset( $colonne['word_to'] ) ? (int) $colonne['word_to'] : 1;
+
+	$fuori = array();
+	foreach ( $linee as $linea ) {
+		if ( ! is_string( $linea ) ) {
+			continue;
+		}
+		if ( '' === trim( $linea ) ) {
+			continue;
+		}
+		$campi = str_getcsv( $linea, ';', '"', '\\' );
+		$campi = is_array( $campi ) ? $campi : array();
+		$originale = isset( $campi[ $idx_from ] ) ? (string) $campi[ $idx_from ] : '';
+		$tradotto  = isset( $campi[ $idx_to ] ) ? (string) $campi[ $idx_to ] : '';
+		$fuori[] = mee_lang_wg2_riga_normale(
+			mee_lang_wg2_stacca_wg( $originale ),
+			mee_lang_wg2_stacca_wg( $tradotto ),
+			$da,
+			$a
+		);
+	}
+
+	return $fuori;
+}
+
+/** Parser XLIFF (1.2 e 2.0). */
+function mee_lang_wg2_parse_xliff( $contenuto, $nome_file = '' ) {
+	$contenuto = (string) $contenuto;
+	$lingue    = mee_lang_wg2_lingue_xliff( $contenuto );
+	$da        = $lingue[0];
+	$a         = $lingue[1];
+	// If languages missing, fall back to the file name.
+	if ( '' === $da || '' === $a ) {
+		$da_nome = mee_lang_wg2_lingue_da_nome_file( $nome_file );
+		if ( '' === $da && '' !== $da_nome[0] ) {
+			$da = $da_nome[0];
+		}
+		if ( '' === $a && '' !== $da_nome[1] ) {
+			$a = $da_nome[1];
+		}
+	}
+
+	$fuori = array();
+	if ( preg_match_all( '/<(?:trans-unit|unit)\b[^>]*>(.*?)<\/(?:trans-unit|unit)>/si', $contenuto, $blocchi ) ) {
+		$blocchi = isset( $blocchi[1] ) ? $blocchi[1] : array();
+		foreach ( $blocchi as $unita ) {
+			if ( ! preg_match( '/<source\b[^>]*>(.*?)<\/source>/si', (string) $unita, $ms ) ) {
+				continue;
+			}
+			if ( ! preg_match( '/<target\b[^>]*>(.*?)<\/target>/si', (string) $unita, $mt ) ) {
+				continue;
+			}
+			$originale = html_entity_decode( mee_lang_wg2_stacca_wg( (string) $ms[1] ), ENT_QUOTES | ENT_XML1, 'UTF-8' );
+			$tradotto  = html_entity_decode( mee_lang_wg2_stacca_wg( (string) $mt[1] ), ENT_QUOTES | ENT_XML1, 'UTF-8' );
+			$fuori[]   = mee_lang_wg2_riga_normale( $originale, $tradotto, $da, $a );
+		}
+	}
+
+	return $fuori;
+}
+
+/** Auto-detecta CSV/XLIFF da file o contenuto. */
+function mee_lang_wg2_parse_file( $origine, $nome_file = '' ) {
+	if ( is_string( $origine ) && is_file( $origine ) && is_readable( $origine ) ) {
+		$contenuto = (string) file_get_contents( $origine );
+		if ( '' === $nome_file ) {
+			$nome_file = basename( $origine );
+		}
+	} else {
+		$contenuto = (string) $origine;
+	}
+	$estensione = strtolower( (string) pathinfo( (string) $nome_file, PATHINFO_EXTENSION ) );
+	if ( '' === $estensione ) {
+		$tagliato = trim( ltrim( (string) $contenuto ) );
+		if ( 0 === strpos( $tagliato, '<' ) ) {
+			$estensione = 'xliff';
+		} else {
+			$estensione = 'csv';
+		}
+	}
+	if ( in_array( $estensione, array( 'xlf', 'xliff', 'xml' ), true ) ) {
+		return mee_lang_wg2_parse_xliff( $contenuto, $nome_file );
+	}
+
+	return mee_lang_wg2_parse_csv( $contenuto, $nome_file );
+}
+
+/** Salva sovrascrivendo il JSON. */
+function mee_lang_wg2_salva_righe( $righe, $accoda = false ) {
+	$percorso = mee_lang_wg2_percorso_righe();
+	$dir      = dirname( $percorso );
+	if ( is_string( $dir ) && '' !== $dir && ! is_dir( $dir ) ) {
+		@mkdir( $dir, 0777, true );
+	}
+	$tutte = is_array( $righe ) ? $righe : array();
+	if ( $accoda && file_exists( $percorso ) ) {
+		$vecchie = json_decode( (string) file_get_contents( $percorso ), true );
+		if ( is_array( $vecchie ) ) {
+			$tutte = array_merge( $vecchie, $tutte );
+		}
+	}
+	// Normalizza ogni riga nella forma canonica prima di salvare.
+	$normalizzate = array();
+	foreach ( $tutte as $riga ) {
+		$riga = (array) $riga;
+		$normalizzate[] = array(
+			'originale' => isset( $riga['originale'] ) ? (string) $riga['originale'] : ( isset( $riga['word_from'] ) ? (string) $riga['word_from'] : '' ),
+			'tradotto'  => isset( $riga['tradotto'] ) ? (string) $riga['tradotto'] : ( isset( $riga['word_to'] ) ? (string) $riga['word_to'] : '' ),
+			'lingua_da' => isset( $riga['lingua_da'] ) ? (string) $riga['lingua_da'] : ( isset( $riga['lingua_from'] ) ? (string) $riga['lingua_from'] : ( isset( $riga['from'] ) ? (string) $riga['from'] : '' ) ),
+			'lingua_a'  => isset( $riga['lingua_a'] ) ? (string) $riga['lingua_a'] : ( isset( $riga['lingua_to'] ) ? (string) $riga['lingua_to'] : ( isset( $riga['to'] ) ? (string) $riga['to'] : '' ) ),
+		);
+	}
+	@file_put_contents( $percorso, wp_json_encode( $normalizzate ) );
+
+	return count( $normalizzate );
+}
+
+/** Accoda le righe al JSON. */
+
+/** Rimuove il file delle righe (annulla). */
+function mee_lang_wg2_cancella_righe() {
+	$percorso = mee_lang_wg2_percorso_righe();
+	if ( is_string( $percorso ) && file_exists( $percorso ) ) {
+		@unlink( $percorso );
+	}
+	return true;
 }
