@@ -139,4 +139,8 @@ meelang_regola( false !== strpos( $import_sel, "update_option( 'mee_lang_seletto
 $import_campi = meelang_leggi( 'includes/import.php' );
 meelang_regola( false !== strpos( $import_campi, "foreach ( \$campi as \$testo )" ), 'l\'import da qTranslate/WPGlobus/TranslatePress crea le pagine tradotte cercando titolo e corpo separati', 'il 31/10/2026' );
 
+/* [31/10/2026] «I don't want to see this list anymore»: tutti i plugin si importano. */
+$pannello_altri = meelang_leggi( 'includes/pannello.php' );
+meelang_regola( false !== strpos( $pannello_altri, '$altri = array();' ) && false !== strpos( $pannello_altri, 'if ( array() !== $altri )' ), 'nessun plugin multilingue resta nella lista «non li so leggere»', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );
