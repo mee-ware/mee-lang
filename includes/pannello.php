@@ -2278,7 +2278,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 	   uno per uno: chi ha Weglot deve ritrovare la parola "Weglot". */
 	/* [31/10/2026] TranslatePress, qTranslate e WPGlobus si importano dal 17/10: tolti.
 	   Ordine del titolare: tutti si importano; quando l'elenco e' vuoto la riga sparisce. */
-	$altri = array( 'Weglot', 'Bogo', 'MultilingualPress', 'Falang', 'Sublanguage' );
+	$altri = array( 'Weglot', 'Bogo', 'MultilingualPress', 'Falang' );
 	?>
 	<div class="mee-lang-importa-non">
 		<h3 class="mee-lang-titolo-piccolo"><?php esc_html_e( 'Termini e contenuti che restano', 'mee-lang' ); ?></h3>
