@@ -1842,6 +1842,8 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		$creati = (array) get_option( 'mee_lang_import_copie_create', array() );
 		if ( isset( $creati[ $id ] ) && function_exists( 'wp_trash_post' ) ) {
 			foreach ( (array) $creati[ $id ] as $copia_creata ) {
+				/* Anche l'impronta (relazioni.php) va via: recuperata dal cestino, la copia non porta avanzi. */
+				delete_post_meta( (int) $copia_creata, 'mee_lang_impronta' );
 				wp_trash_post( (int) $copia_creata );
 			}
 		}
