@@ -105,4 +105,8 @@ meelang_regola( false !== strpos( $sel, "get_option( 'mee_lang_selettore_forma',
 $el = meelang_leggi( 'includes/elenchi.php' );
 meelang_regola( false !== strpos( $el, "add_filter( \"get_{\$mee_lang_verso}_post_where\", 'mee_lang_adiacente_where' );" ), 'i link articolo precedente/successivo restano nella lingua dell\'articolo', 'il 31/10/2026' );
 
+/* [31/10/2026] TranslatePress: la colonna delle frasi tradotte si chiama `translated` (sorgente TP, class-query.php). */
+$tp = meelang_leggi( 'includes/lettori-translatepress.php' );
+meelang_regola( false !== strpos( $tp, 'g.`translated` AS `traduzione`' ) && false === strpos( $tp, 'translated_string' ), 'l\'import da TranslatePress legge la colonna giusta delle frasi (translated)', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

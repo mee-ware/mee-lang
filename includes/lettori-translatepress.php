@@ -174,7 +174,7 @@ function mee_lang_tp_conta_lingua( $lingua ) {
     }
     if ( mee_lang_tp_tabella_esiste( $tabelle['gettext'] ) && mee_lang_tp_tabella_esiste( $tabelle['originali'] ) ) {
         $query = $wpdb->prepare(
-            "SELECT COUNT(*) FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelle['originali']}` AS o ON o.id = g.original_id WHERE g.translated_string != %s",
+            "SELECT COUNT(*) FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelle['originali']}` AS o ON o.id = g.original_id WHERE g.`translated` != %s",
             ''
         );
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
@@ -260,7 +260,7 @@ function mee_lang_tp_stringhe_lingua( $lingua, $limite = 100, $scarto = 0 ) {
         $parametri[] = 0;
     }
     if ( mee_lang_tp_tabella_esiste( $tabelle['gettext'] ) && mee_lang_tp_tabella_esiste( $tabelle['originali'] ) ) {
-        $fonti[] = "SELECT o.`original` AS `originale`, g.`translated_string` AS `traduzione`, 'gettext' AS `origine`, g.`id` AS `riga` FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelle['originali']}` AS o ON o.id = g.original_id WHERE g.translated_string != %s";
+        $fonti[] = "SELECT o.`original` AS `originale`, g.`translated` AS `traduzione`, 'gettext' AS `origine`, g.`id` AS `riga` FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelle['originali']}` AS o ON o.id = g.original_id WHERE g.`translated` != %s";
         $parametri[] = '';
     }
     if ( empty( $fonti ) ) {
