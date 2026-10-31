@@ -143,10 +143,12 @@ function mee_lang_bogo_post_ids() {
 		$parametri          = array_merge( $stati, $tipi );
 		$sql = "SELECT ID FROM {$wpdb->posts} WHERE post_status IN ({$segnaposto_stati}) AND post_type IN ({$segnaposto_tipi}) ORDER BY ID ASC";
 		if ( method_exists( $wpdb, 'prepare' ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql e' una stringa fissa con segnaposti, i valori passano da prepare()
 			$query = $wpdb->prepare( $sql, $parametri );
 		} else {
 			$query = $sql;
 		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- query gia' passata da prepare() qui sopra
 		$righe = $wpdb->get_results( $query );
 		if ( is_array( $righe ) ) {
 			foreach ( $righe as $riga ) {
@@ -182,7 +184,6 @@ function mee_lang_bogo_post_ids() {
 			'fields'                 => 'ids',
 			'orderby'                => 'ID',
 			'order'                  => 'ASC',
-			'suppress_filters'       => true,
 		) );
 		if ( is_array( $trovati ) ) {
 			foreach ( $trovati as $id ) {
