@@ -135,4 +135,8 @@ meelang_regola( false !== strpos( $import_impronta, 'update_post_meta( $id, \'me
 $import_sel = meelang_leggi( 'includes/import.php' );
 meelang_regola( false !== strpos( $import_sel, "update_option( 'mee_lang_selettore_nel_menu', 1 );" ), 'a fine import si accende il selettore di lingua di mee-lang', 'il 31/10/2026' );
 
+/* [31/10/2026] qTranslate su Playground (beam): titolo e corpo uniti = zero copie create. */
+$import_campi = meelang_leggi( 'includes/import.php' );
+meelang_regola( false !== strpos( $import_campi, "foreach ( \$campi as \$testo )" ), 'l\'import da qTranslate/WPGlobus/TranslatePress crea le pagine tradotte cercando titolo e corpo separati', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

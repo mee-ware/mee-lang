@@ -80,7 +80,7 @@ function mee_lang_mlp_tabella_relazione_presente() {
 		return false;
 	}
 
-	$esiste = $wpdb->get_var( "SHOW TABLES LIKE '" . $tabella . "'" );
+	$esiste = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tabella ) );
 	if ( null === $esiste || false === $esiste || '' === (string) $esiste ) {
 		return false;
 	}
@@ -144,6 +144,7 @@ function mee_lang_mlp_relazioni_post( $blog_id, $post_id ) {
 	if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_results' ) ) {
 		$tabella = mee_lang_mlp_tabella_relazioni();
 		$fonte   = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 			"SELECT ml_source_blogid, ml_source_elementid, ml_blogid, ml_elementid FROM " . $tabella . " WHERE ml_type = 'post'"
 		);
 	}
@@ -178,8 +179,8 @@ function mee_lang_mlp_sorgenti() {
 	$righe = array();
 	if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_results' ) ) {
 		$tabella = mee_lang_mlp_tabella_relazioni();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 		$risultato = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 			"SELECT ml_source_blogid, ml_source_elementid, ml_type FROM " . $tabella
 		);
 		if ( is_array( $risultato ) ) {
@@ -233,8 +234,8 @@ function mee_lang_mlp_relazioni_gruppo( $source_site_id, $source_content_id ) {
 	}
 
 	$tabella  = mee_lang_mlp_tabella_relazioni();
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 	$righe    = $wpdb->get_results(
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 		"SELECT ml_source_blogid, ml_source_elementid, ml_blogid, ml_elementid, ml_type FROM " . $tabella
 	);
 	if ( ! is_array( $righe ) ) {

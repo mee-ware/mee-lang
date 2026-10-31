@@ -1528,6 +1528,7 @@ if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 			'qtranslatex'    => array( 'qtranslate-xt', 'qtranslate-x/' ),
 			'sublanguage'    => array( 'sublanguage/' ),
 			'multilingualpress' => array( 'multilingual-press/' ),
+			'bogo'           => array( 'bogo/' ),
 		);
 		$fonte = strtolower( (string) $fonte );
 		if ( ! isset( $cartelle[ $fonte ] ) ) {
@@ -1624,17 +1625,22 @@ if ( ! function_exists( 'mee_lang_import_copie_da_memoria' ) ) {
 			}
 			$sua = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
 			$sua = '' !== $sua ? $sua : $sito;
-			$testo = (string) get_post_field( 'post_title', $post_id ) . "\n" . (string) get_post_field( 'post_content', $post_id );
+			/* [31/10/2026] Titolo e corpo si cercano UNO PER UNO, come li traduce la coda
+			   (campo per campo). Uniti in un testo solo diventavano una frase che la memoria
+			   non ha: zero copie da qTranslate (prova di beam su Playground, 31/10). */
+			$campi = array( (string) get_post_field( 'post_title', $post_id ), (string) get_post_field( 'post_content', $post_id ) );
 			foreach ( $lingue as $lingua ) {
 				if ( $lingua === $sua || mee_lang_coda_copia_esistente( $post_id, $lingua ) > 0 ) {
 					continue;
 				}
 				$tradotta = false;
-				foreach ( mee_lang_segmenti_da_tradurre( $testo ) as $segmento ) {
-					$trovata = mee_lang_memoria_cerca( (string) $segmento['testo'], $sua, $lingua );
-					if ( is_array( $trovata ) && '' !== (string) ( $trovata['tradotto'] ?? '' ) ) {
-						$tradotta = true;
-						break;
+				foreach ( $campi as $testo ) {
+					foreach ( mee_lang_segmenti_da_tradurre( $testo ) as $segmento ) {
+						$trovata = mee_lang_memoria_cerca( (string) $segmento['testo'], $sua, $lingua );
+						if ( is_array( $trovata ) && '' !== (string) ( $trovata['tradotto'] ?? '' ) ) {
+							$tradotta = true;
+							break 2;
+						}
 					}
 				}
 				if ( ! $tradotta || true !== mee_lang_coda_traduci_pagina( $post_id, $lingua ) ) {
