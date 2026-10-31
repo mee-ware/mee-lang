@@ -2285,7 +2285,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 				<?php
 				printf(
 					/* translators: %d: quanti termini tradotti (categorie, tag). */
-					esc_html( 'wpml' === $fonte
+					esc_html( in_array( $fonte, array( 'wpml', 'polylang' ), true )
 						/* translators: %d: quanti termini tradotti (categorie, tag). */
 						? _n( 'Le categorie e i tag tradotti (%d) verranno importati.', 'Le categorie e i tag tradotti (%d) verranno importati.', $termini, 'mee-lang' )
 						/* translators: %d: quanti termini tradotti (categorie, tag). */

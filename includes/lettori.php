@@ -240,6 +240,9 @@ function mee_lang_lettori_funzioni() {
 			'stringhe'        => 'mee_lang_pll_stringhe',
 			'quante_stringhe' => 'mee_lang_pll_quante_stringhe',
 			'dry_run'         => 'mee_lang_pll_dry_run',
+			/* [31/10/2026] Categorie e tag tradotti, come per WPML. */
+			'gruppi_termini'  => 'mee_lang_pll_gruppi_termini',
+			'quanti_gruppi_termini' => 'mee_lang_pll_quanti_gruppi_termini',
 		),
 		/* [17/10/2026] TranslatePress. Modello diverso dagli altri: non ha post alternativi per
 		   lingua, traduce STRINGHE. Quindi i gruppi sono zero (non c'e' niente da raggruppare) e

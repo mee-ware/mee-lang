@@ -594,6 +594,83 @@ function mee_lang_pll_quanti_termini() {
 	return count( $visti );
 }
 
+/* [31/10/2026] Ordine del titolare: «translated categories MUST BE IMPORTED».
+   Polylang tiene i termini tradotti nei gruppi della tassonomia 'term_translations':
+   la description e' l'array serializzato slug della lingua => term_id. Stessa forma
+   dei gruppi di termini di WPML (mee_lang_wpml_gruppo_termini), cosi' l'import li
+   adotta con lo stesso codice. */
+
+/** Le tassonomie dei termini che si importano, come per WPML. */
+function mee_lang_pll_tassonomie_termini() {
+	return array( 'category', 'post_tag', 'product_cat', 'product_tag' );
+}
+
+/** Un gruppo normalizzato a partire da un termine di 'term_translations'. */
+function mee_lang_pll_gruppo_termini( $termine, $mappa, $base_fonte ) {
+	$coppie = mee_lang_pll_forse_serializzato( mee_lang_pll_campo( $termine, 'description' ) );
+	if ( array() === $coppie || ! function_exists( 'get_term' ) ) {
+		return array();
+	}
+	$membri = array();
+	$ignoti = array();
+	foreach ( $coppie as $slug => $id ) {
+		$slug = (string) $slug;
+		$id   = (int) $id;
+		if ( '' === $slug || $id <= 0 || ! array_key_exists( $slug, $mappa ) ) {
+			continue;
+		}
+		$vero = get_term( $id );
+		if ( ! $vero || ( function_exists( 'is_wp_error' ) && is_wp_error( $vero ) ) || ! in_array( (string) $vero->taxonomy, mee_lang_pll_tassonomie_termini(), true ) ) {
+			continue;
+		}
+		$dati = array( 'id' => $id, 'tassonomia' => (string) $vero->taxonomy );
+		if ( '' !== (string) $mappa[ $slug ] ) {
+			$codice = (string) $mappa[ $slug ];
+			if ( ! isset( $membri[ $codice ] ) ) {
+				$membri[ $codice ] = $dati;
+			}
+		} elseif ( ! isset( $ignoti[ $slug ] ) ) {
+			$ignoti[ $slug ] = $dati;
+		}
+	}
+	if ( array() === $membri || count( $membri ) + count( $ignoti ) < 2 ) {
+		return array();
+	}
+	$membri = mee_lang_pll_ordina_membri( $membri );
+	$base   = function_exists( 'mee_lang_lettori_base_gruppo' ) ? mee_lang_lettori_base_gruppo( $membri, $base_fonte ) : array();
+	if ( array() === $base ) {
+		$chiavi = array_keys( $membri );
+		$base   = array( 'lingua' => (string) $chiavi[0], 'id' => (int) $membri[ $chiavi[0] ]['id'] );
+	}
+	return array(
+		'fonte'       => 'polylang',
+		'tipo'        => 'termine',
+		'chiave'      => 'polylang:termgroup:' . mee_lang_pll_termine_id( $termine ),
+		'base'        => $base,
+		'membri'      => $membri,
+		'non_mappati' => $ignoti,
+	);
+}
+
+/** I gruppi di termini a blocchi; $da e' la posizione nella fonte. */
+function mee_lang_pll_gruppi_termini( $da = 0, $quanti = 50 ) {
+	$mappa = mee_lang_pll_mappa_lingue();
+	$base  = mee_lang_pll_lingua_base();
+	$fuori = array();
+	foreach ( mee_lang_pll_termini( 'term_translations', max( 0, (int) $da ), max( 1, (int) $quanti ) ) as $termine ) {
+		$gruppo = mee_lang_pll_gruppo_termini( $termine, $mappa, $base );
+		if ( $gruppo ) {
+			$fuori[] = $gruppo;
+		}
+	}
+	return $fuori;
+}
+
+/** Quanti gruppi di termini ci sono nella fonte (per sapere quando si e' finito). */
+function mee_lang_pll_quanti_gruppi_termini() {
+	return count( mee_lang_pll_termini( 'term_translations', 0, 0 ) );
+}
+
 /**
  * Quanti commenti tradotti ha Polylang: zero.
  *

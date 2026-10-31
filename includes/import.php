@@ -574,7 +574,7 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		$termini = isset( $prova['termini'] ) ? (int) $prova['termini'] : 0;
 		if ( $termini > 0 ) {
 			$fonte_termini = isset( $prova['fonte'] ) ? (string) $prova['fonte'] : '';
-			$frase_termini = 'wpml' === $fonte_termini
+			$frase_termini = in_array( $fonte_termini, array( 'wpml', 'polylang' ), true )
 				/* translators: %d: quanti termini tradotti (categorie, tag). */
 				? _n( '%d termine tradotto verra\' importato.', '%d termini tradotti verranno importati.', $termini, 'mee-lang' )
 				/* translators: %d: quanti termini tradotti (categorie, tag). */
@@ -1238,11 +1238,22 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		 * Seconda fase: i gruppi di termini WPML
 		 * ------------------------------------------------------------ */
 		if ( 'termini' === $lavoro['fase'] && 'in_corso' === $lavoro['stato'] ) {
-			if ( 'wpml' !== $lavoro['fonte'] || ! function_exists( 'mee_lang_wpml_gruppi_termini' ) || ! function_exists( 'mee_lang_wpml_trids_termini' ) ) {
+			/* [31/10/2026] Termini da WPML e da Polylang: stessa forma dei gruppi, stesso codice. */
+			$gruppi_termine = null;
+			$totale_termini = 0;
+			if ( 'wpml' === $lavoro['fonte'] && function_exists( 'mee_lang_wpml_gruppi_termini' ) && function_exists( 'mee_lang_wpml_trids_termini' ) ) {
+				$totale_termini = count( mee_lang_wpml_trids_termini() );
+				$gruppi_termine = mee_lang_wpml_gruppi_termini( (int) $lavoro['termini_da'], $quanti );
+			} elseif ( function_exists( 'mee_lang_lettore_chiama' ) ) {
+				$dal_lettore = mee_lang_lettore_chiama( $lavoro['fonte'], 'gruppi_termini', array( (int) $lavoro['termini_da'], $quanti ) );
+				if ( is_array( $dal_lettore ) ) {
+					$totale_termini = (int) mee_lang_lettore_chiama( $lavoro['fonte'], 'quanti_gruppi_termini' );
+					$gruppi_termine = $dal_lettore;
+				}
+			}
+			if ( null === $gruppi_termine ) {
 				$lavoro['fase'] = ( $lavoro['stringhe'] > 0 && function_exists( 'mee_lang_memoria_salva_a_mano' ) ) ? 'stringhe' : 'fine';
 			} else {
-				$trids = mee_lang_wpml_trids_termini();
-				$gruppi_termine = mee_lang_wpml_gruppi_termini( (int) $lavoro['termini_da'], $quanti );
 				foreach ( $gruppi_termine as $gruppo_termine ) {
 					$lavoro['fatti']++;
 					if ( mee_lang_import_adotta_gruppo( $gruppo_termine, $mappa ) ) {
@@ -1263,7 +1274,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 				}
 				$lavoro['termini_da'] += $quanti;
 				$lavoro['termini_fatti'] = min( (int) $lavoro['termini'], (int) $lavoro['termini_fatti'] + array_sum( array_map( function ( $gruppo_termine ) { return count( (array) $gruppo_termine['membri'] ) + count( (array) $gruppo_termine['non_mappati'] ); }, $gruppi_termine ) ) );
-				if ( (int) $lavoro['termini_da'] >= count( $trids ) ) {
+				if ( (int) $lavoro['termini_da'] >= $totale_termini ) {
 					$lavoro['fase'] = ( $lavoro['stringhe'] > 0 && function_exists( 'mee_lang_memoria_salva_a_mano' ) ) ? 'stringhe' : 'fine';
 				}
 			}
