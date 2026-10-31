@@ -2276,7 +2276,9 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 
 	/* Gli altri plugin multilingue che NON sappiamo leggere. Si dice il nome,
 	   uno per uno: chi ha Weglot deve ritrovare la parola "Weglot". */
-	$altri = array( 'TranslatePress', 'Weglot', 'qTranslate', 'Bogo', 'WPGlobus', 'MultilingualPress', 'Falange', 'Sublanguage' );
+	/* [31/10/2026] TranslatePress, qTranslate e WPGlobus si importano dal 17/10: tolti.
+	   Ordine del titolare: tutti si importano; quando l'elenco e' vuoto la riga sparisce. */
+	$altri = array( 'Weglot', 'Bogo', 'MultilingualPress', 'Falang', 'Sublanguage' );
 	?>
 	<div class="mee-lang-importa-non">
 		<h3 class="mee-lang-titolo-piccolo"><?php esc_html_e( 'Termini e contenuti che restano', 'mee-lang' ); ?></h3>
@@ -2303,15 +2305,17 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 				);
 				?>
 			</li>
+			<?php if ( array() !== $altri ) : ?>
 			<li>
 				<?php
 				printf(
 					/* translators: %s: elenco degli altri plugin multilingue. */
-					esc_html__( 'Questi plugin non li so leggere: %s. Le traduzioni restano loro. Se vuoi passare a mee-lang, esporta i testi e li rimettiamo dentro a mano.', 'mee-lang' ),
+					esc_html__( 'Questi plugin non li so ancora leggere: %s.', 'mee-lang' ),
 					esc_html( implode( ', ', $altri ) )
 				);
 				?>
 			</li>
+			<?php endif; ?>
 		</ul>
 	</div>
 	<?php
@@ -2494,7 +2498,7 @@ function mee_lang_vista_importa() {
 
 	<?php if ( array() !== $presenti ) : ?>
 		<p class="mee-lang-nota mee-lang-importa-dopo">
-			<?php esc_html_e( 'Quando hai controllato che le pagine sono a posto, puoi spegnere l\'altro plugin: le traduzioni sono di mee-lang.', 'mee-lang' ); ?>
+			<?php esc_html_e( 'A fine import il vecchio plugin si spegne da solo. «Annulla l\'import» lo riaccende e rimette tutto com\'era.', 'mee-lang' ); ?>
 		</p>
 	<?php endif; ?>
 	<?php

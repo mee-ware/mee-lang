@@ -1768,3 +1768,9 @@ msgstr "List of languages"
 
 msgid "Menu a tendina"
 msgstr "Dropdown"
+
+msgid "Questi plugin non li so ancora leggere: %s."
+msgstr "These plugins can't be read yet: %s."
+
+msgid "A fine import il vecchio plugin si spegne da solo. «Annulla l'import» lo riaccende e rimette tutto com'era."
+msgstr "At the end of the import the old plugin turns itself off. “Cancel import” turns it back on and puts everything back as it was."

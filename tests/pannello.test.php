@@ -2051,7 +2051,7 @@ ok( false !== strpos( $importa, 'Importa adesso' ), 'e c\'e\' il bottone che imp
 ok( false !== strpos( $importa, 'Porto dentro 173 pagine in 4 lingue (84 gruppi).' ), 'il preventivo dice quante pagine porterebbe dentro' );
 ok( false !== strpos( $importa, '6 gruppi hanno una sola pagina valida e li salto.' ), 'e la lista dei problemi, in italiano semplice' );
 ok( false !== strpos( $importa, '2 lingue non le riconosco: sceglile tu.' ), 'comprese le lingue da scegliere a mano' );
-ok( false !== strpos( $importa, 'Quando hai controllato che le pagine sono a posto' ), 'e in fondo la riga del dopo: l\'altro plugin lo spegne il cliente' );
+ok( false !== strpos( $importa, 'A fine import il vecchio plugin si spegne da solo' ), 'e in fondo la riga del dopo: il vecchio plugin si spegne da solo e l\'annulla lo riaccende (31/10)' );
 
 echo "\n--- le lingue non riconosciute hanno il loro select ---\n";
 
@@ -2101,8 +2101,8 @@ echo "\n--- cosa NON importo: onesto e chiaro ---\n";
 ok( false !== strpos( $importa, 'categorie e i tag tradotti (41)' ), 'il riquadro cita i termini tradotti (41)' );
 ok( false !== strpos( $importa, 'commenti tradotti (3)' ), 'e i commenti tradotti (3)' );
 ok( false !== strpos( $importa, 'restano dove sono' ), 'e dice che i commenti restano dove sono' );
-ok( false !== strpos( $importa, 'TranslatePress' ) && false !== strpos( $importa, 'Weglot' ) && false !== strpos( $importa, 'Sublanguage' ), 'e i plugin che non sappiamo leggere, col loro nome' );
-ok( false !== strpos( $importa, 'Le traduzioni restano loro' ), 'senza promesse false: le traduzioni di quegli altri restano loro' );
+ok( false === strpos( $importa, 'non li so ancora leggere: TranslatePress' ) && false === strpos( $importa, 'qTranslate,' ) && false === strpos( $importa, 'WPGlobus,' ), 'TranslatePress, qTranslate e WPGlobus si importano: non sono piu\' fra quelli che non sappiamo leggere (31/10)' );
+ok( false === strpos( $importa, 'a mano' ) && false === strpos( $importa, 'Falange' ), 'niente piu\' «li rimettiamo dentro a mano» e niente «Falange» (31/10, ordine del titolare)' );
 
 echo "\n--- il modulo: gettone e permesso ---\n";
 
