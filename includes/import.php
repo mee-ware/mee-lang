@@ -1524,6 +1524,7 @@ if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 			'polylang'       => array( 'polylang/', 'polylang-pro/' ),
 			'translatepress' => array( 'translatepress-multilingual/' ),
 			'wpglobus'       => array( 'wpglobus/' ),
+			'weglot'         => array( 'weglot/' ),
 			'qtranslatex'    => array( 'qtranslate-xt', 'qtranslate-x/' ),
 			'sublanguage'    => array( 'sublanguage/' ),
 		);
