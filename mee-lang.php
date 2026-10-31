@@ -110,6 +110,8 @@ mee_lang_carica( 'lettori-translatepress.php' );
    dentro il contenuto dei post, quindi si legge con la LORO API quando sono attivi. */
 mee_lang_carica( 'lettori-wpglobus.php' );
 mee_lang_carica( 'lettori-qtranslatex.php' );
+/* [31/10/2026] Il lettore di Bogo (post separati collegati da _original_post). */
+mee_lang_carica( 'lettori-bogo.php' );
 mee_lang_carica( 'lettori.php' );
 mee_lang_carica( 'import.php' );
 

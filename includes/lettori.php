@@ -288,6 +288,21 @@ function mee_lang_lettori_funzioni() {
 			'dry_run'         => 'mee_lang_qtx_dry_run',
 			'testo_base'      => 'mee_lang_qtx_testo_base',
 		),
+		/* [31/10/2026] Bogo (wordpress.org/plugins/bogo): traduzioni come post separati
+		   collegati dal meta _original_post. Stessa famiglia di Polylang. */
+		'bogo' => array(
+			'nome'            => 'Bogo',
+			'presente'        => 'mee_lang_bogo_presente',
+			'mappa'           => 'mee_lang_bogo_mappa_lingue',
+			'lingue'          => 'mee_lang_bogo_lingue',
+			'base'            => 'mee_lang_bogo_lingua_base',
+			'gruppi'          => 'mee_lang_bogo_gruppi',
+			'quanti_gruppi'   => 'mee_lang_bogo_quanti_gruppi',
+			'orfani'          => 'mee_lang_bogo_quanti_orfani',
+			'stringhe'        => 'mee_lang_bogo_stringhe',
+			'quante_stringhe' => 'mee_lang_bogo_quante_stringhe',
+			'dry_run'         => 'mee_lang_bogo_dry_run',
+		),
 	);
 
 	return apply_filters( 'mee_lang_lettori_funzioni', $lettori );
