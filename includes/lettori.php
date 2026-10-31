@@ -116,10 +116,12 @@ function mee_lang_lettori_post_valido( $id ) {
 		$stato = (string) $post['post_status'];
 	}
 
-	/* [25/10/2026] Ordine del titolare: «devi prendere le pagine pubblicate
-	   del sito e basta». Bozze, private, in attesa e cestino restano fuori:
-	   cosi' si importano solo le lingue che il sito mostra davvero online. */
-	if ( 'publish' !== $stato ) {
+	/* [31/10/2026] Ordine del titolare: «se le pagine non sono pubblicate nel sito, rimangono in
+	   draft» (prima, 25/10: solo le pubblicate). Si importano anche bozze, in attesa, private e
+	   programmate, ognuna col suo stato: mee-lang non cambia lo stato a nessuna. Restano fuori il
+	   cestino e le bozze automatiche di WordPress. Le lingue si accendono solo se hanno almeno
+	   una pagina pubblicata (import.php), come voleva il 25/10. */
+	if ( ! in_array( $stato, array( 'publish', 'draft', 'pending', 'private', 'future' ), true ) ) {
 		return false;
 	}
 
@@ -584,8 +586,9 @@ function mee_lang_lettori_contenuti_pubblicati() {
 	   marcatori: l'import non vedeva nessuna traduzione (provato: 0 stringhe su
 	   un sito con tre pagine tradotte). Qui serve il testo crudo, com'e' scritto. */
 	$segnaposto = implode( ',', array_fill( 0, count( $tipi ), '%s' ) );
-	$parametri  = array_merge( array( 'publish' ), $tipi );
-	$sql        = "SELECT ID, post_title, post_content, post_excerpt FROM {$wpdb->posts} WHERE post_status = %s AND post_type IN ({$segnaposto}) ORDER BY ID ASC";
+	/* [31/10/2026] Anche bozze, in attesa, private e programmate: restano col loro stato. */
+	$parametri  = array_merge( array( 'publish', 'draft', 'pending', 'private', 'future' ), $tipi );
+	$sql        = "SELECT ID, post_title, post_content, post_excerpt FROM {$wpdb->posts} WHERE post_status IN (%s, %s, %s, %s, %s) AND post_type IN ({$segnaposto}) ORDER BY ID ASC";
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery -- testo crudo dei contenuti pubblicati, segnaposto %s per tutti i valori
 	$righe = $wpdb->get_results( $wpdb->prepare( $sql, $parametri ) );
 

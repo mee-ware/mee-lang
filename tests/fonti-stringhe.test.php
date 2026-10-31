@@ -83,7 +83,8 @@ class wpdb_fonti {
 	}
 	public function get_results( $query ) {
 		if ( false !== strpos( $query, 'FROM wp_posts' ) ) {
-			if ( false === strpos( $query, "post_status = 'publish'" ) ) { return array(); }
+			/* [31/10/2026] Ordine del titolare: anche le bozze, ognuna col suo stato. */
+			if ( false === strpos( $query, "post_status IN ('publish', 'draft'" ) ) { return array(); }
 			return $this->post;
 		}
 		if ( preg_match( '/FROM `([^`]+)`/', $query, $m ) && isset( $this->righe[ $m[1] ] ) ) {

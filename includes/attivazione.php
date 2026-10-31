@@ -154,6 +154,7 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_import_toccati',
 			'mee_lang_import_lingue',
 			'mee_lang_import_lingue_prima',
+			'mee_lang_import_copie_create',
 		),
 		'transient' => array(
 			'mee_lang_*',

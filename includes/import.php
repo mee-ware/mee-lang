@@ -158,6 +158,8 @@ if ( ! function_exists( 'mee_lang_import_normalizza' ) ) {
 			'stringhe_da'      => isset( $lavoro['stringhe_da'] ) ? (int) $lavoro['stringhe_da'] : 0,
 			'stringhe_salvate' => isset( $lavoro['stringhe_salvate'] ) ? (int) $lavoro['stringhe_salvate'] : 0,
 			'stringhe_saltate' => isset( $lavoro['stringhe_saltate'] ) ? (int) $lavoro['stringhe_saltate'] : 0,
+			'copie_da'         => isset( $lavoro['copie_da'] ) ? (int) $lavoro['copie_da'] : 0,
+			'copie_fatte'      => isset( $lavoro['copie_fatte'] ) ? (int) $lavoro['copie_fatte'] : 0,
 		);
 	}
 }
@@ -825,7 +827,12 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 		if ( function_exists( 'mee_lang_aggiungi_lingua' ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
 			$prima_lingue = mee_lang_elenco_archiviato();
 			$dopo_lingue  = $prima_lingue;
-			foreach ( array_keys( $gruppo_finale ) as $lingua_usata ) {
+			foreach ( $gruppo_finale as $lingua_usata => $dato_usato ) {
+				/* [31/10/2026] Una lingua che in questo gruppo ha solo una bozza non si accende. */
+				$id_usato = is_array( $dato_usato ) ? (int) $dato_usato['id'] : (int) $dato_usato;
+				if ( ! $termini && function_exists( 'get_post_status' ) && 'publish' !== get_post_status( $id_usato ) ) {
+					continue;
+				}
 				$dopo_lingue = mee_lang_aggiungi_lingua( (string) $lingua_usata, $dopo_lingue );
 			}
 			if ( $dopo_lingue !== $prima_lingue ) {
@@ -1065,11 +1072,27 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 				);
 			}
 
+			if ( $lavoro['copie_fatte'] > 0 ) {
+				return sprintf(
+					/* translators: %d: pagine tradotte create dalle traduzioni importate. */
+					__( 'Fatto: %d pagine tradotte create dalle tue traduzioni, con lo stesso stato delle originali. Le trovi gia\' nel sito.', 'mee-lang' ),
+					(int) $lavoro['copie_fatte']
+				);
+			}
+
 			return sprintf(
 				/* translators: 1: gruppi importati, 2: stringhe importate. */
 				__( 'Fatto: %1$d gruppi importati, %2$d stringhe. Le tue traduzioni sono di mee-lang.', 'mee-lang' ),
 				(int) $lavoro['fatti'],
 				(int) $lavoro['stringhe_salvate']
+			);
+		}
+
+		if ( 'copie' === $lavoro['fase'] ) {
+			return sprintf(
+				/* translators: %d: pagine tradotte create finora. */
+				__( 'Frasi importate. Adesso creo le pagine tradotte: %d fatte', 'mee-lang' ),
+				(int) $lavoro['copie_fatte']
 			);
 		}
 
@@ -1280,6 +1303,34 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 						mee_lang_import_registra_toccati( $lavoro['id'], $ripuliti );
 					}
 				}
+				/* [31/10/2026] Le stringhe ci sono: adesso le pagine tradotte (fase «copie»). */
+				$lavoro['fase']     = (int) $lavoro['stringhe_salvate'] > 0 ? 'copie' : 'fine';
+				$lavoro['copie_da'] = 0;
+				if ( 'fine' === $lavoro['fase'] ) {
+					$lavoro['stato'] = 'finito';
+				}
+			}
+		}
+
+		/* ---------------------------------------------------------------
+		 * Quarta fase: le pagine tradotte dalle frasi importate.
+		 * [31/10/2026] Ordine del titolare: «tutte le traduzioni le voglio vedere immediatamente
+		 * appena ho fatto l'import ... se le pagine non sono pubblicate nel sito, rimangono in
+		 * draft». Con TranslatePress, WPGlobus e qTranslate la traduzione non e' una pagina:
+		 * qui si crea la pagina tradotta col testo della memoria (mai un fornitore a pagamento)
+		 * e con lo STESSO stato della pagina di partenza. 10 pagine per pezzo.
+		 * ------------------------------------------------------------ */
+		if ( 'copie' === $lavoro['fase'] && 'in_corso' === $lavoro['stato'] ) {
+			$pezzo_copie = mee_lang_import_copie_da_memoria( (int) $lavoro['copie_da'], 10 );
+			$lavoro['copie_da']    = (int) $lavoro['copie_da'] + (int) $pezzo_copie['lette'];
+			$lavoro['copie_fatte'] = (int) $lavoro['copie_fatte'] + count( $pezzo_copie['create'] );
+			if ( array() !== $pezzo_copie['create'] ) {
+				mee_lang_import_registra_toccati( $lavoro['id'], $pezzo_copie['create'] );
+				$creati                      = (array) get_option( 'mee_lang_import_copie_create', array() );
+				$creati[ $lavoro['id'] ]     = array_values( array_unique( array_merge( isset( $creati[ $lavoro['id'] ] ) ? (array) $creati[ $lavoro['id'] ] : array(), $pezzo_copie['create'] ) ) );
+				update_option( 'mee_lang_import_copie_create', $creati, false );
+			}
+			if ( 0 === (int) $pezzo_copie['lette'] ) {
 				$lavoro['fase']  = 'fine';
 				$lavoro['stato'] = 'finito';
 			}
@@ -1430,6 +1481,72 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 				update_option( 'mee_lang_lingue', $dopo_lingue );
 			}
 		}
+
+		return $fuori;
+	}
+}
+
+/**
+ * Crea le pagine tradotte dalle frasi importate, `$quanti` contenuti alla volta.
+ *
+ * Per ogni contenuto e ogni lingua accesa diversa dalla sua: se nella memoria c'e' almeno una
+ * frase di quel contenuto tradotta in quella lingua (cioe' il vecchio plugin l'aveva tradotto),
+ * si crea la copia con mee_lang_coda_traduci_pagina(), costretta a usare SOLO la memoria
+ * (fornitore 'manuale': le frasi che mancano restano come sono, nessuna chiamata a pagamento),
+ * e le si da' lo stato della pagina di partenza. Un contenuto mai tradotto non si tocca.
+ *
+ * @param int $da     Da quale contenuto ripartire.
+ * @param int $quanti Quanti contenuti per pezzo.
+ * @return array array( 'lette' => int, 'create' => int[] ).
+ */
+if ( ! function_exists( 'mee_lang_import_copie_da_memoria' ) ) {
+	function mee_lang_import_copie_da_memoria( $da, $quanti = 10 ) {
+		$fuori = array( 'lette' => 0, 'create' => array() );
+		foreach ( array( 'mee_lang_lettori_contenuti_pubblicati', 'mee_lang_coda_traduci_pagina', 'mee_lang_coda_copia_esistente', 'mee_lang_segmenti_da_tradurre', 'mee_lang_memoria_cerca', 'mee_lang_elenco_archiviato' ) as $serve ) {
+			if ( ! function_exists( $serve ) ) {
+				return $fuori;
+			}
+		}
+		$contenuti = array_slice( mee_lang_lettori_contenuti_pubblicati(), max( 0, (int) $da ), max( 1, (int) $quanti ) );
+		$fuori['lette'] = count( $contenuti );
+		$lingue = mee_lang_elenco_archiviato();
+		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+		$solo_memoria = function () {
+			return 'manuale';
+		};
+		add_filter( 'pre_option_mee_lang_fornitore', $solo_memoria );
+		foreach ( $contenuti as $post ) {
+			$post_id = is_object( $post ) && ! empty( $post->ID ) ? (int) $post->ID : 0;
+			if ( $post_id <= 0 ) {
+				continue;
+			}
+			$sua = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
+			$sua = '' !== $sua ? $sua : $sito;
+			$testo = (string) get_post_field( 'post_title', $post_id ) . "\n" . (string) get_post_field( 'post_content', $post_id );
+			foreach ( $lingue as $lingua ) {
+				if ( $lingua === $sua || mee_lang_coda_copia_esistente( $post_id, $lingua ) > 0 ) {
+					continue;
+				}
+				$tradotta = false;
+				foreach ( mee_lang_segmenti_da_tradurre( $testo ) as $segmento ) {
+					$trovata = mee_lang_memoria_cerca( (string) $segmento['testo'], $sua, $lingua );
+					if ( is_array( $trovata ) && '' !== (string) ( $trovata['tradotto'] ?? '' ) ) {
+						$tradotta = true;
+						break;
+					}
+				}
+				if ( ! $tradotta || true !== mee_lang_coda_traduci_pagina( $post_id, $lingua ) ) {
+					continue;
+				}
+				$copia_id = (int) mee_lang_coda_copia_esistente( $post_id, $lingua );
+				if ( $copia_id > 0 ) {
+					/* Lo stato della pagina di partenza: pubblicata resta pubblicata, bozza resta bozza. */
+					wp_update_post( array( 'ID' => $copia_id, 'post_status' => get_post_status( $post_id ) ) );
+					$fuori['create'][] = $copia_id;
+				}
+			}
+		}
+		remove_filter( 'pre_option_mee_lang_fornitore', $solo_memoria );
 
 		return $fuori;
 	}
@@ -1639,6 +1756,16 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		$lingue = mee_lang_import_lingue_leggi();
 		unset( $lingue[ $id ] );
 		update_option( 'mee_lang_import_lingue', $lingue );
+
+		/* Le pagine tradotte create dall'import (fase «copie») vanno nel cestino: si recuperano. */
+		$creati = (array) get_option( 'mee_lang_import_copie_create', array() );
+		if ( isset( $creati[ $id ] ) && function_exists( 'wp_trash_post' ) ) {
+			foreach ( (array) $creati[ $id ] as $copia_creata ) {
+				wp_trash_post( (int) $copia_creata );
+			}
+		}
+		unset( $creati[ $id ] );
+		update_option( 'mee_lang_import_copie_create', $creati, false );
 
 		/* Si spengono le lingue che ha acceso questo import, e solo quelle. */
 		$lingue_prima = (array) get_option( 'mee_lang_import_lingue_prima', array() );
