@@ -178,6 +178,7 @@ function mee_lang_mlp_sorgenti() {
 	$righe = array();
 	if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_results' ) ) {
 		$tabella = mee_lang_mlp_tabella_relazioni();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 		$risultato = $wpdb->get_results(
 			"SELECT ml_source_blogid, ml_source_elementid, ml_type FROM " . $tabella
 		);
@@ -232,6 +233,7 @@ function mee_lang_mlp_relazioni_gruppo( $source_site_id, $source_content_id ) {
 	}
 
 	$tabella  = mee_lang_mlp_tabella_relazioni();
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 	$righe    = $wpdb->get_results(
 		"SELECT ml_source_blogid, ml_source_elementid, ml_blogid, ml_elementid, ml_type FROM " . $tabella
 	);
