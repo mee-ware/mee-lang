@@ -310,9 +310,9 @@ require __DIR__ . '/../includes/lettori.php';
 
 echo "== lo smistatore senza nessun lettore caricato (prova 17) ==\n";
 $lettori = mee_lang_lettori();
-/* [17/10/2026] Le fonti sono CINQUE: WPML, Polylang, TranslatePress, WPGlobus e qTranslate. */
-ok( is_array( $lettori ) && 9 === count( $lettori ), 'mee_lang_lettori() torna nove fonti senza morire' );
-ok( isset( $lettori['wpml'] ) && isset( $lettori['polylang'] ) && isset( $lettori['translatepress'] ) && isset( $lettori['wpglobus'] ) && isset( $lettori['qtranslatex'] ) && isset( $lettori['sublanguage'] ) && isset( $lettori['weglot'] ) && isset( $lettori['multilingualpress'] ) && isset( $lettori['bogo'] ), 'le fonti includono sublanguage, weglot, multilingualpress e bogo' );
+/* [31/10/2026] Le fonti sono DIECI: WPML, Polylang, TranslatePress, WPGlobus, qTranslate, Sublanguage, Weglot, MultilingualPress, Bogo e Falang. */
+ok( is_array( $lettori ) && 10 === count( $lettori ), 'mee_lang_lettori() torna dieci fonti senza morire' );
+ok( isset( $lettori['wpml'] ) && isset( $lettori['polylang'] ) && isset( $lettori['translatepress'] ) && isset( $lettori['wpglobus'] ) && isset( $lettori['qtranslatex'] ) && isset( $lettori['sublanguage'] ) && isset( $lettori['weglot'] ) && isset( $lettori['multilingualpress'] ) && isset( $lettori['bogo'] ) && isset( $lettori['falang'] ), 'le fonti includono sublanguage, weglot, multilingualpress, bogo e falang' );
 ok( false === $lettori['translatepress']['presente'], 'senza TranslatePress, translatepress non e\' presente (niente fatal)' );
 ok( false === $lettori['wpml']['presente'], 'senza il file di WPML, wpml non e\' presente (niente fatal)' );
 ok( false === $lettori['polylang']['presente'], 'senza il file di Polylang, polylang non e\' presente' );
