@@ -318,6 +318,22 @@ function mee_lang_lettori_funzioni() {
 			'quante_stringhe' => 'mee_lang_wg2_quante_stringhe',
 			'dry_run'         => 'mee_lang_wg2_dry_run',
 		),
+		/* [31/10/2026] MultilingualPress: un multisite per lingua. I post vivono sui blog
+		   separati, messi in relazione dalla tabella wp_multilingual_linked e dalla
+		   option inpsyde_multilingual (blog ID => lingua). */
+		'multilingualpress' => array(
+			'nome'            => 'MultilingualPress',
+			'presente'        => 'mee_lang_mlp_presente',
+			'mappa'           => 'mee_lang_mlp_mappa_lingue',
+			'lingue'          => 'mee_lang_mlp_lingue',
+			'base'            => 'mee_lang_mlp_lingua_base',
+			'gruppi'          => 'mee_lang_mlp_gruppi',
+			'quanti_gruppi'   => 'mee_lang_mlp_quanti_gruppi',
+			'orfani'          => 'mee_lang_mlp_quanti_orfani',
+			'stringhe'        => 'mee_lang_mlp_stringhe',
+			'quante_stringhe' => 'mee_lang_mlp_quante_stringhe',
+			'dry_run'         => 'mee_lang_mlp_dry_run',
+		),
 	);
 	return apply_filters( 'mee_lang_lettori_funzioni', $lettori );
 }
