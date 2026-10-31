@@ -2478,7 +2478,13 @@ function mee_lang_vista_importa() {
 		</form>
 	<?php endif; ?>
 
-	<?php mee_lang_import_cosa_non_importo( $primo ); ?>
+	<?php
+	/* [31/10/2026] Senza un plugin da cui importare il riquadro non dice niente di vero
+	   («le categorie (0) restano nella fonte»): non si mostra. */
+	if ( array() !== $presenti ) {
+		mee_lang_import_cosa_non_importo( $primo );
+	}
+	?>
 
 	<?php if ( array() !== (array) $elenco ) : ?>
 		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Annulla l\'import', 'mee-lang' ); ?></h2>
