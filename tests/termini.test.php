@@ -204,6 +204,10 @@ verifica( isset( $archivio['taxonomy'], $archivio['term'] ) && 'category' === $a
 $archivio_nl = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'geen-onderdeel-van-een-categorie' ) );
 verifica( isset( $archivio_nl['taxonomy'], $archivio_nl['term'] ) && 'category' === $archivio_nl['taxonomy'] && 'geen-onderdeel-van-een-categorie' === $archivio_nl['term'] && ! isset( $archivio_nl['error'] ), 'l’archivio nl del termine tradotto si apre senza 404' );
 verifica( 'Geen onderdeel van een categorie' === get_term( 292, 'category' )->name, 'l’archivio tradotto recupera il nome nl del termine' );
+/* [30/10/2026] Sulla copia di Breed /it/non-categorizzato/ arriva dalla regola degli ALLEGATI di
+   WordPress ([^/]+/([^/]+)/?$): con attachment rimasto dentro, WordPress cercava un allegato e dava 404. */
+$archivio_allegato = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'geen-onderdeel-van-een-categorie', 'attachment' => 'geen-onderdeel-van-een-categorie' ) );
+verifica( isset( $archivio_allegato['term'] ) && ! isset( $archivio_allegato['attachment'] ), 'l’archivio tradotto arrivato dalla regola degli allegati non resta un allegato (404)' );
 $GLOBALS['__request_uri'] = '/nl/geen-onderdeel-van-een-categorie/';
 $_SERVER['REQUEST_URI'] = $GLOBALS['__request_uri'];
 verifica( 'nl' === mee_lang_lingua_corrente(), 'la lingua corrente dell’archivio legge il prefisso nl' );

@@ -329,7 +329,8 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			if ( $termine_id > 0 ) {
 				$vars['taxonomy'] = $tassonomia;
 				$vars['term'] = (string) get_term_field( 'slug', $termine_id, $tassonomia );
-				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
+				/* attachment: /it/<slug>/ puo' arrivare dalla regola degli allegati (copia di Breed, 30/10). */
+				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['attachment'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
 				return $vars;
 			}
 		}
