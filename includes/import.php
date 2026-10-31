@@ -1528,6 +1528,7 @@ if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 			'qtranslatex'    => array( 'qtranslate-xt', 'qtranslate-x/' ),
 			'sublanguage'    => array( 'sublanguage/' ),
 			'multilingualpress' => array( 'multilingual-press/' ),
+			'bogo'           => array( 'bogo/' ),
 		);
 		$fonte = strtolower( (string) $fonte );
 		if ( ! isset( $cartelle[ $fonte ] ) ) {

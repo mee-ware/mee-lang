@@ -113,6 +113,8 @@ mee_lang_carica( 'lettori-qtranslatex.php' );
 mee_lang_carica( 'lettori-sublanguage.php' );
 mee_lang_carica( 'lettori-weglot.php' );
 mee_lang_carica( 'lettori-multilingualpress.php' );
+/* [31/10/2026] Il lettore di Bogo (post separati collegati da _original_post). */
+mee_lang_carica( 'lettori-bogo.php' );
 mee_lang_carica( 'lettori.php' );
 mee_lang_carica( 'import.php' );
 
