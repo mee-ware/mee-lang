@@ -127,4 +127,8 @@ meelang_regola( false !== strpos( $url_casa, '(int) $post->ID === (int) get_opti
 $pannello_fine = meelang_leggi( 'includes/pannello.php' );
 meelang_regola( false !== strpos( $pannello_fine, "?page=mee-lang&scheda=importa';" ), 'a import finito la pagina si ricarica da sola e mostra il risultato vero', 'il 31/10/2026' );
 
+/* [31/10/2026] srwebdemo: «25 pagine da aggiornare» subito dopo l'import, su pagine gia' tradotte. */
+$import_impronta = meelang_leggi( 'includes/import.php' );
+meelang_regola( false !== strpos( $import_impronta, 'update_post_meta( $id, \'mee_lang_impronta\', mee_lang_impronta( $base_id ) )' ), 'una traduzione importata non risulta da aggiornare', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

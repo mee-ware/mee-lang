@@ -794,6 +794,12 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 			if ( $id !== $base_id && '' === (string) $leggi_meta( $id, 'mee_lang_base', true ) ) {
 				$aggiorna_meta( $id, 'mee_lang_base', $base_id );
 			}
+			/* [31/10/2026] Una traduzione importata e' aggiornata: si scrive l'impronta
+			   dell'originale. Senza, srwebdemo dopo l'import diceva «25 pagine da
+			   aggiornare» su pagine gia' tradotte. L'annulla la toglie (e' fra i meta nostri). */
+			if ( ! $termini && $id !== $base_id && function_exists( 'mee_lang_impronta' ) && '' === (string) get_post_meta( $id, 'mee_lang_impronta', true ) ) {
+				update_post_meta( $id, 'mee_lang_impronta', mee_lang_impronta( $base_id ) );
+			}
 
 			$scritti[] = (int) $id;
 		}
