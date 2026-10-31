@@ -10,11 +10,12 @@
  * pagine sono di mee-lang, e restano esattamente dove sono.
  *
  * LA FONTE NON SI CANCELLA MAI. Qui dentro non c'e' un `delete_post_meta` dei
- * meta dell'altro plugin, non c'e' una `icl_*`, non c'e' una `pll_*`, non c'e'
- * una `deactivate_plugins()`. La fonte e' la rete di sicurezza del cliente: se
- * l'import va storto si annulla (vedi `mee_lang_import_annulla()`) e il sito e'
- * come prima. La pulizia dei dati dell'altro plugin e' un passo separato,
- * esplicito, e non e' in questo giro.
+ * meta dell'altro plugin, non c'e' una `icl_*`, non c'e' una `pll_*`. La fonte e'
+ * la rete di sicurezza del cliente: se l'import va storto si annulla (vedi
+ * `mee_lang_import_annulla()`) e il sito e' come prima. [31/10/2026] A fine import
+ * il vecchio plugin si SPEGNE (non si cancella: i suoi dati restano), perche'
+ * acceso insieme a mee-lang rompeva /en/; l'annulla lo riaccende. La pulizia dei
+ * dati dell'altro plugin resta un passo separato, esplicito.
  *
  * A BLOCCHI, GUIDATO DAL BROWSER. Un hosting di ristorante ha
  * `max_execution_time` a 30 secondi: adottare 200 gruppi in una richiesta sola
@@ -1325,7 +1326,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 			$lavoro['copie_da']    = (int) $lavoro['copie_da'] + (int) $pezzo_copie['lette'];
 			$lavoro['copie_fatte'] = (int) $lavoro['copie_fatte'] + count( $pezzo_copie['create'] );
 			if ( array() !== $pezzo_copie['create'] ) {
-				mee_lang_import_registra_toccati( $lavoro['id'], $pezzo_copie['create'] );
+				mee_lang_import_registra_toccati( $lavoro['id'], array_merge( $pezzo_copie['create'], isset( $pezzo_copie['originali'] ) ? (array) $pezzo_copie['originali'] : array() ) );
 				$creati                      = (array) get_option( 'mee_lang_import_copie_create', array() );
 				$creati[ $lavoro['id'] ]     = array_values( array_unique( array_merge( isset( $creati[ $lavoro['id'] ] ) ? (array) $creati[ $lavoro['id'] ] : array(), $pezzo_copie['create'] ) ) );
 				update_option( 'mee_lang_import_copie_create', $creati, false );
@@ -1334,6 +1335,13 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 				$lavoro['fase']  = 'fine';
 				$lavoro['stato'] = 'finito';
 			}
+		}
+
+		/* [31/10/2026] Finito l'import si spegne il vecchio plugin: acceso insieme a mee-lang rompeva
+		   /en/ (provato con TranslatePress e WPGlobus). Spento, non cancellato: i suoi dati restano e
+		   l'annulla lo riaccende. Ordine del titolare: «le traduzioni le voglio vedere immediatamente». */
+		if ( 'finito' === $lavoro['stato'] ) {
+			mee_lang_import_spegni_fonte( $lavoro['fonte'], $lavoro['id'] );
 		}
 
 		/* Si salva DOPO aver lavorato: se la richiesta muore a meta' (timeout,
@@ -1487,6 +1495,62 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 }
 
 /**
+ * I file del vecchio plugin attivi, per fonte (la cartella con cui si installa).
+ *
+ * @param string $fonte La fonte dell'import.
+ * @return string[] I plugin attivi di quella fonte (es. 'polylang/polylang.php').
+ */
+if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
+	function mee_lang_import_plugin_della_fonte( $fonte ) {
+		$cartelle = array(
+			'wpml'           => array( 'sitepress-multilingual-cms/' ),
+			'polylang'       => array( 'polylang/', 'polylang-pro/' ),
+			'translatepress' => array( 'translatepress-multilingual/' ),
+			'wpglobus'       => array( 'wpglobus/' ),
+			'qtranslatex'    => array( 'qtranslate-xt', 'qtranslate-x/' ),
+		);
+		$fonte = strtolower( (string) $fonte );
+		if ( ! isset( $cartelle[ $fonte ] ) ) {
+			return array();
+		}
+		$trovati = array();
+		foreach ( (array) get_option( 'active_plugins', array() ) as $plugin ) {
+			foreach ( $cartelle[ $fonte ] as $inizio ) {
+				if ( 0 === strpos( (string) $plugin, $inizio ) ) {
+					$trovati[] = (string) $plugin;
+				}
+			}
+		}
+		return $trovati;
+	}
+}
+
+/**
+ * Spegne il vecchio plugin a fine import e si segna quale, per l'annulla.
+ *
+ * @param string $fonte La fonte dell'import.
+ * @param string $id    L'id del lavoro.
+ */
+if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
+	function mee_lang_import_spegni_fonte( $fonte, $id ) {
+		$plugin = mee_lang_import_plugin_della_fonte( $fonte );
+		if ( array() === $plugin ) {
+			return;
+		}
+		if ( ! function_exists( 'deactivate_plugins' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( ! function_exists( 'deactivate_plugins' ) ) {
+			return;
+		}
+		deactivate_plugins( $plugin, true );
+		$spenti        = (array) get_option( 'mee_lang_import_fonte_spenta', array() );
+		$spenti[ $id ] = $plugin;
+		update_option( 'mee_lang_import_fonte_spenta', $spenti, false );
+	}
+}
+
+/**
  * Crea le pagine tradotte dalle frasi importate, `$quanti` contenuti alla volta.
  *
  * Per ogni contenuto e ogni lingua accesa diversa dalla sua: se nella memoria c'e' almeno una
@@ -1542,7 +1606,9 @@ if ( ! function_exists( 'mee_lang_import_copie_da_memoria' ) ) {
 				if ( $copia_id > 0 ) {
 					/* Lo stato della pagina di partenza: pubblicata resta pubblicata, bozza resta bozza. */
 					wp_update_post( array( 'ID' => $copia_id, 'post_status' => get_post_status( $post_id ) ) );
-					$fuori['create'][] = $copia_id;
+					$fuori['create'][]    = $copia_id;
+					/* L'originale ha avuto i nostri meta: l'annulla li deve togliere (prova TranslatePress 31/10). */
+					$fuori['originali'][] = $post_id;
 				}
 			}
 		}
@@ -1756,6 +1822,21 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		$lingue = mee_lang_import_lingue_leggi();
 		unset( $lingue[ $id ] );
 		update_option( 'mee_lang_import_lingue', $lingue );
+
+		/* Il vecchio plugin spento a fine import si riaccende. */
+		$spenti = (array) get_option( 'mee_lang_import_fonte_spenta', array() );
+		if ( isset( $spenti[ $id ] ) ) {
+			if ( ! function_exists( 'activate_plugin' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+			if ( function_exists( 'activate_plugin' ) ) {
+				foreach ( (array) $spenti[ $id ] as $plugin_spento ) {
+					activate_plugin( (string) $plugin_spento, '', false, true );
+				}
+			}
+			unset( $spenti[ $id ] );
+			update_option( 'mee_lang_import_fonte_spenta', $spenti, false );
+		}
 
 		/* Le pagine tradotte create dall'import (fase «copie») vanno nel cestino: si recuperano. */
 		$creati = (array) get_option( 'mee_lang_import_copie_create', array() );

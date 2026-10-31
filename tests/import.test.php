@@ -1060,12 +1060,17 @@ $codice = (string) preg_replace( '#/\*.*?\*/#s', '', $sorgente );
 $codice = (string) preg_replace( '#^\s*//.*$#m', '', $codice );
 
 $vietati = array();
-foreach ( array( 'icl_', 'pll_', 'deactivate_plugins', 'suppress_filters' ) as $parola ) {
+foreach ( array( 'icl_', 'pll_', 'suppress_filters' ) as $parola ) {
 	if ( false !== strpos( $codice, $parola ) ) {
 		$vietati[] = $parola;
 	}
 }
 ok( array() === $vietati, 'nel CODICE del motore non c\'e\' nessun ' . implode( ', ', $vietati ) );
+/* [31/10/2026] Ordine del titolare: «le traduzioni le voglio vedere immediatamente». A fine import
+   il vecchio plugin si spegne (non si cancella), in UN posto solo, e l'annulla lo riaccende. */
+$codice_senza_spegni = str_replace( prova_corpo_funzione( $codice, 'mee_lang_import_spegni_fonte' ), '', $codice );
+ok( false === strpos( $codice_senza_spegni, 'deactivate_plugins(' ), 'deactivate_plugins sta solo in mee_lang_import_spegni_fonte' );
+ok( false !== strpos( prova_corpo_funzione( $codice, 'mee_lang_import_annulla' ), 'activate_plugin(' ), 'l\'annulla riaccende il vecchio plugin' );
 
 $corpo_annulla = prova_corpo_funzione( $sorgente, 'mee_lang_import_annulla' );
 ok( false !== strpos( $corpo_annulla, 'delete_post_meta' ), 'l\'unica cancellazione di meta sta nell\'annulla' );
