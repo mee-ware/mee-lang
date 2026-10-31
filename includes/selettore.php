@@ -238,8 +238,27 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			$con_nomi = true;
 		}
 		$grandezza = (string) get_option( 'mee_lang_selettore_grandezza', 'normale' );
+		/* [31/10/2026] Ordine del titolare: «come quello di WPML: menu a tendina oppure le icone una
+		   accanto all'altra», e il nome «nella lingua di quello che la vede». Di serie come prima:
+		   affiancate, nome nella sua lingua (Nederlands). Il nome nella lingua del visitatore
+		   (olandese, per chi guarda in italiano) viene da PHP intl; senza intl resta quello nativo. */
+		$tendina = 'tendina' === (string) get_option( 'mee_lang_selettore_forma', 'affiancate' );
+		$attiva  = '';
+		foreach ( $voci as $voce ) {
+			if ( ! empty( $voce['attiva'] ) ) {
+				$attiva = (string) $voce['codice'];
+			}
+		}
+		if ( 'visitatore' === (string) get_option( 'mee_lang_selettore_nome_in', 'sua' ) && '' !== $attiva && class_exists( 'Locale' ) ) {
+			foreach ( $voci as $i => $voce ) {
+				$tradotto = (string) Locale::getDisplayLanguage( (string) $voce['codice'], $attiva );
+				if ( '' !== $tradotto && strtolower( $tradotto ) !== strtolower( (string) $voce['codice'] ) ) {
+					$voci[ $i ]['nome'] = function_exists( 'mb_strtoupper' ) ? mb_strtoupper( mb_substr( $tradotto, 0, 1 ) ) . mb_substr( $tradotto, 1 ) : ucfirst( $tradotto );
+				}
+			}
+		}
 		$classe    = 'mee-lang-selettore-elenco' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
-		$html = '<ul class="' . esc_attr( $classe ) . '" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '"' . $extra . '>';
+		$html = '<ul class="' . esc_attr( $classe ) . '" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '"' . ( $tendina ? '' : $extra ) . '>';
 
 		foreach ( $voci as $voce ) {
 			$bandiera = '';
@@ -265,6 +284,19 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 		}
 
 		$html .= '</ul>';
+
+		/* La tendina: <details> di HTML, si apre al clic anche senza JavaScript e coi tasti. */
+		if ( $tendina ) {
+			$in_testa = '';
+			foreach ( $voci as $voce ) {
+				if ( ! empty( $voce['attiva'] ) ) {
+					$in_testa = ( $con_bandiere && '' !== (string) $voce['bandiera'] ? '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '' )
+						. esc_html( $con_nomi ? (string) $voce['nome'] : strtoupper( (string) $voce['codice'] ) );
+				}
+			}
+			$classe_tendina = 'mee-lang-tendina' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
+			$html = '<details class="' . esc_attr( $classe_tendina ) . '"' . $extra . '><summary>' . $in_testa . '</summary>' . $html . '</details>';
+		}
 
 		return $html;
 	}

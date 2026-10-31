@@ -1781,3 +1781,21 @@ msgstr "Geldt voor kopieen die door automatische vertaling zijn gemaakt. Met \"P
 
 msgid "+ Aggiungi lingua"
 msgstr "+ Taal toevoegen"
+
+msgid "Nome della lingua"
+msgstr "Taalnaam"
+
+msgid "Nella sua lingua (Deutsch, Nederlands)"
+msgstr "In de eigen taal (Deutsch, Nederlands)"
+
+msgid "Nella lingua della pagina che si sta guardando"
+msgstr "In de taal van de huidige pagina"
+
+msgid "Come si vede"
+msgstr "Weergave"
+
+msgid "Una accanto all'altra"
+msgstr "Naast elkaar"
+
+msgid "Menu a tendina"
+msgstr "Uitklapmenu"

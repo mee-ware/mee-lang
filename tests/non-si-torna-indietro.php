@@ -97,4 +97,8 @@ meelang_regola( false !== strpos( $js, 'var MASSIMO_LINGUE = 3;' ) && false !== 
 $woo = meelang_leggi( 'includes/woocommerce.php' );
 meelang_regola( false !== strpos( $woo, "'woocommerce_variation_set_stock', 'mee_lang_woo_scorta_condivisa'" ) && false !== strpos( $woo, "'woocommerce_update_product_variation', 'mee_lang_woo_allinea_copie'" ) && false !== strpos( $woo, "'mee_lang_senza_filtro' => true," ), 'prezzo e scorta delle varianti restano uguali in tutte le lingue, anche per una vendita dal sito', 'il 31/10/2026' );
 
+/* [31/10/2026] Selettore come WPML: «menu a tendina oppure le icone una accanto all'altra» e il nome «nella lingua di quello che la vede». */
+$sel = meelang_leggi( 'includes/selettore.php' );
+meelang_regola( false !== strpos( $sel, "get_option( 'mee_lang_selettore_forma', 'affiancate' )" ) && false !== strpos( $sel, '<details class="' ) && false !== strpos( $sel, "Locale::getDisplayLanguage" ), 'il selettore si sceglie a tendina o affiancato, col nome nella sua lingua o in quella della pagina', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

@@ -107,3 +107,52 @@
 	font-family: inherit !important;
 	letter-spacing: inherit;
 }
+
+/* [31/10/2026] Il menu a tendina, come in WPML (ordine del titolare). Un <details> di HTML:
+   si apre al clic e coi tasti, anche senza JavaScript. Colori e carattere del tema. */
+.mee-lang-tendina {
+	position: relative;
+	display: inline-block;
+}
+.mee-lang-tendina > summary {
+	cursor: pointer;
+	list-style: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.mee-lang-tendina > summary::-webkit-details-marker {
+	display: none;
+}
+.mee-lang-tendina > summary::after {
+	content: "\25BE";
+	font-size: 0.8em;
+}
+.mee-lang-tendina > .mee-lang-selettore-elenco {
+	position: absolute;
+	z-index: 9999;
+	top: 100%;
+	left: 0;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: max-content;
+	margin-top: 6px;
+	padding: 10px 14px;
+	background: #fff;
+	color: #1d2327;
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	border-radius: 6px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+/* Dentro il menu del tema le voci ereditano l'altezza del menu (Astra: 80px a voce, misurato
+   sulla copia di Breed): nella tendina ogni lingua torna alta una riga. */
+.mee-lang-tendina > .mee-lang-selettore-elenco li,
+.mee-lang-tendina > .mee-lang-selettore-elenco a,
+.mee-lang-tendina > .mee-lang-selettore-elenco .mee-lang-nome-lingua {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	line-height: 1.5;
+	padding: 0;
+}

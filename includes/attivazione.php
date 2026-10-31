@@ -145,6 +145,8 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_selettore_nomi',
 			'mee_lang_selettore_grandezza',
 			'mee_lang_selettore_footer',
+			'mee_lang_selettore_forma',
+			'mee_lang_selettore_nome_in',
 			'mee_lang_quando_pronta',
 			'mee_lang_coda',
 			'mee_lang_db_version',

@@ -2071,6 +2071,20 @@ function mee_lang_vista_impostazioni() {
 						</label>
 					</p>
 					<p>
+						<label for="mee-lang-selettore-nome-in"><?php esc_html_e( 'Nome della lingua', 'mee-lang' ); ?></label>
+						<select name="mee_lang_selettore_nome_in" id="mee-lang-selettore-nome-in">
+							<option value="sua" <?php selected( get_option( 'mee_lang_selettore_nome_in', 'sua' ), 'sua' ); ?>><?php esc_html_e( 'Nella sua lingua (Deutsch, Nederlands)', 'mee-lang' ); ?></option>
+							<option value="visitatore" <?php selected( get_option( 'mee_lang_selettore_nome_in', 'sua' ), 'visitatore' ); ?>><?php esc_html_e( 'Nella lingua della pagina che si sta guardando', 'mee-lang' ); ?></option>
+						</select>
+					</p>
+					<p>
+						<label for="mee-lang-selettore-forma"><?php esc_html_e( 'Come si vede', 'mee-lang' ); ?></label>
+						<select name="mee_lang_selettore_forma" id="mee-lang-selettore-forma">
+							<option value="affiancate" <?php selected( get_option( 'mee_lang_selettore_forma', 'affiancate' ), 'affiancate' ); ?>><?php esc_html_e( 'Una accanto all\'altra', 'mee-lang' ); ?></option>
+							<option value="tendina" <?php selected( get_option( 'mee_lang_selettore_forma', 'affiancate' ), 'tendina' ); ?>><?php esc_html_e( 'Menu a tendina', 'mee-lang' ); ?></option>
+						</select>
+					</p>
+					<p>
 						<label for="mee-lang-selettore-grandezza"><?php esc_html_e( 'Grandezza del selettore', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_grandezza" id="mee-lang-selettore-grandezza">
 							<option value="normale" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'normale' ); ?>><?php esc_html_e( 'Normale', 'mee-lang' ); ?></option>
@@ -2890,6 +2904,9 @@ function mee_lang_salva_impostazioni() {
 	$mee_grandezza = isset( $_POST['mee_lang_selettore_grandezza'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_selettore_grandezza'] ) ) : 'normale';
 	update_option( 'mee_lang_selettore_grandezza', 'grande' === $mee_grandezza ? 'grande' : 'normale' );
 	update_option( 'mee_lang_selettore_footer', empty( $_POST['mee_lang_selettore_footer'] ) ? 0 : 1 );
+	/* [31/10/2026] Tendina o affiancate, nome nella sua lingua o in quella della pagina. */
+	update_option( 'mee_lang_selettore_forma', ( isset( $_POST['mee_lang_selettore_forma'] ) && 'tendina' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_forma'] ) ) ) ? 'tendina' : 'affiancate' );
+	update_option( 'mee_lang_selettore_nome_in', ( isset( $_POST['mee_lang_selettore_nome_in'] ) && 'visitatore' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_nome_in'] ) ) ) ? 'visitatore' : 'sua' );
 
 	/* La chiave si scrive SOLO se ne e' arrivata una nuova. Un campo vuoto
 	   lascia quella che c'e'. */

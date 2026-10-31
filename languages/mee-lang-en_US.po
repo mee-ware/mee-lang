@@ -1750,3 +1750,21 @@ msgstr "Applies to copies created by automatic translation. With \"Publish it ri
 
 msgid "+ Aggiungi lingua"
 msgstr "+ Add language"
+
+msgid "Nome della lingua"
+msgstr "Language name"
+
+msgid "Nella sua lingua (Deutsch, Nederlands)"
+msgstr "Native language name (Deutsch, Nederlands)"
+
+msgid "Nella lingua della pagina che si sta guardando"
+msgstr "Language name in the current language"
+
+msgid "Come si vede"
+msgstr "Layout"
+
+msgid "Una accanto all'altra"
+msgstr "List of languages"
+
+msgid "Menu a tendina"
+msgstr "Dropdown"
