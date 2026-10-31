@@ -1564,6 +1564,14 @@ if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 		$spenti        = (array) get_option( 'mee_lang_import_fonte_spenta', array() );
 		$spenti[ $id ] = $plugin;
 		update_option( 'mee_lang_import_fonte_spenta', $spenti, false );
+
+		/* [31/10/2026] Spento il vecchio plugin sparisce il suo selettore di lingua: si accende
+		   il nostro nel menu, se nessuno l'ha mai spento a mano (srwebdemo, ordine del titolare:
+		   «Perche' non hai messo il selettore lingua?»). L'annulla lo rimette com'era. */
+		if ( false === get_option( 'mee_lang_selettore_nel_menu', false ) ) {
+			update_option( 'mee_lang_selettore_nel_menu', 1 );
+			update_option( 'mee_lang_import_selettore_acceso', $id, false );
+		}
 	}
 }
 
@@ -1853,6 +1861,11 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 			}
 			unset( $spenti[ $id ] );
 			update_option( 'mee_lang_import_fonte_spenta', $spenti, false );
+		}
+		/* Il selettore acceso dall'import si toglie: com'era prima. */
+		if ( (string) get_option( 'mee_lang_import_selettore_acceso', '' ) === (string) $id ) {
+			delete_option( 'mee_lang_selettore_nel_menu' );
+			delete_option( 'mee_lang_import_selettore_acceso' );
 		}
 
 		/* Le pagine tradotte create dall'import (fase «copie») vanno nel cestino: si recuperano. */

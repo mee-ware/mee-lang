@@ -131,4 +131,8 @@ meelang_regola( false !== strpos( $pannello_fine, "?page=mee-lang&scheda=importa
 $import_impronta = meelang_leggi( 'includes/import.php' );
 meelang_regola( false !== strpos( $import_impronta, 'update_post_meta( $id, \'mee_lang_impronta\', mee_lang_impronta( $base_id ) )' ), 'una traduzione importata non risulta da aggiornare', 'il 31/10/2026' );
 
+/* [31/10/2026] srwebdemo: spento Polylang, sparito il selettore e il nostro non c'era. */
+$import_sel = meelang_leggi( 'includes/import.php' );
+meelang_regola( false !== strpos( $import_sel, "update_option( 'mee_lang_selettore_nel_menu', 1 );" ), 'a fine import si accende il selettore di lingua di mee-lang', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );
