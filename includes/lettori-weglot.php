@@ -536,7 +536,7 @@ function mee_lang_wg2_salva_righe( $righe, $accoda = false ) {
 	$percorso = mee_lang_wg2_percorso_righe();
 	$dir      = dirname( $percorso );
 	if ( is_string( $dir ) && '' !== $dir && ! is_dir( $dir ) ) {
-		@mkdir( $dir, 0777, true );
+		wp_mkdir_p( $dir );
 	}
 	$tutte = is_array( $righe ) ? $righe : array();
 	if ( $accoda && file_exists( $percorso ) ) {
@@ -567,7 +567,7 @@ function mee_lang_wg2_salva_righe( $righe, $accoda = false ) {
 function mee_lang_wg2_cancella_righe() {
 	$percorso = mee_lang_wg2_percorso_righe();
 	if ( is_string( $percorso ) && file_exists( $percorso ) ) {
-		@unlink( $percorso );
+		wp_delete_file( $percorso );
 	}
 	return true;
 }

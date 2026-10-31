@@ -25,6 +25,8 @@ function get_locale() { return 'en_US'; }
 function get_post_types( $argomenti = array(), $uscita = 'names' ) { return array( 'post' => 'post', 'page' => 'page', 'attachment' => 'attachment' ); }
 function wp_slash( $v ) { return $v; }
 function wp_json_encode( $v ) { return json_encode( $v ); }
+function wp_mkdir_p( $d ) { return is_dir( $d ) || mkdir( $d, 0777, true ); }
+function wp_delete_file( $f ) { unlink( $f ); }
 function get_post_meta( $id, $chiave, $singolo = true ) { return isset( $GLOBALS['__meta'][ $id ][ $chiave ] ) ? $GLOBALS['__meta'][ $id ][ $chiave ] : ''; }
 function update_post_meta( $id, $chiave, $valore ) { $GLOBALS['__meta'][ $id ][ $chiave ] = $valore; return true; }
 function delete_post_meta( $id, $chiave ) { unset( $GLOBALS['__meta'][ $id ][ $chiave ] ); return true; }
