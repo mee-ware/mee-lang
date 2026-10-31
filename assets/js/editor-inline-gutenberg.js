@@ -39,7 +39,25 @@
 		var corrente = lingue.filter(function (l) { return l.attiva; })[0] || null;
 		var altre = lingue.filter(function (l) { return !l.attiva && copie[l.codice]; });
 
-		var stato = { bersaglio: altre.length ? altre[0].codice : '', modifiche: {}, titoli: {} };
+		var stato = { bersaglio: altre.length ? altre[0].codice : '', extra: [], modifiche: {}, titoli: {} };
+		/* [31/10/2026] Ordine del titolare: «ne mette due o tre, una finestra sotto l'altra,
+		   possibilmente da scegliere». Con «+ Aggiungi lingua» si aggiungono fino a 3 lingue
+		   sotto ogni blocco (il dibattito di tre modelli: oltre 3 la pagina diventa troppo lunga).
+		   Di serie una sola, come prima; la scelta resta ricordata in questo browser. */
+		var MASSIMO_LINGUE = 3;
+		try { stato.extra = JSON.parse(window.localStorage.getItem('meeLangExtra') || '[]') || []; } catch (e) { stato.extra = []; }
+		function codiciVisibili() {
+			if (!stato.bersaglio) { return []; } // bandiera dell'originale scelta: niente riquadri, come prima
+			var visti = {};
+			return [stato.bersaglio].concat(stato.extra).filter(function (c) {
+				var ok = c && !visti[c] && altre.some(function (l) { return l.codice === c; });
+				visti[c] = true;
+				return ok;
+			}).slice(0, MASSIMO_LINGUE);
+		}
+		function ricordaExtra() {
+			try { window.localStorage.setItem('meeLangExtra', JSON.stringify(stato.extra)); } catch (e) {}
+		}
 		var ascoltatori = [];
 		function avvisa() { ascoltatori.forEach(function (f) { try { f(); } catch (e) {} }); aggiornaBarra(); }
 
@@ -188,7 +206,9 @@
 		}
 
 		/* Stesse misure del riquadro di prima: l'aspetto non cambia. */
-		var stileRiquadro = { margin: '6px 0 16px', padding: '10px 12px', background: '#f6f7f8', border: '1px dashed #cbd5e1', borderRadius: '6px' };
+		/* flexBasis 100%: sotto un bottone (i bottoni stanno in una riga flessibile) i riquadri
+		   andavano di fianco. Ordine del titolare 31/10: «una sotto l'altra non affiancate». */
+		var stileRiquadro = { margin: '6px 0 16px', padding: '10px 12px', background: '#f6f7f8', border: '1px dashed #cbd5e1', borderRadius: '6px', flexBasis: '100%', boxSizing: 'border-box' };
 		var stileEtichetta = { fontSize: '11px', color: '#6b7280', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.04em' };
 		var stileTesto = { fontSize: '14px', color: '#374151', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 12px' };
 
@@ -199,9 +219,18 @@
 				ascoltatori.push(f);
 				return function () { ascoltatori = ascoltatori.filter(function (x) { return x !== f; }); };
 			}, []);
-			var cod = dati.ecopia ? dati.da : stato.bersaglio;
+			if (dati.ecopia) { return unaLingua(dati.da, props.clientId, forza); }
+			var codici = codiciVisibili();
+			if (!codici.length) { return null; }
+			return el(Fragment, {}, codici.map(function (cod) {
+				return el(Fragment, { key: cod }, unaLingua(cod, props.clientId, forza));
+			}));
+		}
+
+		/* Il riquadro di UNA lingua sotto un blocco (sull'originale ce ne possono essere fino a 3). */
+		function unaLingua(cod, clientId, forza) {
 			if (!cod) { return null; }
-			var percorso = abbinamenti(cod)[props.clientId];
+			var percorso = abbinamenti(cod)[clientId];
 			var suo = percorso ? bloccoCopia(cod, percorso) : null;
 			var valore = '';
 			if (stato.modifiche[cod] && stato.modifiche[cod][percorso] !== undefined) {
@@ -228,7 +257,7 @@
 			var campo = !percorso
 				? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'Questo blocco non c\'e\' nella pagina tradotta')
 				: (RichText
-					? el(RichText, { tagName: 'div', value: valore, onChange: cambia, placeholder: dati.placeholder || 'Scrivi qui la traduzione', style: stileTesto, identifier: 'mee-lang-traduzione' })
+					? el(RichText, { tagName: 'div', value: valore, onChange: cambia, placeholder: dati.placeholder || 'Scrivi qui la traduzione', style: stileTesto, identifier: 'mee-lang-traduzione-' + cod })
 					: el('textarea', { value: valore, onChange: function (e) { cambia(e.target.value); }, rows: 3, style: { width: '100%', fontSize: '14px' } }));
 			return el('div', { className: 'mee-lang-inline-editor', style: stileRiquadro },
 				el('div', { style: stileEtichetta }, nomeLingua(cod)),
@@ -330,6 +359,21 @@
 						(!dati.ecopia && altre.length) ? el('select', { onChange: bersaglio, value: stato.bersaglio, style: { width: '100%' } },
 							altre.map(function (l) { return el('option', { value: l.codice, key: l.codice }, (dati.traduciIn || 'Traduzione') + ': ' + l.bandiera + ' ' + l.nome); })
 						) : null,
+						/* Le lingue in piu', una sotto l'altra: ognuna si toglie col suo bottone. */
+						!dati.ecopia ? codiciVisibili().slice(1).map(function (c) {
+							return el('div', { key: c, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' } },
+								el('span', {}, nomeLingua(c)),
+								el('button', { type: 'button', className: 'button button-small', onClick: function () {
+									stato.extra = stato.extra.filter(function (x) { return x !== c; });
+									ricordaExtra(); avvisa();
+								} }, dati.togliLingua || 'Togli')
+							);
+						}) : null,
+						(!dati.ecopia && codiciVisibili().length < Math.min(MASSIMO_LINGUE, altre.length)) ? el('button', { type: 'button', className: 'button', style: { marginTop: '8px' }, onClick: function () {
+							var visibili = codiciVisibili();
+							var prossima = altre.filter(function (l) { return visibili.indexOf(l.codice) < 0; })[0];
+							if (prossima) { stato.extra = stato.extra.concat([prossima.codice]); ricordaExtra(); avvisa(); }
+						} }, dati.aggiungiLingua || '+ Aggiungi lingua') : null,
 						(!dati.ecopia && codTitolo) ? el('div', { style: { marginTop: '12px' } },
 							el('label', { htmlFor: 'mee-lang-titolo-tradotto', style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Titolo'),
 							el('textarea', { id: 'mee-lang-titolo-tradotto', value: valoreTitolo, onChange: cambiaTitolo, rows: 2, style: { width: '100%' }, placeholder: dati.placeholderTitolo || '' })

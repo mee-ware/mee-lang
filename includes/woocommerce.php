@@ -1023,7 +1023,92 @@ if ( ! function_exists( 'mee_lang_woo_gancio_traduzione_creata' ) ) {
 	}
 }
 
+/* -------------------------------------------------------------------------
+ * [31/10/2026] Prezzo e scorta restano allineati anche DOPO la copia.
+ * Provato su WordPress vero: cambiando la taglia M dell'originale (15 -> 18 euro,
+ * scorta 7 -> 3) la copia tedesca restava a 15 euro e 7 pezzi, e una vendita sulla
+ * copia non toccava l'originale: lo stesso pezzo si vendeva due volte. Questo non
+ * crea copie (vedi sopra: nessuna copia a sorpresa), allinea solo quelle che ci sono.
+ * ---------------------------------------------------------------------- */
+
+/** Le copie tradotte di un prodotto o di una variante (chi ha mee_lang_base = lui). */
+if ( ! function_exists( 'mee_lang_woo_copie_di' ) ) {
+	function mee_lang_woo_copie_di( $originale_id ) {
+		$originale_id = (int) $originale_id;
+		if ( $originale_id <= 0 || ! function_exists( 'get_posts' ) ) {
+			return array();
+		}
+		return array_map(
+			'intval',
+			get_posts(
+				array(
+					'post_type'        => array( 'product', 'product_variation' ),
+					'post_status'      => 'any',
+					'posts_per_page'   => -1,
+					'fields'           => 'ids',
+					'suppress_filters' => false,
+					/* Sul sito pubblico elenchi.php nasconde le altre lingue: senza questo una
+					   vendita dalla pagina non trovava le copie (provato su WordPress vero, 31/10). */
+					'mee_lang_senza_filtro' => true,
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key,WordPress.DB.SlowDBQuery.slow_query_meta_value -- poche copie per prodotto, solo al salvataggio
+					'meta_key'         => 'mee_lang_base',
+					'meta_value'       => $originale_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+				)
+			)
+		);
+	}
+}
+
+/** Salvato l'originale (prodotto o variante): prezzo e scorta passano alle copie. */
+if ( ! function_exists( 'mee_lang_woo_allinea_copie' ) ) {
+	function mee_lang_woo_allinea_copie( $id ) {
+		$id   = (int) $id;
+		$base = (int) get_post_meta( $id, 'mee_lang_base', true );
+		if ( $base > 0 && $base !== $id ) {
+			return; // e' una copia: si allinea dall'originale, non il contrario
+		}
+		foreach ( mee_lang_woo_copie_di( $id ) as $copia ) {
+			if ( mee_lang_woo_sincronizza_prezzi( $copia ) && function_exists( 'wc_delete_product_transients' ) ) {
+				wc_delete_product_transients( $copia );
+			}
+		}
+	}
+}
+
+/**
+ * La scorta e' UNA sola per tutte le lingue: venduto un pezzo in tedesco, cala
+ * anche in italiano. Vale anche per le copie col prezzo a mano (il prezzo e' suo,
+ * il magazzino no).
+ */
+if ( ! function_exists( 'mee_lang_woo_scorta_condivisa' ) ) {
+	function mee_lang_woo_scorta_condivisa( $prodotto ) {
+		static $in_corso = false;
+		if ( $in_corso || ! is_object( $prodotto ) || ! method_exists( $prodotto, 'get_id' ) || ! function_exists( 'wc_update_product_stock' ) ) {
+			return;
+		}
+		$id    = (int) $prodotto->get_id();
+		$base  = (int) get_post_meta( $id, 'mee_lang_base', true );
+		$base  = $base > 0 ? $base : $id;
+		$tutti = array_unique( array_merge( array( $base ), mee_lang_woo_copie_di( $base ) ) );
+		$quanti = $prodotto->get_stock_quantity();
+		if ( count( $tutti ) < 2 || null === $quanti ) {
+			return;
+		}
+		$in_corso = true;
+		foreach ( $tutti as $altro ) {
+			if ( (int) $altro !== $id ) {
+				wc_update_product_stock( (int) $altro, $quanti, 'set' );
+			}
+		}
+		$in_corso = false;
+	}
+}
+
 if ( ! defined( 'MEE_LANG_WOOCOMMERCE' ) ) {
 	define( 'MEE_LANG_WOOCOMMERCE', true );
 	add_action( 'mee_lang_traduzione_creata', 'mee_lang_woo_gancio_traduzione_creata', 10, 3 );
+	add_action( 'woocommerce_update_product', 'mee_lang_woo_allinea_copie', 20, 1 );
+	add_action( 'woocommerce_update_product_variation', 'mee_lang_woo_allinea_copie', 20, 1 );
+	add_action( 'woocommerce_product_set_stock', 'mee_lang_woo_scorta_condivisa', 10, 1 );
+	add_action( 'woocommerce_variation_set_stock', 'mee_lang_woo_scorta_condivisa', 10, 1 );
 }

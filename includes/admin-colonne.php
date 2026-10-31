@@ -816,6 +816,8 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'salvato'       => __( 'Traduzione salvata', 'mee-lang' ),
 			'errore'        => __( 'Traduzione NON salvata', 'mee-lang' ),
 			'traduciIn'     => __( 'Traduzione', 'mee-lang' ),
+			'aggiungiLingua' => __( '+ Aggiungi lingua', 'mee-lang' ),
+			'togliLingua'   => __( 'Togli', 'mee-lang' ),
 			'bottone'       => __( 'Salva la traduzione', 'mee-lang' ),
 			/* [26/10/2026] Dice al JavaScript se siamo su una copia: solo li' si disegnano i campi
 			   sotto i blocchi. Senza questo valore il JavaScript non sa se e' una copia o

@@ -1747,3 +1747,6 @@ msgstr "Publish it right away"
 #: includes/bozze.php
 msgid "Vale per le copie create dalla traduzione automatica. Con «Pubblicala subito» vanno online appena tradotte, senza che tu le legga."
 msgstr "Applies to copies created by automatic translation. With \"Publish it right away\" they go online as soon as they are translated, without you reading them."
+
+msgid "+ Aggiungi lingua"
+msgstr "+ Add language"

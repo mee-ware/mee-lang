@@ -90,4 +90,11 @@ meelang_regola( false !== strpos( $js, "'core/image': 'caption'" ) && false !== 
 /* [31/10/2026] Una didascalia non si abbina mai a un titolo della copia (lo sovrascriveva). */
 meelang_regola( false !== strpos( $js, "if ((a.blocco.name === 'core/image') !== (b.blocco.name === 'core/image')) { return 0; }" ), 'la didascalia di una foto si abbina solo a una foto della copia, mai a un titolo', 'il 31/10/2026' );
 
+/* [31/10/2026] «ne mette due o tre, una finestra sotto l'altra, possibilmente da scegliere» e «una sotto l'altra non affiancate». */
+meelang_regola( false !== strpos( $js, 'var MASSIMO_LINGUE = 3;' ) && false !== strpos( $js, "'+ Aggiungi lingua'" ) && false !== strpos( $js, "flexBasis: '100%'" ), 'fino a 3 lingue sotto ogni blocco, una sotto l\'altra, con «+ Aggiungi lingua»', 'il 31/10/2026' );
+
+/* [31/10/2026] Prezzo e scorta uguali in tutte le lingue: lo stesso pezzo non si vende due volte. */
+$woo = meelang_leggi( 'includes/woocommerce.php' );
+meelang_regola( false !== strpos( $woo, "'woocommerce_variation_set_stock', 'mee_lang_woo_scorta_condivisa'" ) && false !== strpos( $woo, "'woocommerce_update_product_variation', 'mee_lang_woo_allinea_copie'" ) && false !== strpos( $woo, "'mee_lang_senza_filtro' => true," ), 'prezzo e scorta delle varianti restano uguali in tutte le lingue, anche per una vendita dal sito', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

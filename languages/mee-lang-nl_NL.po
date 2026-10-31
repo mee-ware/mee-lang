@@ -1778,3 +1778,6 @@ msgstr "Publiceer meteen"
 #: includes/bozze.php
 msgid "Vale per le copie create dalla traduzione automatica. Con «Pubblicala subito» vanno online appena tradotte, senza che tu le legga."
 msgstr "Geldt voor kopieen die door automatische vertaling zijn gemaakt. Met \"Publiceer meteen\" gaan ze online zodra ze vertaald zijn, zonder dat je ze leest."
+
+msgid "+ Aggiungi lingua"
+msgstr "+ Taal toevoegen"
