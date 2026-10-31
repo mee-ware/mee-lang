@@ -230,9 +230,6 @@ function mee_lang_wg2_quanti_gruppi() {
 	return 0;
 }
 /** Weglot non produce gruppi orfani. */
-function mee_lang_wg2_orfani() {
-	return array();
-}
 /** Numero di orfani sempre zero. */
 function mee_lang_wg2_quanti_orfani() {
 	return 0;
@@ -365,8 +362,6 @@ function mee_lang_wg2_quante_stringhe() {
 
 
 /** Alias: percorso del file delle righe. */
-function mee_lang_wg2_file_righe() { return mee_lang_wg2_percorso_righe(); }
-function mee_lang_wg2_cammino_righe() { return mee_lang_wg2_percorso_righe(); }
 
 /** Stacca solo i tag <wg-N> ... </wg-N>, lasciando il resto. */
 function mee_lang_wg2_stacca_wg( $testo ) {
@@ -375,9 +370,6 @@ function mee_lang_wg2_stacca_wg( $testo ) {
 
 	return (string) $testo;
 }
-function mee_lang_wg2_strip_wg_tags( $testo ) { return mee_lang_wg2_stacca_wg( $testo ); }
-function mee_lang_wg2_strip_tags_wg( $testo ) { return mee_lang_wg2_stacca_wg( $testo ); }
-function mee_lang_wg2_rimuovi_wg( $testo ) { return mee_lang_wg2_stacca_wg( $testo ); }
 
 /** Lingua da e lingua a dal nome del file CSV: <from>_<to>.csv */
 function mee_lang_wg2_lingue_da_nome_file( $nome_file ) {
@@ -390,8 +382,6 @@ function mee_lang_wg2_lingue_da_nome_file( $nome_file ) {
 
 	return array( trim( (string) $parti[0] ), trim( (string) $parti[1] ) );
 }
-function mee_lang_wg2_lingue_da_nome( $nome_file ) { return mee_lang_wg2_lingue_da_nome_file( $nome_file ); }
-function mee_lang_wg2_lingue_da_filename( $nome_file ) { return mee_lang_wg2_lingue_da_nome_file( $nome_file ); }
 
 /** Estrae le lingue dal contenuto XLIFF (1.2 o 2.0). */
 function mee_lang_wg2_lingue_xliff( $contenuto ) {
@@ -478,11 +468,6 @@ function mee_lang_wg2_parse_csv( $contenuto, $nome_file = '' ) {
 
 	return $fuori;
 }
-function mee_lang_wg2_parse_csv_file( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_csv( $contenuto, $nome_file ); }
-function mee_lang_wg2_csv( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_csv( $contenuto, $nome_file ); }
-function mee_lang_wg2_csv_parse( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_csv( $contenuto, $nome_file ); }
-function mee_lang_wg2_leggi_csv( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_csv( $contenuto, $nome_file ); }
-function mee_lang_wg2_carica_csv( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_csv( $contenuto, $nome_file ); }
 
 /** Parser XLIFF (1.2 e 2.0). */
 function mee_lang_wg2_parse_xliff( $contenuto, $nome_file = '' ) {
@@ -519,11 +504,6 @@ function mee_lang_wg2_parse_xliff( $contenuto, $nome_file = '' ) {
 
 	return $fuori;
 }
-function mee_lang_wg2_parse_xlf( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_xliff( $contenuto, $nome_file ); }
-function mee_lang_wg2_xliff( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_xliff( $contenuto, $nome_file ); }
-function mee_lang_wg2_xliff_parse( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_xliff( $contenuto, $nome_file ); }
-function mee_lang_wg2_leggi_xliff( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_xliff( $contenuto, $nome_file ); }
-function mee_lang_wg2_carica_xliff( $contenuto, $nome_file = '' ) { return mee_lang_wg2_parse_xliff( $contenuto, $nome_file ); }
 
 /** Auto-detecta CSV/XLIFF da file o contenuto. */
 function mee_lang_wg2_parse_file( $origine, $nome_file = '' ) {
@@ -550,14 +530,6 @@ function mee_lang_wg2_parse_file( $origine, $nome_file = '' ) {
 
 	return mee_lang_wg2_parse_csv( $contenuto, $nome_file );
 }
-function mee_lang_wg2_parse( $origine, $nome_file = '' ) { return mee_lang_wg2_parse_file( $origine, $nome_file ); }
-function mee_lang_wg2_leggi_file( $origine, $nome_file = '' ) { return mee_lang_wg2_parse_file( $origine, $nome_file ); }
-function mee_lang_wg2_carica_file( $origine, $nome_file = '' ) { return mee_lang_wg2_parse_file( $origine, $nome_file ); }
-function mee_lang_wg2_importa_file( $origine, $nome_file = '' ) { return mee_lang_wg2_parse_file( $origine, $nome_file ); }
-function mee_lang_wg2_importa( $origine, $nome_file = '' ) { return mee_lang_wg2_parse_file( $origine, $nome_file ); }
-function mee_lang_wg2_leggi( $origine, $nome_file = '' ) { return mee_lang_wg2_parse_file( $origine, $nome_file ); }
-function mee_lang_wg2_carica( $origine, $nome_file = '' ) { return mee_lang_wg2_parse_file( $origine, $nome_file ); }
-function mee_lang_wg2_estrarre( $origine, $nome_file = '' ) { return mee_lang_wg2_parse_file( $origine, $nome_file ); }
 
 /** Salva sovrascrivendo il JSON. */
 function mee_lang_wg2_salva_righe( $righe, $accoda = false ) {
@@ -588,18 +560,8 @@ function mee_lang_wg2_salva_righe( $righe, $accoda = false ) {
 
 	return count( $normalizzate );
 }
-function mee_lang_wg2_salva( $righe, $accoda = false ) { return mee_lang_wg2_salva_righe( $righe, $accoda ); }
-function mee_lang_wg2_scrivi_righe( $righe, $accoda = false ) { return mee_lang_wg2_salva_righe( $righe, $accoda ); }
-function mee_lang_wg2_memorizza_righe( $righe, $accoda = false ) { return mee_lang_wg2_salva_righe( $righe, $accoda ); }
-function mee_lang_wg2_registra_righe( $righe, $accoda = false ) { return mee_lang_wg2_salva_righe( $righe, $accoda ); }
-function mee_lang_wg2_set_righe( $righe, $accoda = false ) { return mee_lang_wg2_salva_righe( $righe, $accoda ); }
-function mee_lang_wg2_write_righe( $righe, $accoda = false ) { return mee_lang_wg2_salva_righe( $righe, $accoda ); }
 
 /** Accoda le righe al JSON. */
-function mee_lang_wg2_accoda_righe( $righe ) { return mee_lang_wg2_salva_righe( $righe, true ); }
-function mee_lang_wg2_aggiungi_righe( $righe ) { return mee_lang_wg2_salva_righe( $righe, true ); }
-function mee_lang_wg2_aggiungi( $righe ) { return mee_lang_wg2_salva_righe( $righe, true ); }
-function mee_lang_wg2_append_righe( $righe ) { return mee_lang_wg2_salva_righe( $righe, true ); }
 
 /** Rimuove il file delle righe (annulla). */
 function mee_lang_wg2_cancella_righe() {
@@ -609,5 +571,3 @@ function mee_lang_wg2_cancella_righe() {
 	}
 	return true;
 }
-function mee_lang_wg2_pulisci_righe() { return mee_lang_wg2_cancella_righe(); }
-function mee_lang_wg2_reset_righe() { return mee_lang_wg2_cancella_righe(); }

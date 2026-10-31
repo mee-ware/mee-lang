@@ -2818,11 +2818,7 @@ function mee_lang_weglot_carica_azione() {
 			$percorso_tmp = isset( $tmp[ $i ] ) ? (string) $tmp[ $i ] : '';
 			$nome         = isset( $nomi[ $i ] ) ? (string) $nomi[ $i ] : '';
 			if ( '' === $percorso_tmp || ! is_uploaded_file( $percorso_tmp ) ) {
-				if ( '' !== $percorso_tmp && is_file( $percorso_tmp ) ) {
-					// allow for direct/local tests without is_uploaded_file
-				} else {
-					continue;
-				}
+				continue; /* solo file arrivati davvero col modulo */
 			}
 			$contenuto = @file_get_contents( $percorso_tmp );
 			if ( ! is_string( $contenuto ) ) {
