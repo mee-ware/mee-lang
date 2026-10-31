@@ -288,8 +288,21 @@ function mee_lang_lettori_funzioni() {
 			'dry_run'         => 'mee_lang_qtx_dry_run',
 			'testo_base'      => 'mee_lang_qtx_testo_base',
 		),
+		/* [31/10/2026] Weglot: traduzioni sui server di Weglot, lettore wg2. */
+		'weglot' => array(
+			'nome'            => 'Weglot',
+			'presente'        => 'mee_lang_wg2_presente',
+			'mappa'           => 'mee_lang_wg2_mappa_lingue',
+			'lingue'          => 'mee_lang_wg2_lingue',
+			'base'            => 'mee_lang_wg2_lingua_base',
+			'gruppi'          => 'mee_lang_wg2_gruppi',
+			'quanti_gruppi'   => 'mee_lang_wg2_quanti_gruppi',
+			'orfani'          => 'mee_lang_wg2_quanti_orfani',
+			'stringhe'        => 'mee_lang_wg2_stringhe',
+			'quante_stringhe' => 'mee_lang_wg2_quante_stringhe',
+			'dry_run'         => 'mee_lang_wg2_dry_run',
+		),
 	);
-
 	return apply_filters( 'mee_lang_lettori_funzioni', $lettori );
 }
 
@@ -339,7 +352,7 @@ function mee_lang_lettori() {
 			   .po di WordPress, quindi non c'e' niente da importare.
 			   TranslatePress, WPGlobus e qTranslate hanno SOLO stringhe: prima qui
 			   c'era solo WPML e l'import di quei tre portava 0 stringhe. */
-			'stringhe' => in_array( $codice, array( 'wpml', 'translatepress', 'wpglobus', 'qtranslatex' ), true ),
+			'stringhe' => in_array( $codice, array( 'wpml', 'translatepress', 'wpglobus', 'qtranslatex', 'weglot' ), true ),
 			'nota'     => '',
 		);
 	}

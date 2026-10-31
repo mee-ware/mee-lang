@@ -2276,7 +2276,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 
 	/* Gli altri plugin multilingue che NON sappiamo leggere. Si dice il nome,
 	   uno per uno: chi ha Weglot deve ritrovare la parola "Weglot". */
-	$altri = array( 'TranslatePress', 'Weglot', 'qTranslate', 'Bogo', 'WPGlobus', 'MultilingualPress', 'Falange', 'Sublanguage' );
+	$altri = array( 'TranslatePress', 'qTranslate', 'Bogo', 'WPGlobus', 'MultilingualPress', 'Falange', 'Sublanguage' );
 	?>
 	<div class="mee-lang-importa-non">
 		<h3 class="mee-lang-titolo-piccolo"><?php esc_html_e( 'Termini e contenuti che restano', 'mee-lang' ); ?></h3>
