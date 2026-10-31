@@ -154,8 +154,10 @@ function mee_lang_elenco_query_lingua( $query ) {
 		return;
 	}
 
-	$esistente[] = $nuovo;
-	$query->set( 'meta_query', $esistente );
+	/* Il filtro della lingua va in AND con quello che c'era: aggiunto dentro una
+	   meta_query in OR (es. «in evidenza O in offerta») passavano le altre lingue
+	   (beam, 31/10/2026). */
+	$query->set( 'meta_query', array( 'relation' => 'AND', $esistente, $nuovo ) );
 }
 
 if ( ! defined( 'MEE_LANG_ELENCHI_QUERY' ) ) {

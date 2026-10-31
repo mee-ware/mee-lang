@@ -117,6 +117,21 @@ ok( in_array( 21, $menu, true ), 'sulla copia inglese resta la pagina inglese' )
 ok( ! in_array( 20, $menu, true ) && ! in_array( 30, $menu, true ), 'e le pagine italiane NON compaiono nel menu inglese' );
 ok( in_array( 40, $menu, true ), 'la pagina mai tradotta resta anche li\'' );
 
+/* [31/10/2026] Una lista del tema con meta_query in OR: la lingua resta in AND. */
+class Query_Finta {
+	public $v = array();
+	public function get( $k ) { return $this->v[ $k ] ?? ''; }
+	public function set( $k, $x ) { $this->v[ $k ] = $x; }
+	public function is_singular() { return false; }
+	public function is_feed() { return false; }
+	public function is_embed() { return false; }
+}
+$q = new Query_Finta();
+$q->v['meta_query'] = array( 'relation' => 'OR', array( 'key' => '_featured', 'value' => 'yes' ), array( 'key' => '_sale', 'value' => 'yes' ) );
+mee_lang_elenco_query_lingua( $q );
+$mq = $q->get( 'meta_query' );
+ok( is_array( $mq ) && 'AND' === ( $mq['relation'] ?? '' ) && 'OR' === ( $mq[0]['relation'] ?? '' ) && 'mee_lang' === ( $mq[1][0]['key'] ?? '' ), 'una lista «in evidenza O in offerta» resta nella lingua che si guarda (la lingua va in AND)' );
+
 /* In amministrazione il pannello deve vedere tutto. */
 $GLOBALS['__admin'] = true;
 $menu = ids_di( menu_finto() );
