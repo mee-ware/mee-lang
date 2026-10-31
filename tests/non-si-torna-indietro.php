@@ -119,4 +119,8 @@ meelang_regola( false !== strpos( $woo, '\'private\' === $variante->post_status 
 $pannello_tetto = meelang_leggi( 'includes/pannello.php' );
 meelang_regola( false !== strpos( $pannello_tetto, "apply_filters( 'mee_lang_max_lingue', 999 )" ), 'nessun tetto di lingue nel plugin: l\'import accende tutte le lingue che trova', 'il 31/10/2026' );
 
+/* [31/10/2026] srwebdemo: "/" -> /en/home-2/ -> "/" senza fine dopo l'import da Polylang. */
+$url_casa = meelang_leggi( 'includes/url.php' );
+meelang_regola( false !== strpos( $url_casa, "(int) $post->ID === (int) get_option( 'page_on_front' )" ), 'la pagina iniziale non va mai in giro senza fine fra "/" e la sua lingua', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

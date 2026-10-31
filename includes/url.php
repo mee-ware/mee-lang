@@ -504,6 +504,12 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 		if ( ! is_object( $post ) || empty( $post->ID ) ) {
 			return;
 		}
+		/* [31/10/2026] La pagina iniziale non si sposta mai: WordPress la manda gia' a "/",
+		   e spostarla al suo indirizzo tradotto faceva un giro senza fine (srwebdemo dopo
+		   l'import da Polylang: "/" -> /en/home-2/ -> "/"). */
+		if ( (int) $post->ID === (int) get_option( 'page_on_front' ) ) {
+			return;
+		}
 
 		$giusto = get_permalink( (int) $post->ID );
 		if ( ! is_string( $giusto ) || '' === $giusto ) {
