@@ -734,7 +734,8 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'mee-lang-editor-inline',
 			mee_lang_url_asset( 'assets/js/editor-inline-gutenberg.js' ),
 			array( 'wp-element', 'wp-hooks', 'wp-blocks', 'wp-edit-post', 'wp-plugins', 'wp-data', 'wp-dom-ready', 'wp-api-fetch', 'wp-block-editor', 'wp-editor' ),
-			'20261030',
+			/* La data del file: il browser riscarica lo script a ogni modifica (come editor-lingua.js). */
+			is_readable( __DIR__ . '/../assets/js/editor-inline-gutenberg.js' ) ? (string) filemtime( __DIR__ . '/../assets/js/editor-inline-gutenberg.js' ) : mee_lang_versione(),
 			true
 		);
 		$chiavi_contenuto = array();

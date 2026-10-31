@@ -138,6 +138,9 @@
 					/* [27/10/2026] Titolo e paragrafo si abbinano solo con almeno 2 segni sicuri in
 					   comune: in italiano «Si tratta di un ampio white cube... 7x8x6 m» e' un titolo,
 					   in inglese un paragrafo, e finiva sotto «About Breed Art Studios». */
+					/* [31/10/2026] Una didascalia si abbina solo a una foto: con la foto della copia senza
+					   didascalia finiva sul titolo «Recording room 15 m2» e lo sovrascriveva. */
+					if ((a.blocco.name === 'core/image') !== (b.blocco.name === 'core/image')) { return 0; }
 					if (a.blocco.name !== b.blocco.name) {
 						var kx = Object.keys(sa), ky = Object.keys(sb);
 						var cx = kx.filter(function (k) { return sb[k]; }).length;

@@ -87,4 +87,7 @@ meelang_regola( false !== strpos( $bozze, "'subito' === get_option( 'mee_lang_qu
 /* [30/10/2026] «Why is this control room (8 m²) not translated»: la didascalia della foto ha il suo riquadro. */
 meelang_regola( false !== strpos( $js, "'core/image': 'caption'" ) && false !== strpos( $js, 'daTradurre(props.name, props.attributes)' ), 'sotto la didascalia di una foto c\'e\' il riquadro della traduzione, la foto non si tocca', 'il 30/10/2026' );
 
+/* [31/10/2026] Una didascalia non si abbina mai a un titolo della copia (lo sovrascriveva). */
+meelang_regola( false !== strpos( $js, "if ((a.blocco.name === 'core/image') !== (b.blocco.name === 'core/image')) { return 0; }" ), 'la didascalia di una foto si abbina solo a una foto della copia, mai a un titolo', 'il 31/10/2026' );
+
 exit( $errori > 0 ? 1 : 0 );
