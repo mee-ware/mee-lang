@@ -21,6 +21,7 @@ function mee_lang_controllo_gruppi_post_ids() {
 				'fields'         => 'ids',
 				'orderby'        => 'ID',
 				'order'          => 'ASC',
+				'lang'           => '', // Polylang: tutte le lingue, anche le pagine senza lingua.
 			)
 		);
 		if ( is_array( $grezzi ) ) {
