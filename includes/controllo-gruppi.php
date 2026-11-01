@@ -1234,8 +1234,14 @@ function mee_lang_controllo_gruppi_html() {
 	$indirizzo = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : '';
 
 	ob_start();
+	$gia_mostrati = array();
 	foreach ( $problemi as $problema ) {
 		$chiave = isset( $problema['chiave'] ) ? (string) $problema['chiave'] : ( isset( $problema['id'] ) ? (string) $problema['id'] : '' );
+		/* Lo stesso problema trovato due volte (srwebdemo, 1/11) si mostra una volta sola. */
+		if ( '' !== $chiave && isset( $gia_mostrati[ $chiave ] ) ) {
+			continue;
+		}
+		$gia_mostrati[ $chiave ] = true;
 		$testo  = '';
 		if ( isset( $problema['testo'] ) ) {
 			$testo = (string) $problema['testo'];
