@@ -316,6 +316,9 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
  */
 if ( ! function_exists( 'mee_lang_selettore' ) ) {
 	function mee_lang_selettore( $post_id = 0 ) {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return '';
+		}
 		$elenco = mee_lang_selettore_elenco( $post_id );
 		if ( '' === $elenco ) {
 			return '';
@@ -334,6 +337,9 @@ if ( ! function_exists( 'mee_lang_selettore' ) ) {
  */
 if ( ! function_exists( 'mee_lang_selettore_shortcode' ) ) {
 	function mee_lang_selettore_shortcode() {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return '';
+		}
 		return mee_lang_selettore();
 	}
 }
@@ -351,6 +357,9 @@ if ( ! function_exists( 'mee_lang_selettore_shortcode' ) ) {
  */
 if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 	function mee_lang_selettore_nel_menu( $items, $args = null ) {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return $items;
+		}
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
 			return $items;
 		}
@@ -412,6 +421,9 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
  */
 if ( ! function_exists( 'mee_lang_selettore_nel_blocco' ) ) {
 	function mee_lang_selettore_nel_blocco( $contenuto, $blocco ) {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return $contenuto;
+		}
 		if ( ! is_array( $blocco ) || 'core/navigation' !== ( $blocco['blockName'] ?? '' ) ) {
 			return $contenuto;
 		}
@@ -466,6 +478,9 @@ if ( ! function_exists( 'mee_lang_selettore_nel_blocco' ) ) {
  */
 if ( ! function_exists( 'mee_lang_selettore_asset' ) ) {
 	function mee_lang_selettore_asset() {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return;
+		}
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
 			return;
 		}
@@ -510,6 +525,9 @@ if ( ! function_exists( 'mee_lang_selettore_nel_footer' ) ) {
 	 * @return void
 	 */
 	function mee_lang_selettore_nel_footer() {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return;
+		}
 		if ( ! get_option( 'mee_lang_selettore_footer', 0 ) ) {
 			return;
 		}

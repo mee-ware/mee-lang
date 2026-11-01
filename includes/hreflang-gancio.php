@@ -78,6 +78,9 @@ function mee_lang_hreflang_del_post() {
  * guardando cosa c'e' gia' nella testa.
  */
 function mee_lang_stampa_hreflang() {
+	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+		return;
+	}
 	if ( ! is_singular() && ! is_tax() ) {
 		return;
 	}
@@ -112,6 +115,9 @@ function &mee_lang_hreflang_memoria( $azzera = false ) {
  * posto se qualcosa va storto piu' avanti.
  */
 function mee_lang_hreflang_apri() {
+	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+		return;
+	}
 	$memoria          =& mee_lang_hreflang_memoria();
 	$memoria['nostri'] = mee_lang_hreflang_del_post();
 	if ( '' !== (string) $memoria['nostri'] ) {
@@ -128,6 +134,9 @@ function mee_lang_hreflang_apri() {
  * sono peggio di zero, perche' Google non sa quale credere.
  */
 function mee_lang_hreflang_chiudi() {
+	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+		return;
+	}
 	$memoria =& mee_lang_hreflang_memoria();
 
 	// Si chiude SOLO il buffer che abbiamo aperto noi.
@@ -169,6 +178,9 @@ function mee_lang_hreflang_chiudi() {
  * deve cambiare niente.
  */
 function mee_lang_canonical( $url ) {
+	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+		return $url;
+	}
 	$post_id = mee_lang_post_corrente_id();
 	if ( $post_id <= 0 ) {
 		return $url;

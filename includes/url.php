@@ -55,6 +55,9 @@ if ( ! function_exists( 'mee_lang_url_lingua_regex' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_registra_regole' ) ) {
 	function mee_lang_url_registra_regole() {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return;
+		}
 		if ( ! function_exists( 'add_rewrite_rule' ) ) {
 			return;
 		}
@@ -69,6 +72,9 @@ if ( ! function_exists( 'mee_lang_url_registra_regole' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_query_vars' ) ) {
 	function mee_lang_url_query_vars( $vars ) {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return $vars;
+		}
 		$vars[] = 'mee_lang_lingua';
 		$vars[] = 'mee_lang_percorso';
 		return $vars;
@@ -139,6 +145,9 @@ if ( ! function_exists( 'mee_lang_url_slug_base' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_permalink' ) ) {
 	function mee_lang_url_permalink( $url, $post = 0 ) {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return $url;
+		}
 		$post = function_exists( 'get_post' ) ? get_post( $post ) : $post;
 		if ( ! is_object( $post ) || empty( $post->ID ) ) {
 			return $url;
@@ -259,6 +268,9 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 	function mee_lang_url_risolvi( $vars ) {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return $vars;
+		}
 		if ( ! is_array( $vars ) ) {
 			return $vars;
 		}
@@ -493,6 +505,9 @@ if ( ! function_exists( 'mee_lang_url_trova' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 	function mee_lang_url_redirect_canonico() {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return;
+		}
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
 			return;
 		}
@@ -548,6 +563,9 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_forse_flush' ) ) {
 	function mee_lang_url_forse_flush() {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return;
+		}
 		$versione = '2'; // [24/10/2026] regole nuove: solo le lingue attive
 		if ( get_option( 'mee_lang_regole_versione' ) === $versione ) {
 			return;

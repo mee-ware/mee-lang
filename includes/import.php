@@ -1558,6 +1558,46 @@ if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 }
 
 /**
+ * C'e' un altro plugin multilingue attivo su questo sito?
+ *
+ * Riutilizza la mappa delle cartelle di mee_lang_import_plugin_della_fonte()
+ * e la verifica con is_plugin_active(): non si scrive una lista nuova.
+ *
+ * @return bool
+ */
+if ( ! function_exists( 'mee_lang_altro_plugin_attivo' ) ) {
+	function mee_lang_altro_plugin_attivo() {
+		if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
+			return false;
+		}
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			if ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+		}
+
+		$fonti = array( 'wpml', 'polylang', 'translatepress', 'wpglobus', 'weglot', 'qtranslatex', 'sublanguage', 'multilingualpress', 'bogo', 'falang' );
+		foreach ( $fonti as $fonte ) {
+			$plugin = mee_lang_import_plugin_della_fonte( $fonte );
+			if ( ! is_array( $plugin ) ) {
+				continue;
+			}
+			foreach ( $plugin as $percorso ) {
+				$percorso = (string) $percorso;
+				if ( '' === $percorso ) {
+					continue;
+				}
+				if ( function_exists( 'is_plugin_active' ) && is_plugin_active( $percorso ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+}
+
+/**
  * Spegne il vecchio plugin a fine import e si segna quale, per l'annulla.
  *
  * @param string $fonte La fonte dell'import.

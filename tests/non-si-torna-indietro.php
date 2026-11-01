@@ -147,4 +147,12 @@ meelang_regola( false !== strpos( $pannello_altri, '$altri = array();' ) && fals
 $import_home = meelang_leggi( 'includes/import.php' );
 meelang_regola( false !== strpos( $import_home, "foreach ( array( 'page_on_front', 'page_for_posts' ) as \$opzione )" ) && false !== strpos( $import_home, "mee_lang_import_home_cambiata" ), 'a fine import la home e\' la pagina nella lingua del sito, e l\'annulla la rimette', 'il 1/11/2026' );
 
+/* [1/11/2026] «non devi mettere mai due lingue nella stessa pagina»: niente riquadro bilingue sul sito pubblico. */
+$inline = meelang_leggi( 'includes/traduzione-inline.php' );
+meelang_regola( false === strpos( $inline, "add_filter( 'the_content', 'mee_lang_inline_contenuto', 20 )" ), 'niente riquadro con la lingua originale sotto i paragrafi sul sito pubblico', 'l\'1/11/2026' );
+
+/* [1/11/2026] «quando attivi mee-lang, Polylang: non possono essere tutte e due attive nello stesso momento». */
+$url_guardia = meelang_leggi( 'includes/url.php' );
+meelang_regola( false !== strpos( $url_guardia, 'mee_lang_altro_plugin_attivo()' ), 'con un altro plugin multilingue attivo mee-lang non agisce sul sito pubblico', 'l\'1/11/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

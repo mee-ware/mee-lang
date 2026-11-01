@@ -2365,6 +2365,16 @@ function mee_lang_vista_importa() {
 			<?php esc_html_e( 'Non ho trovato nessun altro plugin multilingue su questo sito. Non c\'e\' niente da importare: le lingue le scegli tu in "Lingue".', 'mee-lang' ); ?>
 		</p>
 	<?php else : ?>
+		<p class="mee-lang-importa-riassunto">
+			<?php
+			$mee_lang_nome_fonte_attiva = '';
+			foreach ( $presenti as $mee_lang_dati_presente ) {
+				$mee_lang_nome_fonte_attiva = isset( $mee_lang_dati_presente['nome'] ) ? (string) $mee_lang_dati_presente['nome'] : '';
+				break;
+			}
+			printf( esc_html__( "Finché %s è attivo, mee-lang non cambia niente sul sito: fai l'import e lo spegnerà da solo.", 'mee-lang' ), esc_html( $mee_lang_nome_fonte_attiva ) );
+			?>
+		</p>
 		<ul class="mee-lang-importa-trovati">
 			<?php foreach ( $presenti as $codice => $dati ) : ?>
 				<li class="mee-lang-importa-trovato">

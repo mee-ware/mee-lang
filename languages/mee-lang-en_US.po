@@ -1774,3 +1774,7 @@ msgstr "These plugins can't be read yet: %s."
 
 msgid "A fine import il vecchio plugin si spegne da solo. «Annulla l'import» lo riaccende e rimette tutto com'era."
 msgstr "At the end of the import the old plugin turns itself off. “Cancel import” turns it back on and puts everything back as it was."
+
+#: includes/pannello.php
+msgid "Finché %s è attivo, mee-lang non cambia niente sul sito: fai l'import e lo spegnerà da solo."
+msgstr "Until %s is active, mee-lang changes nothing on the site: run the import and it will turn it off by itself."

@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array
  */
 function mee_lang_menu_nella_lingua( $voci, $argomenti = null ) {
+	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+		return $voci;
+	}
 	// 1. Se $voci non e' un array o e' vuoto: return $voci.
 	if ( ! is_array( $voci ) || empty( $voci ) ) {
 		return $voci;
