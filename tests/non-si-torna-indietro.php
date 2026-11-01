@@ -157,4 +157,10 @@ meelang_regola( false !== strpos( $url_guardia, 'mee_lang_altro_plugin_attivo()'
 
 meelang_regola( false !== strpos( $ux, 'Scollega' ) && false !== strpos( $ux, 'Collega una pagina esistente' ) && false !== strpos( $ux, "admin_post_mee_lang_collega" ), 'si puo\' collegare una pagina esistente a una traduzione mancante e scollegarla', 'il 1/11/2026' );
 
+/* [1/11/2026] Proattivita': il plugin segnala i gruppi di traduzione sbagliati. */
+$controllo_gruppi = meelang_leggi( 'includes/controllo-gruppi.php' );
+meelang_regola( $controllo_gruppi !== '' && false !== strpos( $controllo_gruppi, 'function mee_lang_controllo_gruppi()' ), 'il controllo gruppi esiste e ha la sua funzione', 'il 1/11/2026' );
+$ml_cg = meelang_leggi( 'mee-lang.php' );
+meelang_regola( false !== strpos( $ml_cg, "mee_lang_carica( 'controllo-gruppi.php' )" ), 'il controllo gruppi si carica al bootstrap', 'il 1/11/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

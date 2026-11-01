@@ -1790,3 +1790,23 @@ msgstr "Link"
 #: includes/admin-usabilita.php
 msgid "Scollega"
 msgstr "Unlink"
+
+#. translators: %s: name of the page group.
+msgid "Correggi così"
+msgstr "Fix it this way"
+
+#. translators: %s: name of the page group.
+msgid "Lascia com'è"
+msgstr "Leave as is"
+
+#. translators: %s: name of the page group.
+msgid "Ci sono pagine nel gruppo sbagliato; conviene spostarle. Vuoi che corregga?"
+msgstr "Some pages are in the wrong group; better move them. Do you want me to fix it?"
+
+#. translators: %s: name of the page group.
+msgid "Nel gruppo di %s manca una lingua che gli altri gruppi hanno. Vuoi che corregga?"
+msgstr "In the group of %s a language is missing that other groups have. Do you want me to fix it?"
+
+#. translators: %s: title of the untranslated page.
+msgid "La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che corregga?"
+msgstr "Page %s seems not translated: it shows the wrong language. Do you want me to fix it?"

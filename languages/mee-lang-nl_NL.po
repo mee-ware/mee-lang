@@ -1821,3 +1821,23 @@ msgstr "Koppelen"
 #: includes/admin-usabilita.php
 msgid "Scollega"
 msgstr "Loskoppelen"
+
+#. translators: %s: name of the page group.
+msgid "Correggi così"
+msgstr "Zo corrigeren"
+
+#. translators: %s: name of the page group.
+msgid "Lascia com'è"
+msgstr "Laat zo"
+
+#. translators: %s: name of the page group.
+msgid "Ci sono pagine nel gruppo sbagliato; conviene spostarle. Vuoi che corregga?"
+msgstr "Sommige pagina's staan in de verkeerde groep; beter om ze te verplaatsen. Wil je dat ik het fix?"
+
+#. translators: %s: name of the page group.
+msgid "Nel gruppo di %s manca una lingua che gli altri gruppi hanno. Vuoi che corregga?"
+msgstr "In de groep van %s ontbreekt een taal die andere groepen wel hebben. Wil je dat ik het fix?"
+
+#. translators: %s: title of the untranslated page.
+msgid "La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che corregga?"
+msgstr "Pagina %s lijkt niet vertaald: deze toont de verkeerde taal. Wil je dat ik het fix?"

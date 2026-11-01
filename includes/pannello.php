@@ -551,6 +551,8 @@ function mee_lang_pagina_pannello() {
 	mee_lang_testata( $scheda );
 	mee_lang_avviso_da_aggiornare();
 
+	if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); }
+
 	mee_lang_stampa_esito();
 
 	if ( 'traduci' === $scheda ) {
@@ -2357,6 +2359,7 @@ function mee_lang_vista_importa() {
 	$primo     = array() !== $prove ? reset( $prove ) : array();
 
 	?>
+	<?php if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); } ?>
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Cosa ho trovato', 'mee-lang' ); ?></h2>
 	<?php if ( array() === (array) $fonti ) : ?>
 		<p class="mee-lang-spiega"><?php esc_html_e( 'I lettori non sono ancora installati.', 'mee-lang' ); ?></p>
