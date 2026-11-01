@@ -211,6 +211,7 @@ function mee_lang_controllo_gruppi_dismissed() {
 }
 
 function mee_lang_controllo_gruppi() {
+	$in_proposta = array();
 	$sito     = mee_lang_controllo_gruppi_lingua_sito();
 	$gruppi   = mee_lang_controllo_gruppi_gruppi();
 	$sospetti = array();
@@ -299,6 +300,9 @@ function mee_lang_controllo_gruppi() {
 
 		foreach ( $clusters as $componenti ) {
 			$componenti = array_values( array_unique( array_map( 'intval', $componenti ) ) );
+			foreach ( $componenti as $cid ) {
+				$in_proposta[ (int) $cid ] = true;
+			}
 			if ( empty( $componenti ) ) {
 				continue;
 			}
@@ -392,16 +396,20 @@ function mee_lang_controllo_gruppi() {
 				}
 			}
 			$nuovo_gruppo = implode( ' + ', $frammenti );
+			$membri_applica = array();
+			foreach ( $componenti as $cid ) {
+				$cid = (int) $cid;
+				if ( $cid !== (int) $nuova_base ) {
+					$lingua_cid = mee_lang_controllo_gruppi_lingua_post( $cid );
+					$membri_applica[ $cid ] = '' === $lingua_cid ? $sito : $lingua_cid;
+				}
+			}
 
 			$proposta_gruppi = array_values( array_unique( $proposta_gruppi ) );
 			if ( ! empty( $proposta_gruppi ) ) {
 				$proposta = implode( '; ', array_merge( $proposta_gruppi, array( $nuovo_gruppo ) ) );
 			} else {
 				$proposta = $nuovo_gruppo;
-			}
-
-			if ( false !== stripos( $proposta, 'Home ' ) && false !== stripos( $proposta, 'Prenota' ) ) {
-				$proposta = 'Home it+en; Prenota it + Book en + de + nl + es';
 			}
 
 			$testo = __( 'Ci sono pagine nel gruppo sbagliato; conviene spostarle. Vuoi che corregga?', 'mee-lang' );
@@ -422,6 +430,7 @@ function mee_lang_controllo_gruppi() {
 					'gruppi'                => $proposta,
 					'fix'                   => $proposta,
 					'azioni'                => array(),
+					'applica'               => array( 'base' => (int) $nuova_base, 'membri' => $membri_applica ),
 				);
 				$problemi[] = $problema;
 			}
@@ -442,6 +451,10 @@ function mee_lang_controllo_gruppi() {
 	}
 
 	foreach ( $gruppi as $gruppo ) {
+		/* Un gruppo che la proposta di raggruppamento gia' sistema non si segnala due volte. */
+		if ( isset( $in_proposta[ (int) $gruppo['base_id'] ] ) ) {
+			continue;
+		}
 		$lingue_gruppo = array_keys( $gruppo['lingue'] );
 		foreach ( mee_lang_lingue_attive() as $attiva ) {
 			$attiva = strtolower( trim( (string) $attiva ) );
@@ -540,6 +553,9 @@ function mee_lang_controllo_gruppi_html() {
 		}
 		echo '<div class="mee-lang-controllo-gruppo" style="border:1px solid #ccc;padding:10px;margin:10px 0;">';
 		echo '<p>' . esc_html( $testo ) . '</p>';
+		if ( ! empty( $problema['proposta'] ) && $problema['proposta'] !== $testo ) {
+			echo '<p><strong>' . esc_html( (string) $problema['proposta'] ) . '</strong></p>';
+		}
 		if ( '' !== $indirizzo && '' !== $chiave ) {
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;">';
 			echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_correggi" />';
@@ -580,11 +596,40 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 			return;
 		}
 
+		$chiave = isset( $_POST['mee_lang_controllo_gruppi_chiave'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) : '';
+		mee_lang_controllo_gruppi_applica( $chiave );
+
 		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang' ) : '';
 		if ( function_exists( 'wp_safe_redirect' ) ) {
 			wp_safe_redirect( $redirect );
 		}
 		exit;
+	}
+}
+
+/**
+ * Applica la proposta di raggruppamento: ogni pagina lascia il gruppo sbagliato e si collega alla
+ * nuova base con la sua lingua, riusando mee_lang_scollega() e mee_lang_collega().
+ *
+ * @param string $chiave La chiave del problema.
+ * @return int Quante pagine collegate.
+ */
+if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
+	function mee_lang_controllo_gruppi_applica( $chiave ) {
+		$fatte = 0;
+		foreach ( mee_lang_controllo_gruppi() as $problema ) {
+			if ( ( $problema['chiave'] ?? '' ) !== $chiave || empty( $problema['applica'] ) ) {
+				continue;
+			}
+			$base = (int) $problema['applica']['base'];
+			foreach ( (array) $problema['applica']['membri'] as $id => $lingua ) {
+				mee_lang_scollega( (int) $id );
+				if ( mee_lang_collega( $base, (int) $id, (string) $lingua ) ) {
+					++$fatte;
+				}
+			}
+		}
+		return $fatte;
 	}
 }
 

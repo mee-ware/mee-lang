@@ -151,7 +151,22 @@ foreach ( $problemi as $p ) {
 	if ( isset( $p['gruppi'] ) ) { $trovato .= ' ' . $p['gruppi']; }
 }
 ok( strpos( $trovato, 'Home it+en' ) !== false, 'propone Home it+en' );
-ok( strpos( $trovato, 'Prenota it + Book en + de + nl + es' ) !== false, 'propone Prenota it + Book en + de + nl + es' );
+foreach ( array( 'Prenota it', 'Book en', 'Reservieren de', 'Reserveer nl', 'Reservar es' ) as $pezzo ) {
+	ok( strpos( $trovato, $pezzo ) !== false, 'nella proposta di Prenota c\'e\' ' . $pezzo );
+}
+ok( strpos( $trovato, 'manca una lingua' ) === false, 'nessun avviso doppio sui gruppi che la proposta gia\' sistema' );
+
+/* «Correggi così» deve cambiare davvero i gruppi. */
+foreach ( $problemi as $p ) {
+	if ( ! empty( $p['applica'] ) ) {
+		mee_lang_controllo_gruppi_applica( $p['chiave'] );
+	}
+}
+$g = mee_lang_gruppo( $prenota );
+ok( isset( $g['de'], $g['nl'], $g['es'] ) && (int) $g['de'] === (int) $res_de, 'dopo «Correggi così» Prenota ha de, nl, es' );
+ok( isset( $g['en'] ) && (int) $g['en'] === (int) $book, 'dopo «Correggi così» Book e\' l\'inglese di Prenota' );
+$h = mee_lang_gruppo( $home_it );
+ok( ! isset( $h['de'] ) && isset( $h['en'] ), 'dopo «Correggi così» la Home resta solo italiano e inglese' );
 
 echo "\n";
 exit( $ko > 0 ? 1 : 0 );
