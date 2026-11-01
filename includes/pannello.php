@@ -2372,6 +2372,7 @@ function mee_lang_vista_importa() {
 				$mee_lang_nome_fonte_attiva = isset( $mee_lang_dati_presente['nome'] ) ? (string) $mee_lang_dati_presente['nome'] : '';
 				break;
 			}
+			/* translators: %s: name of the other multilingual plugin (e.g. Polylang). */
 			printf( esc_html__( "Finché %s è attivo, mee-lang non cambia niente sul sito: fai l'import e lo spegnerà da solo.", 'mee-lang' ), esc_html( $mee_lang_nome_fonte_attiva ) );
 			?>
 		</p>
