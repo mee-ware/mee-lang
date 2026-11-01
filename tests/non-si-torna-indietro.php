@@ -115,9 +115,10 @@ meelang_regola( false === strpos( $wpml, 'continue; /* lingua che non conosciamo
 $woo = meelang_leggi( 'includes/woocommerce.php' );
 meelang_regola( false !== strpos( $woo, '\'private\' === $variante->post_status ) ? \'private\' : \'publish\'' ) && false !== strpos( $woo, '\'meta_key\' => \'_mee_lang_variante_di\', \'meta_value\' => $id' ), 'una variante spenta nel negozio resta spenta anche nelle altre lingue', 'il 31/10/2026' );
 
-/* [31/10/2026] «Take out the free limit»: nessun tetto di lingue di serie. */
+/* [1/11/2026] Piano gratuito: la lingua del sito piu' una. Il tetto e' 1, e
+   il filtro resta per il componente a pagamento che lo alza. */
 $pannello_tetto = meelang_leggi( 'includes/pannello.php' );
-meelang_regola( false !== strpos( $pannello_tetto, "apply_filters( 'mee_lang_max_lingue', 999 )" ), 'nessun tetto di lingue nel plugin: l\'import accende tutte le lingue che trova', 'il 31/10/2026' );
+meelang_regola( false !== strpos( $pannello_tetto, "apply_filters( 'mee_lang_max_lingue', 1 )" ), 'una lingua in piu gratis, e il filtro per il componente a pagamento', 'il 1/11/2026' );
 
 /* [31/10/2026] srwebdemo: "/" -> /en/home-2/ -> "/" senza fine dopo l'import da Polylang. */
 $url_casa = meelang_leggi( 'includes/url.php' );
