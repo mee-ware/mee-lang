@@ -265,5 +265,41 @@ foreach ( $problemi_book as $p ) {
 echo "BOOKTROVATO: $testo_book\n";
 ok( strpos( $testo_book, 'Book en' ) !== false, 'Book senza lingua viene proposto come en' );
 
+/* Caso A: Gift Card con blocchi diversi ma nessun testo visibile: nessun sospetto. */
+ml_reset_scenario();
+$gc_base = "<!-- wp:paragraph -->\n<p></p>\n<!-- /wp:paragraph -->\n<!-- wp:shortcode -->\n[mee-table-giftcard-page]\n<!-- /wp:shortcode -->\n";
+$gc_mem  = "<!-- wp:shortcode -->\n[mee-table-giftcard-page]\n<!-- /wp:shortcode -->\n";
+crea_post( 10, 'Gift Card', $gc_base, 'it' );
+crea_post( 20, 'Gift Card', $gc_mem,  'en' );
+crea_post( 30, 'Gift Card', $gc_mem,  'de' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20, 'de' => 30 ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de' );
+$problemi_gcb = mee_lang_controllo_gruppi();
+ok( empty( $problemi_gcb ), 'Gift Card con blocchi diversi ma senza testo visibile: nessun problema' );
+
+/* Caso B: bozza vuota (senza titolo e senza testo): nessun "manca una lingua". */
+ml_reset_scenario();
+$blk = function ( $n, $extra = '' ) {
+	$s = '';
+	for ( $i = 0; $i < $n; $i++ ) {
+		$s .= "<!-- wp:paragraph -->\n<p>" . $extra . str_repeat( 'x', 10 ) . "</p>\n<!-- /wp:paragraph -->\n";
+	}
+	return $s;
+};
+crea_post( 10, 'Contatti', $blk( 2, 'a' ), 'it' );
+crea_post( 20, 'Contatti', $blk( 2, 'a' ), 'en' );
+crea_post( 4242, '', ' ', 'it' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 4242 ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+$problemi_bv = mee_lang_controllo_gruppi();
+$testo_bv = '';
+foreach ( $problemi_bv as $p ) {
+	if ( isset( $p['proposta'] ) ) { $testo_bv .= ' ' . $p['proposta']; }
+	if ( isset( $p['testo'] ) )   { $testo_bv .= ' ' . $p['testo']; }
+	if ( isset( $p['gruppi'] ) )  { $testo_bv .= ' ' . $p['gruppi']; }
+}
+ok( strpos( $testo_bv, 'manca una lingua' ) === false || strpos( $testo_bv, '4242' ) === false, 'bozza vuota non genera avviso di lingua mancante' );
+
 echo "\n";
 exit( $ko > 0 ? 1 : 0 );

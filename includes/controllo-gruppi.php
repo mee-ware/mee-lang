@@ -117,27 +117,68 @@ function mee_lang_controllo_gruppi_struttura( $post_id ) {
 		$shortcode_principale = (string) $shortcodes[0];
 	}
 
+	$text_visibile = mee_lang_controllo_gruppi_testo_visibile( $contenuto );
+	$lettere_visibili = function_exists( 'mb_strlen' )
+		? (int) mb_strlen( preg_replace( '/[^\p{L}\p{N}]/u', '', $text_visibile ), 'UTF-8' )
+		: (int) strlen( preg_replace( '/[^a-zA-Z0-9]/', '', $text_visibile ) );
+
 	return array(
 		'blocchi'               => $blocchi,
 		'lunghezza'             => $lunghezza,
 		'nomi_blocchi'          => $nomi_blocchi,
 		'shortcodes'            => $shortcodes,
 		'shortcode_principale'  => $shortcode_principale,
+		'testo_visibile'        => $text_visibile,
+		'lettere_visibili'      => $lettere_visibili,
 	);
 }
 
 function mee_lang_controllo_gruppi_testo_visibile( $contenuto ) {
 	$text = (string) $contenuto;
 	$text = preg_replace( '/<!--.*?-->/s', ' ', $text );
-	$text = preg_replace( '/\[[^\]]*\]/', ' ', $text );
+	$text = preg_replace( '/\\[[^\\]]*\\]/', ' ', $text );
 	if ( function_exists( 'wp_strip_all_tags' ) ) {
 		$text = wp_strip_all_tags( $text );
 	} else {
 		$text = strip_tags( $text );
 	}
-	$text = preg_replace( '/\s+/u', ' ', $text );
+	$text = preg_replace( '/\\s+/u', ' ', $text );
 	$text = trim( (string) $text );
 	return $text;
+}
+
+function mee_lang_controllo_gruppi_shortcode_set( $struttura ) {
+	$sc = array();
+	if ( is_array( $struttura ) && isset( $struttura['shortcodes'] ) && is_array( $struttura['shortcodes'] ) ) {
+		$sc = $struttura['shortcodes'];
+	}
+	$norm = array();
+	foreach ( $sc as $item ) {
+		$item = strtolower( trim( (string) $item ) );
+		if ( '' !== $item ) {
+			$norm[ $item ] = $item;
+		}
+	}
+	$norm = array_values( $norm );
+	sort( $norm );
+	return $norm;
+}
+
+function mee_lang_controllo_gruppi_shortcode_set_contiene( $contenitore, $contenuto ) {
+	$a = mee_lang_controllo_gruppi_shortcode_set( $contenitore );
+	$b = mee_lang_controllo_gruppi_shortcode_set( $contenuto );
+	if ( empty( $b ) ) {
+		return true;
+	}
+	if ( empty( $a ) ) {
+		return false;
+	}
+	foreach ( $b as $item ) {
+		if ( ! in_array( $item, $a, true ) ) {
+			return false;
+		}
+	}
+	return true;
 }
 
 function mee_lang_controllo_gruppi_colore( $a, $b ) {
@@ -430,6 +471,14 @@ function mee_lang_controllo_gruppi() {
 				$sospetto = true;
 				$ragioni[] = 'lunghezza ' . (int) $st['lunghezza'] . ' < ' . (int) ( $base_st['lunghezza'] / 3 );
 			}
+			if ( $sospetto
+				&& isset( $base_st['lettere_visibili'], $st['lettere_visibili'] )
+				&& (int) $base_st['lettere_visibili'] < 20
+				&& (int) $st['lettere_visibili'] < 20
+				&& mee_lang_controllo_gruppi_shortcode_set( $base_st ) === mee_lang_controllo_gruppi_shortcode_set( $st ) ) {
+				$sospetto = false;
+				$ragioni = array();
+			}
 			if ( $sospetto ) {
 				$perche = 'Perché: '
 					. ( empty( $ragioni ) ? 'struttura diversa' : implode( ', ', $ragioni ) )
@@ -462,7 +511,9 @@ function mee_lang_controllo_gruppi() {
 				continue;
 			}
 			$st_sospetto = mee_lang_controllo_gruppi_struttura( $sid );
-			if ( mee_lang_controllo_gruppi_colore( $st_orfano, $st_sospetto ) ) {
+			$orfano_no_testo = isset( $st_orfano['lettere_visibili'] ) && (int) $st_orfano['lettere_visibili'] < 20;
+			if ( mee_lang_controllo_gruppi_colore( $st_orfano, $st_sospetto )
+				|| ( $orfano_no_testo && ! empty( $st_sospetto['shortcodes'] ) && mee_lang_controllo_gruppi_shortcode_set_contiene( $st_orfano, $st_sospetto ) ) ) {
 				$combacia = true;
 				break;
 			}
@@ -480,7 +531,9 @@ function mee_lang_controllo_gruppi() {
 						continue;
 					}
 					$st_altro = mee_lang_controllo_gruppi_struttura( $mid );
-					if ( mee_lang_controllo_gruppi_colore( $st_orfano, $st_altro ) ) {
+					$orfano_no_testo = isset( $st_orfano['lettere_visibili'] ) && (int) $st_orfano['lettere_visibili'] < 20;
+					if ( mee_lang_controllo_gruppi_colore( $st_orfano, $st_altro )
+						|| ( $orfano_no_testo && ! empty( $st_altro['shortcodes'] ) && mee_lang_controllo_gruppi_shortcode_set_contiene( $st_orfano, $st_altro ) ) ) {
 						$combacia = true;
 						break 2;
 					}
@@ -518,9 +571,13 @@ function mee_lang_controllo_gruppi() {
 	$problemi = array();
 
 	if ( ! empty( $candidati ) ) {
-		$clusters = array();
-		foreach ( $candidati as $cid ) {
-			$st = mee_lang_controllo_gruppi_struttura( (int) $cid );
+		$n_cand = count( $candidati );
+		$chiavi_cand = array();
+		$st_cand = array();
+		for ( $i_idx = 0; $i_idx < $n_cand; $i_idx++ ) {
+			$cid = (int) $candidati[ $i_idx ];
+			$st = mee_lang_controllo_gruppi_struttura( $cid );
+			$st_cand[ $i_idx ] = $st;
 			if ( '' !== (string) ( $st['shortcode_principale'] ?? '' ) ) {
 				$chiave = (string) $st['shortcode_principale'];
 			} elseif ( ! empty( $st['shortcodes'] ) ) {
@@ -533,8 +590,52 @@ function mee_lang_controllo_gruppi() {
 			if ( '' === $chiave ) {
 				$chiave = 'vuoto';
 			}
-			$clusters[ $chiave ][] = (int) $cid;
+			$chiavi_cand[ $i_idx ] = $chiave;
 		}
+
+		$parent = range( 0, max( 0, $n_cand - 1 ) );
+		$find = function ( $x ) use ( &$parent ) {
+			while ( $parent[ $x ] !== $x ) {
+				$parent[ $x ] = $parent[ $parent[ $x ] ];
+				$x = $parent[ $x ];
+			}
+			return $x;
+		};
+		$union = function ( $a, $b ) use ( &$parent, $find ) {
+			$ra = $find( $a );
+			$rb = $find( $b );
+			if ( $ra !== $rb ) {
+				$parent[ $ra ] = $rb;
+			}
+		};
+
+		for ( $i_idx = 0; $i_idx < $n_cand; $i_idx++ ) {
+			for ( $j_idx = $i_idx + 1; $j_idx < $n_cand; $j_idx++ ) {
+				if ( $chiavi_cand[ $i_idx ] === $chiavi_cand[ $j_idx ] ) {
+					$union( $i_idx, $j_idx );
+					continue;
+				}
+				$st_i = $st_cand[ $i_idx ];
+				$st_j = $st_cand[ $j_idx ];
+				$i_no_testo = isset( $st_i['lettere_visibili'] ) && (int) $st_i['lettere_visibili'] < 20;
+				$j_no_testo = isset( $st_j['lettere_visibili'] ) && (int) $st_j['lettere_visibili'] < 20;
+				if ( $i_no_testo && ! empty( $st_j['shortcodes'] ) && mee_lang_controllo_gruppi_shortcode_set_contiene( $st_i, $st_j ) ) {
+					$union( $i_idx, $j_idx );
+				} elseif ( $j_no_testo && ! empty( $st_i['shortcodes'] ) && mee_lang_controllo_gruppi_shortcode_set_contiene( $st_j, $st_i ) ) {
+					$union( $i_idx, $j_idx );
+				}
+			}
+		}
+
+		$gruppi_idx = array();
+		for ( $i_idx = 0; $i_idx < $n_cand; $i_idx++ ) {
+			$root = $find( $i_idx );
+			if ( ! isset( $gruppi_idx[ $root ] ) ) {
+				$gruppi_idx[ $root ] = array();
+			}
+			$gruppi_idx[ $root ][] = (int) $candidati[ $i_idx ];
+		}
+		$clusters = array_values( $gruppi_idx );
 
 		foreach ( $clusters as $componenti ) {
 			$componenti = array_values( array_unique( array_map( 'intval', $componenti ) ) );
@@ -783,6 +884,15 @@ function mee_lang_controllo_gruppi() {
 
 	foreach ( $gruppi as $gruppo ) {
 		if ( isset( $in_proposta[ (int) $gruppo['base_id'] ] ) || isset( $basi_in_proposta[ (int) $gruppo['base_id'] ] ) ) {
+			continue;
+		}
+		$base_id_tmp = (int) $gruppo['base_id'];
+		$base_post_tmp = function_exists( 'get_post' ) ? get_post( $base_id_tmp ) : null;
+		$base_content_tmp = is_object( $base_post_tmp ) && isset( $base_post_tmp->post_content ) ? (string) $base_post_tmp->post_content : '';
+		$base_testo_tmp = mee_lang_controllo_gruppi_testo_visibile( $base_content_tmp );
+		$base_lettere_tmp = function_exists( 'mb_strlen' ) ? (int) mb_strlen( preg_replace( '/[^\\p{L}\\p{N}]/u', '', $base_testo_tmp ), 'UTF-8' ) : (int) strlen( preg_replace( '/[^a-zA-Z0-9]/', '', $base_testo_tmp ) );
+		$base_titolo_tmp = function_exists( 'get_the_title' ) ? trim( (string) get_the_title( $base_id_tmp ) ) : ( is_object( $base_post_tmp ) ? trim( (string) ( $base_post_tmp->post_title ?? '' ) ) : '' );
+		if ( '' === $base_titolo_tmp && $base_lettere_tmp < 20 ) {
 			continue;
 		}
 		$lingue_gruppo = array_keys( $gruppo['lingue'] );
