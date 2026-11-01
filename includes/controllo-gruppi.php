@@ -4,6 +4,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! function_exists( 'mee_lang_sospetto_lingua_probabile' ) ) {
+	$_mee_lang_sospetto = dirname( __FILE__ ) . '/sospetto.php';
+	if ( file_exists( $_mee_lang_sospetto ) ) {
+		require_once $_mee_lang_sospetto;
+	}
+}
+if ( ! function_exists( 'mee_lang_segmenta' ) ) {
+	$_mee_lang_segmenti = dirname( __FILE__ ) . '/segmenti.php';
+	if ( file_exists( $_mee_lang_segmenti ) ) {
+		require_once $_mee_lang_segmenti;
+	}
+}
+
 if ( ! function_exists( '__' ) ) { function __( $text, $domain = null ) { return $text; } }
 if ( ! function_exists( 'esc_html' ) ) { function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); } }
 if ( ! function_exists( 'esc_attr' ) ) { function esc_attr( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); } }
@@ -1067,7 +1080,149 @@ function mee_lang_controllo_gruppi() {
 		}
 	}
 
-	return array_values( $problemi );
+	
+	/* Una sola lingua per pagina: una pagina che contiene testi in piu' lingue
+	   e' male per la SEO (Google chiede una lingua per pagina). Si guardano i
+	   blocchi di testo sure e si contano le lettere per lingua. */
+	if ( function_exists( 'mee_lang_sospetto_lingua_probabile' ) ) {
+		$post_ids_piu = array();
+		if ( function_exists( 'mee_lang_controllo_gruppi_post_ids' ) ) {
+			$lista_ids = mee_lang_controllo_gruppi_post_ids();
+		} else {
+			$lista_ids = array();
+		}
+		foreach ( $lista_ids as $post_piu ) {
+			$id_piu = is_object( $post_piu ) && isset( $post_piu->ID ) ? (int) $post_piu->ID : (int) $post_piu;
+			if ( $id_piu <= 0 ) {
+				continue;
+			}
+			$post_obj = function_exists( 'get_post' ) ? get_post( $id_piu ) : null;
+			if ( ! is_object( $post_obj ) || ! isset( $post_obj->post_content ) ) {
+				continue;
+			}
+			$tipo_piu = function_exists( 'get_post_type' ) ? (string) get_post_type( $id_piu ) : ( isset( $post_obj->post_type ) ? (string) $post_obj->post_type : 'page' );
+			if ( ! in_array( $tipo_piu, array( 'page', 'post' ), true ) ) {
+				continue;
+			}
+			$stato_piu = function_exists( 'get_post_status' ) ? (string) get_post_status( $id_piu ) : ( isset( $post_obj->post_status ) ? (string) $post_obj->post_status : 'publish' );
+			if ( '' !== $stato_piu && 'publish' !== $stato_piu ) {
+				continue;
+			}
+
+			$contenuto_piu = (string) $post_obj->post_content;
+			$righe_piu = array();
+			$blocchi_piu = array();
+			if ( function_exists( 'mee_lang_segmenti_da_tradurre' ) ) {
+				$blocchi_piu = mee_lang_segmenti_da_tradurre( $contenuto_piu );
+			}
+			if ( ! is_array( $blocchi_piu ) ) {
+				$blocchi_piu = array();
+			}
+			$totale_lettere_piu = 0;
+			foreach ( $blocchi_piu as $segmento_piu ) {
+				$testo_piu = is_array( $segmento_piu ) && isset( $segmento_piu['testo'] ) ? (string) $segmento_piu['testo'] : ( is_string( $segmento_piu ) ? $segmento_piu : '' );
+				$pulito_piu = function_exists( 'wp_strip_all_tags' ) ? trim( (string) wp_strip_all_tags( $testo_piu ) ) : trim( strip_tags( $testo_piu ) );
+				if ( '' === $pulito_piu ) {
+					continue;
+				}
+				$probabile_piu = mee_lang_sospetto_lingua_probabile( $pulito_piu );
+				if ( ! is_array( $probabile_piu ) || empty( $probabile_piu['sicura'] ) ) {
+					continue;
+				}
+				$lingua_piu = isset( $probabile_piu['lingua'] ) ? (string) $probabile_piu['lingua'] : '';
+				$lingua_piu = strtolower( trim( $lingua_piu ) );
+				if ( '' === $lingua_piu ) {
+					continue;
+				}
+				$lettere_piu = function_exists( 'mb_strlen' ) ? (int) mb_strlen( preg_replace( '/[^\p{L}\p{N}]/u', '', $pulito_piu ), 'UTF-8' ) : (int) strlen( preg_replace( '/[^a-zA-Z0-9]/', '', $pulito_piu ) );
+				if ( $lettere_piu <= 0 ) {
+					continue;
+				}
+				if ( ! isset( $righe_piu[ $lingua_piu ] ) ) {
+					$righe_piu[ $lingua_piu ] = array( 'lettere' => 0, 'blocchi' => array() );
+				}
+				$righe_piu[ $lingua_piu ]['lettere'] += $lettere_piu;
+				$righe_piu[ $lingua_piu ]['blocchi'][] = $pulito_piu;
+				$totale_lettere_piu += $lettere_piu;
+			}
+
+			if ( $totale_lettere_piu <= 0 || count( $righe_piu ) < 2 ) {
+				continue;
+			}
+			$quorum_piu = array();
+			foreach ( $righe_piu as $lingua_tmp => $dati_tmp ) {
+				if ( ( (int) $dati_tmp['lettere'] / (int) $totale_lettere_piu ) >= 0.2 ) {
+					$quorum_piu[] = (string) $lingua_tmp;
+				}
+			}
+			if ( count( $quorum_piu ) < 2 ) {
+				continue;
+			}
+			usort( $quorum_piu, function( $a, $b ) use ( $righe_piu ) {
+				$la = isset( $righe_piu[ $a ]['lettere'] ) ? (int) $righe_piu[ $a ]['lettere'] : 0;
+				$lb = isset( $righe_piu[ $b ]['lettere'] ) ? (int) $righe_piu[ $b ]['lettere'] : 0;
+				if ( $la === $lb ) {
+					return strcmp( $a, $b );
+				}
+				return ( $la > $lb ) ? -1 : 1;
+			} );
+
+			$nome_piu = function_exists( 'get_the_title' ) ? trim( (string) get_the_title( $id_piu ) ) : ( isset( $post_obj->post_title ) ? trim( (string) $post_obj->post_title ) : '' );
+			if ( '' === $nome_piu ) {
+				$nome_piu = (string) $id_piu;
+			}
+			$lista_piu = implode( ', ', $quorum_piu );
+			/* translators: 1: page title, 2: comma-separated language codes. */
+			$testo_piu_msg = sprintf( __( 'La pagina %s contiene più lingue (%s): Google chiede una sola lingua per pagina. Conviene separarla in una pagina per lingua.', 'mee-lang' ), $nome_piu, $lista_piu );
+
+			$perche_piu_parti = array();
+			foreach ( $quorum_piu as $lingua_q ) {
+				$lettere_q = isset( $righe_piu[ $lingua_q ]['lettere'] ) ? (int) $righe_piu[ $lingua_q ]['lettere'] : 0;
+				$perche_piu_parti[] = $lingua_q . ' ' . (int) round( 100 * $lettere_q / $totale_lettere_piu ) . '%';
+			}
+			$perche_piu = 'Perché: ' . implode( ', ', $perche_piu_parti );
+
+			$contenuti_piu = array();
+			foreach ( $quorum_piu as $lingua_q ) {
+				$blocchi_lang = isset( $righe_piu[ $lingua_q ]['blocchi'] ) && is_array( $righe_piu[ $lingua_q ]['blocchi'] ) ? $righe_piu[ $lingua_q ]['blocchi'] : array();
+				$corpo_piu = '';
+				foreach ( $blocchi_lang as $blocco_txt ) {
+					$corpo_piu .= "<!-- wp:paragraph -->\n<p>" . trim( (string) $blocco_txt ) . "</p>\n<!-- /wp:paragraph -->\n";
+				}
+				$contenuti_piu[ $lingua_q ] = $corpo_piu;
+			}
+
+			$chiave_piu = md5( 'piu_lingue_pagina_' . $id_piu );
+			if ( in_array( $chiave_piu, mee_lang_controllo_gruppi_dismissed(), true ) ) {
+				continue;
+			}
+			$problemi[] = array(
+				'id'                  => $chiave_piu,
+				'chiave'              => $chiave_piu,
+				'tipo'                => 'piu_lingue_pagina',
+				'testo'               => $testo_piu_msg,
+				'descrizione'         => $testo_piu_msg,
+				'frase'               => $testo_piu_msg,
+				'messaggio'           => $testo_piu_msg,
+				'problema'            => $testo_piu_msg,
+				'proposta'            => $nome_piu,
+				'proposta_correzione' => $nome_piu,
+				'fix'                 => $nome_piu,
+				'azioni'              => array(),
+				'perche'              => $perche_piu,
+				'perché'              => $perche_piu,
+				'dettaglio'           => $perche_piu,
+				'motivo'              => $perche_piu,
+				'applica'             => array(
+					'post_id'  => $id_piu,
+					'lingue'   => $quorum_piu,
+					'contenuti' => $contenuti_piu,
+				),
+			);
+		}
+	}
+
+return array_values( $problemi );
 }
 
 function mee_lang_controllo_gruppi_html() {
@@ -1210,7 +1365,8 @@ function mee_lang_controllo_gruppi_html() {
 				$indice_vuoto++;
 			}
 
-			echo '<button type="submit" class="button button-primary">' . esc_html( __( 'Correggi così', 'mee-lang' ) ) . '</button>';
+			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Crea una pagina per lingua', 'mee-lang' ) : __( 'Correggi così', 'mee-lang' );
+			echo '<button type="submit" class="button button-primary">' . esc_html( $etichetta_bottone ) . '</button>';
 			echo '</form>';
 
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
@@ -1268,6 +1424,52 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 	function mee_lang_controllo_gruppi_applica( $chiave, $lingue_scelte = array() ) {
 		$fatte = 0;
 		$lingue_scelte = is_array( $lingue_scelte ) ? $lingue_scelte : array();
+
+		foreach ( mee_lang_controllo_gruppi() as $problema_match ) {
+			if ( ( $problema_match['chiave'] ?? '' ) !== $chiave ) {
+				continue;
+			}
+			if ( isset( $problema_match['tipo'] ) && 'piu_lingue_pagina' === (string) $problema_match['tipo'] ) {
+				$applica_piu = isset( $problema_match['applica'] ) && is_array( $problema_match['applica'] ) ? $problema_match['applica'] : array();
+				$post_id_piu = isset( $applica_piu['post_id'] ) ? (int) $applica_piu['post_id'] : 0;
+				if ( $post_id_piu <= 0 ) {
+					return $fatte;
+				}
+				$lingue_piu = isset( $applica_piu['lingue'] ) && is_array( $applica_piu['lingue'] ) ? $applica_piu['lingue'] : array();
+				$contenuti_piu = isset( $applica_piu['contenuti'] ) && is_array( $applica_piu['contenuti'] ) ? $applica_piu['contenuti'] : array();
+
+				$post_obj_piu = function_exists( 'get_post' ) ? get_post( $post_id_piu ) : null;
+				$base_lang_piu = is_object( $post_obj_piu ) && function_exists( 'mee_lang_controllo_gruppi_lingua_post' ) ? (string) mee_lang_controllo_gruppi_lingua_post( $post_id_piu ) : '';
+				if ( '' === $base_lang_piu && is_object( $post_obj_piu ) && isset( $post_obj_piu->post_title ) ) {
+					$base_lang_piu = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+				}
+				$base_lang_piu = strtolower( trim( $base_lang_piu ) );
+				$titolo_piu = is_object( $post_obj_piu ) && isset( $post_obj_piu->post_title ) ? trim( (string) $post_obj_piu->post_title ) : (string) $post_id_piu;
+
+				foreach ( $lingue_piu as $lingua_piu_tmp ) {
+					$lingua_piu_tmp = strtolower( trim( (string) $lingua_piu_tmp ) );
+					if ( '' === $lingua_piu_tmp || $lingua_piu_tmp === $base_lang_piu ) {
+						continue;
+					}
+					$nuovo_id_piu = 0;
+					if ( function_exists( 'mee_lang_crea_traduzione' ) ) {
+						$nuovo_id_piu = (int) mee_lang_crea_traduzione( $post_id_piu, $lingua_piu_tmp, $titolo_piu );
+					}
+					if ( $nuovo_id_piu <= 0 ) {
+						continue;
+					}
+					$corpo_nuovo = isset( $contenuti_piu[ $lingua_piu_tmp ] ) ? (string) $contenuti_piu[ $lingua_piu_tmp ] : '';
+					if ( '' !== $corpo_nuovo && function_exists( 'wp_update_post' ) ) {
+						wp_update_post( array( 'ID' => $nuovo_id_piu, 'post_content' => $corpo_nuovo, 'post_status' => 'draft' ) );
+					} elseif ( function_exists( 'wp_update_post' ) ) {
+						wp_update_post( array( 'ID' => $nuovo_id_piu, 'post_status' => 'draft' ) );
+					}
+					++$fatte;
+				}
+				return $fatte;
+			}
+		}
+
 		foreach ( mee_lang_controllo_gruppi() as $problema ) {
 			if ( ( $problema['chiave'] ?? '' ) !== $chiave || empty( $problema['applica'] ) ) {
 				continue;

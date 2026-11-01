@@ -163,4 +163,8 @@ meelang_regola( $controllo_gruppi !== '' && false !== strpos( $controllo_gruppi,
 $ml_cg = meelang_leggi( 'mee-lang.php' );
 meelang_regola( false !== strpos( $ml_cg, "mee_lang_carica( 'controllo-gruppi.php' )" ), 'il controllo gruppi si carica al bootstrap', 'il 1/11/2026' );
 
+
+/* [1/11/2026] Più lingue sulla stessa pagina: il controllo lo segnala. */
+$controllo_gruppi = meelang_leggi( 'includes/controllo-gruppi.php' );
+meelang_regola( false !== strpos( $controllo_gruppi, "'piu_lingue_pagina'" ) && false !== strpos( $controllo_gruppi, 'Crea una pagina per lingua' ), 'una pagina con più lingue viene segnalata e si può creare una pagina per lingua', 'l\'1/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

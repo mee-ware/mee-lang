@@ -347,5 +347,42 @@ foreach ( array( 'Prenota it', 'Reservieren de', 'Reserveer nl', 'Reservar es', 
 	ok( strpos( $testo_after, $pezzo ) !== false, "after import: nella proposta c'e " . $pezzo );
 }
 
+
+/* [compito piu-lingue] Una pagina con blocchi in italiano, inglese e tedesco
+   (ciascuno almeno il 20%) e' un problema: Google chiede una sola lingua. */
+ml_reset_scenario();
+$piu_content = "<!-- wp:paragraph -->\n<p>Il gatto non e molto simpatico, ma questo libro e per te e per tutti noi amici cari</p>\n<!-- /wp:paragraph -->\n"
+	. "<!-- wp:paragraph -->\n<p>The cat is on the table and this book is for you and all of us friends here</p>\n<!-- /wp:paragraph -->\n"
+	. "<!-- wp:paragraph -->\n<p>Der Hund ist nicht gross und die Katze ist auch da und dieses Buch ist fuer alle unsere Freunde hier</p>\n<!-- /wp:paragraph -->\n";
+crea_post( 501, 'Pagina piu lingue', $piu_content, 'it' );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de' );
+$problemi_piu = mee_lang_controllo_gruppi();
+$trovato_piu_tipo = false;
+$trovato_piu_testo = '';
+foreach ( $problemi_piu as $p ) {
+	if ( isset( $p['tipo'] ) && 'piu_lingue_pagina' === (string) $p['tipo'] ) {
+		$trovato_piu_tipo = true;
+	}
+	if ( isset( $p['testo'] ) ) { $trovato_piu_testo .= ' ' . $p['testo']; }
+	if ( isset( $p['perche'] ) ) { $trovato_piu_testo .= ' ' . $p['perche']; }
+}
+ok( $trovato_piu_tipo, 'pagina con blocchi in 3 lingue: problema piu_lingue_pagina' );
+ok( false !== strpos( $trovato_piu_testo, 'pi' . chr(195) . chr(185) . ' lingue' ), 'pagina con blocchi in 3 lingue: il testo dice piu lingue' );
+
+/* Una sola lingua piu' una frase inglese corta: nessun problema. */
+ml_reset_scenario();
+$piu_content2 = "<!-- wp:paragraph -->\n<p>Il gatto non e molto simpatico, ma questo libro e per te e per tutti noi amici cari</p>\n<!-- /wp:paragraph -->\n"
+	. "<!-- wp:paragraph -->\n<p>Hello world</p>\n<!-- /wp:paragraph -->\n";
+crea_post( 502, 'Pagina una lingua', $piu_content2, 'it' );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de' );
+$problemi_piu2 = mee_lang_controllo_gruppi();
+$trovato_piu_tipo2 = false;
+foreach ( $problemi_piu2 as $p ) {
+	if ( isset( $p['tipo'] ) && 'piu_lingue_pagina' === (string) $p['tipo'] ) {
+		$trovato_piu_tipo2 = true;
+	}
+}
+ok( ! $trovato_piu_tipo2, 'una lingua piu frase inglese corta: nessun problema piu_lingue_pagina' );
+
 echo "\n";
 exit( $ko > 0 ? 1 : 0 );

@@ -1810,3 +1810,11 @@ msgstr "In the group of %s a language is missing that other groups have. Do you 
 #. translators: %s: title of the untranslated page.
 msgid "La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che corregga?"
 msgstr "Page %s seems not translated: it shows the wrong language. Do you want me to fix it?"
+
+#. translators: 1: page title, 2: comma-separated language codes.
+msgid "La pagina %s contiene più lingue (%s): Google chiede una sola lingua per pagina. Conviene separarla in una pagina per lingua."
+msgstr "Page %s contains several languages (%s): Google asks for a single language per page. It is better to split it into one page per language."
+
+#. translators: Button to create a draft page for each extra language.
+msgid "Crea una pagina per lingua"
+msgstr "Create a page per language"
