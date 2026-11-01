@@ -542,7 +542,7 @@ function mee_lang_controllo_gruppi() {
 			}
 		}
 
-		if ( ! $combacia ) {
+		if ( ! $combacia && ! empty( $st_orfano['shortcodes'] ) ) {
 			foreach ( $gruppi as $gruppo ) {
 				foreach ( $gruppo['postids'] as $mid ) {
 					$mid = (int) $mid;
@@ -583,10 +583,8 @@ function mee_lang_controllo_gruppi() {
 			}
 			$visti_lingua[ $lang ] = true;
 		} else {
-			if ( $visto_vuoto ) {
-				continue;
-			}
-			$visto_vuoto = true;
+			/* Piu' orfani senza lingua possono appartenere allo stesso cluster
+			   di sospetti: non si scarta nessuno qui. */
 		}
 		$candidati[] = $cid;
 	}
@@ -662,11 +660,21 @@ function mee_lang_controllo_gruppi() {
 
 		foreach ( $clusters as $componenti ) {
 			$componenti = array_values( array_unique( array_map( 'intval', $componenti ) ) );
-			foreach ( $componenti as $cid ) {
-				$in_proposta[ (int) $cid ] = true;
-			}
 			if ( empty( $componenti ) ) {
 				continue;
+			}
+			$ha_sospetto = false;
+			foreach ( $componenti as $cid_tmp ) {
+				if ( isset( $sospetti[ (int) $cid_tmp ] ) ) {
+					$ha_sospetto = true;
+					break;
+				}
+			}
+			if ( ! $ha_sospetto ) {
+				continue;
+			}
+			foreach ( $componenti as $cid ) {
+				$in_proposta[ (int) $cid ] = true;
 			}
 
 			$nuova_base = 0;
