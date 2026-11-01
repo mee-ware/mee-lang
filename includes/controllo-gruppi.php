@@ -521,6 +521,9 @@ function mee_lang_controllo_gruppi() {
 		$orfani[] = (int) $gruppo['postids'][0];
 	}
 
+	$orfani = array_values( array_unique( $orfani ) );
+	sort( $orfani );
+
 	$gemelli = array();
 	foreach ( $orfani as $orfano_id ) {
 		$st_orfano = mee_lang_controllo_gruppi_struttura( $orfano_id );
@@ -859,7 +862,7 @@ function mee_lang_controllo_gruppi() {
 					. ', lunghezza ' . (int) $st_pc['lunghezza'] . ' vs ' . (int) $st_ref['lunghezza']
 					. ', shortcodes [' . implode( ', ', (array) $st_pc['shortcodes'] ) . '] vs [' . implode( ', ', (array) $st_ref['shortcodes'] ) . '].';
 			}
-			$perche_cluster = trim( implode( ' ', array_unique( $perche_righe ) ) );
+			$perche_cluster = trim( implode( '<br>', array_values( array_unique( $perche_righe ) ) ) );
 			if ( '' === $perche_cluster ) {
 				$perche_cluster = 'Perché: struttura compatibile.';
 			}
@@ -1069,7 +1072,12 @@ function mee_lang_controllo_gruppi_html() {
 			$perche_html = (string) $problema['dettaglio'];
 		}
 		if ( '' !== $perche_html ) {
-			echo '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . esc_html( $perche_html ) . '</small></p>';
+			$righe_perche = explode( '<br>', $perche_html );
+			$righe_escape = array();
+			foreach ( $righe_perche as $riga_perche ) {
+				$righe_escape[] = esc_html( $riga_perche );
+			}
+			echo '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>';
 		}
 		if ( '' !== $indirizzo && '' !== $chiave ) {
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;">';
@@ -1078,7 +1086,103 @@ function mee_lang_controllo_gruppi_html() {
 				wp_nonce_field( 'mee_lang_controllo_gruppi' );
 			}
 			echo '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
-			echo '<button type="submit" class="button button-primary">' . esc_html__( 'Correggi così', 'mee-lang' ) . '</button>';
+
+			$membri_html = array();
+			if ( isset( $problema['applica'] ) && is_array( $problema['applica'] ) && isset( $problema['applica']['membri'] ) && is_array( $problema['applica']['membri'] ) ) {
+				$membri_html = (array) $problema['applica']['membri'];
+			}
+			$lingue_usate = array();
+			foreach ( $membri_html as $mid_tmp => $mlingua_tmp ) {
+				$mlingua_tmp = strtolower( trim( (string) $mlingua_tmp ) );
+				if ( '' !== $mlingua_tmp ) {
+					$lingue_usate[ $mlingua_tmp ] = true;
+				}
+			}
+			$base_html = 0;
+			if ( isset( $problema['applica'] ) && is_array( $problema['applica'] ) && isset( $problema['applica']['base'] ) ) {
+				$base_html = (int) $problema['applica']['base'];
+			}
+			$base_lang_html = '';
+			if ( $base_html > 0 && function_exists( 'mee_lang_controllo_gruppi_lingua_post' ) ) {
+				$base_lang_html = strtolower( trim( (string) mee_lang_controllo_gruppi_lingua_post( $base_html ) ) );
+			}
+			if ( '' === $base_lang_html && $base_html > 0 && function_exists( 'get_post_meta' ) ) {
+				$meta_base_lang = get_post_meta( $base_html, 'mee_lang', true );
+				if ( is_string( $meta_base_lang ) ) {
+					$base_lang_html = strtolower( trim( $meta_base_lang ) );
+				}
+			}
+			if ( '' !== $base_lang_html ) {
+				$lingue_usate[ $base_lang_html ] = true;
+			}
+			$attive_html = function_exists( 'mee_lang_controllo_gruppi_lingue_attive' ) ? (array) mee_lang_controllo_gruppi_lingue_attive() : array();
+			$sito_html = function_exists( 'mee_lang_controllo_gruppi_lingua_sito' ) ? strtolower( trim( (string) mee_lang_controllo_gruppi_lingua_sito() ) ) : '';
+			$mancanti_html = array();
+			foreach ( $attive_html as $attiva_tmp_html ) {
+				$attiva_tmp_html = strtolower( trim( (string) $attiva_tmp_html ) );
+				if ( '' === $attiva_tmp_html ) {
+					continue;
+				}
+				if ( isset( $lingue_usate[ $attiva_tmp_html ] ) ) {
+					continue;
+				}
+				$mancanti_html[] = $attiva_tmp_html;
+			}
+			$mancanti_html = array_values( array_unique( $mancanti_html ) );
+			$ordinati_html = array();
+			if ( '' !== $sito_html && in_array( $sito_html, $mancanti_html, true ) ) {
+				$ordinati_html[] = $sito_html;
+			}
+			foreach ( $mancanti_html as $m_tmp_html ) {
+				if ( $m_tmp_html !== $sito_html ) {
+					$ordinati_html[] = $m_tmp_html;
+				}
+			}
+			$mancanti_html = $ordinati_html;
+
+			$membri_vuoti = array();
+			foreach ( $membri_html as $mid_tmp => $mlingua_tmp ) {
+				if ( '' === trim( (string) $mlingua_tmp ) ) {
+					$membri_vuoti[] = (int) $mid_tmp;
+				}
+			}
+
+			$indice_vuoto = 0;
+			foreach ( $membri_html as $mid_loop => $mlingua_loop ) {
+				$mid_loop = (int) $mid_loop;
+				if ( '' !== trim( (string) $mlingua_loop ) ) {
+					continue;
+				}
+				$post_tmp = function_exists( 'get_post' ) ? get_post( $mid_loop ) : null;
+				$titolo_tmp = '';
+				if ( is_object( $post_tmp ) && isset( $post_tmp->post_title ) ) {
+					$titolo_tmp = trim( (string) $post_tmp->post_title );
+				}
+				if ( '' === $titolo_tmp && function_exists( 'get_the_title' ) ) {
+					$titolo_tmp = trim( (string) get_the_title( $mid_loop ) );
+				}
+				if ( '' === $titolo_tmp ) {
+					$titolo_tmp = (string) $mid_loop;
+				}
+				$lingua_prescelta = '';
+				if ( isset( $mancanti_html[ $indice_vuoto ] ) ) {
+					$lingua_prescelta = (string) $mancanti_html[ $indice_vuoto ];
+				} elseif ( ! empty( $mancanti_html ) ) {
+					$lingua_prescelta = (string) $mancanti_html[0];
+				}
+				echo '<p style="margin:4px 0;">';
+				echo '<label>' . esc_html( $titolo_tmp ) . '</label><br>';
+				echo '<select name="mee_lang_controllo_gruppi_lingua[' . esc_attr( (string) $mid_loop ) . ']">';
+				foreach ( $mancanti_html as $opzione_lingua ) {
+					$selezionato = ( $opzione_lingua === $lingua_prescelta ) ? ' selected="selected"' : '';
+					echo '<option value="' . esc_attr( $opzione_lingua ) . '"' . $selezionato . '>' . esc_html( $opzione_lingua ) . '</option>';
+				}
+				echo '</select>';
+				echo '</p>';
+				$indice_vuoto++;
+			}
+
+			echo '<button type="submit" class="button button-primary">' . esc_html( __( 'Correggi così', 'mee-lang' ) ) . '</button>';
 			echo '</form>';
 
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
@@ -1087,7 +1191,7 @@ function mee_lang_controllo_gruppi_html() {
 				wp_nonce_field( 'mee_lang_controllo_gruppi' );
 			}
 			echo '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
-			echo '<button type="submit" class="button">' . esc_html__( 'Lascia com\'è', 'mee-lang' ) . '</button>';
+			echo '<button type="submit" class="button">' . esc_html( __( 'Lascia com\'è', 'mee-lang' ) ) . '</button>';
 			echo '</form>';
 		}
 		echo '</div>';
@@ -1106,13 +1210,23 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 		}
 		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_pages' ) ) {
 			if ( function_exists( 'wp_die' ) ) {
-				wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+				wp_die( esc_html( __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ), 403 );
 			}
 			return;
 		}
 
 		$chiave = isset( $_POST['mee_lang_controllo_gruppi_chiave'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) : '';
-		mee_lang_controllo_gruppi_applica( $chiave );
+		$lingue_scelte = array();
+		if ( isset( $_POST['mee_lang_controllo_gruppi_lingua'] ) && is_array( $_POST['mee_lang_controllo_gruppi_lingua'] ) ) {
+			foreach ( (array) $_POST['mee_lang_controllo_gruppi_lingua'] as $chiave_id => $valore_lingua ) {
+				$id_lingua = absint( wp_unslash( $chiave_id ) );
+				if ( $id_lingua <= 0 ) {
+					continue;
+				}
+				$lingue_scelte[ $id_lingua ] = sanitize_key( (string) wp_unslash( $valore_lingua ) );
+			}
+		}
+		mee_lang_controllo_gruppi_applica( $chiave, $lingue_scelte );
 
 		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang' ) : '';
 		if ( function_exists( 'wp_safe_redirect' ) ) {
@@ -1123,16 +1237,78 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 }
 
 if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
-	function mee_lang_controllo_gruppi_applica( $chiave ) {
+	function mee_lang_controllo_gruppi_applica( $chiave, $lingue_scelte = array() ) {
 		$fatte = 0;
+		$lingue_scelte = is_array( $lingue_scelte ) ? $lingue_scelte : array();
 		foreach ( mee_lang_controllo_gruppi() as $problema ) {
 			if ( ( $problema['chiave'] ?? '' ) !== $chiave || empty( $problema['applica'] ) ) {
 				continue;
 			}
-			$base = (int) $problema['applica']['base'];
-			foreach ( (array) $problema['applica']['membri'] as $id => $lingua ) {
-				mee_lang_scollega( (int) $id );
-				if ( mee_lang_collega( $base, (int) $id, (string) $lingua ) ) {
+			$original_base = (int) $problema['applica']['base'];
+			$membri = (array) ( $problema['applica']['membri'] ?? array() );
+
+			$lingua_original_base = function_exists( 'mee_lang_controllo_gruppi_lingua_post' )
+				? (string) mee_lang_controllo_gruppi_lingua_post( $original_base )
+				: '';
+			if ( '' === $lingua_original_base ) {
+				$meta = function_exists( 'get_post_meta' ) ? get_post_meta( $original_base, 'mee_lang', true ) : '';
+				if ( is_string( $meta ) ) {
+					$lingua_original_base = strtolower( trim( $meta ) );
+				}
+			}
+			$insieme = array( $original_base => $lingua_original_base );
+			foreach ( $membri as $id => $lingua ) {
+				$insieme[ (int) $id ] = (string) $lingua;
+			}
+
+			$base = $original_base;
+
+			$scelte_finali = array();
+			foreach ( $insieme as $id => $lingua ) {
+				$id = (int) $id;
+				if ( $id <= 0 ) {
+					continue;
+				}
+				$lingua_finale = (string) $lingua;
+				if ( isset( $lingue_scelte[ $id ] ) && '' !== trim( (string) $lingue_scelte[ $id ] ) ) {
+					$lingua_finale = sanitize_key( (string) $lingue_scelte[ $id ] );
+				}
+				$scelte_finali[ $id ] = strtolower( trim( $lingua_finale ) );
+			}
+
+			$sito = '';
+			if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+				$sito = strtolower( trim( (string) mee_lang_lingua_del_sito() ) );
+			}
+			$nuova_base = $base;
+			foreach ( $scelte_finali as $id_tmp => $ling_tmp ) {
+				if ( '' !== $sito && $ling_tmp === $sito ) {
+					$nuova_base = (int) $id_tmp;
+					break;
+				}
+			}
+			if ( $nuova_base <= 0 ) {
+				$nuova_base = $base;
+			}
+			$base = $nuova_base;
+
+			foreach ( $scelte_finali as $id => $lingua ) {
+				if ( '' === $lingua ) {
+					continue;
+				}
+				update_post_meta( (int) $id, 'mee_lang', $lingua );
+			}
+
+			foreach ( $scelte_finali as $id => $lingua ) {
+				$id = (int) $id;
+				if ( '' === $lingua ) {
+					continue;
+				}
+				if ( $id === (int) $base ) {
+					continue;
+				}
+				mee_lang_scollega( $id );
+				if ( mee_lang_collega( (int) $base, $id, (string) $lingua ) ) {
 					++$fatte;
 				}
 			}
@@ -1148,7 +1324,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_dismissa_azione' ) ) {
 		}
 		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_pages' ) ) {
 			if ( function_exists( 'wp_die' ) ) {
-				wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+				wp_die( esc_html( __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ), 403 );
 			}
 			return;
 		}
