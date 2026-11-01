@@ -551,7 +551,7 @@ function mee_lang_pagina_pannello() {
 	mee_lang_testata( $scheda );
 	mee_lang_avviso_da_aggiornare();
 
-	if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
+	if ( 'importa' !== $scheda && function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
 	}
 
 	mee_lang_stampa_esito();
