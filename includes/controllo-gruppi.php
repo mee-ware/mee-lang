@@ -261,6 +261,8 @@ function mee_lang_controllo_gruppi_gruppi() {
 	$gruppi = array();
 	$cache  = array();
 
+	$GLOBALS['__mee_lang_controllo_forced_empty'] = array();
+
 	$fonte = mee_lang_controllo_gruppi_usa_fonte();
 
 	if ( '' !== $fonte && function_exists( 'mee_lang_lettore_quanti_gruppi' ) && function_exists( 'mee_lang_lettore_gruppi' ) ) {
@@ -582,9 +584,18 @@ function mee_lang_controllo_gruppi() {
 		$lang = mee_lang_controllo_gruppi_lingua_post( $cid );
 		if ( '' !== $lang ) {
 			if ( isset( $visti_lingua[ $lang ] ) ) {
-				continue;
+				/* Due pagine della stessa lingua nello stesso cluster: una e'
+				   una lingua sbagliata (di solito importata col codice del sito).
+				   La seconda viene trattata come «lingua da scegliere» */
+				$GLOBALS['__mee_lang_controllo_forced_empty'][ $cid ] = true;
+				if ( ! isset( $GLOBALS['__mee_lang_controllo_lingua'] ) || ! is_array( $GLOBALS['__mee_lang_controllo_lingua'] ) ) {
+					$GLOBALS['__mee_lang_controllo_lingua'] = array();
+				}
+				$GLOBALS['__mee_lang_controllo_lingua'][ $cid ] = '';
+				$lang = '';
+			} else {
+				$visti_lingua[ $lang ] = true;
 			}
-			$visti_lingua[ $lang ] = true;
 		} else {
 			/* Piu' orfani senza lingua possono appartenere allo stesso cluster
 			   di sospetti: non si scarta nessuno qui. */
@@ -767,9 +778,16 @@ function mee_lang_controllo_gruppi() {
 					$vuoti_cluster[] = $cid_tmp;
 				}
 			}
+			$vuoti_naturali = array();
+			foreach ( $vuoti_cluster as $vid_tmp ) {
+				$vid_tmp = (int) $vid_tmp;
+				if ( empty( $GLOBALS['__mee_lang_controllo_forced_empty'][ $vid_tmp ] ) ) {
+					$vuoti_naturali[] = $vid_tmp;
+				}
+			}
 			$assegnazione_lingua = array();
-			if ( 1 === count( $vuoti_cluster ) && 1 === count( $mancanti_cluster ) ) {
-				$assegnazione_lingua[ (int) $vuoti_cluster[0] ] = (string) $mancanti_cluster[0];
+			if ( 1 === count( $vuoti_naturali ) && 1 === count( $mancanti_cluster ) ) {
+				$assegnazione_lingua[ (int) $vuoti_naturali[0] ] = (string) $mancanti_cluster[0];
 			}
 
 			$prima_raw = mee_lang_controllo_gruppi_lingua_post( (int) $nuova_base );

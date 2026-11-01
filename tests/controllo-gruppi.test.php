@@ -179,9 +179,11 @@ function ml_reset_scenario() {
 	$GLOBALS['__tassonomie']    = array();
 	unset( $GLOBALS['__mee_lang_controllo_fonte'] );
 	unset( $GLOBALS['__mee_lang_controllo_lingua'] );
+	unset( $GLOBALS['__mee_lang_controllo_forced_empty'] );
 }
 unset( $GLOBALS['__mee_lang_controllo_fonte'] );
 unset( $GLOBALS['__mee_lang_controllo_lingua'] );
+unset( $GLOBALS['__mee_lang_controllo_forced_empty'] );
 
 /* Caso 1: Gift Card, sette lingue, solo shortcode: nessun problema. */
 ml_reset_scenario();
@@ -300,6 +302,49 @@ foreach ( $problemi_bv as $p ) {
 	if ( isset( $p['gruppi'] ) )  { $testo_bv .= ' ' . $p['gruppi']; }
 }
 ok( strpos( $testo_bv, 'manca una lingua' ) === false || strpos( $testo_bv, '4242' ) === false, 'bozza vuota non genera avviso di lingua mancante' );
+
+/* Caso AFTER-import: gruppi gia' adottati da mee-lang (meta propri), nessuna fonte.
+   Book ha preso la lingua del sito (it) come Prenota: stessa lingua due volte,
+   quindi uno dei due e' «lingua da scegliere». */
+ml_reset_scenario();
+$blk = function ( $n, $extra = '' ) {
+	$s = '';
+	for ( $i = 0; $i < $n; $i++ ) {
+		$s .= "<!-- wp:paragraph -->\n<p>" . $extra . str_repeat( 'x', 10 ) . "</p>\n<!-- /wp:paragraph -->\n";
+	}
+	return $s;
+};
+$suspect_content = "<!-- wp:shortcode -->\n[mee-table]\n<!-- /wp:shortcode -->\n";
+$home_it_content = $blk( 7, 'homeit' );
+$home_en_content = $blk( 6, 'homeen' );
+$prenota_content = $blk( 2, 'prenota' ) . $suspect_content;
+
+crea_post( 10, 'Home', $home_it_content, 'it' );
+crea_post( 20, 'Home', $home_en_content, 'en' );
+crea_post( 30, 'Reservieren', $suspect_content, 'de' );
+crea_post( 40, 'Reserveer', $suspect_content, 'nl' );
+crea_post( 50, 'Reservar', $suspect_content, 'es' );
+crea_post( 60, 'Prenota', $prenota_content, 'it' );
+crea_post( 70, 'Book', $suspect_content, 'it' );
+
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20, 'de' => 30, 'nl' => 40, 'es' => 50 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 60 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 70 ) );
+
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de', 'nl', 'es' );
+
+$problemi_after = mee_lang_controllo_gruppi();
+$testo_after = '';
+foreach ( $problemi_after as $p ) {
+	if ( isset( $p['proposta'] ) ) { $testo_after .= ' ' . $p['proposta']; }
+	if ( isset( $p['testo'] ) )   { $testo_after .= ' ' . $p['testo']; }
+	if ( isset( $p['gruppi'] ) )  { $testo_after .= ' ' . $p['gruppi']; }
+}
+ok( ! empty( $problemi_after ), 'after import: la check propone comunque' );
+ok( strpos( $testo_after, 'Home it+en' ) !== false, 'after import: Home it+en' );
+foreach ( array( 'Prenota it', 'Reservieren de', 'Reserveer nl', 'Reservar es', 'Book lingua da scegliere' ) as $pezzo ) {
+	ok( strpos( $testo_after, $pezzo ) !== false, "after import: nella proposta c'e " . $pezzo );
+}
 
 echo "\n";
 exit( $ko > 0 ? 1 : 0 );
