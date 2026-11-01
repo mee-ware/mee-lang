@@ -106,6 +106,20 @@ function mee_lang_controllo_gruppi_struttura( $post_id ) {
 	);
 }
 
+function mee_lang_controllo_gruppi_testo_visibile( $contenuto ) {
+	$text = (string) $contenuto;
+	$text = preg_replace( '/<!--.*?-->/s', ' ', $text );
+	$text = preg_replace( '/\[[^\]]*\]/', ' ', $text );
+	if ( function_exists( 'wp_strip_all_tags' ) ) {
+		$text = wp_strip_all_tags( $text );
+	} else {
+		$text = strip_tags( $text );
+	}
+	$text = preg_replace( '/\s+/u', ' ', $text );
+	$text = trim( (string) $text );
+	return $text;
+}
+
 function mee_lang_controllo_gruppi_colore( $a, $b ) {
 	if ( ! is_array( $a ) || ! is_array( $b ) ) {
 		return false;
@@ -545,7 +559,42 @@ function mee_lang_controllo_gruppi() {
 			$nuova_base_post = function_exists( 'get_post' ) ? get_post( $nuova_base ) : null;
 			$etichetta_nuova = is_object( $nuova_base_post ) && ! empty( $nuova_base_post->post_title ) ? (string) $nuova_base_post->post_title : (string) $nuova_base;
 
+			$attive_correnti = mee_lang_controllo_gruppi_lingue_attive();
+			$lingue_presenti_cluster = array();
+			foreach ( $componenti as $cid_tmp ) {
+				$cid_tmp = (int) $cid_tmp;
+				$lang_tmp = mee_lang_controllo_gruppi_lingua_post( $cid_tmp );
+				if ( '' !== $lang_tmp ) {
+					$lingue_presenti_cluster[ $lang_tmp ] = $lang_tmp;
+				}
+			}
+			$mancanti_cluster = array();
+			foreach ( $attive_correnti as $attiva_tmp ) {
+				$attiva_tmp = strtolower( trim( (string) $attiva_tmp ) );
+				if ( '' === $attiva_tmp ) {
+					continue;
+				}
+				if ( isset( $lingue_presenti_cluster[ $attiva_tmp ] ) ) {
+					continue;
+				}
+				$mancanti_cluster[] = $attiva_tmp;
+			}
+			$vuoti_cluster = array();
+			foreach ( $componenti as $cid_tmp ) {
+				$cid_tmp = (int) $cid_tmp;
+				if ( '' === mee_lang_controllo_gruppi_lingua_post( $cid_tmp ) ) {
+					$vuoti_cluster[] = $cid_tmp;
+				}
+			}
+			$assegnazione_lingua = array();
+			if ( 1 === count( $vuoti_cluster ) && 1 === count( $mancanti_cluster ) ) {
+				$assegnazione_lingua[ (int) $vuoti_cluster[0] ] = (string) $mancanti_cluster[0];
+			}
+
 			$prima_raw = mee_lang_controllo_gruppi_lingua_post( (int) $nuova_base );
+			if ( '' === $prima_raw && isset( $assegnazione_lingua[ (int) $nuova_base ] ) ) {
+				$prima_raw = (string) $assegnazione_lingua[ (int) $nuova_base ];
+			}
 			$prima = '' === $prima_raw ? 'lingua da scegliere' : $prima_raw;
 			$titoli = array();
 			foreach ( $componenti as $cid ) {
@@ -562,6 +611,9 @@ function mee_lang_controllo_gruppi() {
 					continue;
 				}
 				$lingua_raw = mee_lang_controllo_gruppi_lingua_post( $cid );
+				if ( '' === $lingua_raw && isset( $assegnazione_lingua[ $cid ] ) ) {
+					$lingua_raw = (string) $assegnazione_lingua[ $cid ];
+				}
 				$lingua_cid = '' === $lingua_raw ? 'lingua da scegliere' : $lingua_raw;
 				$titolo_cid = $titoli[ $cid ];
 				if ( '' === $lingua_raw ) {
@@ -582,6 +634,9 @@ function mee_lang_controllo_gruppi() {
 				$cid = (int) $cid;
 				if ( $cid !== (int) $nuova_base ) {
 					$lingua_raw = mee_lang_controllo_gruppi_lingua_post( $cid );
+					if ( '' === $lingua_raw && isset( $assegnazione_lingua[ $cid ] ) ) {
+						$lingua_raw = (string) $assegnazione_lingua[ $cid ];
+					}
 					$membri_applica[ $cid ] = $lingua_raw;
 				}
 			}
@@ -652,7 +707,7 @@ function mee_lang_controllo_gruppi() {
 			if ( $quanti_gruppi > 1 && $quanti_altri >= (int) ceil( $quanti_gruppi / 2 ) && $quanti_altri > 0 ) {
 				$base_id = (int) $gruppo['base_id'];
 				$base_post = function_exists( 'get_post' ) ? get_post( $base_id ) : null;
-				$nome_base = is_object( $base_post ) && ! empty( $base_post->post_title ) ? (string) $base_post->post_title : 'Gruppo';
+				$nome_base = is_object( $base_post ) && ! empty( $base_post->post_title ) ? (string) $base_post->post_title : ( function_exists( 'get_the_title' ) ? (string) get_the_title( $base_id ) : (string) $base_id );
 				$testo = sprintf( __( 'Nel gruppo di %s manca una lingua che gli altri gruppi hanno. Vuoi che corregga?', 'mee-lang' ), $nome_base );
 				$chiave = md5( 'missing_' . $base_id . '_' . $attiva );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
@@ -692,7 +747,10 @@ function mee_lang_controllo_gruppi() {
 			if ( '' === $lingua_altro ) {
 				$lingua_altro = (string) $lingua;
 			}
-			if ( '' !== $lingua_altro && '' !== $base_lang && $lingua_altro !== $base_lang && trim( $altro_content ) !== '' && trim( $altro_content ) === trim( $base_content ) ) {
+			$base_testo_visibile = mee_lang_controllo_gruppi_testo_visibile( $base_content );
+			$altro_testo_visibile = mee_lang_controllo_gruppi_testo_visibile( $altro_content );
+			$lettere_altro = function_exists( 'mb_strlen' ) ? (int) mb_strlen( preg_replace( '/[^\p{L}\p{N}]/u', '', (string) $altro_testo_visibile ), 'UTF-8' ) : (int) strlen( preg_replace( '/[^a-zA-Z0-9]/', '', (string) $altro_testo_visibile ) );
+			if ( '' !== $lingua_altro && '' !== $base_lang && $lingua_altro !== $base_lang && '' !== $base_testo_visibile && '' !== $altro_testo_visibile && $lettere_altro >= 20 && trim( $altro_testo_visibile ) === trim( $base_testo_visibile ) ) {
 				$nome = is_object( $altro_post ) && ! empty( $altro_post->post_title ) ? (string) $altro_post->post_title : (string) $pid;
 				$testo = sprintf( __( 'La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che corregga?', 'mee-lang' ), $nome );
 				$chiave = md5( 'doppia_' . $pid );

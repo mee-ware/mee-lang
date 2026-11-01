@@ -168,5 +168,102 @@ ok( isset( $g['en'] ) && (int) $g['en'] === (int) $book, 'dopo «Correggi così�
 $h = mee_lang_gruppo( $home_it );
 ok( ! isset( $h['de'] ) && isset( $h['en'] ), 'dopo «Correggi così» la Home resta solo italiano e inglese' );
 
+/* [ reset per copione isolata Gift Card (caso 1): nessun problema ] */
+function ml_reset_scenario() {
+	$GLOBALS['__post']          = array();
+	$GLOBALS['__meta']          = array();
+	$GLOBALS['__opzioni']       = array();
+	$GLOBALS['__prossimo_id']   = 100;
+	$GLOBALS['__cestinati']     = array();
+	$GLOBALS['__termini']       = array();
+	$GLOBALS['__tassonomie']    = array();
+	unset( $GLOBALS['__mee_lang_controllo_fonte'] );
+	unset( $GLOBALS['__mee_lang_controllo_lingua'] );
+}
+unset( $GLOBALS['__mee_lang_controllo_fonte'] );
+unset( $GLOBALS['__mee_lang_controllo_lingua'] );
+
+/* Caso 1: Gift Card, sette lingue, solo shortcode: nessun problema. */
+ml_reset_scenario();
+$gc_content = '<!-- wp:shortcode -->\n[mee-table card="gift"]\n<!-- /wp:shortcode -->\n';
+crea_post( 10, 'Gift Card', $gc_content, 'it' );
+crea_post( 20, 'Gift Card', $gc_content, 'en' );
+crea_post( 30, 'Gift Card', $gc_content, 'de' );
+crea_post( 40, 'Gift Card', $gc_content, 'es' );
+crea_post( 50, 'Gift Card', $gc_content, 'fr' );
+crea_post( 60, 'Gift Card', $gc_content, 'nl' );
+crea_post( 70, 'Gift Card', $gc_content, 'pt-pt' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20, 'de' => 30, 'es' => 40, 'fr' => 50, 'nl' => 60, 'pt-pt' => 70 ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de', 'es', 'fr', 'nl', 'pt-pt' );
+$problemi_gc = mee_lang_controllo_gruppi();
+$testo_gc = '';
+foreach ( $problemi_gc as $p ) {
+	if ( isset( $p['proposta'] ) ) { $testo_gc .= ' ' . $p['proposta']; }
+	if ( isset( $p['testo'] ) )   { $testo_gc .= ' ' . $p['testo']; }
+	if ( isset( $p['gruppi'] ) )  { $testo_gc .= ' ' . $p['gruppi']; }
+}
+ok( empty( $problemi_gc ), 'Gift Card con sole lingue e solo shortcode: nessun problema' );
+ok( strpos( $testo_gc, 'Gift Card' ) === false || empty( $problemi_gc ), 'Gift Card non viene segnalata' );
+
+/* Caso 3: lingua mancante usa il titolo della pagina, mai "Gruppo". */
+ml_reset_scenario();
+$blk = function ( $n, $extra = '' ) {
+	$s = '';
+	for ( $i = 0; $i < $n; $i++ ) {
+		$s .= "<!-- wp:paragraph -->\n<p>" . $extra . str_repeat( 'x', 10 ) . "</p>\n<!-- /wp:paragraph -->\n";
+	}
+	return $s;
+};
+crea_post( 10, 'Contatti', $blk( 2, 'a' ), 'it' );
+crea_post( 20, 'Contatti', $blk( 2, 'a' ), 'en' );
+crea_post( 30, 'About',    $blk( 3, 'b' ), 'it' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+$problemi_miss = mee_lang_controllo_gruppi();
+$testo_miss = '';
+foreach ( $problemi_miss as $p ) {
+	if ( isset( $p['proposta'] ) ) { $testo_miss .= ' ' . $p['proposta']; }
+	if ( isset( $p['testo'] ) )   { $testo_miss .= ' ' . $p['testo']; }
+}
+ok( strpos( $testo_miss, 'Gruppo' ) === false, 'lingua mancante: mai la parola Gruppo' );
+ok( strpos( $testo_miss, 'About' ) !== false, 'lingua mancante: usa il titolo della pagina' );
+
+/* Caso 2: Book senza lingua viene proposto come la lingua mancante. */
+ml_reset_scenario();
+$blk = function ( $n, $extra = '' ) {
+	$s = '';
+	for ( $i = 0; $i < $n; $i++ ) {
+		$s .= "<!-- wp:paragraph -->\n<p>" . $extra . str_repeat( 'x', 10 ) . "</p>\n<!-- /wp:paragraph -->\n";
+	}
+	return $s;
+};
+$suspect_content = "<!-- wp:shortcode -->\n[mee-table]\n<!-- /wp:shortcode -->\n";
+$home_it_content = $blk( 7, 'homeit' );
+$home_en_content = $blk( 6, 'homeen' );
+$prenota_content = $blk( 2, 'prenota' ) . $suspect_content;
+
+crea_post( 10, 'Home', $home_it_content, 'it' );
+crea_post( 20, 'Home', $home_en_content, 'en' );
+crea_post( 30, 'Reservieren', $suspect_content, 'de' );
+crea_post( 40, 'Reserveer', $suspect_content, 'nl' );
+crea_post( 50, 'Reservar', $suspect_content, 'es' );
+crea_post( 60, 'Prenota', $prenota_content, 'it' );
+crea_post( 70, 'Book', $suspect_content, '' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20, 'de' => 30, 'nl' => 40, 'es' => 50 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 60 ) );
+// Book resta senza gruppo scritto: orfano senza lingua.
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de', 'nl', 'es' );
+
+$problemi_book = mee_lang_controllo_gruppi();
+$testo_book = '';
+foreach ( $problemi_book as $p ) {
+	if ( isset( $p['proposta'] ) ) { $testo_book .= ' ' . $p['proposta']; }
+	if ( isset( $p['testo'] ) )   { $testo_book .= ' ' . $p['testo']; }
+	if ( isset( $p['gruppi'] ) )  { $testo_book .= ' ' . $p['gruppi']; }
+}
+echo "BOOKTROVATO: $testo_book\n";
+ok( strpos( $testo_book, 'Book en' ) !== false, 'Book senza lingua viene proposto come en' );
+
 echo "\n";
 exit( $ko > 0 ? 1 : 0 );
