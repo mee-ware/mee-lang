@@ -123,6 +123,9 @@ class wpdb_finto_lettori {
 	public $non_programmate = array();
 	private $regole        = array();
 
+	/* Stub: l'escape vero lo fa $wpdb di WordPress; qui basta non far morire la prova. */
+	public function esc_like( $t ) { return (string) $t; }
+
 	public function azzera() {
 		$this->regole          = array();
 		$this->query_fatte     = array();

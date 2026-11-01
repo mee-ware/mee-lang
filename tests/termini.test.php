@@ -82,6 +82,7 @@ function sanitize_key( $valore ) { return strtolower( preg_replace( '/[^a-z0-9_\
 
 class wpdb_finto_termini {
 	public $prefix = 'wp_';
+	public function esc_like( $t ) { return (string) $t; }
 	public function prepare( $sql, ...$valori ) {
 		if ( 1 === count( $valori ) && is_array( $valori[0] ) ) { $valori = $valori[0]; }
 		foreach ( $valori as $valore ) {

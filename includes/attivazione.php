@@ -158,6 +158,9 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_import_fonte_spenta',
 			'mee_lang_import_selettore_acceso',
 			'mee_lang_import_home_cambiata',
+			/* [1/11/2026] Scritte dal plugin ma mai pulite alla disinstallazione (revisione 24/10, F3). */
+			'mee_lang_stringhe_da_tradurre',
+			'mee_lang_regole_versione',
 		),
 		'transient' => array(
 			'mee_lang_*',

@@ -84,7 +84,8 @@ function mee_lang_wpml_tabella_esiste( $nome ) {
 		return false;
 	}
 	$tabella = mee_lang_wpml_tabella( $nome );
-	$trovata = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tabella ) );
+	/* esc_like: in LIKE il _ e' un jolly, il nome icl_* potrebbe combaciare con un'altra tabella. TranslatePress lo fa gia' (revisione 24/10, F2). */
+	$trovata = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $tabella ) ) );
 
 	return ! empty( $trovata );
 }

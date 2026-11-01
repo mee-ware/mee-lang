@@ -358,15 +358,18 @@ crea_post( 501, 'Pagina piu lingue', $piu_content, 'it' );
 $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de' );
 $problemi_piu = mee_lang_controllo_gruppi();
 $trovato_piu_tipo = false;
+$quante_piu = 0;
 $trovato_piu_testo = '';
 foreach ( $problemi_piu as $p ) {
 	if ( isset( $p['tipo'] ) && 'piu_lingue_pagina' === (string) $p['tipo'] ) {
 		$trovato_piu_tipo = true;
+		$quante_piu++;
 	}
 	if ( isset( $p['testo'] ) ) { $trovato_piu_testo .= ' ' . $p['testo']; }
 	if ( isset( $p['perche'] ) ) { $trovato_piu_testo .= ' ' . $p['perche']; }
 }
 ok( $trovato_piu_tipo, 'pagina con blocchi in 3 lingue: problema piu_lingue_pagina' );
+ok( 1 === $quante_piu, 'pagina in 3 lingue: un solo avviso piu_lingue_pagina, mai doppio' );
 ok( false !== strpos( $trovato_piu_testo, 'pi' . chr(195) . chr(185) . ' lingue' ), 'pagina con blocchi in 3 lingue: il testo dice piu lingue' );
 
 /* Una sola lingua piu' una frase inglese corta: nessun problema. */
