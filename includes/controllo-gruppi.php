@@ -141,7 +141,7 @@ function mee_lang_controllo_gruppi_testo_visibile( $contenuto ) {
 	if ( function_exists( 'wp_strip_all_tags' ) ) {
 		$text = wp_strip_all_tags( $text );
 	} else {
-		$text = strip_tags( $text );
+		$text = wp_strip_all_tags( $text );
 	}
 	$text = preg_replace( '/\\s+/u', ' ', $text );
 	$text = trim( (string) $text );
@@ -979,6 +979,7 @@ function mee_lang_controllo_gruppi() {
 				if ( '' === $nome_base ) {
 					$nome_base = (string) $base_id;
 				}
+				/* translators: %s: page title. */
 				$testo = sprintf( __( 'Nel gruppo di %s manca una lingua che gli altri gruppi hanno. Vuoi che corregga?', 'mee-lang' ), $nome_base );
 				$chiave = md5( 'missing_' . $base_id . '_' . $attiva );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
@@ -1039,6 +1040,7 @@ function mee_lang_controllo_gruppi() {
 					$lingua_nome = (string) $lingua_altro;
 				}
 				$nome = $titolo_nome . ' (' . $lingua_nome . ')';
+				/* translators: %s: page title and language. */
 				$testo = sprintf( __( 'La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che corregga?', 'mee-lang' ), $nome );
 				$chiave = md5( 'doppia_' . $pid );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
@@ -1104,7 +1106,7 @@ function mee_lang_controllo_gruppi_html() {
 			foreach ( $righe_perche as $riga_perche ) {
 				$righe_escape[] = esc_html( $riga_perche );
 			}
-			echo '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>';
+			echo '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ogni riga gia' passata da esc_html.
 		}
 		if ( '' !== $indirizzo && '' !== $chiave ) {
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;">';
@@ -1201,8 +1203,7 @@ function mee_lang_controllo_gruppi_html() {
 				echo '<label>' . esc_html( $titolo_tmp ) . '</label><br>';
 				echo '<select name="mee_lang_controllo_gruppi_lingua[' . esc_attr( (string) $mid_loop ) . ']">';
 				foreach ( $mancanti_html as $opzione_lingua ) {
-					$selezionato = ( $opzione_lingua === $lingua_prescelta ) ? ' selected="selected"' : '';
-					echo '<option value="' . esc_attr( $opzione_lingua ) . '"' . $selezionato . '>' . esc_html( $opzione_lingua ) . '</option>';
+					echo '<option value="' . esc_attr( $opzione_lingua ) . '"' . selected( $opzione_lingua, $lingua_prescelta, false ) . '>' . esc_html( $opzione_lingua ) . '</option>';
 				}
 				echo '</select>';
 				echo '</p>';
