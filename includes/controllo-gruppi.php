@@ -418,10 +418,19 @@ function mee_lang_controllo_gruppi_gruppi() {
 
 			$base_id   = 0;
 			$base_lang = '';
+			/* La base e' la pagina nella lingua del sito: con la prima trovata (Reservieren su
+			   srwebdemo) nessun membro sembrava fuori posto e il controllo taceva. */
+			$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+			if ( '' !== $sito && isset( $lingue[ $sito ] ) ) {
+				$base_id   = (int) $lingue[ $sito ];
+				$base_lang = $sito;
+			}
 			foreach ( $lingue as $lingua => $pid ) {
+				if ( $base_id > 0 ) {
+					break;
+				}
 				$base_id   = (int) $pid;
 				$base_lang = (string) $lingua;
-				break;
 			}
 			if ( 0 === $base_id && ! empty( $postids ) ) {
 				$base_id = (int) $postids[0];
