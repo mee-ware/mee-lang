@@ -352,6 +352,28 @@ function mee_lang_controllo_gruppi_gruppi() {
 			}
 			$da += 50;
 		}
+		/* Le pagine che la fonte non mette in nessun gruppo (Prenota e Book su srwebdemo)
+		   sono orfane: entrano da sole, se no non si possono proporre come gemelle. */
+		$gia = array();
+		foreach ( $gruppi as $g ) {
+			foreach ( $g['postids'] as $pid ) {
+				$gia[ (int) $pid ] = true;
+			}
+		}
+		foreach ( mee_lang_controllo_gruppi_post_ids() as $post ) {
+			$id = is_object( $post ) ? (int) $post->ID : (int) $post;
+			$tipo = function_exists( 'get_post_type' ) ? (string) get_post_type( $id ) : 'page';
+			if ( $id <= 0 || isset( $gia[ $id ] ) || ! in_array( $tipo, array( 'page', 'post' ), true ) ) {
+				continue;
+			}
+			$lingua = mee_lang_controllo_gruppi_lingua_post( $id );
+			$gruppi[ 'base_' . $id ] = array(
+				'base_id'   => $id,
+				'base_lang' => $lingua,
+				'lingue'    => '' !== $lingua ? array( $lingua => $id ) : array(),
+				'postids'   => array( $id ),
+			);
+		}
 	} else {
 		foreach ( mee_lang_controllo_gruppi_post_ids() as $post ) {
 			$id = is_object( $post ) ? (int) $post->ID : (int) $post;
