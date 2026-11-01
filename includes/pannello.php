@@ -551,7 +551,8 @@ function mee_lang_pagina_pannello() {
 	mee_lang_testata( $scheda );
 	mee_lang_avviso_da_aggiornare();
 
-	if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); }
+	if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
+	}
 
 	mee_lang_stampa_esito();
 
@@ -2359,7 +2360,8 @@ function mee_lang_vista_importa() {
 	$primo     = array() !== $prove ? reset( $prove ) : array();
 
 	?>
-	<?php if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); } ?>
+	<?php if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
+	} ?>
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Cosa ho trovato', 'mee-lang' ); ?></h2>
 	<?php if ( array() === (array) $fonti ) : ?>
 		<p class="mee-lang-spiega"><?php esc_html_e( 'I lettori non sono ancora installati.', 'mee-lang' ); ?></p>
