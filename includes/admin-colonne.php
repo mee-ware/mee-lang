@@ -842,4 +842,3 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 	} );
 }
 
-add_action( 'admin_post_mee_lang_collega', 'mee_lang_collega_azione' );
