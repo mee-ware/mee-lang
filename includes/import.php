@@ -1587,6 +1587,27 @@ if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 			update_option( 'mee_lang_selettore_nel_menu', 1 );
 			update_option( 'mee_lang_import_selettore_acceso', $id, false );
 		}
+
+		/* [1/11/2026] LA HOME E' LA PAGINA NELLA LINGUA DEL SITO. Polylang tiene come pagina
+		   iniziale quella della SUA lingua predefinita: su srwebdemo era la copia inglese (401) e
+		   dopo l'import «/» apriva l'inglese col testo italiano. Si punta alla sorella nella lingua
+		   del sito; l'annulla rimette il valore di prima. */
+		$prima = array();
+		foreach ( array( 'page_on_front', 'page_for_posts' ) as $opzione ) {
+			$attuale = (int) get_option( $opzione );
+			$gruppo  = $attuale > 0 ? mee_lang_gruppo( $attuale ) : array();
+			$sito    = (string) mee_lang_lingua_del_sito();
+			$giusta  = isset( $gruppo[ $sito ] ) ? (int) $gruppo[ $sito ] : 0;
+			if ( $giusta > 0 && $giusta !== $attuale && 'publish' === get_post_status( $giusta ) ) {
+				$prima[ $opzione ] = $attuale;
+				update_option( $opzione, $giusta );
+			}
+		}
+		if ( array() !== $prima ) {
+			$cambiate        = (array) get_option( 'mee_lang_import_home_cambiata', array() );
+			$cambiate[ $id ] = $prima;
+			update_option( 'mee_lang_import_home_cambiata', $cambiate, false );
+		}
 	}
 }
 
@@ -1886,6 +1907,15 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		if ( (string) get_option( 'mee_lang_import_selettore_acceso', '' ) === (string) $id ) {
 			delete_option( 'mee_lang_selettore_nel_menu' );
 			delete_option( 'mee_lang_import_selettore_acceso' );
+		}
+		/* La pagina iniziale cambiata dall'import torna quella di prima. */
+		$cambiate = (array) get_option( 'mee_lang_import_home_cambiata', array() );
+		if ( isset( $cambiate[ $id ] ) ) {
+			foreach ( (array) $cambiate[ $id ] as $opzione => $valore ) {
+				update_option( $opzione, (int) $valore );
+			}
+			unset( $cambiate[ $id ] );
+			update_option( 'mee_lang_import_home_cambiata', $cambiate, false );
 		}
 
 		/* Le pagine tradotte create dall'import (fase «copie») vanno nel cestino: si recuperano. */

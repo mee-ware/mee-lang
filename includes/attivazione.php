@@ -157,6 +157,7 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_import_copie_create',
 			'mee_lang_import_fonte_spenta',
 			'mee_lang_import_selettore_acceso',
+			'mee_lang_import_home_cambiata',
 		),
 		'transient' => array(
 			'mee_lang_*',

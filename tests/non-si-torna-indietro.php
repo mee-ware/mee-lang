@@ -143,4 +143,8 @@ meelang_regola( false !== strpos( $import_campi, "foreach ( \$campi as \$testo )
 $pannello_altri = meelang_leggi( 'includes/pannello.php' );
 meelang_regola( false !== strpos( $pannello_altri, '$altri = array();' ) && false !== strpos( $pannello_altri, 'if ( array() !== $altri )' ), 'nessun plugin multilingue resta nella lista «non li so leggere»', 'il 31/10/2026' );
 
+/* [1/11/2026] srwebdemo: «Hai messo due lingue nella stessa pagina». La home era la copia inglese. */
+$import_home = meelang_leggi( 'includes/import.php' );
+meelang_regola( false !== strpos( $import_home, "foreach ( array( 'page_on_front', 'page_for_posts' ) as \$opzione )" ) && false !== strpos( $import_home, "mee_lang_import_home_cambiata" ), 'a fine import la home e\' la pagina nella lingua del sito, e l\'annulla la rimette', 'il 1/11/2026' );
+
 exit( $errori > 0 ? 1 : 0 );
