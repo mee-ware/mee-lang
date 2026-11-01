@@ -1812,8 +1812,8 @@ msgid "La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che co
 msgstr "Page %s seems not translated: it shows the wrong language. Do you want me to fix it?"
 
 #. translators: 1: page title, 2: comma-separated language codes.
-msgid "La pagina %s contiene più lingue (%s): Google chiede una sola lingua per pagina. Conviene separarla in una pagina per lingua."
-msgstr "Page %s contains several languages (%s): Google asks for a single language per page. It is better to split it into one page per language."
+msgid "La pagina %1$s contiene più lingue (%2$s): Google chiede una sola lingua per pagina. Conviene separarla in una pagina per lingua."
+msgstr "Page %1$s contains several languages (%2$s): Google asks for a single language per page. It is better to split it into one page per language."
 
 #. translators: Button to create a draft page for each extra language.
 msgid "Crea una pagina per lingua"

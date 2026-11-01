@@ -1121,7 +1121,7 @@ function mee_lang_controllo_gruppi() {
 			$totale_lettere_piu = 0;
 			foreach ( $blocchi_piu as $segmento_piu ) {
 				$testo_piu = is_array( $segmento_piu ) && isset( $segmento_piu['testo'] ) ? (string) $segmento_piu['testo'] : ( is_string( $segmento_piu ) ? $segmento_piu : '' );
-				$pulito_piu = function_exists( 'wp_strip_all_tags' ) ? trim( (string) wp_strip_all_tags( $testo_piu ) ) : trim( strip_tags( $testo_piu ) );
+				$pulito_piu = trim( (string) wp_strip_all_tags( $testo_piu ) );
 				if ( '' === $pulito_piu ) {
 					continue;
 				}
@@ -1173,7 +1173,7 @@ function mee_lang_controllo_gruppi() {
 			}
 			$lista_piu = implode( ', ', $quorum_piu );
 			/* translators: 1: page title, 2: comma-separated language codes. */
-			$testo_piu_msg = sprintf( __( 'La pagina %s contiene più lingue (%s): Google chiede una sola lingua per pagina. Conviene separarla in una pagina per lingua.', 'mee-lang' ), $nome_piu, $lista_piu );
+			$testo_piu_msg = sprintf( __( 'La pagina %1$s contiene più lingue (%2$s): Google chiede una sola lingua per pagina. Conviene separarla in una pagina per lingua.', 'mee-lang' ), $nome_piu, $lista_piu );
 
 			$perche_piu_parti = array();
 			foreach ( $quorum_piu as $lingua_q ) {
