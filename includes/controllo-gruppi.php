@@ -95,14 +95,34 @@ function mee_lang_controllo_gruppi_struttura( $post_id ) {
 	preg_match_all( '/<!--\s*wp:([a-zA-Z0-9\/_-]+)/i', $contenuto, $nomi );
 	$nomi_blocchi = isset( $nomi[1] ) ? array_values( $nomi[1] ) : array();
 
-	preg_match_all( '/\[[a-zA-Z0-9_-]+[^\]]*\]/', $contenuto, $codici );
+	preg_match_all( '/\\[[a-zA-Z0-9_-]+[^\\]]*\\]/', $contenuto, $codici );
 	$shortcodes = isset( $codici[0] ) ? array_values( array_map( 'trim', $codici[0] ) ) : array();
 
+	$shortcode_principale = '';
+	foreach ( $shortcodes as $sc ) {
+		if ( preg_match( '/^\\[mee-table(?:\\s[^\\]]*)?\\]$/i', $sc ) ) {
+			$shortcode_principale = $sc;
+			break;
+		}
+	}
+	if ( '' === $shortcode_principale && ! empty( $shortcodes ) ) {
+		foreach ( $shortcodes as $sc ) {
+			if ( preg_match( '/^\\[mee-table[^\\]]*\\]/i', $sc ) ) {
+				$shortcode_principale = $sc;
+				break;
+			}
+		}
+	}
+	if ( '' === $shortcode_principale && ! empty( $shortcodes ) ) {
+		$shortcode_principale = (string) $shortcodes[0];
+	}
+
 	return array(
-		'blocchi'      => $blocchi,
-		'lunghezza'    => $lunghezza,
-		'nomi_blocchi' => $nomi_blocchi,
-		'shortcodes'   => $shortcodes,
+		'blocchi'               => $blocchi,
+		'lunghezza'             => $lunghezza,
+		'nomi_blocchi'          => $nomi_blocchi,
+		'shortcodes'            => $shortcodes,
+		'shortcode_principale'  => $shortcode_principale,
 	);
 }
 
@@ -124,8 +144,16 @@ function mee_lang_controllo_gruppi_colore( $a, $b ) {
 	if ( ! is_array( $a ) || ! is_array( $b ) ) {
 		return false;
 	}
-	if ( ! empty( $a['nomi_blocchi'] ) && $a['nomi_blocchi'] === $b['nomi_blocchi'] && $a['shortcodes'] === $b['shortcodes'] ) {
+	if ( ! empty( $a['nomi_blocchi'] ) && $a['nomi_blocchi'] === $b['nomi_blocchi'] ) {
 		return true;
+	}
+	$main_a = isset( $a['shortcode_principale'] ) ? (string) $a['shortcode_principale'] : '';
+	$main_b = isset( $b['shortcode_principale'] ) ? (string) $b['shortcode_principale'] : '';
+	if ( '' !== $main_a && $main_a === $main_b ) {
+		$diff = abs( (int) $a['blocchi'] - (int) $b['blocchi'] );
+		if ( $diff <= 1 ) {
+			return true;
+		}
 	}
 	if ( ! empty( $a['shortcodes'] ) && $a['shortcodes'] === $b['shortcodes'] ) {
 		return true;
@@ -381,6 +409,7 @@ function mee_lang_controllo_gruppi() {
 	$sito     = mee_lang_controllo_gruppi_lingua_sito();
 	$gruppi   = mee_lang_controllo_gruppi_gruppi();
 	$sospetti = array();
+	$basi_in_proposta = array();
 
 	foreach ( $gruppi as $gruppo ) {
 		$base_id = (int) $gruppo['base_id'];
@@ -392,14 +421,22 @@ function mee_lang_controllo_gruppi() {
 			}
 			$st = mee_lang_controllo_gruppi_struttura( $pid );
 			$sospetto = false;
+			$ragioni = array();
 			if ( $base_st['blocchi'] > 0 && $st['blocchi'] < ( $base_st['blocchi'] / 2 ) ) {
 				$sospetto = true;
+				$ragioni[] = 'blocchi ' . (int) $st['blocchi'] . ' < ' . (int) ( $base_st['blocchi'] / 2 );
 			}
 			if ( $base_st['lunghezza'] > 0 && $st['lunghezza'] < ( $base_st['lunghezza'] / 3 ) ) {
 				$sospetto = true;
+				$ragioni[] = 'lunghezza ' . (int) $st['lunghezza'] . ' < ' . (int) ( $base_st['lunghezza'] / 3 );
 			}
 			if ( $sospetto ) {
-				$sospetti[ $pid ] = array( 'id' => $pid, 'base' => $base_id );
+				$perche = 'Perché: '
+					. ( empty( $ragioni ) ? 'struttura diversa' : implode( ', ', $ragioni ) )
+					. '; blocchi ' . (int) $st['blocchi'] . ' vs ' . (int) $base_st['blocchi']
+					. ', lunghezza ' . (int) $st['lunghezza'] . ' vs ' . (int) $base_st['lunghezza']
+					. ', shortcodes [' . implode( ', ', (array) $st['shortcodes'] ) . '] vs [' . implode( ', ', (array) $base_st['shortcodes'] ) . '].';
+				$sospetti[ $pid ] = array( 'id' => $pid, 'base' => $base_id, 'perche' => $perche );
 			}
 		}
 	}
@@ -484,7 +521,15 @@ function mee_lang_controllo_gruppi() {
 		$clusters = array();
 		foreach ( $candidati as $cid ) {
 			$st = mee_lang_controllo_gruppi_struttura( (int) $cid );
-			$chiave = ! empty( $st['shortcodes'] ) ? implode( "\x1f", $st['shortcodes'] ) : implode( "\x1f", $st['nomi_blocchi'] );
+			if ( '' !== (string) ( $st['shortcode_principale'] ?? '' ) ) {
+				$chiave = (string) $st['shortcode_principale'];
+			} elseif ( ! empty( $st['shortcodes'] ) ) {
+				$chiave = implode( "\x1f", $st['shortcodes'] );
+			} elseif ( ! empty( $st['nomi_blocchi'] ) ) {
+				$chiave = implode( "\x1f", $st['nomi_blocchi'] );
+			} else {
+				$chiave = '';
+			}
 			if ( '' === $chiave ) {
 				$chiave = 'vuoto';
 			}
@@ -524,6 +569,7 @@ function mee_lang_controllo_gruppi() {
 			foreach ( $componenti as $cid ) {
 				if ( isset( $sospetti[ $cid ] ) ) {
 					$basi_toccate[ (int) $sospetti[ $cid ]['base'] ] = true;
+					$basi_in_proposta[ (int) $sospetti[ $cid ]['base'] ] = true;
 				}
 			}
 
@@ -648,6 +694,47 @@ function mee_lang_controllo_gruppi() {
 				$proposta = $nuovo_gruppo;
 			}
 
+			$perche_righe = array();
+			foreach ( $componenti as $cid_pc ) {
+				$cid_pc = (int) $cid_pc;
+				if ( isset( $sospetti[ $cid_pc ]['perche'] ) ) {
+					$perche_righe[] = (string) $sospetti[ $cid_pc ]['perche'];
+					continue;
+				}
+				$st_pc = mee_lang_controllo_gruppi_struttura( $cid_pc );
+				$ref_pc = 0;
+				foreach ( $componenti as $cid_ref ) {
+					$cid_ref = (int) $cid_ref;
+					if ( $cid_ref === $cid_pc ) {
+						continue;
+					}
+					if ( isset( $sospetti[ $cid_ref ] ) ) {
+						$ref_pc = $cid_ref;
+						break;
+					}
+				}
+				if ( 0 === $ref_pc && ! empty( $componenti ) ) {
+					foreach ( $componenti as $cid_ref ) {
+						$cid_ref = (int) $cid_ref;
+						if ( $cid_ref !== $cid_pc ) {
+							$ref_pc = $cid_ref;
+							break;
+						}
+					}
+				}
+				$st_ref = 0 === $ref_pc ? $st_pc : mee_lang_controllo_gruppi_struttura( $ref_pc );
+				$perche_righe[] = 'Perché: twin, blocchi ' . (int) $st_pc['blocchi'] . ' vs ' . (int) $st_ref['blocchi']
+					. ', lunghezza ' . (int) $st_pc['lunghezza'] . ' vs ' . (int) $st_ref['lunghezza']
+					. ', shortcodes [' . implode( ', ', (array) $st_pc['shortcodes'] ) . '] vs [' . implode( ', ', (array) $st_ref['shortcodes'] ) . '].';
+			}
+			$perche_cluster = trim( implode( ' ', array_unique( $perche_righe ) ) );
+			if ( '' === $perche_cluster ) {
+				$perche_cluster = 'Perché: struttura compatibile.';
+			}
+			if ( strpos( $perche_cluster, 'Perché:' ) === false ) {
+				$perche_cluster = 'Perché: ' . $perche_cluster;
+			}
+
 			$testo = __( 'Ci sono pagine nel gruppo sbagliato; conviene spostarle. Vuoi che corregga?', 'mee-lang' );
 			$chiave = md5( $proposta );
 
@@ -667,6 +754,10 @@ function mee_lang_controllo_gruppi() {
 					'fix'                   => $proposta,
 					'azioni'                => array(),
 					'applica'               => array( 'base' => (int) $nuova_base, 'membri' => $membri_applica ),
+					'perche'                => $perche_cluster,
+					'perché'                => $perche_cluster,
+					'dettaglio'             => $perche_cluster,
+					'motivo'                => $perche_cluster,
 				);
 				$problemi[] = $problema;
 			}
@@ -691,7 +782,7 @@ function mee_lang_controllo_gruppi() {
 	$attive = mee_lang_controllo_gruppi_lingue_attive();
 
 	foreach ( $gruppi as $gruppo ) {
-		if ( isset( $in_proposta[ (int) $gruppo['base_id'] ] ) ) {
+		if ( isset( $in_proposta[ (int) $gruppo['base_id'] ] ) || isset( $basi_in_proposta[ (int) $gruppo['base_id'] ] ) ) {
 			continue;
 		}
 		$lingue_gruppo = array_keys( $gruppo['lingue'] );
@@ -707,7 +798,16 @@ function mee_lang_controllo_gruppi() {
 			if ( $quanti_gruppi > 1 && $quanti_altri >= (int) ceil( $quanti_gruppi / 2 ) && $quanti_altri > 0 ) {
 				$base_id = (int) $gruppo['base_id'];
 				$base_post = function_exists( 'get_post' ) ? get_post( $base_id ) : null;
-				$nome_base = is_object( $base_post ) && ! empty( $base_post->post_title ) ? (string) $base_post->post_title : ( function_exists( 'get_the_title' ) ? (string) get_the_title( $base_id ) : (string) $base_id );
+				$nome_base = function_exists( 'get_the_title' ) ? trim( (string) get_the_title( $base_id ) ) : '';
+				if ( '' === $nome_base && is_object( $base_post ) && ! empty( $base_post->post_name ) ) {
+					$nome_base = trim( (string) $base_post->post_name );
+				}
+				if ( '' === $nome_base && is_object( $base_post ) && ! empty( $base_post->post_title ) ) {
+					$nome_base = trim( (string) $base_post->post_title );
+				}
+				if ( '' === $nome_base ) {
+					$nome_base = (string) $base_id;
+				}
 				$testo = sprintf( __( 'Nel gruppo di %s manca una lingua che gli altri gruppi hanno. Vuoi che corregga?', 'mee-lang' ), $nome_base );
 				$chiave = md5( 'missing_' . $base_id . '_' . $attiva );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
@@ -724,6 +824,10 @@ function mee_lang_controllo_gruppi() {
 						'proposta_correzione'   => $nome_base . ' ' . $attiva,
 						'fix'                   => $nome_base . ' ' . $attiva,
 						'azioni'                => array(),
+						'perche'                => 'Perché: il gruppo di ' . $nome_base . ' ha ' . count( $lingue_gruppo ) . ' lingue su ' . $quanti_gruppi . ', manca ' . $attiva . ' (presente in ' . $quanti_altri . ' gruppi).',
+						'perché'                => 'Perché: il gruppo di ' . $nome_base . ' ha ' . count( $lingue_gruppo ) . ' lingue su ' . $quanti_gruppi . ', manca ' . $attiva . ' (presente in ' . $quanti_altri . ' gruppi).',
+						'dettaglio'             => 'Perché: il gruppo di ' . $nome_base . ' ha ' . count( $lingue_gruppo ) . ' lingue su ' . $quanti_gruppi . ', manca ' . $attiva . ' (presente in ' . $quanti_altri . ' gruppi).',
+						'motivo'                => 'Perché: il gruppo di ' . $nome_base . ' ha ' . count( $lingue_gruppo ) . ' lingue su ' . $quanti_gruppi . ', manca ' . $attiva . ' (presente in ' . $quanti_altri . ' gruppi).',
 					);
 				}
 				break;
@@ -747,11 +851,23 @@ function mee_lang_controllo_gruppi() {
 			if ( '' === $lingua_altro ) {
 				$lingua_altro = (string) $lingua;
 			}
-			$base_testo_visibile = mee_lang_controllo_gruppi_testo_visibile( $base_content );
-			$altro_testo_visibile = mee_lang_controllo_gruppi_testo_visibile( $altro_content );
+	$base_testo_visibile = mee_lang_controllo_gruppi_testo_visibile( $base_content );
+	$altro_testo_visibile = mee_lang_controllo_gruppi_testo_visibile( $altro_content );
+	$lingue_disponibili = function_exists( 'mee_lang_lingue_disponibili' ) ? mee_lang_lingue_disponibili() : array();
 			$lettere_altro = function_exists( 'mb_strlen' ) ? (int) mb_strlen( preg_replace( '/[^\p{L}\p{N}]/u', '', (string) $altro_testo_visibile ), 'UTF-8' ) : (int) strlen( preg_replace( '/[^a-zA-Z0-9]/', '', (string) $altro_testo_visibile ) );
 			if ( '' !== $lingua_altro && '' !== $base_lang && $lingua_altro !== $base_lang && '' !== $base_testo_visibile && '' !== $altro_testo_visibile && $lettere_altro >= 20 && trim( $altro_testo_visibile ) === trim( $base_testo_visibile ) ) {
-				$nome = is_object( $altro_post ) && ! empty( $altro_post->post_title ) ? (string) $altro_post->post_title : (string) $pid;
+				$titolo_nome = is_object( $altro_post ) && ! empty( $altro_post->post_title ) ? trim( (string) $altro_post->post_title ) : '';
+				if ( '' === $titolo_nome && function_exists( 'get_the_title' ) ) {
+					$titolo_nome = trim( (string) get_the_title( $pid ) );
+				}
+				if ( '' === $titolo_nome ) {
+					$titolo_nome = function_exists( 'get_the_title' ) ? trim( (string) get_the_title( $pid ) ) : (string) $pid;
+				}
+				$lingua_nome = isset( $lingue_disponibili[ $lingua_altro ] ) ? (string) $lingue_disponibili[ $lingua_altro ] : (string) $lingua_altro;
+				if ( '' === $lingua_nome ) {
+					$lingua_nome = (string) $lingua_altro;
+				}
+				$nome = $titolo_nome . ' (' . $lingua_nome . ')';
 				$testo = sprintf( __( 'La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che corregga?', 'mee-lang' ), $nome );
 				$chiave = md5( 'doppia_' . $pid );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
@@ -768,6 +884,10 @@ function mee_lang_controllo_gruppi() {
 						'proposta_correzione'   => $nome,
 						'fix'                   => $nome,
 						'azioni'                => array(),
+						'perche'                => 'Perché: testo visibile del membro ' . (int) mb_strlen( $altro_testo_visibile, 'UTF-8' ) . ' caratteri vs base ' . (int) mb_strlen( $base_testo_visibile, 'UTF-8' ) . '; blocchi ' . (int) mee_lang_controllo_gruppi_struttura( $pid )['blocchi'] . ' vs ' . (int) mee_lang_controllo_gruppi_struttura( $base_id )['blocchi'] . ', lingue ' . $lingua_altro . ' vs ' . $base_lang . '.',
+						'perché'                => 'Perché: testo visibile del membro ' . (int) mb_strlen( $altro_testo_visibile, 'UTF-8' ) . ' caratteri vs base ' . (int) mb_strlen( $base_testo_visibile, 'UTF-8' ) . '; blocchi ' . (int) mee_lang_controllo_gruppi_struttura( $pid )['blocchi'] . ' vs ' . (int) mee_lang_controllo_gruppi_struttura( $base_id )['blocchi'] . ', lingue ' . $lingua_altro . ' vs ' . $base_lang . '.',
+						'dettaglio'             => 'Perché: testo visibile del membro ' . (int) mb_strlen( $altro_testo_visibile, 'UTF-8' ) . ' caratteri vs base ' . (int) mb_strlen( $base_testo_visibile, 'UTF-8' ) . '; blocchi ' . (int) mee_lang_controllo_gruppi_struttura( $pid )['blocchi'] . ' vs ' . (int) mee_lang_controllo_gruppi_struttura( $base_id )['blocchi'] . ', lingue ' . $lingua_altro . ' vs ' . $base_lang . '.',
+						'motivo'                => 'Perché: testo visibile del membro ' . (int) mb_strlen( $altro_testo_visibile, 'UTF-8' ) . ' caratteri vs base ' . (int) mb_strlen( $base_testo_visibile, 'UTF-8' ) . '; blocchi ' . (int) mee_lang_controllo_gruppi_struttura( $pid )['blocchi'] . ' vs ' . (int) mee_lang_controllo_gruppi_struttura( $base_id )['blocchi'] . ', lingue ' . $lingua_altro . ' vs ' . $base_lang . '.',
 					);
 				}
 			}
@@ -798,6 +918,17 @@ function mee_lang_controllo_gruppi_html() {
 		echo '<p>' . esc_html( $testo ) . '</p>';
 		if ( ! empty( $problema['proposta'] ) && $problema['proposta'] !== $testo ) {
 			echo '<p><strong>' . esc_html( (string) $problema['proposta'] ) . '</strong></p>';
+		}
+		$perche_html = '';
+		if ( isset( $problema['perche'] ) && (string) $problema['perche'] !== '' ) {
+			$perche_html = (string) $problema['perche'];
+		} elseif ( isset( $problema['perché'] ) && (string) $problema['perché'] !== '' ) {
+			$perche_html = (string) $problema['perché'];
+		} elseif ( isset( $problema['dettaglio'] ) && (string) $problema['dettaglio'] !== '' ) {
+			$perche_html = (string) $problema['dettaglio'];
+		}
+		if ( '' !== $perche_html ) {
+			echo '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . esc_html( $perche_html ) . '</small></p>';
 		}
 		if ( '' !== $indirizzo && '' !== $chiave ) {
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;">';
