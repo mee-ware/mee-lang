@@ -1809,3 +1809,15 @@ msgstr "Aan het einde van de import schakelt de oude plug-in zichzelf uit. „Im
 #: includes/pannello.php
 msgid "Finché %s è attivo, mee-lang non cambia niente sul sito: fai l'import e lo spegnerà da solo."
 msgstr "Zolang %s actief is, verandert mee-lang niets op de site: voer de import uit en het schakelt hem vanzelf uit."
+
+#: includes/admin-usabilita.php
+msgid "Collega una pagina esistente"
+msgstr "Koppel een bestaande pagina"
+
+#: includes/admin-usabilita.php
+msgid "Collega"
+msgstr "Koppelen"
+
+#: includes/admin-usabilita.php
+msgid "Scollega"
+msgstr "Loskoppelen"

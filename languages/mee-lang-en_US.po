@@ -1778,3 +1778,15 @@ msgstr "At the end of the import the old plugin turns itself off. “Cancel impo
 #: includes/pannello.php
 msgid "Finché %s è attivo, mee-lang non cambia niente sul sito: fai l'import e lo spegnerà da solo."
 msgstr "Until %s is active, mee-lang changes nothing on the site: run the import and it will turn it off by itself."
+
+#: includes/admin-usabilita.php
+msgid "Collega una pagina esistente"
+msgstr "Link an existing page"
+
+#: includes/admin-usabilita.php
+msgid "Collega"
+msgstr "Link"
+
+#: includes/admin-usabilita.php
+msgid "Scollega"
+msgstr "Unlink"

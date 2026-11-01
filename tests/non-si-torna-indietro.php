@@ -155,4 +155,6 @@ meelang_regola( false === strpos( $inline, "add_filter( 'the_content', 'mee_lang
 $url_guardia = meelang_leggi( 'includes/url.php' );
 meelang_regola( false !== strpos( $url_guardia, 'mee_lang_altro_plugin_attivo()' ), 'con un altro plugin multilingue attivo mee-lang non agisce sul sito pubblico', 'l\'1/11/2026' );
 
+meelang_regola( false !== strpos( $ux, 'Scollega' ) && false !== strpos( $ux, 'Collega una pagina esistente' ) && false !== strpos( $php, "admin_post_mee_lang_collega" ), 'si puo\' collegare una pagina esistente a una traduzione mancante e scollegarla', 'il 1/11/2026' );
+
 exit( $errori > 0 ? 1 : 0 );

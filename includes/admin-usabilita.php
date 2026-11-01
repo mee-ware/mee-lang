@@ -1,4 +1,4 @@
-<?php
+REPLACED<?php
 /** Flussi rapidi di lingua e traduzione nell'editor WordPress. */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -110,17 +110,67 @@ function mee_lang_admin_usabilita_box( $post ) {
 		$stato = isset( $info['stato'] ) ? (string) $info['stato'] : '';
 		$esiste = $id > 0 && get_post( $id ) && 'trash' !== get_post_status( $id );
 		$label = ( $codice === $sito && $esiste ) || ( 'base' === $stato && $esiste ) ? __( 'Lingua del sito', 'mee-lang' ) : ( 'da_aggiornare' === $stato && $esiste ? __( 'Da aggiornare', 'mee-lang' ) : ( $esiste ? __( 'Aggiornata', 'mee-lang' ) : __( 'Da tradurre', 'mee-lang' ) ) );
-		echo '<li><strong>' . esc_html( $nome ) . '</strong>: ';
-		if ( $esiste ) {
-			$link = get_edit_post_link( $id, 'raw' );
-		} elseif ( function_exists( 'mee_lang_editor_url' ) ) {
-			$lingua_base = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : '';
-			if ( '' === $lingua_base ) { $lingua_base = $sito; }
-			$link = mee_lang_editor_url( $base_id, $codice, $lingua_base );
-		} else { $link = ''; }
-		if ( $link ) { echo '<a href="' . esc_url( $link ) . '">' . esc_html( $label ) . '</a>'; }
-		else { echo esc_html( $label ); }
-		echo '</li>';
+			echo '<li><strong>' . esc_html( $nome ) . '</strong>: ';
+			if ( $esiste ) {
+				$link = get_edit_post_link( $id, 'raw' );
+				if ( $link ) { echo '<a href="' . esc_url( $link ) . '">' . esc_html( $label ) . '</a>'; }
+				else { echo esc_html( $label ); }
+				if ( $id > 0 && $id !== (int) $post->ID && ( '' === $sito || $codice !== $sito ) ) {
+					$u = admin_url( 'admin-post.php?action=mee_lang_collega&operazione=scollega&mee_lang_scollega=' . (int) $id );
+					if ( function_exists( 'wp_nonce_url' ) ) {
+						$u = wp_nonce_url( $u, 'mee_lang_collega' );
+					}
+					echo ' <a href="' . esc_url( $u ) . '">' . esc_html__( 'Scollega', 'mee-lang' ) . '</a>';
+				}
+			} else {
+				if ( function_exists( 'mee_lang_editor_url' ) ) {
+					$lingua_base = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : '';
+					if ( '' === $lingua_base ) { $lingua_base = $sito; }
+					$link = mee_lang_editor_url( $base_id, $codice, $lingua_base );
+					if ( $link ) { echo '<a href="' . esc_url( $link ) . '">' . esc_html( $label ) . '</a> '; }
+				} else {
+					echo esc_html( $label ) . ' ';
+				}
+
+				$candidati = array();
+				if ( function_exists( 'get_posts' ) ) {
+					$tutti = get_posts( array( 'post_type' => $post->post_type, 'post_status' => 'any', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
+					if ( is_array( $tutti ) ) {
+						foreach ( $tutti as $fonte ) {
+							$fid = is_object( $fonte ) ? (int) $fonte->ID : (int) $fonte;
+							if ( $fid <= 0 || $fid === (int) $post->ID ) { continue; }
+							if ( function_exists( 'get_post_status' ) && 'trash' === (string) get_post_status( $fid ) ) { continue; }
+							if ( function_exists( 'mee_lang_gruppo' ) && count( (array) mee_lang_gruppo( $fid ) ) > 1 ) { continue; }
+							$candidati[] = $fid;
+						}
+					}
+				}
+
+				if ( ! empty( $candidati ) ) {
+					echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin:4px 0 0 0;">';
+					echo '<input type="hidden" name="action" value="mee_lang_collega" />';
+					if ( function_exists( 'wp_nonce_field' ) ) {
+						wp_nonce_field( 'mee_lang_collega' );
+					}
+					echo '<input type="hidden" name="mee_lang_collega_base" value="' . esc_attr( (string) $base_id ) . '" />';
+					echo '<input type="hidden" name="mee_lang_collega_lingua" value="' . esc_attr( $codice ) . '" />';
+					echo '<label style="font-size:12px;margin-right:4px;">' . esc_html__( 'Collega una pagina esistente', 'mee-lang' ) . '</label>';
+					echo '<select name="mee_lang_collega_post" style="max-width:180px;">';
+					echo '<option value="0">—</option>';
+					foreach ( $candidati as $fid ) {
+						$titolo = function_exists( 'get_the_title' ) ? get_the_title( $fid ) : '';
+						if ( '' === (string) $titolo && function_exists( 'get_post' ) ) {
+							$p = get_post( $fid );
+							$titolo = is_object( $p ) ? (string) $p->post_title : (string) $fid;
+						}
+						echo '<option value="' . esc_attr( (string) $fid ) . '">' . esc_html( $titolo ) . '</option>';
+					}
+					echo '</select> ';
+					echo '<button type="submit" class="button">' . esc_html__( 'Collega', 'mee-lang' ) . '</button>';
+					echo '</form>';
+				}
+			}
+			echo '</li>';
 	}
 	echo '</ul>';
 }
@@ -180,4 +230,95 @@ function mee_lang_admin_usabilita_collega( $post_id, $lingua, $base_id ) {
 	$gruppo[ $lingua ] = (int) $post_id;
 	update_post_meta( $post_id, 'mee_lang_base', $base );
 	mee_lang_scrivi_gruppo( $gruppo );
+}
+
+add_action( 'admin_post_mee_lang_collega', 'mee_lang_collega_azione' );
+
+if ( ! function_exists( 'mee_lang_collega_azione' ) ) {
+	function mee_lang_collega_azione() {
+		if ( ! function_exists( 'check_admin_referer' ) ) {
+			return;
+		}
+		check_admin_referer( 'mee_lang_collega' );
+
+		$azione_scollega = 'scollega';
+		$scollega = 0;
+		if ( isset( $_POST['mee_lang_scollega'] ) ) {
+			$scollega = absint( wp_unslash( $_POST['mee_lang_scollega'] ) );
+		} elseif ( isset( $_GET['mee_lang_scollega'] ) ) {
+			$scollega = absint( wp_unslash( $_GET['mee_lang_scollega'] ) );
+		} elseif ( isset( $_POST['operazione'] ) && 'scollega' === sanitize_key( wp_unslash( $_POST['operazione'] ) ) ) {
+			$scollega = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : ( isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0 );
+		} elseif ( isset( $_GET['operazione'] ) && 'scollega' === sanitize_key( wp_unslash( $_GET['operazione'] ) ) ) {
+			$scollega = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : ( isset( $_GET['post'] ) ? absint( wp_unslash( $_GET['post'] ) ) : 0 );
+		}
+
+		if ( $scollega > 0 ) {
+			if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_post', $scollega ) ) {
+				if ( function_exists( 'wp_die' ) ) {
+					wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+				}
+				return;
+			}
+			mee_lang_scollega( $scollega );
+			$destinazione = function_exists( 'get_edit_post_link' ) ? (string) get_edit_post_link( $scollega, 'raw' ) : '';
+			if ( '' === $destinazione ) {
+				$destinazione = admin_url( 'post.php?action=edit&post=' . $scollega );
+			}
+			if ( function_exists( 'wp_safe_redirect' ) ) {
+				wp_safe_redirect( $destinazione );
+			}
+			exit;
+		}
+
+		if ( isset( $_POST['mee_lang_collega_base'] ) ) {
+			$base = absint( wp_unslash( $_POST['mee_lang_collega_base'] ) );
+		} elseif ( isset( $_GET['post'] ) ) {
+			$base = absint( wp_unslash( $_GET['post'] ) );
+		} else {
+			$base = 0;
+		}
+
+		if ( isset( $_POST['mee_lang_collega_post'] ) ) {
+			$scelta = absint( wp_unslash( $_POST['mee_lang_collega_post'] ) );
+		} elseif ( isset( $_GET['mee_lang_collega_post'] ) ) {
+			$scelta = absint( wp_unslash( $_GET['mee_lang_collega_post'] ) );
+		} else {
+			$scelta = 0;
+		}
+
+		$lingua = '';
+		if ( isset( $_POST['mee_lang_collega_lingua'] ) ) {
+			$lingua = sanitize_key( wp_unslash( $_POST['mee_lang_collega_lingua'] ) );
+		} elseif ( isset( $_GET['mee_lang_collega_lingua'] ) ) {
+			$lingua = sanitize_key( wp_unslash( $_GET['mee_lang_collega_lingua'] ) );
+		}
+
+		if ( $base <= 0 || $scelta <= 0 ) {
+			if ( function_exists( 'wp_die' ) ) {
+				wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 400 );
+			}
+			return;
+		}
+
+		if ( function_exists( 'current_user_can' ) ) {
+			if ( ! current_user_can( 'edit_post', $base ) || ! current_user_can( 'edit_post', $scelta ) ) {
+				if ( function_exists( 'wp_die' ) ) {
+					wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+				}
+				return;
+			}
+		}
+
+		mee_lang_collega( $base, $scelta, $lingua );
+
+		$destinazione = function_exists( 'get_edit_post_link' ) ? (string) get_edit_post_link( $base, 'raw' ) : '';
+		if ( '' === $destinazione ) {
+			$destinazione = admin_url( 'post.php?action=edit&post=' . $base );
+		}
+		if ( function_exists( 'wp_safe_redirect' ) ) {
+			wp_safe_redirect( $destinazione );
+		}
+		exit;
+	}
 }

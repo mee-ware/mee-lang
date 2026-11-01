@@ -779,3 +779,147 @@ function mee_lang_elimina_traduzione( $post_id ) {
 
 	return true;
 }
+
+if ( ! function_exists( 'mee_lang_collega' ) ) {
+	function mee_lang_collega( $base_id, $scelta_id = 0, $lingua = '' ) {
+		$base_id   = (int) $base_id;
+		$scelta_id = (int) $scelta_id;
+
+		if ( '' === (string) $lingua ) {
+			if ( isset( $_REQUEST['mee_lang_collega_lingua'] ) ) {
+				$lingua = (string) wp_unslash( $_REQUEST['mee_lang_collega_lingua'] );
+			} elseif ( isset( $_REQUEST['lingua'] ) ) {
+				$lingua = (string) wp_unslash( $_REQUEST['lingua'] );
+			}
+		}
+		$lingua = strtolower( trim( (string) $lingua ) );
+
+		if ( $base_id <= 0 || $scelta_id <= 0 || $lingua === '' ) {
+			return false;
+		}
+
+		if ( function_exists( 'current_user_can' ) ) {
+			if ( ! current_user_can( 'edit_post', $base_id ) || ! current_user_can( 'edit_post', $scelta_id ) ) {
+				return false;
+			}
+		}
+
+		$base   = function_exists( 'get_post' ) ? get_post( $base_id ) : null;
+		$scelta = function_exists( 'get_post' ) ? get_post( $scelta_id ) : null;
+		if ( ! $base || ! $scelta ) {
+			return false;
+		}
+		if ( (string) $base->post_type !== (string) $scelta->post_type ) {
+			return false;
+		}
+
+		/* Solo le pagine Sole nel loro gruppo: quelle gia' legate restano legate. */
+		if ( count( (array) mee_lang_gruppo( $scelta_id ) ) > 1 ) {
+			return false;
+		}
+
+		$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+		if ( '' === $sito ) {
+			$sito = 'it';
+		}
+		$lingua_base = mee_lang_lingua_del_post( $base_id );
+		if ( '' === $lingua_base ) {
+			$lingua_base = $sito;
+		}
+
+		if ( $lingua === $lingua_base ) {
+			return false;
+		}
+
+		mee_lang_assicura_lingua_base( $base_id, $lingua_base );
+
+		$gruppo = (array) mee_lang_gruppo( $base_id );
+		if ( ! isset( $gruppo[ $lingua_base ] ) ) {
+			$gruppo[ $lingua_base ] = (int) $base_id;
+		}
+		if ( isset( $gruppo[ $lingua ] ) && (int) $gruppo[ $lingua ] > 0 && (int) $gruppo[ $lingua ] !== (int) $scelta_id && function_exists( 'get_post' ) && get_post( (int) $gruppo[ $lingua ] ) ) {
+			return false;
+		}
+
+		/* La pagina scelta diventa della lingua chiesta. */
+		update_post_meta( $scelta_id, 'mee_lang', $lingua );
+		if ( $scelta_id !== $base_id && '' === (string) get_post_meta( $scelta_id, 'mee_lang_base', true ) ) {
+			update_post_meta( $scelta_id, 'mee_lang_base', (int) $base_id );
+		}
+		if ( $scelta_id !== $base_id && '' === (string) get_post_meta( $scelta_id, 'mee_lang_impronta', true ) && function_exists( 'mee_lang_impronta' ) ) {
+			$impronta = mee_lang_impronta( $base_id );
+			if ( '' !== $impronta ) {
+				update_post_meta( $scelta_id, 'mee_lang_impronta', $impronta );
+			}
+		}
+
+		$gruppo[ $lingua ] = (int) $scelta_id;
+		$gruppo = array_filter( array_map( 'intval', $gruppo ) );
+		mee_lang_scrivi_gruppo( $gruppo );
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_collega_pagina' ) ) {
+	function mee_lang_collega_pagina( $base_id, $scelta_id = 0, $lingua = '' ) {
+		return mee_lang_collega( $base_id, $scelta_id, $lingua );
+	}
+}
+
+if ( ! function_exists( 'mee_lang_collega_pagine' ) ) {
+	function mee_lang_collega_pagine( $base_id, $scelta_id = 0, $lingua = '' ) {
+		return mee_lang_collega( $base_id, $scelta_id, $lingua );
+	}
+}
+
+if ( ! function_exists( 'mee_lang_scollega' ) ) {
+	function mee_lang_scollega( $id_pagina ) {
+		$id_pagina = (int) $id_pagina;
+		if ( $id_pagina <= 0 ) {
+			return false;
+		}
+		if ( ! function_exists( 'get_post' ) || ! get_post( $id_pagina ) ) {
+			return false;
+		}
+		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_post', $id_pagina ) ) {
+			return false;
+		}
+
+		$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+		if ( '' === $sito ) {
+			$sito = 'it';
+		}
+		$lingua = mee_lang_lingua_del_post( $id_pagina );
+		if ( '' === $lingua ) {
+			$lingua = $sito;
+		}
+		/* L'originale nella lingua del sito non si scollega: si stacca solo un copia. */
+		if ( $lingua === $sito ) {
+			return false;
+		}
+
+		$gruppo = (array) mee_lang_gruppo( $id_pagina );
+		foreach ( $gruppo as $l => $i ) {
+			if ( (int) $i === (int) $id_pagina ) {
+				unset( $gruppo[ $l ] );
+			}
+		}
+		$rimasti = array_filter( array_map( 'intval', $gruppo ) );
+		if ( ! empty( $rimasti ) ) {
+			mee_lang_scrivi_gruppo( $rimasti, $id_pagina );
+		}
+
+		delete_post_meta( $id_pagina, 'mee_lang_gruppo' );
+		delete_post_meta( $id_pagina, 'mee_lang_base' );
+		delete_post_meta( $id_pagina, 'mee_lang_impronta' );
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_scollega_pagina' ) ) {
+	function mee_lang_scollega_pagina( $id_pagina ) {
+		return mee_lang_scollega( $id_pagina );
+	}
+}

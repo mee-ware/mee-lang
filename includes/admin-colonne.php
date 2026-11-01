@@ -841,3 +841,5 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		wp_enqueue_script( 'mee-lang-editor-metabox', mee_lang_url_asset( 'assets/js/editor-metabox.js' ), array(), mee_lang_versione(), true );
 	} );
 }
+
+add_action( 'admin_post_mee_lang_collega', 'mee_lang_collega_azione' );
