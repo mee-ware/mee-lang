@@ -1,4 +1,4 @@
-REPLACED<?php
+<?php
 /** Flussi rapidi di lingua e traduzione nell'editor WordPress. */
 
 if ( ! defined( 'ABSPATH' ) ) {
