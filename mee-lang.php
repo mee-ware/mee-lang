@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: mee-lang
- * Description: Translate your site into multiple languages, with hreflang on translated pages and WooCommerce included.
+ * Description: Translate your site into multiple languages, with hreflang on translated pages, WooCommerce included, and an audit after an import that finds the translations linked to the wrong page, the missing languages and the pages that still show two languages.
  * Version: 0.1.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
