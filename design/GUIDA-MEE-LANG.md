@@ -1,0 +1,139 @@
+# Guida a mee-lang
+
+Per chi installa il plugin sul proprio sito WordPress. Le voci del pannello sono
+scritte fra virgolette come si vedono davvero nel plugin.
+
+## 1. Cosa fa
+
+mee-lang traduce il sito in più lingue creando, per ogni pagina, una **pagina
+WordPress vera**: stessi contenuti, stesso editor, indirizzi separati (`/it/...`).
+Non è un traduttore "al volo" che nasconde il testo: quello che vedono i visitatori
+è un post vero, che Google indicizza e che si può correggere a mano come qualunque
+altra pagina.
+
+Tre cose che cambiano rispetto agli altri plugin:
+
+- il negozio WooCommerce è compreso, anche nel piano gratuito (sito + una lingua);
+- ogni lingua ha titolo, descrizione e alt delle foto suoi, con hreflang e
+  structured data per la ricerca;
+- dopo un import da un altro plugin, mee-lang **controlla** le traduzioni e
+  propone le correzioni (vedi il punto 6).
+
+## 2. Installazione e prime lingue
+
+1. Plugin > Aggiungi nuovo > Carica plugin, scegliere lo zip, Installa, Attiva.
+2. Si apre il menu **mee-lang**. La prima scheda è **Lingue**.
+3. In "Aggiungi lingua" scegliere la lingua da affiancare a quella del sito e
+   premere "Aggiungi lingua".
+
+Il piano gratuito copre la lingua del sito più una. Con il piano a pagamento
+(componente mee-lang Pro) si aggiungono le altre lingue.
+
+## 3. Le sei schede
+
+- **Lingue**: quali lingue ci sono, quale è quella del sito, il selettore delle
+  lingue (dove mostrarlo: menu, in fondo alla pagina, a tendina).
+- **Traduci**: il lavoro. "Crea le copie di tutto quello che non c'è" prepara una
+  copia in bozza per ogni pagina, articolo e prodotto; "Fai tradurre il testo dal
+  fornitore scelto nelle Impostazioni" traduce (serve la chiave API del cliente).
+- **Negozio**: le scelte per WooCommerce (prodotti, varianti, categorie, carrello,
+  cassa, email d'ordine).
+- **SEO**: titolo, meta descrizione e testo alternativo delle foto, lingua per
+  lingua, con i contatori di caratteri.
+- **Importa**: si usa una volta sola, quando si arriva da WPML, Polylang o un altro
+  plugin (punto 7).
+- **Impostazioni**: fornitore di traduzione, chiave API, glossario, selettore.
+
+**Regola di base:** la copia tradotta nasce **in bozza**. Il plugin non pubblica
+mai niente da solo: si pubblica quando si è guardata la pagina.
+
+## 4. Tradurre una pagina
+
+- Dalla scheda **Traduci** per tutto in una volta (il lavoro va avanti a blocchi:
+  puoi anche chiudere la pagina, e riprende quando torni).
+- Con "Crea la copia" su una singola pagina, poi si scrive la traduzione
+  nell'editor normale: sotto l'originale c'è la finestra della lingua tradotta,
+  affiancata, con le foto al loro posto.
+- A mano, senza chiave API: la traduzione si scrive nell'editor e non costa niente.
+
+## 5. Il negozio (WooCommerce)
+
+I prodotti tradotti sono prodotti veri, collegati all'originale:
+
+- **lo SKU non si copia mai** (WooCommerce lo vuole unico): si legge
+  dall'originale;
+- prezzi e disponibilità si tengono allineati; un prezzo scritto a mano nel
+  prodotto tradotto non viene più toccato;
+- le varianti tradotte sono figlie del prodotto tradotto e non si duplicano
+  rifacendo la traduzione;
+- categorie e tag di prodotto si traducono come termini veri della stessa
+  tassonomia.
+
+Le etichette dell'interfaccia ("Add to cart", "Availability") sono testo di
+WooCommerce, non del contenuto: si traducono con il file di lingua italiano di
+WordPress/WooCommerce, non con mee-lang.
+
+## 6. Il controllo dopo l'import ("Correggi così" / "Lascia com'è")
+
+Dopo un import, mee-lang rilegge i gruppi di traduzione e mostra cosa non va.
+Ogni problema ha **una frase che spiega il perché** e due scelte: "Correggi così"
+e "Lascia com'è". Finché non si sceglie, non si tocca niente.
+
+I quattro casi:
+
+1. **Gruppo sbagliato**: "Ci sono pagine nel gruppo sbagliato; conviene spostarle.
+   Vuoi che corregga?" — tipico dell'import, quando una pagina "Reservieren" finisce
+   attaccata alla Home invece che a "Prenota".
+2. **Lingua mancante**: "Nel gruppo di … manca una lingua che gli altri gruppi
+   hanno. Vuoi che corregga?"
+3. **Pagina non tradotta**: "La pagina … sembra non tradotta: mostra la lingua
+   sbagliata. Vuoi che corregga?"
+4. **Pagina con due lingue**: "La pagina … contiene più lingue (…): Google chiede
+   una sola lingua per pagina. Conviene separarla in una pagina per lingua." Qui il
+   bottone è "Crea una pagina per lingua" e le pagine nascono in bozza.
+
+"Correggi così" riscrive i collegamenti fra le pagine (o crea le bozze, nel quarto
+caso). Non cancella l'originale e non pubblica niente.
+
+## 7. Importare da WPML, Polylang e gli altri
+
+Nella scheda **Importa**, mee-lang riconosce i plugin presenti e mostra
+"Vediamo cosa importerebbe": numero di gruppi, pagine, termini e lingue, **prima**
+di scrivere qualsiasi cosa.
+
+- Si possono importare: WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus,
+  Bogo, Falang, Sublanguage, MultilingualPress e i file esportati da Weglot
+  (CSV/XLIFF).
+- mee-lang **adotta** le pagine già tradotte, non le ricrea: scrive solo i suoi tre
+  meta. Le fonti non si cancellano mai.
+- Alla fine dell'import il vecchio plugin **si spegne da solo** (non si disinstalla).
+- Se qualcosa non va, **"Annulla l'import"** rimette le cose come stavano e
+  riaccende il vecchio plugin.
+- "Ferma l'import" interrompe il lavoro a metà.
+
+## 8. SEO per lingua
+
+- Ogni lingua ha il suo indirizzo e i suoi tag hreflang, **solo per le lingue che
+  esistono davvero** (niente tag fantasma).
+- La scheda **SEO** tiene titolo, meta descrizione e alt delle foto per lingua, con
+  il contatore di caratteri; con un plugin SEO già attivo mee-lang gli passa i suoi
+  testi, senza mettere una seconda meta description nella stessa pagina.
+- Structured data (JSON-LD) per dire a Google e agli assistenti AI quale pagina è
+  la traduzione di quale.
+
+## 9. Domande frequenti
+
+**Serve un abbonamento?** No per due lingue. Le altre lingue richiedono il
+componente mee-lang Pro (un sito, licenza a vita). La chiave del fornitore di
+traduzione è del cliente o si traduce a mano.
+
+**Se disinstallo perdo le traduzioni?** No: sono pagine WordPress normali.
+Disinstallando si cancellano le impostazioni e la chiave; la tabella della memoria
+di traduzione resta.
+
+**Il plugin pubblica da solo?** Mai.
+
+**Cosa non fa (ancora)?** I testi che stanno dentro temi e plugin (il "gettext")
+sono coperti solo per WooCommerce, e alcuni contenuti di page builder molto
+particolari possono richiedere di essere tradotti a mano. Se una pagina si apre
+nella lingua sbagliata, il punto 6 la segnala invece di lasciarla passare.
