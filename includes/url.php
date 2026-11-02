@@ -526,6 +526,25 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 			return;
 		}
 
+		/* [2/11/2026] Niente redirect quando la pagina servita non e' della lingua
+		   dell'indirizzo. Caso vero sulla copia di Breed: due pagine con lo stesso slug
+		   in due lingue ("vivi-sexy" in inglese e in olandese). /vivi-sexy/ apriva la
+		   pagina olandese, il "canonico" la mandava a /nl/vivi-sexy/, che apriva quella
+		   inglese e tornava a /vivi-sexy/: un giro senza fine, il browser dice "troppi
+		   reindirizzamenti". Qui la lingua non combacia, quindi il problema sta in quale
+		   pagina si e' aperta, non nell'indirizzo: si serve la pagina e si lascia stare. */
+		if ( function_exists( 'mee_lang_url_da_indirizzo' ) ) {
+			$da_indirizzo     = (array) mee_lang_url_da_indirizzo();
+			$lingua_indirizzo = isset( $da_indirizzo[0] ) ? (string) $da_indirizzo[0] : '';
+			$lingua_post      = (string) get_post_meta( (int) $post->ID, 'mee_lang', true );
+			if ( '' === $lingua_post && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+				$lingua_post = (string) mee_lang_lingua_del_sito();
+			}
+			if ( '' !== $lingua_indirizzo && '' !== $lingua_post && $lingua_indirizzo !== $lingua_post ) {
+				return;
+			}
+		}
+
 		$giusto = get_permalink( (int) $post->ID );
 		if ( ! is_string( $giusto ) || '' === $giusto ) {
 			return;
@@ -551,6 +570,52 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 			wp_safe_redirect( $giusto, 301 );
 			exit;
 		}
+	}
+}
+
+/**
+ * Il redirect canonico di WordPress solo quando la pagina servita e' gia' della
+ * lingua giusta.
+ *
+ * Con due pagine dallo stesso slug in due lingue ("vivi-sexy" in inglese e in
+ * olandese, caso vero sulla copia di Breed) WordPress apre la pagina dell'altra
+ * lingua e il suo canonico la rimanda a /nl/..., che a sua volta apre l'inglese
+ * e torna indietro: il browser dice "troppi reindirizzamenti". Qui si spegne il
+ * canonico quando le due lingue non combaciano: reindirizzare non risolve
+ * niente, perche' la pagina aperta non e' quella che l'indirizzo chiede. Il
+ * caso lo vede il controllo del gruppo, che propone la correzione.
+ *
+ * @param string|false $redirect_url L'indirizzo a cui WordPress vorrebbe mandare.
+ * @return string|false
+ */
+if ( ! function_exists( 'mee_lang_url_canonico_solo_se_stessa_lingua' ) ) {
+	function mee_lang_url_canonico_solo_se_stessa_lingua( $redirect_url ) {
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return $redirect_url;
+		}
+		if ( ! function_exists( 'is_singular' ) || ! is_singular() ) {
+			return $redirect_url;
+		}
+		if ( ! function_exists( 'get_queried_object_id' ) ) {
+			return $redirect_url;
+		}
+		$id = (int) get_queried_object_id();
+		if ( $id <= 0 ) {
+			return $redirect_url;
+		}
+		if ( function_exists( 'mee_lang_url_da_indirizzo' ) ) {
+			$da_indirizzo     = (array) mee_lang_url_da_indirizzo();
+			$lingua_indirizzo = isset( $da_indirizzo[0] ) ? (string) $da_indirizzo[0] : '';
+			$lingua_post      = (string) get_post_meta( $id, 'mee_lang', true );
+			if ( '' === $lingua_post && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+				$lingua_post = (string) mee_lang_lingua_del_sito();
+			}
+			if ( '' !== $lingua_indirizzo && '' !== $lingua_post && $lingua_indirizzo !== $lingua_post ) {
+				return false;
+			}
+		}
+
+		return $redirect_url;
 	}
 }
 
@@ -584,6 +649,10 @@ if ( ! defined( 'MEE_LANG_URL' ) ) {
 	add_action( 'init', 'mee_lang_url_forse_flush', 99 );
 	add_filter( 'query_vars', 'mee_lang_url_query_vars' );
 	add_filter( 'request', 'mee_lang_url_risolvi', 5 );
+	/* [2/11/2026] Il redirect canonico di WordPress non deve rimandare una pagina alla
+	   lingua sbagliata: con due pagine dallo stesso slug in due lingue il giro diventa
+	   infinito (/vivi-sexy/ -> /nl/vivi-sexy/ -> /vivi-sexy/). Visto sulla copia di Breed. */
+	add_filter( 'redirect_canonical', 'mee_lang_url_canonico_solo_se_stessa_lingua', 10, 1 );
 
 	/* Gli indirizzi che si vedono. I tre filtri coprono pagine, articoli e
 	   qualunque tipo di contenuto (prodotti compresi). */
