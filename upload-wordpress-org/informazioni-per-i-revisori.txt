@@ -1,0 +1,13 @@
+mee-lang is a multilingual plugin published by mee-table (Breed Art Studios). It runs entirely inside the customer's own WordPress installation: no account, no licence key and no server of ours is needed. The site administrator picks a translation provider with their own API key, or translates by hand.
+
+Data: everything (translations, language groups, imported data, settings, the list of old addresses with their 301 redirects) stays in the customer's own WordPress database. When the administrator chooses a provider, the text to translate, the language pair and the administrator's own API key are sent directly from the WordPress site to that provider; nothing passes through our servers. The "External services" section of readme.txt lists every such call and its terms.
+
+Import: mee-lang can read translations already present from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage, MultilingualPress and Weglot exports. It only reads local plugin tables/options and writes its own post meta; nothing is sent anywhere. Old addresses of imported pages (including translated slugs) are kept and answered with a 301 to the new address; the list is visible in the Import tab and removed when the import is undone.
+
+WooCommerce: optional, used only through WooCommerce's public APIs when WooCommerce is active. No WooCommerce code is bundled.
+
+Page builders: optional modules read the text inside Elementor data, BeTheme, Bricks, Breakdance, Oxygen, SiteOrigin, Divi and WPBakery content, and the Newspaper theme blocks. They write only text fields, never URLs, colours or IDs.
+
+Bundled third-party code: none.
+
+Licence: GPLv2 or later. The plugin is free for up to two languages; optional paid plans are a service of mee-table.com and are not required for the plugin to work.

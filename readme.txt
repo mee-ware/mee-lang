@@ -4,7 +4,7 @@ Tags: multilingual, translation, translate, woocommerce, hreflang
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,6 @@ It compares the translation links it found (WPML groups, Polylang translations a
 
 == Changelog ==
 
-= 0.1.0 =
+= 1.0.0 =
 
 First release. hreflang engine, linked copies, six‑tab panel (Languages, Translate, Shop, SEO, Import, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and pages that mix two languages, with "Fix it" and "Leave it".

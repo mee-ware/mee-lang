@@ -1,0 +1,133 @@
+=== mee-lang - Multilingual, Translation & hreflang ===
+Contributors: breedartstudios
+Tags: multilingual, translation, translate, woocommerce, hreflang
+Requires at least: 5.8
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Translation plugin for WordPress and WooCommerce: real pages per language, SEO and AI search ready, side-by-side editor. 2 languages free.
+
+== Description ==
+
+**Your site in more languages, ready for Google and for AI search. The shop is included, even in the free version.**
+
+Most translation plugins stop at "the words are translated". mee-lang goes further: every translation is a real page that Google indexes, AI assistants understand, and your visitors can buy from.
+
+= The problems it solves =
+
+These are the complaints we read every week in the support forums of other translation plugins. mee-lang is built around them.
+
+* **"An update deleted my translations."** With mee-lang every translation is a normal WordPress page. Updates never touch your originals or your translated pages.
+* **"I have to buy more AI words."** No word packs, no credits to renew. You use your own translator key, or translate by hand for free.
+* **"My /en/ pages redirect in a loop" or "the wrong language shows up."** Each language has its own clean address and hreflang tags only for languages that really exist.
+* **"Leaving WPML means redoing everything."** Import your existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot, with a preview before anything is written.
+* **"After the import, Google sees a mess."** mee-lang audits what it imported and tells you, in one plain sentence each, which pages are linked to the wrong translation, which language is missing, which pages look untranslated and which pages still show two languages. Each finding offers "Fix it this way" or "Leave it" and nothing changes until you choose. WPML and Polylang have no built-in check that proposes the fix.
+* **"The shop costs extra."** WooCommerce translation is included, in the free version too.
+
+= Why mee-lang is different =
+
+* **Built for SEO in every language.** Each language gets its own address (`/de/page`), its own title, meta description and image alt text, with character counters. hreflang tags and `x-default` are added for you, only for languages that really exist: no phantom tags, no SEO plugin to configure.
+* **It audits the translations after an import.** A built-in check reads the translation groups of your site and finds the language errors that cost you rankings: a "Reservieren" page hanging off the Home instead of the "Book now" page, a group where one language is missing, an English copy that still carries Italian text. Every finding comes with one sentence explaining why, and two choices, **"Fix it this way"** and **"Leave it"**. Nothing changes until you choose, and a page it creates is always a draft, never published.
+* **Ready for AI search (GEO).** mee-lang adds structured data (JSON-LD) that tells search engines and AI answer engines which page is the translation of which, and in what language. Your pages are understood, not just indexed.
+* **Translate paragraph by paragraph.** The editor shows the original above and the translation below, paragraph by paragraph. One click switches to a side-by-side view.
+* **WooCommerce included, free.** Products, variations, categories, cart, checkout and account follow the visitor's language. No shop add-on to buy.
+* **Real WordPress pages.** A translation is a normal page, edited with the editor you already use. If you ever uninstall, your translated pages are still there.
+* **Your translator, your key.** Translate by hand, or connect DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model with your own API key. Nothing passes through our servers.
+* **Never pay twice for the same sentence.** A glossary and a translation memory are checked first: text already translated is reused, not sent again.
+* **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
+* **Leave WPML or Polylang in minutes.** mee-lang imports translations, categories and tags from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and from the files you export from Weglot. It shows a preview first, keeps a copy of the original data and can be undone.
+
+= Free and Pro =
+
+The free version translates your site into one more language (two in total), with every feature above, WooCommerce included. More languages come with the mee-lang Pro add-on from mee-table.com, a one-time purchase.
+
+= How it works inside (for developers) =
+
+mee-lang uses native WordPress posts and their meta. None of your content lives in a custom table.
+
+* A relationship is a group of posts, stored in three meta fields: `mee_lang` (the post language), `mee_lang_base` (the original of the group), `mee_lang_gruppo` (language => ID of the copies).
+* Translation memory is a **cache**: a single table created with `dbDelta`. If it disappears no translation is lost; it can be rebuilt.
+* The front‑end never waits for a network call: WooCommerce strings are read from local memory.
+* All functions are prefixed with `mee_lang_`, no classes, no `eval`, no hand‑written `curl` (only `wp_remote_post`).
+
+= Main functions and filters =
+
+For those who want to use mee-lang from their code:
+
+* `mee_lang_lingue_attive()`: the active languages on the site, ordered with the site language first.
+* `mee_lang_lingua_corrente()`: the language of the page being viewed.
+* `mee_lang_url_lingua( $url, $lingua )`: the URL of the same page in another language, or an empty string if none.
+* `mee_lang_links_traduzioni( $post_id )`: all translation URLs for a post, language by language.
+* `mee_lang_traduci_testo( $testo, $da, $a )`: translates a sentence using glossary, cache and provider, in that order.
+* `mee_lang_nome_nativo( $codice )`: the language name in its own language (Deutsch), to show to visitors.
+* `mee_lang_nome_tradotto( $codice )`: the language name in Italian (Tedesco), to use in the admin panel.
+
+Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_fornitori`, `mee_lang_nomi_tradotti`, `mee_lang_lingue_base`, `mee_lang_locale_varianti`.
+
+= mee-lang vs WPML, the real numbers =
+
+| | mee-lang | WPML |
+|---|---|---|
+| Price for the webshop | included, 0 EUR | only with a plan starting at 99 EUR/year |
+| Own tables in the database | 1, and it is a cache | at least five (icl_*) |
+| How translations are linked | three meta fields on normal posts | its own tables (icl_*) |
+| Translation provider | you choose, the key is yours | theirs |
+| Import from WPML | yes | not needed |
+| hreflang | yes, with x-default | yes |
+
+
+== Installation ==
+
+1. Upload the `mee-lang` folder into `wp-content/plugins`.
+2. Activate the plugin from the Plugins menu.
+3. Go to mee-lang, Languages tab, and add the languages you want to translate into.
+4. If you want automatic translation, go to Settings, choose a provider and paste your API key. If you prefer manual entry, choose “Solo a mano (nessuna traduzione automatica)”.
+5. Go to Translate and press the button: the copies are created and the work proceeds automatically.
+
+On activation the plugin does not create pages, does not touch your content and does not call any external server. It writes three options and creates its cache table.
+
+== External services ==
+
+mee-lang translates text only when the site administrator chooses a translation provider and starts a translation. With "Solo a mano (nessuna traduzione automatica)" no external service is ever contacted. When a provider is chosen, the text of the posts, pages, products or strings being translated, the source and target language, and the administrator's own API key are sent directly from the WordPress site to that provider. Nothing passes through our servers.
+
+* **Groq** (`api.groq.com`): [Terms](https://groq.com/terms-of-use/) | [Privacy](https://groq.com/privacy-policy/)
+* **OpenRouter** (`openrouter.ai`): [Terms](https://openrouter.ai/terms) | [Privacy](https://openrouter.ai/privacy)
+* **OpenAI** (`api.openai.com`): [Terms](https://openai.com/policies/terms-of-use/) | [Privacy](https://openai.com/policies/privacy-policy/)
+* **DeepL** (`api-free.deepl.com`): [Terms](https://www.deepl.com/pro-license) | [Privacy](https://www.deepl.com/privacy)
+* **Google Cloud Translation** (`translation.googleapis.com`): [Terms](https://cloud.google.com/terms) | [Privacy](https://policies.google.com/privacy)
+* **Ollama** (`127.0.0.1:11434`): runs on the administrator's own machine; no data leaves the server.
+
+== Frequently Asked Questions ==
+
+= Do I need a subscription? =
+
+Not for two languages: mee-lang is free for the site language plus one more, WooCommerce included. More languages need the mee-lang Pro add-on, a separate plugin sold on mee-table.com. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
+
+= Do the translations stay with me if I uninstall? =
+
+Yes. Translated pages are real WordPress pages and stay where they are. Uninstalling removes the plugin’s settings, including the API key; the translation cache table is kept.
+
+= Can I translate a sentence manually and let the rest be automatic? =
+
+Yes. Translate automatically, then open any translated page and correct it by hand in the editor you already use. Use “redo” only to start a copy over: it rebuilds the title, content and excerpt from the original.
+
+= Is WooCommerce billed separately? =
+
+No, the shop is built in.
+
+= Can I import translations I already made with WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot? =
+
+Yes. mee-lang reads the existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and writes only its own meta. Weglot keeps translations in its own cloud: export them from Weglot as CSV or XLIFF and upload the files in the Import tab. Every translation is visible right after the import, and drafts stay drafts. At the end the old plugin is turned off, not deleted: "Cancel import" turns it back on and puts everything back as it was.
+
+= What does the audit do after an import? =
+
+It compares the translation links it found (WPML groups, Polylang translations and mee-lang's own groups) with what the pages actually contain, and reports four kinds of problems: pages attached to the wrong translation group, groups where a language is missing, pages that look untranslated (they show the wrong language), and pages that mix two languages (for example an English page carrying Italian body text). Each finding comes with the reason in one sentence and two choices, "Fix it this way" and "Leave it". "Fix it" rewrites the translation links, or creates a draft page per language when a page mixes languages. It never publishes anything, never deletes the original, and does not send the pages anywhere: the check runs inside your own site.
+
+== Changelog ==
+
+= 1.0.0 =
+
+First release. hreflang engine, linked copies, six‑tab panel (Languages, Translate, Shop, SEO, Import, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and pages that mix two languages, with "Fix it" and "Leave it".
