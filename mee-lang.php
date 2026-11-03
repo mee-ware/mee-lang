@@ -77,7 +77,6 @@ mee_lang_carica( 'ascolto.php' );
 mee_lang_carica( 'elementor.php' );
 /* [3/11/2026] Gli altri page builder (BeTheme, Bricks, Breakdance, Oxygen, SiteOrigin, Divi, WPBakery). */
 mee_lang_carica( 'builder.php' );
-mee_lang_carica( 'funzione-note-culturali.php' );
 mee_lang_carica( 'funzione-commenti.php' );
 mee_lang_carica( 'funzione-glossario.php' );
 mee_lang_carica( 'funzione-sitemap.php' );
