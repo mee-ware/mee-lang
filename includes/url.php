@@ -295,6 +295,19 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 		   risponde 404, invece di mostrare la pagina italiana sotto un prefisso
 		   che il plugin non usa. */
 		if ( function_exists( 'mee_lang_lingua_del_sito' ) && $lingua === (string) mee_lang_lingua_del_sito() ) {
+			/* [3/11/2026] Pero' lo slug va cercato NELLA lingua giusta. Caso vero sulla
+			   copia di Breed: "vivi-sexy" esiste in inglese (post 218) e in olandese
+			   (post 20903). Senza aiuto WordPress apriva quella olandese sotto
+			   /vivi-sexy/, e il redirect canonico rimandava all'infinito. */
+			if ( '' !== $percorso && function_exists( 'mee_lang_url_trova' ) ) {
+				$pezzi_percorso = explode( '/', $percorso );
+				$ultimo         = (string) end( $pezzi_percorso );
+				$trovato        = (int) mee_lang_url_trova( $ultimo, $lingua );
+				if ( $trovato > 0 && 'publish' === get_post_status( $trovato ) ) {
+					$vars['page_id'] = $trovato;
+					unset( $vars['p'], $vars['name'], $vars['pagename'] );
+				}
+			}
 			return $vars;
 		}
 
@@ -536,6 +549,12 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 		if ( function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 			$da_indirizzo     = (array) mee_lang_url_da_indirizzo();
 			$lingua_indirizzo = isset( $da_indirizzo[0] ) ? (string) $da_indirizzo[0] : '';
+			/* [3/11/2026] Senza prefisso la lingua dell'indirizzo e' quella del sito:
+			   mee_lang_url_da_indirizzo() torna vuoto, e senza questo la guardia qui
+			   sotto non scattava mai (il giro di /vivi-sexy/ restava). */
+			if ( '' === $lingua_indirizzo && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+				$lingua_indirizzo = (string) mee_lang_lingua_del_sito();
+			}
 			$lingua_post      = (string) get_post_meta( (int) $post->ID, 'mee_lang', true );
 			if ( '' === $lingua_post && function_exists( 'mee_lang_lingua_del_sito' ) ) {
 				$lingua_post = (string) mee_lang_lingua_del_sito();
@@ -606,6 +625,12 @@ if ( ! function_exists( 'mee_lang_url_canonico_solo_se_stessa_lingua' ) ) {
 		if ( function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 			$da_indirizzo     = (array) mee_lang_url_da_indirizzo();
 			$lingua_indirizzo = isset( $da_indirizzo[0] ) ? (string) $da_indirizzo[0] : '';
+			/* [3/11/2026] Senza prefisso la lingua dell'indirizzo e' quella del sito:
+			   mee_lang_url_da_indirizzo() torna vuoto, e senza questo la guardia qui
+			   sotto non scattava mai (il giro di /vivi-sexy/ restava). */
+			if ( '' === $lingua_indirizzo && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+				$lingua_indirizzo = (string) mee_lang_lingua_del_sito();
+			}
 			$lingua_post      = (string) get_post_meta( $id, 'mee_lang', true );
 			if ( '' === $lingua_post && function_exists( 'mee_lang_lingua_del_sito' ) ) {
 				$lingua_post = (string) mee_lang_lingua_del_sito();
