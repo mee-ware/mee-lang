@@ -79,6 +79,8 @@ mee_lang_carica( 'elementor.php' );
 mee_lang_carica( 'builder.php' );
 /* [3/11/2026] Sitemap per lingua con hreflang, migliori di quella nuova di WPML. */
 mee_lang_carica( 'sitemap.php' );
+/* [3/11/2026] Il testo nei blocchi del tema Newspaper (tagdiv): noweapon.world lo usa. */
+mee_lang_carica( 'tema-newspaper.php' );
 /* [9/10/2026] hreflang.php PRIMA di hreflang-gancio.php: il generatore dei tag
    (mee_lang_hreflang_tags) sta li' e il gancio lo chiama. Senza questa riga il
    plugin si caricava lo stesso, le prove in PHP puro restavano verdi, e poi sul
