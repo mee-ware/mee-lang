@@ -65,6 +65,12 @@ mee_lang_carica( 'stringhe.php' );
    hreflang. Sta dopo relazioni.php (gli serve mee_lang_base_id) e dopo
    lingua-corrente.php. */
 mee_lang_carica( 'url.php' );
+/* [3/11/2026] I VECCHI INDIRIZZI, col 301: durante l'import si salvano le coppie
+   vecchio => nuovo (WPML teneva gli slug tradotti) e chi arriva col vecchio link
+   non trova un 404. Sta dopo url.php perche' usa i suoi indirizzi. */
+mee_lang_carica( 'redirect.php' );
+/* [3/11/2026] I redirect che il sito ha gia' (Redirection): si leggono e si portano nella mappa. */
+mee_lang_carica( 'redirect-esistenti.php' );
 /* [9/10/2026] hreflang.php PRIMA di hreflang-gancio.php: il generatore dei tag
    (mee_lang_hreflang_tags) sta li' e il gancio lo chiama. Senza questa riga il
    plugin si caricava lo stesso, le prove in PHP puro restavano verdi, e poi sul

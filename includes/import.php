@@ -849,6 +849,15 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 
 		mee_lang_import_ultimi_toccati( $scritti );
 
+		/* [3/11/2026] I VECCHI INDIRIZZI. Se in una lingua lo slug della fonte era
+		   diverso da quello con cui lavora mee-lang (con WPML l'utente lo traduce:
+		   /it/diegob-baglioni-jungle-in-the-city/, mee-lang usa /it/jungle-in-the-city/),
+		   si salva la coppia vecchio => nuovo: chi arriva col vecchio link trova un 301
+		   invece di un 404, e Google porta la posizione sul nuovo indirizzo. */
+		if ( ! $termini && function_exists( 'mee_lang_redirect_da_gruppo' ) ) {
+			mee_lang_redirect_da_gruppo( $gruppo_finale );
+		}
+
 		return true;
 	}
 }
@@ -1019,6 +1028,16 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 		$lingue                  = mee_lang_import_lingue_leggi();
 		$lingue[ $lavoro['id'] ] = $mappa;
 		update_option( 'mee_lang_import_lingue', $lingue );
+
+		/* [3/11/2026] Le voci di redirect che nascono adesso si segnano con questo
+		   id: annullando l'import si tolgono insieme al resto. */
+		update_option( 'mee_lang_redirect_import_corrente', (string) $lavoro['id'], false );
+
+		/* [3/11/2026] I redirect che il sito aveva gia' (Redirection) entrano nella mappa
+		   nello stesso momento: cosi' non si perdono quando si spegne il vecchio plugin. */
+		if ( function_exists( 'mee_lang_redirect_importa_esistenti' ) ) {
+			mee_lang_redirect_importa_esistenti();
+		}
 
 		return $lavoro;
 	}
@@ -1924,6 +1943,12 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		$lavori = mee_lang_import_leggi();
 		unset( $lavori[ $id ] );
 		mee_lang_import_scrivi( $lavori );
+
+		/* [3/11/2026] Vanno via anche i vecchi indirizzi nati da QUESTO import: se si
+		   annulla, il sito torna com'era, senza 301 lasciati in giro. */
+		if ( function_exists( 'mee_lang_redirect_dimentica_import' ) ) {
+			mee_lang_redirect_dimentica_import( $id );
+		}
 
 		$lingue = mee_lang_import_lingue_leggi();
 		unset( $lingue[ $id ] );
