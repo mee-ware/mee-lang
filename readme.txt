@@ -23,7 +23,7 @@ These are the complaints we read every week in the support forums of other trans
 * **"An update deleted my translations."** With mee-lang every translation is a normal WordPress page. Updates never touch your originals or your translated pages.
 * **"I have to buy more AI words."** No word packs, no credits to renew. You use your own translator key, or translate by hand for free.
 * **"My /en/ pages redirect in a loop" or "the wrong language shows up."** Each language has its own clean address and hreflang tags only for languages that really exist.
-* **"Leaving WPML means redoing everything."** Import your existing translations from WPML, Polylang, TranslatePress, qTranslate-X, WPGlobus, Bogo, Falang, Sublanguage or Weglot, with a preview before anything is written.
+* **"Leaving WPML means redoing everything."** Import your existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot, with a preview before anything is written.
 * **"After the import, Google sees a mess."** mee-lang audits what it imported and tells you, in one plain sentence each, which pages are linked to the wrong translation, which language is missing, which pages look untranslated and which pages still show two languages. Each finding offers "Fix it this way" or "Leave it" and nothing changes until you choose. WPML and Polylang have no built-in check that proposes the fix.
 * **"The shop costs extra."** WooCommerce translation is included, in the free version too.
 
@@ -38,7 +38,7 @@ These are the complaints we read every week in the support forums of other trans
 * **Your translator, your key.** Translate by hand, or connect DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model with your own API key. Nothing passes through our servers.
 * **Never pay twice for the same sentence.** A glossary and a translation memory are checked first: text already translated is reused, not sent again.
 * **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
-* **Leave WPML or Polylang in minutes.** mee-lang imports translations, categories and tags from WPML, Polylang, TranslatePress, qTranslate-X, WPGlobus, Bogo, Falang and Sublanguage, and from the files you export from Weglot. It shows a preview first, keeps a copy of the original data and can be undone.
+* **Leave WPML or Polylang in minutes.** mee-lang imports translations, categories and tags from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and from the files you export from Weglot. It shows a preview first, keeps a copy of the original data and can be undone.
 
 = Free and Pro =
 
@@ -118,9 +118,9 @@ Yes. Translate automatically, then open any translated page and correct it by ha
 
 No, the shop is built in.
 
-= Can I import translations I already made with WPML, Polylang, TranslatePress, qTranslate-X, WPGlobus, Bogo, Falang, Sublanguage or Weglot? =
+= Can I import translations I already made with WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot? =
 
-Yes. mee-lang reads the existing translations from WPML, Polylang, TranslatePress, qTranslate-X, WPGlobus, Bogo, Falang and Sublanguage, and writes only its own meta. Weglot keeps translations in its own cloud: export them from Weglot as CSV or XLIFF and upload the files in the Import tab. Every translation is visible right after the import, and drafts stay drafts. At the end the old plugin is turned off, not deleted: "Cancel import" turns it back on and puts everything back as it was.
+Yes. mee-lang reads the existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and writes only its own meta. Weglot keeps translations in its own cloud: export them from Weglot as CSV or XLIFF and upload the files in the Import tab. Every translation is visible right after the import, and drafts stay drafts. At the end the old plugin is turned off, not deleted: "Cancel import" turns it back on and puts everything back as it was.
 
 = What does the audit do after an import? =
 
