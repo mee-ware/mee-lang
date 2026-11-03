@@ -71,6 +71,8 @@ mee_lang_carica( 'url.php' );
 mee_lang_carica( 'redirect.php' );
 /* [3/11/2026] I redirect che il sito ha gia' (Redirection): si leggono e si portano nella mappa. */
 mee_lang_carica( 'redirect-esistenti.php' );
+/* [3/11/2026] "Ascolta questa pagina": prima la voce del browser, che non costa niente. */
+mee_lang_carica( 'ascolto.php' );
 /* [9/10/2026] hreflang.php PRIMA di hreflang-gancio.php: il generatore dei tag
    (mee_lang_hreflang_tags) sta li' e il gancio lo chiama. Senza questa riga il
    plugin si caricava lo stesso, le prove in PHP puro restavano verdi, e poi sul

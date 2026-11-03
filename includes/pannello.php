@@ -2365,7 +2365,7 @@ function mee_lang_vista_importa() {
 	<?php if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
 	} ?>
 	<?php /* [3/11/2026] I vecchi indirizzi che ora portano ai nuovi col 301: si vede il numero, e chi vuole se li guarda. */
-	if ( function_exists( 'mee_lang_redirect_html' ) ) { echo mee_lang_redirect_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' ripulito dentro mee_lang_redirect_html().
+	if ( function_exists( 'mee_lang_redirect_tabella_html' ) ) { echo mee_lang_redirect_tabella_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ripulito campo per campo dentro mee_lang_redirect_tabella_html().
 	} ?>
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Cosa ho trovato', 'mee-lang' ); ?></h2>
 	<?php if ( array() === (array) $fonti ) : ?>

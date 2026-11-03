@@ -499,3 +499,222 @@ if ( ! function_exists( 'mee_lang_redirect_cerca_tutto' ) ) {
 		return mee_lang_redirect_cerca_prefisso( $percorso );
 	}
 }
+
+/* -------------------------------------------------------------------------
+ * I bottoni della tabella: aggiungi, aggiungi prefisso, togli.
+ *
+ * Ognuno controlla i permessi e il gettone, ripulisce i due valori, chiama la
+ * funzione che gia' esiste e torna alla pagina con un messaggio. Niente di
+ * furbo: se qualcosa non torna non si scrive niente.
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Riserva: si torna alla scheda Importa con un avviso in una riga.
+ *
+ * @param string $esito 'fatto' | 'niente' | 'permessi'.
+ * @return void
+ */
+if ( ! function_exists( 'mee_lang_redirect_torna' ) ) {
+	function mee_lang_redirect_torna( $esito ) {
+		$destinazione = add_query_arg(
+			array(
+				'page'              => 'mee-lang',
+				'scheda'            => 'importa',
+				'mee_redirect'      => rawurlencode( (string) $esito ),
+			),
+			admin_url( 'admin.php' )
+		);
+		if ( function_exists( 'wp_safe_redirect' ) ) {
+			wp_safe_redirect( $destinazione );
+			exit;
+		}
+	}
+}
+
+/**
+ * Il permesso e il gettone: senza, si esce subito.
+ *
+ * @param string $azione Nome dell'azione (per il gettone).
+ * @return void
+ */
+if ( ! function_exists( 'mee_lang_redirect_permesso' ) ) {
+	function mee_lang_redirect_permesso( $azione ) {
+		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) {
+			mee_lang_redirect_torna( 'permessi' );
+		}
+		check_admin_referer( (string) $azione );
+	}
+}
+
+if ( ! function_exists( 'mee_lang_redirect_azione_aggiungi' ) ) {
+	function mee_lang_redirect_azione_aggiungi() {
+		mee_lang_redirect_permesso( 'mee_lang_redirect_aggiungi' );
+		$vecchio = isset( $_POST['vecchio'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) : '';
+		$nuovo   = isset( $_POST['nuovo'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['nuovo'] ) ) : '';
+		$fatto   = mee_lang_redirect_aggiungi( $vecchio, $nuovo );
+		mee_lang_redirect_torna( $fatto ? 'fatto' : 'niente' );
+	}
+	add_action( 'admin_post_mee_lang_redirect_aggiungi', 'mee_lang_redirect_azione_aggiungi' );
+}
+
+if ( ! function_exists( 'mee_lang_redirect_azione_aggiungi_prefisso' ) ) {
+	function mee_lang_redirect_azione_aggiungi_prefisso() {
+		mee_lang_redirect_permesso( 'mee_lang_redirect_aggiungi_prefisso' );
+		$vecchio = isset( $_POST['vecchio'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) : '';
+		$nuovo   = isset( $_POST['nuovo'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['nuovo'] ) ) : '';
+		$fatto   = mee_lang_redirect_aggiungi_prefisso( $vecchio, $nuovo );
+		mee_lang_redirect_torna( $fatto ? 'fatto' : 'niente' );
+	}
+	add_action( 'admin_post_mee_lang_redirect_aggiungi_prefisso', 'mee_lang_redirect_azione_aggiungi_prefisso' );
+}
+
+if ( ! function_exists( 'mee_lang_redirect_azione_togli' ) ) {
+	function mee_lang_redirect_azione_togli() {
+		mee_lang_redirect_permesso( 'mee_lang_redirect_togli' );
+		$vecchio = isset( $_POST['vecchio'] ) ? mee_lang_redirect_pulito( sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) ) : '';
+		$esito   = mee_lang_redirect_togli( $vecchio );
+		mee_lang_redirect_torna( $esito ? 'fatto' : 'niente' );
+	}
+	add_action( 'admin_post_mee_lang_redirect_togli', 'mee_lang_redirect_azione_togli' );
+}
+
+if ( ! function_exists( 'mee_lang_redirect_azione_togli_prefisso' ) ) {
+	function mee_lang_redirect_azione_togli_prefisso() {
+		mee_lang_redirect_permesso( 'mee_lang_redirect_togli_prefisso' );
+		$vecchio = isset( $_POST['vecchio'] ) ? mee_lang_redirect_pulito( sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) ) : '';
+		$esito   = mee_lang_redirect_togli_prefisso( $vecchio );
+		mee_lang_redirect_torna( $esito ? 'fatto' : 'niente' );
+	}
+	add_action( 'admin_post_mee_lang_redirect_togli_prefisso', 'mee_lang_redirect_azione_togli_prefisso' );
+}
+
+/**
+ * Toglie una voce dalla mappa dei percorsi.
+ *
+ * @param string $vecchio Percorso da togliere.
+ * @return bool
+ */
+if ( ! function_exists( 'mee_lang_redirect_togli' ) ) {
+	function mee_lang_redirect_togli( $vecchio ) {
+		$vecchio = mee_lang_redirect_pulito( $vecchio );
+		if ( '' === $vecchio ) {
+			return false;
+		}
+		$mappa = mee_lang_redirect_mappa();
+		if ( ! isset( $mappa[ $vecchio ] ) ) {
+			return false;
+		}
+		unset( $mappa[ $vecchio ] );
+		if ( function_exists( 'update_option' ) ) {
+			update_option( MEE_LANG_REDIRECT_OPTION, $mappa, false );
+		}
+
+		return true;
+	}
+}
+
+/**
+ * Toglie un prefisso.
+ *
+ * @param string $vecchio Prefisso da togliere.
+ * @return bool
+ */
+if ( ! function_exists( 'mee_lang_redirect_togli_prefisso' ) ) {
+	function mee_lang_redirect_togli_prefisso( $vecchio ) {
+		$vecchio = mee_lang_redirect_pulito( $vecchio );
+		if ( '' === $vecchio ) {
+			return false;
+		}
+		$mappa = mee_lang_redirect_prefissi();
+		if ( ! isset( $mappa[ $vecchio ] ) ) {
+			return false;
+		}
+		unset( $mappa[ $vecchio ] );
+		if ( function_exists( 'update_option' ) ) {
+			update_option( 'mee_lang_redirect_prefissi', $mappa, false );
+		}
+
+		return true;
+	}
+}
+
+/* [3/11/2026] La tabella del pannello, scritta da Beam e adattata qui:
+   elenco dei percorsi e dei prefissi, con i bottoni per aggiungere e togliere. */
+if ( ! function_exists( 'mee_lang_redirect_tabella_html' ) ) {
+    function mee_lang_redirect_tabella_html() {
+        // Dati gia' disponibili: nessuna logica di salvataggio qui.
+        $quanti   = (int) mee_lang_redirect_conta();
+        $elenco   = mee_lang_redirect_elenco( $quanti );
+        $prefissi = mee_lang_redirect_prefissi();
+        $azione   = esc_url( admin_url( 'admin-post.php' ) );
+
+        $fuori = '<div class="mee-lang-redirect">';
+
+        // Numero in testa, con frase gentile se non c'e' nulla.
+        if ( 0 === $quanti ) {
+            $fuori .= '<p class="mee-lang-nota">' . esc_html__( 'Nessun vecchio indirizzo porta al nuovo: tutto a posto.', 'mee-lang' ) . '</p>';
+        } else {
+            $fuori .= '<h2 class="mee-lang-titolo">' . esc_html( sprintf( _n( 'Un vecchio indirizzo porta al nuovo', '%d indirizzi vecchi portano al nuovo', $quanti, 'mee-lang' ), $quanti ) ) . '</h2>';
+        }
+
+        // Tabella dei percorsi esatti.
+        $fuori .= '<table><thead><tr>';
+        $fuori .= '<th>' . esc_html__( 'Vecchio', 'mee-lang' ) . '</th>';
+        $fuori .= '<th>' . esc_html__( 'Nuovo', 'mee-lang' ) . '</th>';
+        $fuori .= '<th></th></tr></thead><tbody>';
+        foreach ( $elenco as $vecchio => $nuovo ) {
+            $vecchio = (string) $vecchio;
+            $nuovo   = (string) $nuovo;
+            $fuori  .= '<tr>';
+            $fuori  .= '<td><code>' . esc_html( $vecchio ) . '</code></td>';
+            $fuori  .= '<td><code>' . esc_html( $nuovo ) . '</code></td>';
+            $fuori  .= '<td><form method="post" action="' . $azione . '">';
+            $fuori  .= '<input type="hidden" name="action" value="mee_lang_redirect_togli">';
+            $fuori  .= '<input type="hidden" name="vecchio" value="' . esc_attr( $vecchio ) . '">';
+            $fuori  .= wp_nonce_field( 'mee_lang_redirect_togli', '_wpnonce', true, false );
+            $fuori  .= '<button type="submit">' . esc_html__( 'Togli', 'mee-lang' ) . '</button>';
+            $fuori  .= '</form></td></tr>';
+        }
+        $fuori .= '</tbody></table>';
+
+        // Tabella dei prefissi.
+        $fuori .= '<table><thead><tr>';
+        $fuori .= '<th>' . esc_html__( 'Vecchio', 'mee-lang' ) . '</th>';
+        $fuori .= '<th>' . esc_html__( 'Nuovo', 'mee-lang' ) . '</th>';
+        $fuori .= '<th></th></tr></thead><tbody>';
+        foreach ( $prefissi as $vecchio => $nuovo ) {
+            $vecchio = (string) $vecchio;
+            $nuovo   = (string) $nuovo;
+            $fuori  .= '<tr>';
+            $fuori  .= '<td><code>' . esc_html( $vecchio ) . '</code></td>';
+            $fuori  .= '<td><code>' . esc_html( $nuovo ) . '</code></td>';
+            $fuori  .= '<td><form method="post" action="' . $azione . '">';
+            $fuori  .= '<input type="hidden" name="action" value="mee_lang_redirect_togli_prefisso">';
+            $fuori  .= '<input type="hidden" name="vecchio" value="' . esc_attr( $vecchio ) . '">';
+            $fuori  .= wp_nonce_field( 'mee_lang_redirect_togli_prefisso', '_wpnonce', true, false );
+            $fuori  .= '<button type="submit">' . esc_html__( 'Togli', 'mee-lang' ) . '</button>';
+            $fuori  .= '</form></td></tr>';
+        }
+        $fuori .= '</tbody></table>';
+
+        // Form per aggiungere un indirizzo esatto.
+        $fuori .= '<form method="post" action="' . $azione . '">';
+        $fuori .= '<input type="hidden" name="action" value="mee_lang_redirect_aggiungi">';
+        $fuori .= wp_nonce_field( 'mee_lang_redirect_aggiungi', '_wpnonce', true, false );
+        $fuori .= '<input type="text" name="vecchio" placeholder="' . esc_attr__( 'Vecchio indirizzo', 'mee-lang' ) . '">';
+        $fuori .= '<input type="text" name="nuovo" placeholder="' . esc_attr__( 'Nuovo indirizzo', 'mee-lang' ) . '">';
+        $fuori .= '<button type="submit">' . esc_html__( 'Aggiungi', 'mee-lang' ) . '</button>';
+        $fuori .= '</form>';
+
+        // Form per aggiungere un prefisso.
+        $fuori .= '<form method="post" action="' . $azione . '">';
+        $fuori .= '<input type="hidden" name="action" value="mee_lang_redirect_aggiungi_prefisso">';
+        $fuori .= wp_nonce_field( 'mee_lang_redirect_aggiungi_prefisso', '_wpnonce', true, false );
+        $fuori .= '<input type="text" name="vecchio" placeholder="' . esc_attr__( 'Vecchio prefisso', 'mee-lang' ) . '">';
+        $fuori .= '<input type="text" name="nuovo" placeholder="' . esc_attr__( 'Nuovo prefisso', 'mee-lang' ) . '">';
+        $fuori .= '<button type="submit">' . esc_html__( 'Aggiungi', 'mee-lang' ) . '</button>';
+        $fuori .= '</form>';
+
+        return $fuori . '</div>';
+    }
+}
