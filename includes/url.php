@@ -277,6 +277,12 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 
 		$lingua   = isset( $vars['mee_lang_lingua'] ) ? strtolower( trim( (string) $vars['mee_lang_lingua'] ) ) : '';
 		$percorso = isset( $vars['mee_lang_percorso'] ) ? urldecode( trim( (string) $vars['mee_lang_percorso'], '/' ) ) : '';
+		/* [3/11/2026] La lingua arrivava da un prefisso scritto nell'indirizzo
+		   (/it/..., /de/...), non dedotta: allora non si cerca niente, si lascia
+		   com'e'. Cosi' /it/chi-siamo/ resta un 404 vero (la lingua del sito non si
+		   mette davanti all'indirizzo) e la ricerca dello slug vale solo per gli
+		   indirizzi senza prefisso. */
+		$prefisso_scritto = '' !== $lingua;
 
 		if ( '' === $lingua ) {
 			$da_indirizzo = mee_lang_url_da_indirizzo();
@@ -299,7 +305,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			   copia di Breed: "vivi-sexy" esiste in inglese (post 218) e in olandese
 			   (post 20903). Senza aiuto WordPress apriva quella olandese sotto
 			   /vivi-sexy/, e il redirect canonico rimandava all'infinito. */
-			if ( '' !== $percorso && function_exists( 'mee_lang_url_trova' ) ) {
+			if ( ! $prefisso_scritto && '' !== $percorso && function_exists( 'mee_lang_url_trova' ) ) {
 				$pezzi_percorso = explode( '/', $percorso );
 				$ultimo         = (string) end( $pezzi_percorso );
 				$trovato        = (int) mee_lang_url_trova( $ultimo, $lingua );
