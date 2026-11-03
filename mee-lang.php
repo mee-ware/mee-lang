@@ -77,6 +77,8 @@ mee_lang_carica( 'ascolto.php' );
 mee_lang_carica( 'elementor.php' );
 /* [3/11/2026] Gli altri page builder (BeTheme, Bricks, Breakdance, Oxygen, SiteOrigin, Divi, WPBakery). */
 mee_lang_carica( 'builder.php' );
+/* [3/11/2026] Sitemap per lingua con hreflang, migliori di quella nuova di WPML. */
+mee_lang_carica( 'sitemap.php' );
 /* [9/10/2026] hreflang.php PRIMA di hreflang-gancio.php: il generatore dei tag
    (mee_lang_hreflang_tags) sta li' e il gancio lo chiama. Senza questa riga il
    plugin si caricava lo stesso, le prove in PHP puro restavano verdi, e poi sul
