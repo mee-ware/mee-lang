@@ -987,3 +987,35 @@ function mee_lang_wpml_dry_run() {
 		'ignote_post' => (int) $statistiche['ignote_post'],
 	);
 }
+
+/**
+ * I nomi delle opzioni che WPML ha salvato come admin texts.
+ *
+ * Si leggono da icl_strings: context = 'admin_texts_<nome opzione>'.
+ * Torna l'elenco dei nomi, col prefisso tolto.
+ */
+function mee_lang_wpml_opzioni_admin() {
+	global $wpdb;
+	$fuori = array();
+	if ( ! function_exists( 'mee_lang_wpml_tabella_esiste' ) || ! mee_lang_wpml_tabella_esiste( 'icl_strings' ) ) {
+		return $fuori;
+	}
+	if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_col' ) || ! method_exists( $wpdb, 'prepare' ) ) {
+		return $fuori;
+	}
+	$tabella = mee_lang_wpml_tabella( 'icl_strings' );
+	$righe   = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT context FROM {$tabella} WHERE context LIKE %s", 'admin_texts_%' ) );
+	if ( ! is_array( $righe ) ) {
+		return $fuori;
+	}
+	foreach ( $righe as $context ) {
+		$context = (string) $context;
+		if ( 0 === strpos( $context, 'admin_texts_' ) ) {
+			$nome = substr( $context, strlen( 'admin_texts_' ) );
+			if ( '' !== $nome ) {
+				$fuori[] = $nome;
+			}
+		}
+	}
+	return array_values( array_unique( $fuori ) );
+}
