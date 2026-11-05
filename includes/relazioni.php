@@ -124,6 +124,99 @@ function mee_lang_gruppo( $post_id ) {
 	return $pulito;
 }
 
+/* Moduli tradotti con WPML: import + rendering lingua corrente. */
+if ( ! function_exists( 'mee_lang_moduli_servizio_tipi' ) ) {
+	function mee_lang_moduli_servizio_tipi() {
+		$servizio = array( 'mc4wp-form', 'wpcf7_contact_form', 'elementor_library' );
+		if ( function_exists( 'apply_filters' ) ) {
+			$servizio = (array) apply_filters( 'mee_lang_tipi_servizio', $servizio );
+		}
+		$fuori = array();
+		foreach ( $servizio as $tipo ) {
+			$tipo = trim( (string) $tipo );
+			if ( '' !== $tipo ) {
+				$fuori[] = $tipo;
+			}
+		}
+		return array_values( array_unique( $fuori ) );
+	}
+}
+
+if ( ! function_exists( 'mee_lang_modulo_id_nella_lingua' ) ) {
+	function mee_lang_modulo_id_nella_lingua( $id ) {
+		$id = (int) $id;
+		if ( $id <= 0 || ! function_exists( 'get_post' ) ) {
+			return $id;
+		}
+		$post = get_post( $id );
+		if ( ! is_object( $post ) || ! isset( $post->post_type ) ) {
+			return $id;
+		}
+		$tipi = function_exists( 'mee_lang_moduli_servizio_tipi' ) ? mee_lang_moduli_servizio_tipi() : array();
+		if ( ! in_array( (string) $post->post_type, $tipi, true ) ) {
+			return $id;
+		}
+		if ( ! function_exists( 'mee_lang_gruppo' ) ) {
+			return $id;
+		}
+		$gruppo = mee_lang_gruppo( $id );
+		if ( ! is_array( $gruppo ) || empty( $gruppo ) ) {
+			return $id;
+		}
+		$lingua = function_exists( 'mee_lang_lingua_corrente' ) ? mee_lang_lingua_corrente() : '';
+		$lingua = strtolower( trim( (string) $lingua ) );
+		if ( '' === $lingua || ! isset( $gruppo[ $lingua ] ) ) {
+			return $id;
+		}
+		$nuovo = (int) $gruppo[ $lingua ];
+		return $nuovo > 0 ? $nuovo : $id;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_moduli_tradotti_shortcode' ) ) {
+	function mee_lang_moduli_tradotti_shortcode( $output = false, $tag = '', $attr = array(), $matches = array() ) {
+		if ( ! is_array( $attr ) || ! isset( $attr['id'] ) ) {
+			return $output;
+		}
+		$id = (int) $attr['id'];
+		if ( $id <= 0 ) {
+			return $output;
+		}
+		$nuovo_id = mee_lang_modulo_id_nella_lingua( $id );
+		if ( $nuovo_id <= 0 ) {
+			return $output;
+		}
+
+		$args = (array) $attr;
+		$args['id'] = (string) $nuovo_id;
+
+		$callback = null;
+		if ( is_string( $tag ) && $tag !== '' ) {
+			if ( isset( $GLOBALS['shortcode_tags'][ $tag ] ) && is_callable( $GLOBALS['shortcode_tags'][ $tag ] ) ) {
+				$callback = $GLOBALS['shortcode_tags'][ $tag ];
+			} elseif ( isset( $GLOBALS['__shortcode'][ $tag ] ) && is_callable( $GLOBALS['__shortcode'][ $tag ] ) ) {
+				$callback = $GLOBALS['__shortcode'][ $tag ];
+			}
+		}
+		if ( null !== $callback ) {
+			$contenuto = null;
+			if ( is_array( $matches ) && isset( $matches[5] ) ) {
+				$contenuto = $matches[5];
+			}
+			return call_user_func( $callback, $args, $contenuto, $tag );
+		}
+
+		if ( is_array( $matches ) && isset( $matches[0] ) && is_string( $matches[0] ) ) {
+			return (string) preg_replace( '/\bid\s*=\s*["\']' . preg_quote( (string) $id, '/' ) . '["\']/', 'id="' . $nuovo_id . '"', (string) $matches[0], 1 );
+		}
+		return $output;
+	}
+}
+
+if ( function_exists( 'add_filter' ) ) {
+	add_filter( 'pre_do_shortcode_tag', 'mee_lang_moduli_tradotti_shortcode', 10, 4 );
+}
+
 /**
  * L'ID della traduzione di un post nella lingua base.
  *
