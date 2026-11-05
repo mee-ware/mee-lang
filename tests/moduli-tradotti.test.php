@@ -10,7 +10,8 @@ function get_post( $id ) {
 	$tipi = array( 10 => 'wpcf7_contact_form', 20 => 'wpcf7_contact_form', 1 => 'post' );
 	return isset( $tipi[ $id ] ) ? (object) array( 'post_type' => $tipi[ $id ] ) : null;
 }
-function mee_lang_gruppo( $id ) { return in_array( (int) $id, array( 10, 20 ), true ) ? array( 'en' => 10, 'it' => 20 ) : array(); }
+function get_post_meta( $id, $chiave, $singolo = false ) { return 'mee_lang_gruppo' === $chiave && in_array( (int) $id, array( 10, 20 ), true ) ? array( 'en' => 10, 'it' => 20 ) : ''; }
+function mee_lang_lingua_del_sito() { return 'en'; }
 function mee_lang_lingua_corrente() { return $GLOBALS['__lingua']; }
 class Finto_Modulo { public function id() { return 10; } }
 function wpcf7_get_contact_form_by_hash( $hash ) { return '1a2b3c4' === $hash ? new Finto_Modulo() : null; }
