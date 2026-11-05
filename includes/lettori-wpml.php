@@ -354,6 +354,24 @@ function mee_lang_wpml_tipi_importati() {
 	foreach ( $tipi as $tipo ) {
 		$fuori[] = 'post_' . preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $tipo ) );
 	}
+
+	/* I moduli tradotti da WPML (Mailchimp, Contact Form 7, modelli
+	   Elementor): post di servizio, con una copia per lingua in
+	   icl_translations. Solo se il post type esiste davvero. */
+	$servizio = array( 'mc4wp-form', 'wpcf7_contact_form', 'elementor_library' );
+	$servizio = (array) apply_filters( 'mee_lang_tipi_servizio', $servizio );
+	foreach ( $servizio as $tipo ) {
+		$tipo = (string) $tipo;
+		if ( '' === trim( $tipo ) ) {
+			continue;
+		}
+		if ( function_exists( 'post_type_exists' ) && ! post_type_exists( $tipo ) ) {
+			continue;
+		}
+		$fuori[] = 'post_' . preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $tipo ) );
+	}
+
+	$fuori = array_values( array_unique( $fuori ) );
 	return $fuori;
 }
 
