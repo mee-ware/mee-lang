@@ -2060,6 +2060,15 @@ function mee_lang_vista_impostazioni() {
 				</td>
 			</tr>
 			<tr>
+				<th scope="row"><?php esc_html_e( 'Ascolta questa pagina', 'mee-lang' ); ?></th>
+				<td>
+					<label for="mee-lang-ascolto-attivo">
+						<input type="checkbox" name="mee_lang_ascolto_attivo" id="mee-lang-ascolto-attivo" value="1" <?php checked( (bool) get_option( 'mee_lang_ascolto_attivo', 1 ) ); ?> />
+						<?php esc_html_e( 'Mostra il pulsante «Ascolta questa pagina» sopra le pagine', 'mee-lang' ); ?>
+					</label>
+				</td>
+			</tr>
+			<tr>
 				<th scope="row"><?php esc_html_e( 'Selettore di lingua', 'mee-lang' ); ?></th>
 				<td>
 					<label for="mee-lang-selettore-menu">
@@ -3000,6 +3009,7 @@ function mee_lang_salva_impostazioni() {
 	/* [28/10/2026] «Subito» solo se l'utente l'ha scelto lui; ogni altro valore e' «bozza». */
 	update_option( 'mee_lang_quando_pronta', ( isset( $_POST['mee_lang_quando_pronta'] ) && 'subito' === wp_unslash( $_POST['mee_lang_quando_pronta'] ) ) ? 'subito' : 'bozza' );
 	update_option( 'mee_lang_selettore_nel_menu', empty( $_POST['mee_lang_selettore_nel_menu'] ) ? 0 : 1 );
+	update_option( 'mee_lang_ascolto_attivo', empty( $_POST['mee_lang_ascolto_attivo'] ) ? 0 : 1 );
 	/* [26/10/2026] Ordine del titolare: il selettore deve essere opzionale e personalizzabile. */
 	update_option( 'mee_lang_selettore_bandiere', empty( $_POST['mee_lang_selettore_bandiere'] ) ? 0 : 1 );
 	update_option( 'mee_lang_selettore_nomi', empty( $_POST['mee_lang_selettore_nomi'] ) ? 0 : 1 );

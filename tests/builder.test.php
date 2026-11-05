@@ -73,6 +73,15 @@ ok( 'https://example.test/a/' === $dopo[0]['settings']['link'], 'il link resta' 
 ok( 'big-red' === $dopo[1]['settings']['customClass'], 'la classe resta' );
 ok( 'a1' === $dopo[0]['id'], 'la struttura resta' );
 
+echo "un builder salvato come array (come lo restituisce WordPress vero)\n";
+/* [5/11/2026] get_post_meta() di WordPress spacchetta da solo: SiteOrigin e Bricks arrivano array, non testo. */
+$GLOBALS['__meta'][11]['panels_data'] = array( 'widgets' => array( array( 'title' => 'Our exhibitions', 'panels_info' => array( 'class' => 'SiteOrigin_Widget' ) ) ) );
+$fatti = mee_lang_builder_traduci_post( 11, 'en', 'it' );
+$dopo  = $GLOBALS['__meta'][11]['panels_data'];
+ok( 1 === $fatti, 'un builder salvato come array viene riscritto' );
+ok( is_array( $dopo ) && 'IT: Our exhibitions' === $dopo['widgets'][0]['title'], 'il testo dentro l\'array si traduce' );
+ok( is_array( $dopo ) && 'SiteOrigin_Widget' === $dopo['widgets'][0]['panels_info']['class'], 'la classe del widget resta' );
+
 echo "gli shortcode di Divi e WPBakery\n";
 $contenuto = '[vc_row][vc_column][vc_column_text css=".vc_custom_1"]The text we want in Italian.[/vc_column_text][/vc_column][/vc_row]'
 	. '[et_pb_text _builder_version="4.0"]Divi text here.[/et_pb_text]';

@@ -151,6 +151,17 @@ if ( ! defined( 'MEE_LANG_BUILDER' ) ) {
 			$fatti = 0;
 			foreach ( mee_lang_builder_tavola() as $meta => $dati ) {
 				$valore = get_post_meta( $post_id, (string) $meta, true );
+				/* [5/11/2026] Bricks e SiteOrigin salvano un array: WordPress lo restituisce gia'
+				   spacchettato, e prima si saltava in silenzio (mai tradotto). Si traduce l'array e
+				   si riscrive array, WordPress lo impacchetta come prima. */
+				if ( is_array( $valore ) && 'json' !== $dati['formato'] ) {
+					$tradotto = mee_lang_builder_albero( $valore, (array) $dati['campi'], $da, $a );
+					if ( $tradotto !== $valore ) {
+						update_post_meta( $post_id, (string) $meta, wp_slash( $tradotto ) );
+						$fatti++;
+					}
+					continue;
+				}
 				if ( ! is_string( $valore ) || strlen( $valore ) < 20 ) {
 					continue;
 				}

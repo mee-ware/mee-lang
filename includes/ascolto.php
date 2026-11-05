@@ -27,6 +27,10 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 			if ( function_exists( 'is_admin' ) && is_admin() ) {
 				return false;
 			}
+			/* [5/11/2026] Interruttore in Impostazioni: acceso di serie, come prima. */
+			if ( function_exists( 'get_option' ) && ! get_option( 'mee_lang_ascolto_attivo', 1 ) ) {
+				return false;
+			}
 			if ( function_exists( 'is_feed' ) && is_feed() ) {
 				return false;
 			}
@@ -94,7 +98,7 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 			var testo = '';
 			var contenuto = document.querySelector('.entry-content, .wp-block-post-content, main');
 			if (contenuto) { testo = contenuto.innerText || contenuto.textContent || ''; }
-			if (!testo.trim()) { stato.textContent = '<?php echo esc_js( "Non c'è testo da leggere in questa pagina." ); ?>'; return; }
+			if (!testo.trim()) { stato.textContent = '<?php echo esc_js( __( "Non c'è testo da leggere in questa pagina.", 'mee-lang' ) ); ?>'; return; }
 			var voce = new SpeechSynthesisUtterance(testo.replace(/\s+/g, ' ').slice(0, 8000));
 			voce.lang = lingua.indexOf('-') > 0 ? lingua : lingua + '-IT';
 			voce.rate = 1;
