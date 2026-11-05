@@ -447,5 +447,10 @@ ok( get_permalink( 2 ) === 'https://sito.test/sottocartella/de/chi-siamo/', 'sot
 ok( get_permalink( 1 ) === 'https://sito.test/sottocartella/chi-siamo/', 'sottocartella: la base resta senza prefisso (avuto ' . get_permalink( 1 ) . ')' );
 $GLOBALS['__sottocartella'] = false;
 
+echo "ogni copia tiene il suo slug\n";
+/* [5/11/2026] breedartstudios.net: /it/servizi/ diventava /it/services/ e girava in tondo con WPML. */
+ok( get_permalink( 7 ) === home_url( '/de/kontakt/' ), 'la copia rinominata tiene il suo slug (avuto ' . get_permalink( 7 ) . ')' );
+ok( get_permalink( 2 ) === home_url( '/de/chi-siamo/' ), 'la copia con lo stesso slug resta uguale' );
+
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );

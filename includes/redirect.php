@@ -2,6 +2,9 @@
 /**
  * mee-lang - I VECCHI INDIRIZZI portano ai nuovi, con un redirect 301.
  *
+ * [5/11/2026] L'import non scrive piu' queste coppie: ogni copia tiene il suo slug. Restano i
+ * redirect che il sito aveva gia' e quelli aggiunti a mano. Sotto, la storia.
+ *
  * Il perche' (2/11/2026, caso vero di Breed Art Studios): con WPML era l'utente
  * ad avere gli indirizzi tradotti, per esempio /it/diegob-baglioni-jungle-in-the-city/.
  * mee-lang, per scelta, tiene lo slug dell'originale: /it/jungle-in-the-city/.
@@ -333,6 +336,10 @@ if ( ! function_exists( 'mee_lang_redirect_decisione' ) ) {
 if ( ! function_exists( 'mee_lang_redirect_oggi' ) ) {
 	function mee_lang_redirect_oggi() {
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return;
+		}
+		/* [5/11/2026] Finche' il vecchio plugin e' acceso gli indirizzi sono suoi: due che rimandano fanno un giro. */
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
 			return;
 		}
 		if ( ! isset( $_SERVER['REQUEST_URI'] ) ) {

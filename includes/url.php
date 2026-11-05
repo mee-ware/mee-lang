@@ -192,6 +192,23 @@ if ( ! function_exists( 'mee_lang_url_permalink' ) ) {
 		}
 		$percorso = ltrim( $percorso, '/' );
 
+		/* [5/11/2026] Ordine del titolare: «le importi come sono». Ogni copia tiene il SUO slug
+		   (/it/servizi/, non /it/services/). Dalla base resta solo il prefisso del tipo (Woo). */
+		$suo_slug = mee_lang_url_slug_base( $post );
+		if ( '' !== $percorso && '' !== $suo_slug ) {
+			$pezzi_url = explode( '/', rtrim( $percorso, '/' ) );
+			$pezzi_url[ count( $pezzi_url ) - 1 ] = $suo_slug;
+			if ( ! empty( $post->post_parent ) ) {
+				$pezzi_url = array( $suo_slug );
+				$padre     = get_post( (int) $post->post_parent );
+				for ( $giri = 0; is_object( $padre ) && $giri < 10; $giri++ ) {
+					array_unshift( $pezzi_url, mee_lang_url_slug_base( $padre ) );
+					$padre = empty( $padre->post_parent ) ? null : get_post( (int) $padre->post_parent );
+				}
+			}
+			$percorso = implode( '/', $pezzi_url );
+		}
+
 		$nuovo = trailingslashit( home_url() ) . $lingua . '/';
 		if ( '' !== $percorso ) {
 			$nuovo .= $percorso;

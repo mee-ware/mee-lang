@@ -849,14 +849,8 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 
 		mee_lang_import_ultimi_toccati( $scritti );
 
-		/* [3/11/2026] I VECCHI INDIRIZZI. Se in una lingua lo slug della fonte era
-		   diverso da quello con cui lavora mee-lang (con WPML l'utente lo traduce:
-		   /it/diegob-baglioni-jungle-in-the-city/, mee-lang usa /it/jungle-in-the-city/),
-		   si salva la coppia vecchio => nuovo: chi arriva col vecchio link trova un 301
-		   invece di un 404, e Google porta la posizione sul nuovo indirizzo. */
-		if ( ! $termini && function_exists( 'mee_lang_redirect_da_gruppo' ) ) {
-			mee_lang_redirect_da_gruppo( $gruppo_finale );
-		}
+		/* [5/11/2026] L'import non cambia nessun indirizzo, quindi non nasce nessun redirect: scriverne
+		   mandava /it/servizi/ su /services/ e, con WPML acceso, in un giro senza fine (breedartstudios.net). */
 
 		return true;
 	}
