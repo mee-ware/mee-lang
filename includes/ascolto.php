@@ -84,7 +84,13 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 			?>
 <style>
 .mee-lang-ascolto{display:inline-flex;vertical-align:middle;margin-left:.6em}
-.mee-lang-ascolto-bottone{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:400;line-height:1;letter-spacing:normal;text-transform:none;cursor:pointer;box-shadow:none}
+.mee-lang-ascolto-bottone{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid var(--mee-lang-accento,currentColor);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:400;line-height:1;letter-spacing:normal;text-transform:none;cursor:pointer;box-shadow:none;transition:background .25s cubic-bezier(.4,0,.2,1),box-shadow .25s cubic-bezier(.4,0,.2,1),transform .2s ease}
+.mee-lang-ascolto-bottone:hover{background:color-mix(in srgb,currentColor 10%,transparent);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.mee-lang-ascolto-bottone:focus-visible{background:color-mix(in srgb,currentColor 10%,transparent);outline:2px solid currentColor;outline-offset:2px}
+.mee-lang-ascolto-bottone[aria-pressed="true"]{background:color-mix(in srgb,currentColor 12%,transparent)}
+.mee-lang-ascolto-bottone[aria-pressed="true"] svg path:last-child{animation:mee-lang-wave 1.2s ease-in-out infinite;transform-origin:15.5px 11px}
+@keyframes mee-lang-wave{0%,100%{opacity:.3;transform:scale(.95)}50%{opacity:1;transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.mee-lang-ascolto-bottone[aria-pressed="true"] svg path:last-child{animation:none}}
 .mee-lang-ascolto-stato{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <script>
