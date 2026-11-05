@@ -33,11 +33,11 @@ ok( strpos( $out, 'hreflang="x-default" href="https://site.test/"' ) !== false, 
 
 // Una lingua sola: niente hreflang.
 $una = mee_lang_hreflang_tags( array( 'en' ), array( 'en' => 'https://site.test/' ), 'en' );
-ok( $una === '', 'una lingua sola: nessun hreflang' );
+ok( false !== strpos( $una, 'hreflang="en"' ), 'una lingua sola: la pagina indica se stessa (ordine 5/11)' );
 
 // Una lingua dichiarata ma senza indirizzo per la seconda: conta chi ha l'indirizzo.
 $mezza = mee_lang_hreflang_tags( array( 'en', 'it' ), array( 'en' => 'https://site.test/' ), 'en' );
-ok( $mezza === '', 'una sola lingua con indirizzo: nessun hreflang' );
+ok( 1 === substr_count( $mezza, 'hreflang="en"' ) && false === strpos( $mezza, 'hreflang="it"' ), 'si scrive solo la lingua che ha un indirizzo' );
 
 // Tre lingue: tre tag lingua piu' x-default.
 $tre = mee_lang_hreflang_tags(

@@ -54,8 +54,12 @@ function mee_lang_hreflang_del_post() {
 		return '';
 	}
 
-	$lingue       = mee_lang_lingue_del_gruppo( $post_id );
+	/* Sito con una lingua sola: niente hreflang. Altrimenti tutte le pagine, con una regola sola. */
+	if ( function_exists( 'mee_lang_lingue_attive' ) && count( (array) mee_lang_lingue_attive() ) < 2 ) {
+		return '';
+	}
 	$traduzioni   = mee_lang_links_traduzioni( $post_id );
+	$lingue       = array_values( array_unique( array_merge( mee_lang_lingue_del_gruppo( $post_id ), array_keys( (array) $traduzioni ) ) ) );
 	$lingua_sito  = mee_lang_lingua_del_sito();
 
 	$con_indirizzo = 0;
@@ -64,7 +68,7 @@ function mee_lang_hreflang_del_post() {
 			$con_indirizzo++;
 		}
 	}
-	if ( $con_indirizzo < 2 ) {
+	if ( $con_indirizzo < 1 ) {
 		return '';
 	}
 

@@ -11,7 +11,8 @@ function mee_lang_hreflang_tags( $languages, $translations, $default_lang ) {
         }
     }
 
-    if ( $count < 2 ) {
+    /* [5/11/2026] Ordine del titolare: «o ce l'hanno tutte o non ce l'ha nessuna». Basta una lingua con indirizzo. */
+    if ( $count < 1 ) {
         return '';
     }
 
