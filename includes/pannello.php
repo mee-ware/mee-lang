@@ -2577,6 +2577,19 @@ function mee_lang_js_importa() {
 		return;
 	}
 
+	/* [5/11/2026] Import automatico all'attivazione: se l'URL porta
+	   mee_lang_auto=1, parte da solo il primo bottone Importa che trova. */
+	if ( /[?&]mee_lang_auto=1(?:&|$)/.test( window.location.search ) ) {
+		window.addEventListener( 'load', function () {
+			var campo = document.querySelector( 'form.mee-lang-importa-avvia input[name="mee_lang_fonte"]' );
+			var form  = campo && campo.closest ? campo.closest( 'form' ) : null;
+			var bottone = form ? form.querySelector( 'button[type="submit"]' ) : null;
+			if ( bottone ) {
+				bottone.click();
+			}
+		} );
+	}
+
 	/* Le frasi arrivano da wp_localize_script con %1$d, %2$d: qui si
 	   sostituiscono, cosi' nel JavaScript non c'e' italiano scritto a mano. */
 	function frase( modello, valori ) {
