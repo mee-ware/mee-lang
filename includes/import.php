@@ -1372,6 +1372,10 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		/* [31/10/2026] Finito l'import si spegne il vecchio plugin: acceso insieme a mee-lang rompeva
 		   /en/ (provato con TranslatePress e WPGlobus). Spento, non cancellato: i suoi dati restano e
 		   l'annulla lo riaccende. Ordine del titolare: «le traduzioni le voglio vedere immediatamente». */
+		if ( 'finito' === $lavoro['stato'] && 'wpml' === $lavoro['fonte'] && function_exists( 'mee_lang_wpml_sole' ) ) {
+			mee_lang_import_adotta_sole( mee_lang_wpml_sole(), $lavoro['id'] );
+			update_option( 'mee_lang_senza_x_default', 1 ); /* come WPML su questo sito: hreflang uguali a prima */
+		}
 		if ( 'finito' === $lavoro['stato'] && array() === mee_lang_import_lingue_fuori_piano() ) {
 			mee_lang_import_spegni_fonte( $lavoro['fonte'], $lavoro['id'] );
 		}
@@ -1643,6 +1647,32 @@ if ( ! function_exists( 'mee_lang_altro_plugin_attivo' ) ) {
  * @param array  $lingue L'elenco attuale.
  * @return array Il nuovo elenco.
  */
+/**
+ * [5/11/2026] Le pagine senza traduzioni: prendono la loro lingua e restano al loro indirizzo.
+ * L'annulla le ripulisce come le altre.
+ *
+ * @param array  $sole post_id => lingua.
+ * @param string $id   L'id del lavoro.
+ * @return void
+ */
+if ( ! function_exists( 'mee_lang_import_adotta_sole' ) ) {
+	function mee_lang_import_adotta_sole( $sole, $id ) {
+		if ( array() === (array) $sole ) {
+			return;
+		}
+		$lingue = mee_lang_elenco_archiviato();
+		$prima  = $lingue;
+		foreach ( (array) $sole as $post_id => $lingua ) {
+			$lingue = mee_lang_import_accendi_lingua( (string) $lingua, $lingue );
+			update_post_meta( (int) $post_id, 'mee_lang', (string) $lingua );
+		}
+		if ( $lingue !== $prima ) {
+			update_option( 'mee_lang_lingue', $lingue );
+		}
+		mee_lang_import_registra_toccati( $id, array_keys( (array) $sole ) );
+	}
+}
+
 if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
 	function mee_lang_import_accendi_lingua( $lingua, $lingue ) {
 		$dopo = mee_lang_aggiungi_lingua( $lingua, $lingue );
@@ -1930,6 +1960,7 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 			return $fuori;
 		}
 
+		update_option( 'mee_lang_senza_x_default', 0 );
 		$registrazioni = mee_lang_import_toccati_leggi();
 		$ids           = ( isset( $registrazioni[ $id ]['post'] ) && is_array( $registrazioni[ $id ]['post'] ) )
 			? array_values( array_unique( array_map( 'intval', $registrazioni[ $id ]['post'] ) ) )

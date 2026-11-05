@@ -21,6 +21,13 @@ $l = mee_lang_import_accendi_lingua( 'it', $l );
 ok( array() === mee_lang_import_lingue_fuori_piano(), 'la stessa lingua rivista in un altro gruppo non si segna' );
 $l = mee_lang_import_accendi_lingua( 'nl', $l );
 ok( array( 'nl' => 'nl' ) === mee_lang_import_lingue_fuori_piano(), 'la lingua oltre il piano si segna' );
+$GLOBALS['__meta'] = array(); $GLOBALS['__reg'] = array(); $GLOBALS['__max'] = 9;
+function update_post_meta( $i, $k, $v ) { $GLOBALS['__meta'][ $i ][ $k ] = $v; return true; }
+function mee_lang_elenco_archiviato() { return array( 'it' ); }
+mee_lang_import_adotta_sole( array( 276872 => 'nl' ), 'imp' );
+ok( 'nl' === $GLOBALS['__meta'][276872]['mee_lang'], 'la pagina sola prende la sua lingua' );
+ok( array( 'it', 'nl' ) === get_option( 'mee_lang_lingue' ), 'e la sua lingua si accende' );
+ok( isset( get_option( 'mee_lang_import_toccati' )['imp'] ), 'l\'annulla la conosce' );
 $sorgente = file_get_contents( __DIR__ . '/../includes/import.php' );
 ok( false !== strpos( $sorgente, "'finito' === \$lavoro['stato'] && array() === mee_lang_import_lingue_fuori_piano()" ), 'con una lingua fuori il vecchio plugin non si spegne' );
 echo $ko ? "ROSSO: $ko\n" : "TUTTO VERDE\n";

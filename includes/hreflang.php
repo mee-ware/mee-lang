@@ -22,7 +22,7 @@ function mee_lang_hreflang_tags( $languages, $translations, $default_lang ) {
         }
     }
 
-    if ( isset( $translations[ $default_lang ] ) ) {
+    if ( isset( $translations[ $default_lang ] ) && ! ( function_exists( 'get_option' ) && get_option( 'mee_lang_senza_x_default' ) ) ) {
         $result .= '<link rel="alternate" hreflang="x-default" href="' . esc_url( $translations[ $default_lang ] ) . '" />' . "\n";
     }
 

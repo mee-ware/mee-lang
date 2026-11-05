@@ -1037,3 +1037,27 @@ function mee_lang_wpml_opzioni_admin() {
 	}
 	return array_values( array_unique( $fuori ) );
 }
+
+/**
+ * [5/11/2026] Le pagine pubblicate in una lingua tradotta che non hanno traduzioni: da sole non
+ * sono un gruppo, ma in WPML hanno il loro indirizzo (/nl/prenota/). Senza lingua davano 404.
+ *
+ * @return array post_id => lingua della fonte.
+ */
+function mee_lang_wpml_sole() {
+	global $wpdb;
+	if ( ! mee_lang_wpml_tabella_esiste( 'icl_translations' ) ) {
+		return array();
+	}
+	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+	$base    = (string) mee_lang_wpml_lingua_base();
+	$where   = mee_lang_wpml_where_tipi();
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	$righe = $wpdb->get_results( $wpdb->prepare( "SELECT t.element_id, t.language_code FROM {$tabella} t INNER JOIN {$wpdb->posts} p ON p.ID = t.element_id WHERE {$where} AND p.post_status = 'publish' AND t.language_code <> %s AND (SELECT COUNT(*) FROM {$tabella} a WHERE a.trid = t.trid) = 1", $base ) );
+	$fuori = array();
+	foreach ( (array) $righe as $riga ) {
+		$fuori[ (int) $riga->element_id ] = (string) $riga->language_code;
+	}
+
+	return $fuori;
+}
