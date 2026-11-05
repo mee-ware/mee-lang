@@ -178,12 +178,21 @@ if ( ! function_exists( 'mee_lang_moduli_tradotti_shortcode' ) ) {
 		if ( ! is_array( $attr ) || ! isset( $attr['id'] ) ) {
 			return $output;
 		}
-		$id = (int) $attr['id'];
+		/* [5/11/2026] Contact Form 7 scrive l'id come hash: come fa lui, prima l'hash, poi il numero. Col cast a intero «1a2b3c4» diventava il post 1. */
+		$scritto = trim( (string) $attr['id'] );
+		$modulo  = function_exists( 'wpcf7_get_contact_form_by_hash' ) ? wpcf7_get_contact_form_by_hash( $scritto ) : null;
+		if ( is_object( $modulo ) && method_exists( $modulo, 'id' ) ) {
+			$id = (int) $modulo->id();
+		} elseif ( ctype_digit( $scritto ) ) {
+			$id = (int) $scritto;
+		} else {
+			return $output;
+		}
 		if ( $id <= 0 ) {
 			return $output;
 		}
 		$nuovo_id = mee_lang_modulo_id_nella_lingua( $id );
-		if ( $nuovo_id <= 0 ) {
+		if ( $nuovo_id <= 0 || $nuovo_id === $id ) {
 			return $output;
 		}
 
@@ -207,7 +216,7 @@ if ( ! function_exists( 'mee_lang_moduli_tradotti_shortcode' ) ) {
 		}
 
 		if ( is_array( $matches ) && isset( $matches[0] ) && is_string( $matches[0] ) ) {
-			return (string) preg_replace( '/\bid\s*=\s*["\']' . preg_quote( (string) $id, '/' ) . '["\']/', 'id="' . $nuovo_id . '"', (string) $matches[0], 1 );
+			return (string) preg_replace( '/\bid\s*=\s*["\']' . preg_quote( $scritto, '/' ) . '["\']/', 'id="' . $nuovo_id . '"', (string) $matches[0], 1 );
 		}
 		return $output;
 	}
