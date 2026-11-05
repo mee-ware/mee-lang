@@ -216,6 +216,49 @@ if ( ! defined( 'MEE_LANG_ADIACENTI' ) ) {
  * vuota. Solo per le query degli articoli (number 0, orderby none, come WP_Tax_Query): se lo stesso
  * slug esiste nella lingua della pagina, le altre lingue non contano. get_term_by resta com'e'.
  */
+/**
+ * [5/11/2026] Una griglia su /nl/ che cerca «exhibitions-old» deve trovare la categoria olandese:
+ * lo slug si traduce col gruppo della categoria, come faceva WPML. Stesse query di sotto.
+ */
+if ( ! function_exists( 'mee_lang_termini_slug_nella_lingua' ) ) {
+	function mee_lang_termini_slug_nella_lingua( $argomenti, $tassonomie ) {
+		global $wpdb;
+		if ( ( function_exists( 'is_admin' ) && is_admin() ) || empty( $argomenti['slug'] ) || ! empty( $argomenti['number'] ) || 'none' !== ( $argomenti['orderby'] ?? '' ) ) {
+			return $argomenti;
+		}
+		$lingua = (string) mee_lang_lingua_corrente();
+		if ( '' === $lingua ) {
+			return $argomenti;
+		}
+		$fuori = array();
+		foreach ( (array) $argomenti['slug'] as $slug ) {
+			$slug = (string) $slug;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$righe = $wpdb->get_results( $wpdb->prepare( "SELECT l.meta_value AS lingua, g.meta_value AS gruppo FROM {$wpdb->terms} t LEFT JOIN {$wpdb->termmeta} l ON l.term_id = t.term_id AND l.meta_key = 'mee_lang' LEFT JOIN {$wpdb->termmeta} g ON g.term_id = t.term_id AND g.meta_key = 'mee_lang_gruppo' WHERE t.slug = %s", $slug ) );
+			$nuovo = $slug;
+			$ha_la_lingua = false;
+			foreach ( (array) $righe as $riga ) {
+				$ha_la_lingua = $ha_la_lingua || $lingua === (string) $riga->lingua;
+			}
+			if ( ! $ha_la_lingua ) {
+				foreach ( (array) $righe as $riga ) {
+					$gruppo = maybe_unserialize( $riga->gruppo );
+					if ( is_array( $gruppo ) && isset( $gruppo[ $lingua ] ) ) {
+						$tradotto = $wpdb->get_var( $wpdb->prepare( "SELECT slug FROM {$wpdb->terms} WHERE term_id = %d", (int) $gruppo[ $lingua ] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+						$nuovo    = $tradotto ? (string) $tradotto : $slug;
+						break;
+					}
+				}
+			}
+			$fuori[] = $nuovo;
+		}
+		$argomenti['slug'] = $fuori;
+
+		return $argomenti;
+	}
+	add_filter( 'get_terms_args', 'mee_lang_termini_slug_nella_lingua', 10, 2 );
+}
+
 if ( ! function_exists( 'mee_lang_termini_stesso_slug' ) ) {
 	function mee_lang_termini_stesso_slug( $clausole, $tassonomie, $argomenti ) {
 		global $wpdb;
