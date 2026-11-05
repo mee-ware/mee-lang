@@ -210,6 +210,34 @@ if ( ! defined( 'MEE_LANG_ADIACENTI' ) ) {
 	}
 }
 
+/**
+ * [5/11/2026] Tre categorie con lo stesso slug, una per lingua («2026» su Breed): in una griglia
+ * per slug si cercavano articoli che stessero in tutte e tre, quindi nessuno, e la home restava
+ * vuota. Solo per le query degli articoli (number 0, orderby none, come WP_Tax_Query): se lo stesso
+ * slug esiste nella lingua della pagina, le altre lingue non contano. get_term_by resta com'e'.
+ */
+if ( ! function_exists( 'mee_lang_termini_stesso_slug' ) ) {
+	function mee_lang_termini_stesso_slug( $clausole, $tassonomie, $argomenti ) {
+		global $wpdb;
+		if ( ( function_exists( 'is_admin' ) && is_admin() ) || empty( $argomenti['slug'] ) || ! empty( $argomenti['number'] ) || 'none' !== ( $argomenti['orderby'] ?? '' ) ) {
+			return $clausole;
+		}
+		$lingua = (string) mee_lang_lingua_corrente();
+		if ( '' === $lingua ) {
+			return $clausole;
+		}
+		$clausole['where'] .= $wpdb->prepare(
+			" AND NOT ( EXISTS ( SELECT 1 FROM {$wpdb->termmeta} a WHERE a.term_id = t.term_id AND a.meta_key = 'mee_lang' AND a.meta_value <> %s )
+				AND EXISTS ( SELECT 1 FROM {$wpdb->terms} o INNER JOIN {$wpdb->term_taxonomy} ox ON ox.term_id = o.term_id INNER JOIN {$wpdb->termmeta} b ON b.term_id = o.term_id WHERE o.slug = t.slug AND ox.taxonomy = tt.taxonomy AND b.meta_key = 'mee_lang' AND b.meta_value = %s ) )",
+			$lingua,
+			$lingua
+		);
+
+		return $clausole;
+	}
+	add_filter( 'terms_clauses', 'mee_lang_termini_stesso_slug', 10, 3 );
+}
+
 if ( ! defined( 'MEE_LANG_ELENCHI' ) ) {
 	define( 'MEE_LANG_ELENCHI', true );
 	/* Due argomenti: get_pages() passa anche gli argomenti della chiamata. */

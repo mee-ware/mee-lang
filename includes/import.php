@@ -1375,6 +1375,14 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		if ( 'finito' === $lavoro['stato'] && 'wpml' === $lavoro['fonte'] && function_exists( 'mee_lang_wpml_sole' ) ) {
 			mee_lang_import_adotta_sole( mee_lang_wpml_sole(), $lavoro['id'] );
 			update_option( 'mee_lang_menu_tradotti', mee_lang_wpml_menu_tradotti() );
+			$termini_soli = array();
+			foreach ( mee_lang_wpml_termini_soli() as $term_id => $dato ) {
+				update_term_meta( (int) $term_id, 'mee_lang', $dato['lingua'] );
+				$termini_soli[ (int) $term_id ] = $dato['tassonomia'];
+			}
+			if ( array() !== $termini_soli ) {
+				mee_lang_import_registra_toccati( $lavoro['id'], array(), $termini_soli );
+			}
 			update_option( 'mee_lang_senza_x_default', 1 ); /* come WPML su questo sito: hreflang uguali a prima */
 		}
 		if ( 'finito' === $lavoro['stato'] && array() === mee_lang_import_lingue_fuori_piano() ) {

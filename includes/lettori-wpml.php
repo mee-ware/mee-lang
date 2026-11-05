@@ -1089,3 +1089,25 @@ function mee_lang_wpml_menu_tradotti() {
 
 	return $fuori;
 }
+
+/**
+ * [5/11/2026] Le categorie e i tag in una lingua tradotta senza traduzioni: da soli non sono un gruppo.
+ *
+ * @return array term_id => array( 'lingua' => ..., 'tassonomia' => ... ).
+ */
+function mee_lang_wpml_termini_soli() {
+	global $wpdb;
+	if ( ! mee_lang_wpml_tabella_esiste( 'icl_translations' ) ) {
+		return array();
+	}
+	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+	$base    = (string) mee_lang_wpml_lingua_base();
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	$righe = $wpdb->get_results( $wpdb->prepare( "SELECT x.term_id, x.taxonomy, t.language_code FROM {$tabella} t INNER JOIN {$wpdb->term_taxonomy} x ON x.term_taxonomy_id = t.element_id WHERE t.element_type IN ('tax_category','tax_post_tag','tax_product_cat','tax_product_tag') AND t.language_code <> %s AND (SELECT COUNT(*) FROM {$tabella} a WHERE a.trid = t.trid) = 1", $base ) );
+	$fuori = array();
+	foreach ( (array) $righe as $riga ) {
+		$fuori[ (int) $riga->term_id ] = array( 'lingua' => (string) $riga->language_code, 'tassonomia' => (string) $riga->taxonomy );
+	}
+
+	return $fuori;
+}
