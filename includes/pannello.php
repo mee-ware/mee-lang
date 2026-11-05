@@ -2404,6 +2404,15 @@ function mee_lang_vista_importa() {
 		</ul>
 	<?php endif; ?>
 
+	<?php if ( function_exists( 'mee_lang_import_lingue_fuori_piano' ) && array() !== mee_lang_import_lingue_fuori_piano() ) : ?>
+		<div class="notice notice-warning inline"><p>
+			<?php
+			/* translators: %s: language codes */
+			printf( esc_html__( 'Il vecchio plugin resta acceso e il sito non cambia: queste lingue superano il piano: %s.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_fuori_piano() ) ) );
+			?>
+		</p></div>
+	<?php endif; ?>
+
 	<?php if ( isset( $presenti['weglot'] ) && current_user_can( 'manage_options' ) ) : ?>
 		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-importa-avvia" enctype="multipart/form-data">
 			<input type="hidden" name="action" value="mee_lang_weglot_carica" />

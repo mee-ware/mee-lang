@@ -840,7 +840,7 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 				if ( ! $termini && function_exists( 'get_post_status' ) && 'publish' !== get_post_status( $id_usato ) ) {
 					continue;
 				}
-				$dopo_lingue = mee_lang_aggiungi_lingua( (string) $lingua_usata, $dopo_lingue );
+				$dopo_lingue = mee_lang_import_accendi_lingua( (string) $lingua_usata, $dopo_lingue );
 			}
 			if ( $dopo_lingue !== $prima_lingue ) {
 				update_option( 'mee_lang_lingue', $dopo_lingue );
@@ -1004,6 +1004,8 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 			'stringhe_saltate' => 0,
 		);
 		$lavoro = mee_lang_import_normalizza( $lavoro );
+
+		update_option( 'mee_lang_import_lingue_fuori_piano', array(), false );
 
 		$lavori                  = mee_lang_import_leggi();
 		$lavori[ $lavoro['id'] ] = $lavoro;
@@ -1370,7 +1372,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		/* [31/10/2026] Finito l'import si spegne il vecchio plugin: acceso insieme a mee-lang rompeva
 		   /en/ (provato con TranslatePress e WPGlobus). Spento, non cancellato: i suoi dati restano e
 		   l'annulla lo riaccende. Ordine del titolare: «le traduzioni le voglio vedere immediatamente». */
-		if ( 'finito' === $lavoro['stato'] ) {
+		if ( 'finito' === $lavoro['stato'] && array() === mee_lang_import_lingue_fuori_piano() ) {
 			mee_lang_import_spegni_fonte( $lavoro['fonte'], $lavoro['id'] );
 		}
 
@@ -1513,7 +1515,7 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 			$prima_lingue = mee_lang_elenco_archiviato();
 			$dopo_lingue  = $prima_lingue;
 			foreach ( array_keys( $accendere ) as $lingua_usata ) {
-				$dopo_lingue = mee_lang_aggiungi_lingua( (string) $lingua_usata, $dopo_lingue );
+				$dopo_lingue = mee_lang_import_accendi_lingua( (string) $lingua_usata, $dopo_lingue );
 			}
 			if ( $dopo_lingue !== $prima_lingue ) {
 				update_option( 'mee_lang_lingue', $dopo_lingue );
@@ -1633,6 +1635,38 @@ if ( ! function_exists( 'mee_lang_altro_plugin_attivo' ) ) {
  * @param string $fonte La fonte dell'import.
  * @param string $id    L'id del lavoro.
  */
+/**
+ * [5/11/2026] Accende una lingua dell'import e segna quelle che il piano non consente. Se ne resta
+ * fuori una, il vecchio plugin non si spegne: spento, tutta quella lingua darebbe 404 (copia di Breed).
+ *
+ * @param string $lingua La lingua da accendere.
+ * @param array  $lingue L'elenco attuale.
+ * @return array Il nuovo elenco.
+ */
+if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
+	function mee_lang_import_accendi_lingua( $lingua, $lingue ) {
+		$dopo = mee_lang_aggiungi_lingua( $lingua, $lingue );
+		if ( function_exists( 'mee_lang_motivo_rifiuto' ) && 'pieno' === mee_lang_motivo_rifiuto( $lingua, $dopo ) ) {
+			$fuori            = mee_lang_import_lingue_fuori_piano();
+			$fuori[ $lingua ] = $lingua;
+			update_option( 'mee_lang_import_lingue_fuori_piano', $fuori, false );
+		}
+
+		return $dopo;
+	}
+}
+
+/**
+ * Le lingue dell'import rimaste fuori dal piano.
+ *
+ * @return array
+ */
+if ( ! function_exists( 'mee_lang_import_lingue_fuori_piano' ) ) {
+	function mee_lang_import_lingue_fuori_piano() {
+		return (array) get_option( 'mee_lang_import_lingue_fuori_piano', array() );
+	}
+}
+
 if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 	function mee_lang_import_spegni_fonte( $fonte, $id ) {
 		$plugin = mee_lang_import_plugin_della_fonte( $fonte );
