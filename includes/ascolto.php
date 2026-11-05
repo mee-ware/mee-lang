@@ -91,6 +91,8 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 (function () {
 	var contenitori = document.querySelectorAll('.mee-lang-ascolto');
 	if (!contenitori.length || !('speechSynthesis' in window)) { return; }
+	/* Chrome da' l'elenco delle voci solo dopo la prima richiesta: si chiede subito, cosi' al clic c'e'. */
+	window.speechSynthesis.getVoices();
 	/* Accanto al titolo della pagina; in home, senza titolo, accanto al nome del sito. */
 	var titolo = document.querySelector('main h1, article h1, .entry-title, .page-title') || document.querySelector('.site-title');
 	Array.prototype.forEach.call(contenitori, function (scatola, i) {
@@ -120,6 +122,18 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 			var voce = new SpeechSynthesisUtterance(testo.replace(/\s+/g, ' ').slice(0, 8000));
 			/* Il codice della lingua da solo (en, nl) va bene al browser: prima diventava en-IT, nl-IT. */
 			voce.lang = lingua;
+			/* [5/11/2026] Ordine del titolare: la voce migliore che il browser ha per la lingua.
+			   Prima le «Natural» di Edge (250+ voci in rete), poi le Google di Chrome, poi le Premium
+			   ed Enhanced scaricate sul Mac; solo alla fine quella di serie, la piu' robotica. */
+			var tutte = window.speechSynthesis.getVoices() || [];
+			var base = String(lingua).toLowerCase().split('-')[0];
+			var adatte = tutte.filter(function (v) { return String(v.lang || '').toLowerCase().split(/[-_]/)[0] === base; });
+			var migliore = null;
+			['natural', 'google', 'premium', 'enhanced'].some(function (parola) {
+				migliore = adatte.filter(function (v) { return String(v.name || '').toLowerCase().indexOf(parola) !== -1; })[0] || null;
+				return !!migliore;
+			});
+			if (migliore) { voce.voice = migliore; voce.lang = migliore.lang; }
 			voce.rate = 1;
 			voce.onend = function () { parla = false; bottone.setAttribute('aria-pressed', 'false'); scritta.textContent = ascolta; stato.textContent = ''; };
 			window.speechSynthesis.cancel();
