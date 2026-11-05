@@ -1233,7 +1233,19 @@ function mee_lang_controllo_gruppi_html() {
 
 	$indirizzo = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : '';
 
+	$nonce_tutti = function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'mee_lang_controllo_gruppi' ) : '';
+	$ajax_url_tutti = function_exists( 'admin_url' ) ? admin_url( 'admin-ajax.php' ) : '';
+
 	ob_start();
+	echo '<div class="mee-lang-controllo-gruppi-tutti" style="margin:0 0 12px;">';
+	/* translators: Button that applies every suggested fix at once, except "one page per language". */
+	echo '<button type="button" class="button button-primary" onclick="if(!confirm(\'' . esc_js( __( 'Correggi tutti i problemi elencati?', 'mee-lang' ) ) . '\')){return false;} if(typeof mee_lang_correggi_tutti===\'function\'){mee_lang_correggi_tutti();}" title="' . esc_attr( __( 'Correggi tutti', 'mee-lang' ) ) . '">' . esc_html( __( 'Correggi tutti', 'mee-lang' ) ) . '</button>';
+	echo '</div>';
+	echo '<script>';
+	echo 'var mee_lang_controllo_gruppi_tutti_nonce=' . wp_json_encode( $nonce_tutti ) . ';';
+	echo 'var mee_lang_controllo_gruppi_tutti_ajaxurl=' . wp_json_encode( $ajax_url_tutti ) . ';';
+	echo 'function mee_lang_correggi_tutti(){var chiavi=[];document.querySelectorAll(".mee-lang-controllo-gruppo").forEach(function(b){var t=b.getAttribute("data-mee-lang-tipo")||"";if(t==="piu_lingue_pagina"){return;}var i=b.querySelector("input[name=\\"mee_lang_controllo_gruppi_chiave\\"]");if(i&&i.value){chiavi.push(i.value);}});var invia=function(lista){if(!lista.length){window.location.reload();return;}var pezzo=lista.slice(0,50);var rimasti=lista.slice(50);var fd=new FormData();fd.append("action","mee_lang_controllo_gruppi_correggi_tutti");fd.append("nonce",mee_lang_controllo_gruppi_tutti_nonce);pezzo.forEach(function(c){fd.append("chiavi[]",c);});fetch(mee_lang_controllo_gruppi_tutti_ajaxurl,{method:"POST",credentials:"same-origin",body:fd}).then(function(){if(rimasti.length){invia(rimasti);}else{window.location.reload();}}).catch(function(){window.location.reload();});};invia(chiavi);}';
+	echo '</script>';
 	$gia_mostrati = array();
 	foreach ( $problemi as $problema ) {
 		$chiave = isset( $problema['chiave'] ) ? (string) $problema['chiave'] : ( isset( $problema['id'] ) ? (string) $problema['id'] : '' );
@@ -1248,7 +1260,7 @@ function mee_lang_controllo_gruppi_html() {
 		} elseif ( isset( $problema['proposta'] ) ) {
 			$testo = (string) $problema['proposta'];
 		}
-		echo '<div class="mee-lang-controllo-gruppo" style="border:1px solid #ccc;padding:10px;margin:10px 0;">';
+		echo '<div class="mee-lang-controllo-gruppo" data-mee-lang-tipo="' . esc_attr( isset( $problema['tipo'] ) ? (string) $problema['tipo'] : '' ) . '" style="border:1px solid #ccc;padding:10px;margin:10px 0;">';
 		echo '<p>' . esc_html( $testo ) . '</p>';
 		if ( ! empty( $problema['proposta'] ) && $problema['proposta'] !== $testo ) {
 			echo '<p><strong>' . esc_html( (string) $problema['proposta'] ) . '</strong></p>';
@@ -1392,6 +1404,8 @@ function mee_lang_controllo_gruppi_html() {
 
 add_action( 'admin_post_mee_lang_controllo_gruppi_correggi', 'mee_lang_controllo_gruppi_correggi_azione' );
 add_action( 'admin_post_mee_lang_controllo_gruppi_dismissa', 'mee_lang_controllo_gruppi_dismissa_azione' );
+add_action( 'admin_post_mee_lang_controllo_gruppi_correggi_tutti', 'mee_lang_controllo_gruppi_correggi_tutti_azione' );
+add_action( 'wp_ajax_mee_lang_controllo_gruppi_correggi_tutti', 'mee_lang_controllo_gruppi_correggi_tutti_ajax' );
 
 if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 	function mee_lang_controllo_gruppi_correggi_azione() {
@@ -1550,6 +1564,162 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 			}
 		}
 		return $fatte;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_controllo_gruppi_chiavi_correggibili' ) ) {
+	/**
+	 * Le chiavi dei problemi che «Correggi tutti» puo' trattare: tutti i
+	 * problemi elencati tranne quelli di tipo piu_lingue_pagina, che creano
+	 * pagine nuove e restano a mano.
+	 */
+	function mee_lang_controllo_gruppi_chiavi_correggibili( $problemi = null ) {
+		if ( ! is_array( $problemi ) ) {
+			$problemi = function_exists( 'mee_lang_controllo_gruppi' ) ? mee_lang_controllo_gruppi() : array();
+		}
+		$chiavi = array();
+		foreach ( (array) $problemi as $problema ) {
+			if ( ! is_array( $problema ) ) {
+				continue;
+			}
+			if ( isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ) {
+				continue;
+			}
+			$chiave = isset( $problema['chiave'] ) ? (string) $problema['chiave'] : ( isset( $problema['id'] ) ? (string) $problema['id'] : '' );
+			if ( '' !== $chiave ) {
+				$chiavi[] = $chiave;
+			}
+		}
+		$chiavi = array_values( array_unique( $chiavi ) );
+		return $chiavi;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti' ) ) {
+	function mee_lang_controllo_gruppi_correggi_tutti( $chiavi = null ) {
+		$fatti = 0;
+		if ( ! is_array( $chiavi ) ) {
+			$chiavi = mee_lang_controllo_gruppi_chiavi_correggibili();
+		}
+		$problemi = function_exists( 'mee_lang_controllo_gruppi' ) ? mee_lang_controllo_gruppi() : array();
+		$per_tipo = array();
+		foreach ( (array) $problemi as $problema ) {
+			if ( is_array( $problema ) && isset( $problema['chiave'] ) ) {
+				$per_tipo[ (string) $problema['chiave'] ] = isset( $problema['tipo'] ) ? (string) $problema['tipo'] : '';
+			}
+		}
+		$affidabili = array();
+		foreach ( (array) $chiavi as $chiave ) {
+			$chiave = sanitize_key( (string) $chiave );
+			if ( '' === $chiave ) {
+				continue;
+			}
+			if ( isset( $per_tipo[ $chiave ] ) && 'piu_lingue_pagina' === $per_tipo[ $chiave ] ) {
+				continue;
+			}
+			$affidabili[] = $chiave;
+		}
+		foreach ( array_values( array_unique( $affidabili ) ) as $chiave ) {
+			if ( function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
+				$fatti += (int) mee_lang_controllo_gruppi_applica( (string) $chiave, array() );
+			}
+		}
+		return (int) $fatti;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_controllo_gruppi_applica_tutti' ) ) {
+	function mee_lang_controllo_gruppi_applica_tutti( $chiavi = null ) {
+		return function_exists( 'mee_lang_controllo_gruppi_correggi_tutti' ) ? (int) mee_lang_controllo_gruppi_correggi_tutti( $chiavi ) : 0;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti_azione' ) ) {
+	function mee_lang_controllo_gruppi_correggi_tutti_azione() {
+		if ( function_exists( 'check_admin_referer' ) ) {
+			check_admin_referer( 'mee_lang_controllo_gruppi' );
+		}
+		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
+			if ( function_exists( 'wp_die' ) ) {
+				wp_die( esc_html( __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ), 403 );
+			}
+			return;
+		}
+
+		$chiavi = array();
+		if ( isset( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) {
+			$grezzi = (array) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] );
+			foreach ( $grezzi as $grezzo ) {
+				$chiavi[] = sanitize_key( (string) $grezzo );
+			}
+		}
+		if ( isset( $_POST['chiavi'] ) && is_array( $_POST['chiavi'] ) ) {
+			foreach ( (array) wp_unslash( $_POST['chiavi'] ) as $grezzo ) {
+				$chiavi[] = sanitize_key( (string) $grezzo );
+			}
+		}
+		$chiavi = array_values( array_filter( array_unique( $chiavi ) ) );
+		if ( empty( $chiavi ) ) {
+			$chiavi = mee_lang_controllo_gruppi_chiavi_correggibili();
+		}
+		if ( function_exists( 'mee_lang_controllo_gruppi_correggi_tutti' ) ) {
+			mee_lang_controllo_gruppi_correggi_tutti( $chiavi );
+		}
+
+		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang' ) : '';
+		if ( function_exists( 'wp_safe_redirect' ) ) {
+			wp_safe_redirect( $redirect );
+		}
+		exit;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti_ajax' ) ) {
+	function mee_lang_controllo_gruppi_correggi_tutti_ajax() {
+		if ( function_exists( 'check_ajax_referer' ) ) {
+			check_ajax_referer( 'mee_lang_controllo_gruppi', 'nonce' );
+		}
+		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
+			if ( function_exists( 'wp_send_json_error' ) ) {
+				wp_send_json_error( array( 'messaggio' => __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ), 403 );
+			}
+			return;
+		}
+
+		$chiavi = array();
+		if ( isset( $_POST['chiavi'] ) ) {
+			$grezzi = is_array( $_POST['chiavi'] ) ? (array) wp_unslash( $_POST['chiavi'] ) : array( (string) wp_unslash( $_POST['chiavi'] ) );
+			foreach ( $grezzi as $grezzo ) {
+				$chiavi[] = sanitize_key( (string) $grezzo );
+			}
+		}
+		if ( isset( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) {
+			$grezzi = is_array( $_POST['mee_lang_controllo_gruppi_chiave'] ) ? (array) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) : array( (string) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) );
+			foreach ( $grezzi as $grezzo ) {
+				$chiavi[] = sanitize_key( (string) $grezzo );
+			}
+		}
+		$chiavi = array_values( array_filter( array_unique( $chiavi ) ) );
+
+		$quanti = isset( $_POST['quanti'] ) && is_scalar( $_POST['quanti'] ) ? absint( (int) wp_unslash( $_POST['quanti'] ) ) : 50;
+		if ( $quanti < 1 ) {
+			$quanti = 1;
+		}
+		if ( $quanti > 50 ) {
+			$quanti = 50;
+		}
+		if ( count( $chiavi ) > $quanti ) {
+			$chiavi = array_slice( $chiavi, 0, $quanti );
+		}
+
+		$fatti = 0;
+		if ( function_exists( 'mee_lang_controllo_gruppi_correggi_tutti' ) ) {
+			$fatti = (int) mee_lang_controllo_gruppi_correggi_tutti( $chiavi );
+		}
+
+		if ( function_exists( 'wp_send_json_success' ) ) {
+			wp_send_json_success( array( 'fatti' => $fatti, 'quanti' => count( $chiavi ) ) );
+		}
 	}
 }
 
