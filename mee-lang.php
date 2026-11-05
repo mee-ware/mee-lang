@@ -81,6 +81,8 @@ mee_lang_carica( 'builder.php' );
 mee_lang_carica( 'sitemap.php' );
 /* [3/11/2026] Il testo nei blocchi del tema Newspaper (tagdiv): noweapon.world lo usa. */
 mee_lang_carica( 'tema-newspaper.php' );
+/* [5/11/2026] I testi salvati nelle impostazioni dei plugin (gli admin texts di WPML): tradotti come le stringhe. */
+mee_lang_carica( 'testi-plugin.php' );
 /* [9/10/2026] hreflang.php PRIMA di hreflang-gancio.php: il generatore dei tag
    (mee_lang_hreflang_tags) sta li' e il gancio lo chiama. Senza questa riga il
    plugin si caricava lo stesso, le prove in PHP puro restavano verdi, e poi sul

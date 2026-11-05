@@ -1526,6 +1526,23 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 			}
 		}
 
+		/* [5/11/2026] Le opzioni che WPML tiene come admin texts (stringhe di
+		   plugin salvate in wp_options): si salva l'elenco dei nomi, cosi'
+		   testi-plugin.php puo' tradurle agganciando option_<nome>. */
+		if ( 'wpml' === (string) $fonte && function_exists( 'mee_lang_wpml_opzioni_admin' ) ) {
+			$nuove = mee_lang_wpml_opzioni_admin();
+			if ( is_array( $nuove ) && array() !== $nuove ) {
+				$esistenti = function_exists( 'get_option' ) ? get_option( 'mee_lang_opzioni_tradotte', array() ) : array();
+				if ( ! is_array( $esistenti ) ) {
+					$esistenti = array();
+				}
+				$fusione = array_values( array_unique( array_merge( $esistenti, $nuove ) ) );
+				if ( function_exists( 'update_option' ) ) {
+					update_option( 'mee_lang_opzioni_tradotte', $fusione );
+				}
+			}
+		}
+
 		return $fuori;
 	}
 }
