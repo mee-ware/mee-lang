@@ -2064,7 +2064,7 @@ function mee_lang_vista_impostazioni() {
 				<td>
 					<label for="mee-lang-ascolto-attivo">
 						<input type="checkbox" name="mee_lang_ascolto_attivo" id="mee-lang-ascolto-attivo" value="1" <?php checked( (bool) get_option( 'mee_lang_ascolto_attivo', 1 ) ); ?> />
-						<?php esc_html_e( 'Mostra il pulsante «Ascolta questa pagina» sopra le pagine', 'mee-lang' ); ?>
+						<?php esc_html_e( 'Mostra il pulsante «Ascolta» accanto al titolo delle pagine', 'mee-lang' ); ?>
 					</label>
 				</td>
 			</tr>

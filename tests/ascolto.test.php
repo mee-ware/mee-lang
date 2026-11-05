@@ -13,6 +13,7 @@ function add_filter() { return true; }
 function add_action() { return true; }
 function esc_attr( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES ); }
 function esc_html__( $t ) { return $t; }
+function esc_attr__( $t ) { return $t; }
 function mee_lang_lingua_corrente() { return 'it'; }
 
 require __DIR__ . '/../includes/ascolto.php';

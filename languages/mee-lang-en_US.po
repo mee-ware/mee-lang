@@ -1818,3 +1818,21 @@ msgstr "Page %1$s contains several languages (%2$s): Google asks for a single la
 #. translators: Button to create a draft page for each extra language.
 msgid "Crea una pagina per lingua"
 msgstr "Create a page per language"
+
+msgid "Ascolta"
+msgstr "Listen"
+
+msgid "Ferma"
+msgstr "Stop"
+
+msgid "Ascolta questa pagina"
+msgstr "Listen to this page"
+
+msgid "Non c'è testo da leggere in questa pagina."
+msgstr "There is no text to read on this page."
+
+msgid "Sto leggendo. Premi di nuovo per fermarmi."
+msgstr "Reading. Press again to stop."
+
+msgid "Mostra il pulsante «Ascolta» accanto al titolo delle pagine"
+msgstr "Show the “Listen” button next to the page title"

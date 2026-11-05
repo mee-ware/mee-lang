@@ -1849,3 +1849,21 @@ msgstr "Pagina %1$s bevat meerdere talen (%2$s): Google vraagt om een enkele taa
 #. translators: Button to create a draft page for each extra language.
 msgid "Crea una pagina per lingua"
 msgstr "Maak een pagina per taal"
+
+msgid "Ascolta"
+msgstr "Luister"
+
+msgid "Ferma"
+msgstr "Stop"
+
+msgid "Ascolta questa pagina"
+msgstr "Luister naar deze pagina"
+
+msgid "Non c'è testo da leggere in questa pagina."
+msgstr "Er staat geen tekst op deze pagina om voor te lezen."
+
+msgid "Sto leggendo. Premi di nuovo per fermarmi."
+msgstr "Bezig met voorlezen. Druk nogmaals om te stoppen."
+
+msgid "Mostra il pulsante «Ascolta» accanto al titolo delle pagine"
+msgstr "Toon de knop „Luister” naast de paginatitel"

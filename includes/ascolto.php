@@ -54,11 +54,15 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 				$lingua = (string) mee_lang_lingua_del_sito();
 			}
 
-			$pezzo  = '<div class="mee-lang-ascolto" data-mee-lingua="' . esc_attr( $lingua ) . '">';
-			$pezzo .= '<button type="button" class="mee-lang-ascolto-bottone" aria-pressed="false">';
-			$pezzo .= esc_html__( 'Ascolta questa pagina', 'mee-lang' ) . '</button>';
+			/* [5/11/2026] Ordine del titolare: un bottoncino piccolo a pillola, come «Luister» della NRC,
+			   accanto al titolo della pagina (in home accanto al nome del sito). Qui nasce nascosto: lo
+			   script lo sposta accanto al titolo; se un titolo non c'e', resta nascosto (mai dietro un video). */
+			$icona  = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+			$pezzo  = '<span class="mee-lang-ascolto" data-mee-lingua="' . esc_attr( $lingua ) . '" hidden>';
+			$pezzo .= '<button type="button" class="mee-lang-ascolto-bottone" aria-pressed="false" aria-label="' . esc_attr__( 'Ascolta questa pagina', 'mee-lang' ) . '">';
+			$pezzo .= $icona . '<span class="mee-lang-ascolto-testo">' . esc_html__( 'Ascolta', 'mee-lang' ) . '</span></button>';
 			$pezzo .= '<span class="mee-lang-ascolto-stato" aria-live="polite"></span>';
-			$pezzo .= '</div>';
+			$pezzo .= '</span>';
 
 			return $pezzo . $contenuto;
 		}
@@ -78,13 +82,26 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 				return;
 			}
 			?>
+<style>
+.mee-lang-ascolto{display:inline-flex;vertical-align:middle;margin-left:.6em}
+.mee-lang-ascolto-bottone{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:400;line-height:1;letter-spacing:normal;text-transform:none;cursor:pointer;box-shadow:none}
+.mee-lang-ascolto-stato{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
 <script>
 (function () {
 	var contenitori = document.querySelectorAll('.mee-lang-ascolto');
 	if (!contenitori.length || !('speechSynthesis' in window)) { return; }
-	Array.prototype.forEach.call(contenitori, function (scatola) {
+	/* Accanto al titolo della pagina; in home, senza titolo, accanto al nome del sito. */
+	var titolo = document.querySelector('main h1, article h1, .entry-title, .page-title') || document.querySelector('.site-title');
+	Array.prototype.forEach.call(contenitori, function (scatola, i) {
+		if (!titolo || i > 0) { return; }
+		titolo.appendChild(scatola);
+		scatola.hidden = false;
 		var bottone = scatola.querySelector('.mee-lang-ascolto-bottone');
+		var scritta = scatola.querySelector('.mee-lang-ascolto-testo');
 		var stato = scatola.querySelector('.mee-lang-ascolto-stato');
+		var ascolta = '<?php echo esc_js( __( 'Ascolta', 'mee-lang' ) ); ?>';
+		var ferma = '<?php echo esc_js( __( 'Ferma', 'mee-lang' ) ); ?>';
 		var lingua = scatola.getAttribute('data-mee-lingua') || 'it-IT';
 		var parla = false;
 		bottone.addEventListener('click', function () {
@@ -92,6 +109,7 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 				window.speechSynthesis.cancel();
 				parla = false;
 				bottone.setAttribute('aria-pressed', 'false');
+				scritta.textContent = ascolta;
 				stato.textContent = '';
 				return;
 			}
@@ -100,13 +118,15 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 			if (contenuto) { testo = contenuto.innerText || contenuto.textContent || ''; }
 			if (!testo.trim()) { stato.textContent = '<?php echo esc_js( __( "Non c'è testo da leggere in questa pagina.", 'mee-lang' ) ); ?>'; return; }
 			var voce = new SpeechSynthesisUtterance(testo.replace(/\s+/g, ' ').slice(0, 8000));
-			voce.lang = lingua.indexOf('-') > 0 ? lingua : lingua + '-IT';
+			/* Il codice della lingua da solo (en, nl) va bene al browser: prima diventava en-IT, nl-IT. */
+			voce.lang = lingua;
 			voce.rate = 1;
-			voce.onend = function () { parla = false; bottone.setAttribute('aria-pressed', 'false'); stato.textContent = ''; };
+			voce.onend = function () { parla = false; bottone.setAttribute('aria-pressed', 'false'); scritta.textContent = ascolta; stato.textContent = ''; };
 			window.speechSynthesis.cancel();
 			window.speechSynthesis.speak(voce);
 			parla = true;
 			bottone.setAttribute('aria-pressed', 'true');
+			scritta.textContent = ferma;
 			stato.textContent = '<?php echo esc_js( __("Sto leggendo. Premi di nuovo per fermarmi.", 'mee-lang' ) ); ?>';
 		});
 	});
