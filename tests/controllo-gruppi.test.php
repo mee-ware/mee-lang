@@ -89,6 +89,16 @@ if ( ! function_exists( 'get_posts' ) ) {
 		return $ids;
 	}
 }
+/* Finti di WordPress per la prova del Correggi tutti: stanno qui, mai nel plugin (check_ajax_referer finto spegnerebbe il controllo vero). */
+if ( ! function_exists( 'absint' ) ) { function absint( $v ) { return abs( (int) $v ); } }
+if ( ! function_exists( 'esc_js' ) ) { function esc_js( $text ) { return str_replace( array( "\\\\", "'" ), array( "\\\\\\\\", "\\\\'" ), (string) $text ); } }
+if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $data, $flags = 0, $depth = 512 ) { return json_encode( $data ); } }
+if ( ! function_exists( 'wp_send_json_success' ) ) { function wp_send_json_success( $data = null, $status_code = null ) { $GLOBALS['__json_success'] = $data; return $data; } }
+if ( ! function_exists( 'wp_send_json_error' ) ) { function wp_send_json_error( $data = null, $status_code = null ) { $GLOBALS['__json_error'] = array( 'data' => $data, 'status' => $status_code ); return $data; } }
+if ( ! function_exists( 'check_ajax_referer' ) ) { function check_ajax_referer( $action = '-1', $query_arg = false, $die = true ) { return true; } }
+if ( ! function_exists( 'wp_die' ) ) { function wp_die( $message = '', $title = '', $args = array() ) { throw new RuntimeException( (string) $message ); } }
+if ( ! function_exists( 'wp_safe_redirect' ) ) { function wp_safe_redirect( $location, $status = 302 ) { $GLOBALS['__redirect'] = $location; return true; } }
+if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\\-]/i', '', (string) $k ) ); } }
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/relazioni.php';
 require __DIR__ . '/../includes/controllo-gruppi.php';
