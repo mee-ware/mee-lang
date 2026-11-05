@@ -14,6 +14,8 @@ Translation plugin for WordPress and WooCommerce: real pages per language, SEO a
 
 **Your site in more languages, ready for Google and for AI search. The shop is included, even in the free version.**
 
+**Coming from WPML, Polylang or another multilingual plugin? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import". When the import is finished mee-lang turns the old plugin off by itself and switches on its own language switcher. If you deactivate the old plugin before importing, your pages have no mee-lang language yet and all languages show up together.
+
 Most translation plugins stop at "the words are translated". mee-lang goes further: every translation is a real page that Google indexes, AI assistants understand, and your visitors can buy from.
 
 = The problems it solves =
@@ -80,6 +82,16 @@ Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forn
 
 
 == Installation ==
+
+= Moving from WPML, Polylang or another multilingual plugin =
+
+1. Leave WPML (or Polylang, TranslatePress...) ACTIVE. Do not deactivate it.
+2. Install and activate mee-lang. Your site keeps working with the old plugin.
+3. Go to mee-lang > Import and press "Import". Wait for the progress bar to finish.
+4. At the end mee-lang deactivates the old plugin by itself, switches on its language switcher and keeps your home page in the site language.
+5. "Cancel import" in the same tab turns the old plugin back on and puts everything back as it was.
+
+= New site, no other multilingual plugin =
 
 1. Upload the `mee-lang` folder into `wp-content/plugins`.
 2. Activate the plugin from the Plugins menu.

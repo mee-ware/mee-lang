@@ -97,6 +97,12 @@ caso). Non cancella l'originale e non pubblica niente.
 
 ## 7. Importare da WPML, Polylang e gli altri
 
+**Il vecchio plugin NON si spegne prima.** WPML (o Polylang...) resta ACCESO,
+si installa e si attiva mee-lang, si preme **Importa** e si aspetta la barra.
+A fine import mee-lang spegne WPML da solo e accende il suo selettore. Se WPML si
+spegne a mano prima dell'import, le pagine non hanno ancora la lingua di mee-lang
+e il sito mostra tutte le lingue insieme (successo su breedartstudios.net il 5/11/2026).
+
 Nella scheda **Importa**, mee-lang riconosce i plugin presenti e mostra
 "Vediamo cosa importerebbe": numero di gruppi, pagine, termini e lingue, **prima**
 di scrivere qualsiasi cosa.
