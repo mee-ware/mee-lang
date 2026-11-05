@@ -1061,3 +1061,31 @@ function mee_lang_wpml_sole() {
 
 	return $fuori;
 }
+
+/**
+ * [5/11/2026] I menu tradotti di WPML: ogni lingua ha il suo menu, con le sue voci.
+ *
+ * @return array term_id del menu base => array( lingua => term_id ).
+ */
+function mee_lang_wpml_menu_tradotti() {
+	global $wpdb;
+	if ( ! mee_lang_wpml_tabella_esiste( 'icl_translations' ) ) {
+		return array();
+	}
+	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+	$base    = (string) mee_lang_wpml_lingua_base();
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	$righe = $wpdb->get_results( "SELECT t.trid, t.language_code, x.term_id FROM {$tabella} t INNER JOIN {$wpdb->term_taxonomy} x ON x.term_taxonomy_id = t.element_id WHERE t.element_type = 'tax_nav_menu'" );
+	$gruppi = array();
+	foreach ( (array) $righe as $riga ) {
+		$gruppi[ (int) $riga->trid ][ (string) $riga->language_code ] = (int) $riga->term_id;
+	}
+	$fuori = array();
+	foreach ( $gruppi as $gruppo ) {
+		if ( isset( $gruppo[ $base ] ) && count( $gruppo ) > 1 ) {
+			$fuori[ $gruppo[ $base ] ] = $gruppo;
+		}
+	}
+
+	return $fuori;
+}

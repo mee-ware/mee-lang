@@ -8,6 +8,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * [5/11/2026] Nel posto del menu si mette il menu di quella lingua, se l'import ne ha portato uno:
+ * in WPML ogni lingua ha il suo menu e le voci possono essere diverse («Contatti», non «Contact»).
+ *
+ * @param array $posizioni Posizione => term_id del menu.
+ * @return array
+ */
+function mee_lang_menu_posizioni_nella_lingua( $posizioni ) {
+	if ( ! is_array( $posizioni ) || ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
+		return $posizioni;
+	}
+	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+		return $posizioni;
+	}
+	$menu   = (array) get_option( 'mee_lang_menu_tradotti', array() );
+	$lingua = (string) mee_lang_lingua_corrente();
+	foreach ( $posizioni as $posto => $id ) {
+		if ( isset( $menu[ (int) $id ][ $lingua ] ) ) {
+			$posizioni[ $posto ] = (int) $menu[ (int) $id ][ $lingua ];
+		}
+	}
+
+	return $posizioni;
+}
+
+/**
  * Filtra gli oggetti del menu per adattarli alla lingua corrente.
  *
  * @param array      $voci      Array di oggetti WP_Post o WP_Setup_Nav_Menu_Item.
@@ -63,5 +88,6 @@ function mee_lang_menu_nella_lingua( $voci, $argomenti = null ) {
 
 if ( ! defined( 'MEE_LANG_MENU' ) ) {
 	define( 'MEE_LANG_MENU', true );
+	add_filter( 'theme_mod_nav_menu_locations', 'mee_lang_menu_posizioni_nella_lingua' );
 	add_filter( 'wp_nav_menu_objects', 'mee_lang_menu_nella_lingua', 10, 2 );
 }

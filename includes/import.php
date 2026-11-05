@@ -1374,6 +1374,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		   l'annulla lo riaccende. Ordine del titolare: «le traduzioni le voglio vedere immediatamente». */
 		if ( 'finito' === $lavoro['stato'] && 'wpml' === $lavoro['fonte'] && function_exists( 'mee_lang_wpml_sole' ) ) {
 			mee_lang_import_adotta_sole( mee_lang_wpml_sole(), $lavoro['id'] );
+			update_option( 'mee_lang_menu_tradotti', mee_lang_wpml_menu_tradotti() );
 			update_option( 'mee_lang_senza_x_default', 1 ); /* come WPML su questo sito: hreflang uguali a prima */
 		}
 		if ( 'finito' === $lavoro['stato'] && array() === mee_lang_import_lingue_fuori_piano() ) {
