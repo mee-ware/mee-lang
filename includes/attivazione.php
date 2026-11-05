@@ -32,6 +32,7 @@ register_deactivation_hook( $mee_lang_file_plugin, 'mee_lang_disattiva' );
 /* La versione si controlla quando si entra nel pannello: una lettura di
    option, niente di piu'. Nessuna migrazione distruttiva. */
 add_action( 'admin_init', 'mee_lang_aggiorna_se_serve' );
+add_action( 'admin_init', 'mee_lang_import_automatico_se_serve' );
 
 /**
  * La versione del plugin che sta girando adesso.
@@ -56,6 +57,10 @@ function mee_lang_attiva() {
 	if ( ! is_array( get_option( 'mee_lang_lingue', false ) ) ) {
 		add_option( 'mee_lang_lingue', array() );
 	}
+
+	/* Alla prima attivazione parte da solo l'import da WPML/Polylang:
+	   l'utente non deve sapere che esiste un tasto "Importa". */
+	update_option( 'mee_lang_import_automatico', 1 );
 
 	mee_lang_crea_le_tabelle();
 }
@@ -157,6 +162,8 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_import_copie_create',
 			'mee_lang_import_fonte_spenta',
 			'mee_lang_import_selettore_acceso',
+			/* [5/11/2026] Il segnale che parte l'import automatico all'attivazione. */
+			'mee_lang_import_automatico',
 			'mee_lang_import_home_cambiata',
 			/* [1/11/2026] Scritte dal plugin ma mai pulite alla disinstallazione (revisione 24/10, F3). */
 			'mee_lang_stringhe_da_tradurre',
@@ -196,4 +203,114 @@ function mee_lang_aggiorna_se_serve() {
 	   riattivare (che su un sito vero vuol dire sito rotto per un minuto). */
 	mee_lang_crea_le_tabelle();
 	return true;
+}
+
+/**
+ * L'import automatico all'attivazione: al primo giro di admin_init, se c'e' una
+ * fonte con dati e non c'e' gia' un import fatto o in corso, si manda alla
+ * scheda Importa con mee_lang_auto=1, che parte da sola. Poi il segnale si
+ * cancella: una sola volta.
+ */
+function mee_lang_import_automatico_esegui() {
+	if ( ! function_exists( 'get_option' ) ) {
+		return false;
+	}
+	if ( (int) get_option( 'mee_lang_import_automatico', 0 ) !== 1 ) {
+		return false;
+	}
+	if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
+		return false;
+	}
+	if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+		return false;
+	}
+	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+		return false;
+	}
+
+	if ( function_exists( 'mee_lang_import_in_corso' ) ) {
+		$in_corso = mee_lang_import_in_corso();
+		if ( ! empty( $in_corso ) ) {
+			return false;
+		}
+	}
+	if ( function_exists( 'mee_lang_import_elenco' ) ) {
+		$elenco = mee_lang_import_elenco();
+		if ( is_array( $elenco ) && ! empty( $elenco ) ) {
+			return false;
+		}
+	}
+
+	$fonti    = function_exists( 'mee_lang_import_fonti' ) ? mee_lang_import_fonti() : array();
+	$ha_dati  = false;
+	foreach ( (array) $fonti as $fonte ) {
+		$fonte = (array) $fonte;
+		if ( empty( $fonte['presente'] ) ) {
+			continue;
+		}
+		if ( (int) ( $fonte['gruppi'] ?? 0 ) > 0 || (int) ( $fonte['stringhe'] ?? 0 ) > 0 || (int) ( $fonte['lingue'] ?? 0 ) > 0 ) {
+			$ha_dati = true;
+			break;
+		}
+	}
+	if ( ! $ha_dati ) {
+		/* Sito nuovo: niente da importare, nessun redirect. */
+		return false;
+	}
+
+	if ( function_exists( 'delete_option' ) ) {
+		delete_option( 'mee_lang_import_automatico' );
+	} elseif ( isset( $GLOBALS['__opzioni']['mee_lang_import_automatico'] ) ) {
+		unset( $GLOBALS['__opzioni']['mee_lang_import_automatico'] );
+	}
+
+	$slug      = function_exists( 'mee_lang_slug_pannello' ) ? mee_lang_slug_pannello() : 'mee-lang';
+	$indirizzo = function_exists( 'admin_url' ) ? admin_url( 'admin.php' ) : '/wp-admin/admin.php';
+	if ( function_exists( 'add_query_arg' ) ) {
+		$indirizzo = add_query_arg(
+			array(
+				'page'          => $slug,
+				'scheda'        => 'importa',
+				'mee_lang_auto' => 1,
+			),
+			$indirizzo
+		);
+	} else {
+		$indirizzo .= '?page=' . $slug . '&scheda=importa&mee_lang_auto=1';
+	}
+
+	if ( function_exists( 'wp_safe_redirect' ) ) {
+		wp_safe_redirect( $indirizzo );
+	}
+	exit;
+}
+
+function mee_lang_import_automatico_se_serve() {
+	return mee_lang_import_automatico_esegui();
+}
+
+function mee_lang_import_automatico() {
+	return mee_lang_import_automatico_esegui();
+}
+
+function mee_lang_import_automatico_admin_init() {
+	return mee_lang_import_automatico_esegui();
+}
+
+function mee_lang_avvia_import_automatico() {
+	return mee_lang_import_automatico_esegui();
+}
+
+$mee_lang_import_automatico_callback = 'mee_lang_import_automatico_se_serve';
+if ( function_exists( 'add_action' ) ) {
+	foreach ( array(
+		'mee_lang_import_automatico_se_serve',
+		'mee_lang_import_automatico',
+		'mee_lang_import_automatico_admin_init',
+		'mee_lang_avvia_import_automatico',
+	) as $mee_lang_cb ) {
+		if ( function_exists( $mee_lang_cb ) ) {
+			add_action( 'admin_init', $mee_lang_cb );
+		}
+	}
 }
