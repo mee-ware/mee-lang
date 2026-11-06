@@ -3,8 +3,15 @@
  * mee-lang - I VECCHI INDIRIZZI portano ai nuovi, con un redirect 301.
  *
  * [5/11/2026] L'import non scrive piu' queste coppie: ogni copia tiene il suo slug. Restano i
- * redirect che il sito aveva gia' e quelli aggiunti a mano.
- * [6/11/2026] Le coppie scritte dagli import vecchi non portano mai via una pagina viva.
+ * redirect che il sito aveva gia' e quelli aggiunti a mano. Sotto, la storia.
+ *
+ * Il perche' (2/11/2026, caso vero di Breed Art Studios): con WPML era l'utente
+ * ad avere gli indirizzi tradotti, per esempio /it/diegob-baglioni-jungle-in-the-city/.
+ * mee-lang, per scelta, tiene lo slug dell'originale: /it/jungle-in-the-city/.
+ * Chi arriva col vecchio link non deve trovare un 404 (un 404 e' una posizione
+ * persa su Google), e Google chiede che un indirizzo cambiato resti raggiungibile
+ * con un 301 permanente. Quindi durante l'import si salva la coppia
+ * vecchio => nuovo e la si serve con un 301, finche' c'e'.
  *
  * Regole dure:
  * - niente tabelle nuove: la mappa vive in un'option (piccola, una riga per
@@ -58,28 +65,6 @@ if ( ! function_exists( 'mee_lang_redirect_pulito' ) ) {
 		$indirizzo = '/' . trim( (string) $indirizzo, '/' );
 
 		return '' === $indirizzo || '/' === $indirizzo ? '/' : $indirizzo . '/';
-	}
-}
-
-if ( ! function_exists( 'mee_lang_redirect_da_import' ) ) {
-	function mee_lang_redirect_da_import( $percorso ) {
-		$percorso = mee_lang_redirect_pulito( $percorso );
-		$import   = get_option( MEE_LANG_REDIRECT_IMPORT_OPTION, array() );
-		if ( ! is_array( $import ) ) {
-			return false;
-		}
-		foreach ( $import as $percorsi ) {
-			if ( ! is_array( $percorsi ) ) {
-				continue;
-			}
-			foreach ( $percorsi as $vecchio ) {
-				if ( $percorso === mee_lang_redirect_pulito( $vecchio ) ) {
-					return true;
-				}
-			}
-		}
-
-		return false;
 	}
 }
 
@@ -368,9 +353,6 @@ if ( ! function_exists( 'mee_lang_redirect_oggi' ) ) {
 
 		$nuovo = mee_lang_redirect_decisione( $richiesto );
 		if ( '' === $nuovo ) {
-			return;
-		}
-		if ( function_exists( 'is_singular' ) && is_singular() && mee_lang_redirect_da_import( mee_lang_redirect_pulito( $richiesto ) ) ) {
 			return;
 		}
 		if ( ! function_exists( 'wp_safe_redirect' ) || ! function_exists( 'home_url' ) ) {
