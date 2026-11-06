@@ -1091,8 +1091,54 @@ function mee_lang_wpml_menu_tradotti() {
 }
 
 /**
- * [5/11/2026] Le categorie e i tag in una lingua tradotta senza traduzioni: da soli non sono un gruppo.
+ * Il selettore come era in WPML: ordine e aspetto.
  *
+ * Legge wpml_language_switcher (languages_order + primo slot di menus).
+ * Torna array('ordine'=>array,'bandiere'=>bool,'nomi'=>bool).
+ * Array vuoto se l'opzione manca o non ha languages_order.
+ */
+function mee_lang_wpml_selettore() {
+	$opzione = get_option( 'wpml_language_switcher', array() );
+	if ( ! is_array( $opzione ) ) {
+		return array();
+	}
+	if ( ! isset( $opzione['languages_order'] ) || ! is_array( $opzione['languages_order'] ) || array() === $opzione['languages_order'] ) {
+		return array();
+	}
+	$ordine = array_values( $opzione['languages_order'] );
+
+	$menus = ( isset( $opzione['menus'] ) && is_array( $opzione['menus'] ) ) ? $opzione['menus'] : array();
+	$slot  = array() === $menus ? null : reset( $menus );
+	$slot  = ( is_object( $slot ) || is_array( $slot ) ) ? (array) $slot : array();
+
+	$chiave_proprieta = "\0WPML_LS_Slot\0properties";
+	if ( isset( $slot[ $chiave_proprieta ] ) ) {
+		$props = $slot[ $chiave_proprieta ];
+	} elseif ( isset( $slot['properties'] ) ) {
+		$props = $slot['properties'];
+	} else {
+		$props = $slot;
+	}
+	if ( is_object( $props ) ) {
+		$props = (array) $props;
+	}
+	if ( ! is_array( $props ) ) {
+		$props = array();
+	}
+	if ( ! isset( $props['display_flags'] ) && isset( $slot['display_flags'] ) ) {
+		$props['display_flags'] = $slot['display_flags'];
+	}
+	if ( ! isset( $props['display_names_in_native_lang'] ) && isset( $slot['display_names_in_native_lang'] ) ) {
+		$props['display_names_in_native_lang'] = $slot['display_names_in_native_lang'];
+	}
+
+	return array(
+		'ordine'   => $ordine,
+		'bandiere' => (bool) ( ! empty( $props['display_flags'] ) ),
+		'nomi'     => (bool) ( ! empty( $props['display_names_in_native_lang'] ) ),
+	);
+}
+/**
  * @return array term_id => array( 'lingua' => ..., 'tassonomia' => ... ).
  */
 function mee_lang_wpml_termini_soli() {

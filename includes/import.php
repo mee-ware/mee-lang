@@ -1375,6 +1375,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		if ( 'finito' === $lavoro['stato'] && 'wpml' === $lavoro['fonte'] && function_exists( 'mee_lang_wpml_sole' ) ) {
 			mee_lang_import_adotta_sole( mee_lang_wpml_sole(), $lavoro['id'] );
 			update_option( 'mee_lang_menu_tradotti', mee_lang_wpml_menu_tradotti() );
+			update_option( 'mee_lang_selettore_come_prima', mee_lang_wpml_selettore() );
 			$termini_soli = array();
 			foreach ( mee_lang_wpml_termini_soli() as $term_id => $dato ) {
 				update_term_meta( (int) $term_id, 'mee_lang', $dato['lingua'] );
@@ -1970,6 +1971,7 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		}
 
 		update_option( 'mee_lang_senza_x_default', 0 );
+		delete_option( 'mee_lang_selettore_come_prima' );
 		$registrazioni = mee_lang_import_toccati_leggi();
 		$ids           = ( isset( $registrazioni[ $id ]['post'] ) && is_array( $registrazioni[ $id ]['post'] ) )
 			? array_values( array_unique( array_map( 'intval', $registrazioni[ $id ]['post'] ) ) )
