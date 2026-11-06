@@ -19,6 +19,11 @@
 define( 'ABSPATH', __DIR__ . '/' );
 
 $GLOBALS['__opzioni'] = array();
+$GLOBALS['__singolare'] = false;
+
+function is_singular() {
+	return (bool) $GLOBALS['__singolare'];
+}
 
 function get_option( $nome, $predefinito = false ) {
 	return array_key_exists( $nome, $GLOBALS['__opzioni'] ) ? $GLOBALS['__opzioni'][ $nome ] : $predefinito;
@@ -134,6 +139,22 @@ ok( '' === mee_lang_redirect_decisione( '/it/nuovo/' ), 'un indirizzo normale no
 ok( '' === mee_lang_redirect_decisione( '/' ), 'la home non si sposta mai' );
 
 echo "il redirect vero\n";
+echo "i redirect importati rispettano le pagine vive\n";
+$casi = array(
+	array( true, '/it/servizi/', '/services/', true ),
+	array( false, '/it/servizi/', '/services/', false ),
+	array( true, '/it/manuale/', '/manual/', false ),
+);
+foreach ( $casi as $caso ) {
+	$codice = 'define( "ABSPATH", __DIR__ . "/" ); $GLOBALS["__opzioni"] = array( "mee_lang_redirect" => array( "/it/servizi/" => "/services/", "/it/manuale/" => "/manual/" ), "mee_lang_redirect_import" => array( "imp_1" => array( "/it/servizi/" ) ) ); function get_option( $n, $d = false ) { return array_key_exists( $n, $GLOBALS["__opzioni"] ) ? $GLOBALS["__opzioni"][ $n ] : $d; } function add_action() {} function is_admin() { return false; } function is_singular() { return ' . ( $caso[0] ? 'true' : 'false' ) . '; } function home_url( $p = "" ) { return "https://sito.test" . $p; } function wp_safe_redirect( $u, $c = 302 ) { echo "REDIRECT:$u:$c"; } require ' . var_export( __DIR__ . '/../includes/redirect.php', true ) . '; $_SERVER["REQUEST_URI"] = ' . var_export( $caso[1], true ) . '; mee_lang_redirect_oggi(); echo "NO_REDIRECT";';
+	$comando = escapeshellarg( PHP_BINARY ) . ' -r ' . escapeshellarg( $codice );
+	$uscita = array();
+	exec( $comando, $uscita, $stato );
+	$risultato = implode( "\n", $uscita );
+	$atteso = $caso[3] ? 'NO_REDIRECT' : 'REDIRECT:https://sito.test' . $caso[2] . ':301';
+	ok( 0 === $stato && $atteso === $risultato, $caso[3] ? 'una coppia importata non sposta una pagina singolare viva' : ( $caso[0] ? 'una coppia manuale reindirizza anche su una pagina singolare' : 'una coppia importata continua a reindirizzare fuori da una pagina singolare' ) );
+}
+
 azzera();
 $_SERVER['REQUEST_URI'] = '/it/nuovo/';
 mee_lang_redirect_oggi();
