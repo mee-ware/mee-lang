@@ -2095,6 +2095,13 @@ function mee_lang_vista_impostazioni() {
 						</select>
 					</p>
 					<p>
+						<label for="mee-lang-selettore-scritta"><?php esc_html_e( 'Scritta della lingua', 'mee-lang' ); ?></label>
+						<select name="mee_lang_selettore_scritta" id="mee-lang-selettore-scritta">
+							<option value="nome" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'nome' ); ?>><?php esc_html_e( 'Nome intero (Nederlands)', 'mee-lang' ); ?></option>
+							<option value="sigla" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'sigla' ); ?>><?php esc_html_e( 'Sigla (NL)', 'mee-lang' ); ?></option>
+						</select>
+					</p>
+					<p>
 						<label for="mee-lang-selettore-forma"><?php esc_html_e( 'Come si vede', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_forma" id="mee-lang-selettore-forma">
 							<option value="affiancate" <?php selected( get_option( 'mee_lang_selettore_forma', 'affiancate' ), 'affiancate' ); ?>><?php esc_html_e( 'Una accanto all\'altra', 'mee-lang' ); ?></option>
@@ -3041,6 +3048,7 @@ function mee_lang_salva_impostazioni() {
 	/* [31/10/2026] Tendina o affiancate, nome nella sua lingua o in quella della pagina. */
 	update_option( 'mee_lang_selettore_forma', ( isset( $_POST['mee_lang_selettore_forma'] ) && 'tendina' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_forma'] ) ) ) ? 'tendina' : 'affiancate' );
 	update_option( 'mee_lang_selettore_nome_in', ( isset( $_POST['mee_lang_selettore_nome_in'] ) && 'visitatore' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_nome_in'] ) ) ) ? 'visitatore' : 'sua' );
+	update_option( 'mee_lang_selettore_scritta', ( isset( $_POST['mee_lang_selettore_scritta'] ) && 'sigla' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_scritta'] ) ) ) ? 'sigla' : 'nome' );
 
 	/* La chiave si scrive SOLO se ne e' arrivata una nuova. Un campo vuoto
 	   lascia quella che c'e'. */

@@ -282,6 +282,11 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 				}
 			}
 		}
+		if ( 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' ) ) {
+			foreach ( $voci as $i => $voce ) {
+				$voci[ $i ]['nome'] = strtoupper( (string) $voce['codice'] );
+			}
+		}
 		$classe    = 'mee-lang-selettore-elenco' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
 		$html = '<ul class="' . esc_attr( $classe ) . '" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '"' . ( $tendina ? '' : $extra ) . '>';
 
@@ -414,6 +419,11 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 			$voci = mee_lang_selettore_voci();
 			if ( array() === $voci ) {
 				return $items;
+			}
+			if ( 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' ) ) {
+				foreach ( $voci as $i => $voce ) {
+					$voci[ $i ]['nome'] = strtoupper( (string) $voce['codice'] );
+				}
 			}
 			$bandiere = ! empty( $come_prima['bandiere'] );
 			$extra    = '';

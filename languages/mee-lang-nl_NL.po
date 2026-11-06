@@ -1867,3 +1867,12 @@ msgstr "Bezig met voorlezen. Druk nogmaals om te stoppen."
 
 msgid "Mostra il pulsante «Ascolta» accanto al titolo delle pagine"
 msgstr "Toon de knop „Luister” naast de paginatitel"
+
+msgid "Scritta della lingua"
+msgstr "Taallabel"
+
+msgid "Nome intero (Nederlands)"
+msgstr "Volledige naam (Nederlands)"
+
+msgid "Sigla (NL)"
+msgstr "Afkorting (NL)"

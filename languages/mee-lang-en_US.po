@@ -1836,3 +1836,12 @@ msgstr "Reading. Press again to stop."
 
 msgid "Mostra il pulsante «Ascolta» accanto al titolo delle pagine"
 msgstr "Show the “Listen” button next to the page title"
+
+msgid "Scritta della lingua"
+msgstr "Language label"
+
+msgid "Nome intero (Nederlands)"
+msgstr "Full name (Nederlands)"
+
+msgid "Sigla (NL)"
+msgstr "Short code (NL)"
