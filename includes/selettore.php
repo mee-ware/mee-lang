@@ -403,56 +403,56 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 			$posizione = isset( $args['theme_location'] ) ? (string) $args['theme_location'] : '';
 			$menu_id   = isset( $args['menu_id'] ) ? (string) $args['menu_id'] : '';
 		}
-	$istanza = $posizione . '|' . $menu_id;
-	if ( isset( $fatti[ $istanza ] ) ) {
-		return $items;
-	}
-
-	$come_prima = function_exists( 'get_option' ) ? get_option( 'mee_lang_selettore_come_prima', array() ) : array();
-	$ha_come_prima = is_array( $come_prima ) && ! empty( $come_prima );
-	if ( $ha_come_prima ) {
-		$voci = mee_lang_selettore_voci();
-		if ( array() === $voci ) {
+		$istanza = $posizione . '|' . $menu_id;
+		if ( isset( $fatti[ $istanza ] ) ) {
 			return $items;
 		}
-		$bandiere = ! empty( $come_prima['bandiere'] );
-		$extra    = '';
-		foreach ( $voci as $voce ) {
-			$codice = (string) $voce['codice'];
-			$cc     = esc_attr( $codice );
-			$url    = esc_url( (string) $voce['url'] );
-			$nome   = esc_html( (string) $voce['nome'] );
-			$attiva = ! empty( $voce['attiva'] );
-			$classe = 'menu-item wpml-ls-item wpml-ls-item-' . $codice . ' wpml-ls-menu-item';
-			if ( $attiva ) {
-				$classe .= ' wpml-ls-current-language';
+
+		$come_prima = function_exists( 'get_option' ) ? get_option( 'mee_lang_selettore_come_prima', array() ) : array();
+		$ha_come_prima = is_array( $come_prima ) && ! empty( $come_prima );
+		if ( $ha_come_prima ) {
+			$voci = mee_lang_selettore_voci();
+			if ( array() === $voci ) {
+				return $items;
 			}
-			$flag = '';
-			if ( $bandiere && '' !== (string) $voce['bandiera'] ) {
-				$flag = '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span>';
+			$bandiere = ! empty( $come_prima['bandiere'] );
+			$extra    = '';
+			foreach ( $voci as $voce ) {
+				$codice = (string) $voce['codice'];
+				$cc     = esc_attr( $codice );
+				$url    = esc_url( (string) $voce['url'] );
+				$nome   = esc_html( (string) $voce['nome'] );
+				$attiva = ! empty( $voce['attiva'] );
+				$classe = 'menu-item wpml-ls-item wpml-ls-item-' . $codice . ' wpml-ls-menu-item';
+				if ( $attiva ) {
+					$classe .= ' wpml-ls-current-language';
+				}
+				$flag = '';
+				if ( $bandiere && '' !== (string) $voce['bandiera'] ) {
+					$flag = '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span>';
+				}
+				$aria = $attiva ? ' aria-current="page"' : '';
+				$extra .= '<li class="' . esc_attr( $classe ) . '"><a href="' . $url . '" class="menu-link" hreflang="' . $cc . '" lang="' . $cc . '"' . $aria . '>' . $flag . '<span class="wpml-ls-native" lang="' . $cc . '">' . $nome . '</span></a></li>';
 			}
-			$aria = $attiva ? ' aria-current="page"' : '';
-			$extra .= '<li class="' . esc_attr( $classe ) . '"><a href="' . $url . '" class="menu-link" hreflang="' . $cc . '" lang="' . $cc . '"' . $aria . '>' . $flag . '<span class="wpml-ls-native" lang="' . $cc . '">' . $nome . '</span></a></li>';
+
+			$fatti[ $istanza ] = true;
+
+			return (string) $items . $extra;
+		}
+
+		/* $items sono le voci che il tema mettera' DENTRO un <ul> che ha
+		   gia' disegnato lui: un <nav> intero qui sarebbe HTML non valido
+		   (un nav non e' una voce di lista) ed e' per questo che il
+		   selettore usciva fuori posto. Si avvolge in un <li>, come fosse
+		   un'altra voce del menu'. */
+		$elenco = mee_lang_selettore_elenco();
+		if ( '' === $elenco ) {
+			return $items;
 		}
 
 		$fatti[ $istanza ] = true;
 
-		return (string) $items . $extra;
-	}
-
-	/* $items sono le voci che il tema mettera' DENTRO un <ul> che ha
-	   gia' disegnato lui: un <nav> intero qui sarebbe HTML non valido
-	   (un nav non e' una voce di lista) ed e' per questo che il
-	   selettore usciva fuori posto. Si avvolge in un <li>, come fosse
-	   un'altra voce del menu'. */
-	$elenco = mee_lang_selettore_elenco();
-	if ( '' === $elenco ) {
-		return $items;
-	}
-
-	$fatti[ $istanza ] = true;
-
-	return (string) $items . '<li class="menu-item mee-lang-menu-item">' . $elenco . '</li>';
+		return (string) $items . '<li class="menu-item mee-lang-menu-item">' . $elenco . '</li>';
 	}
 }
 

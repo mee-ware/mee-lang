@@ -275,6 +275,47 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 }
 
 /**
+ * [6/11/2026] Indirizzo senza prefisso con lo stesso slug in piu' lingue: conta la lingua del sito.
+ *
+ * Su Breed /madonne-ed-altro/ esiste in inglese, olandese e italiano: WordPress prendeva
+ * l'ultima, cioe' la copia italiana. Le pagine dentro altre pagine si lasciano a WordPress.
+ *
+ * @param array $vars Le variabili della richiesta.
+ * @return array Le variabili, con la copia giusta se c'e'.
+ */
+if ( ! function_exists( 'mee_lang_url_slug_doppio' ) ) {
+	function mee_lang_url_slug_doppio( $vars ) {
+		$pagina = ! empty( $vars['pagename'] );
+		$slug   = $pagina ? (string) $vars['pagename'] : ( isset( $vars['name'] ) ? (string) $vars['name'] : '' );
+		if ( '' === $slug || false !== strpos( $slug, '/' ) || ! function_exists( 'mee_lang_lingua_del_sito' ) ) {
+			return $vars;
+		}
+		if ( $pagina ) {
+			$tipo = 'page';
+		} else {
+			$tipo = empty( $vars['post_type'] ) ? 'post' : $vars['post_type'];
+		}
+		if ( ! is_string( $tipo ) ) {
+			return $vars;
+		}
+		$id = (int) mee_lang_url_cerca( array( $slug ), array( $tipo ), (string) mee_lang_lingua_del_sito() );
+		if ( $id <= 0 ) {
+			return $vars;
+		}
+		unset( $vars['name'], $vars['pagename'] );
+		if ( 'page' === $tipo ) {
+			$vars['page_id'] = $id;
+		} else {
+			$vars['p'] = $id;
+			if ( 'post' !== $tipo ) {
+				$vars['post_type'] = $tipo;
+			}
+		}
+		return $vars;
+	}
+}
+
+/**
  * La richiesta che arriva da /de/qualcosa/ diventa la copia giusta.
  *
  * Si sostituisce la ricerca di WordPress con l'ID trovato: da quel momento in
@@ -308,7 +349,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 		}
 
 		if ( '' === $lingua ) {
-			return $vars;
+			return mee_lang_url_slug_doppio( $vars );
 		}
 
 		/* La lingua del sito non si mette MAI davanti all'indirizzo: /it/chi-siamo/

@@ -1138,7 +1138,10 @@ function mee_lang_wpml_selettore() {
 		'nomi'     => (bool) ( ! empty( $props['display_names_in_native_lang'] ) ),
 	);
 }
+
 /**
+ * [5/11/2026] Le categorie e i tag in una lingua tradotta senza traduzioni: da soli non sono un gruppo.
+ *
  * @return array term_id => array( 'lingua' => ..., 'tassonomia' => ... ).
  */
 function mee_lang_wpml_termini_soli() {
