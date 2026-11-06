@@ -46,6 +46,10 @@ if ( ! function_exists( 'get_option' ) ) {
 	}
 }
 if ( ! function_exists( 'update_option' ) ) {
+	function delete_option( $nome ) {
+		unset( $GLOBALS['__opzioni'][ $nome ] );
+		return true;
+	}
 	function update_option( $nome, $valore ) {
 		$GLOBALS['__opzioni'][ $nome ] = $valore;
 		$GLOBALS['__scritture']['option']++;

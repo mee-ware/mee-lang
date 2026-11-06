@@ -167,6 +167,27 @@ if ( ! function_exists( 'mee_lang_selettore_voci' ) ) {
 			return array();
 		}
 
+		/* [6/11/2026] Su un archivio il selettore portava alla home: su Breed, da /nl/2016/ a /it/
+		   invece che a /it/2016/ come faceva WPML. Si usa il termine nell'altra lingua: dal gruppo, o
+		   con lo stesso slug se l'import l'ha lasciato fuori. Senza copia resta la home di quella lingua. */
+		$archivio = function_exists( 'is_category' ) && ( is_category() || is_tag() || is_tax() ) ? get_queried_object() : null;
+		if ( is_object( $archivio ) && isset( $archivio->term_id, $archivio->taxonomy ) && function_exists( 'mee_lang_woo_lingua_del_termine' ) ) {
+			$gruppo = function_exists( 'mee_lang_woo_termini_del_gruppo' ) ? (array) mee_lang_woo_termini_del_gruppo( (int) $archivio->term_id ) : array();
+			$uguali = get_terms( array( 'taxonomy' => $archivio->taxonomy, 'slug' => $archivio->slug, 'hide_empty' => false ) );
+			foreach ( is_array( $uguali ) ? $uguali : array() as $uguale ) {
+				$lingua_uguale = (string) mee_lang_woo_lingua_del_termine( (int) $uguale->term_id );
+				if ( '' !== $lingua_uguale && ! isset( $gruppo[ $lingua_uguale ] ) ) {
+					$gruppo[ $lingua_uguale ] = (int) $uguale->term_id;
+				}
+			}
+			foreach ( $gruppo as $lingua_termine => $id_termine ) {
+				$collegamento = get_term_link( (int) $id_termine, $archivio->taxonomy );
+				if ( is_string( $collegamento ) && '' !== $collegamento && isset( $links[ $lingua_termine ] ) ) {
+					$links[ $lingua_termine ] = $collegamento;
+				}
+			}
+		}
+
 		$attiva = function_exists( 'mee_lang_lingua_corrente' ) ? strtolower( trim( (string) mee_lang_lingua_corrente() ) ) : '';
 
 		$voci = array();

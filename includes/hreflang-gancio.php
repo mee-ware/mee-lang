@@ -122,6 +122,10 @@ function mee_lang_hreflang_apri() {
 	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
 		return;
 	}
+	/* [6/11/2026] Stessa condizione di mee_lang_stampa_hreflang(): sugli archivi usciva la serie della home. */
+	if ( ! is_singular() && ! is_tax() ) {
+		return;
+	}
 	$memoria          =& mee_lang_hreflang_memoria();
 	$memoria['nostri'] = mee_lang_hreflang_del_post();
 	if ( '' !== (string) $memoria['nostri'] ) {

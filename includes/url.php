@@ -407,6 +407,17 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			if ( ! $termine || is_wp_error( $termine ) ) {
 				continue;
 			}
+			/* [6/11/2026] Breed: tre categorie con lo stesso slug «2026», e l'italiana fuori dal gruppo
+			   dava 404. A parita' di slug vince quella nella lingua dell'indirizzo. */
+			if ( function_exists( 'get_terms' ) && function_exists( 'mee_lang_woo_lingua_del_termine' ) ) {
+				$uguali = get_terms( array( 'taxonomy' => $tassonomia, 'slug' => $slug_termine, 'hide_empty' => false ) );
+				foreach ( is_array( $uguali ) ? $uguali : array() as $uguale ) {
+					if ( $lingua === mee_lang_woo_lingua_del_termine( (int) $uguale->term_id ) ) {
+						$termine = $uguale;
+						break;
+					}
+				}
+			}
 			$termine_id = function_exists( 'mee_lang_woo_termine_in_lingua' ) ? mee_lang_woo_termine_in_lingua( (int) $termine->term_id, $lingua ) : 0;
 			/* [30/10/2026] Un termine senza lingua e senza gruppo (nato prima del plugin) e'
 			   neutro: si serve com'e', invece del 404. Uno con la sua lingua e senza copia
@@ -418,6 +429,8 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			if ( $termine_id > 0 ) {
 				$vars['taxonomy'] = $tassonomia;
 				$vars['term'] = (string) get_term_field( 'slug', $termine_id, $tassonomia );
+				/* [6/11/2026] Con lo stesso slug WordPress prendeva il primo termine: /it/2016/ apriva la categoria inglese. */
+				$vars['tax_query'] = array( array( 'taxonomy' => $tassonomia, 'field' => 'term_id', 'terms' => (int) $termine_id ) );
 				/* attachment: /it/<slug>/ puo' arrivare dalla regola degli allegati (copia di Breed, 30/10). */
 				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['attachment'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
 				return $vars;
