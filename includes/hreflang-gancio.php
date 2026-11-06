@@ -189,6 +189,11 @@ function mee_lang_canonical( $url ) {
 	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
 		return $url;
 	}
+	/* [6/11/2026] /it/shop/ su Breed: con WPML il canonico del negozio resta nella sua lingua. */
+	if ( function_exists( 'is_shop' ) && is_shop() && function_exists( 'mee_lang_lingua_corrente' ) ) {
+		$lingua_negozio = (string) mee_lang_lingua_corrente();
+		return ( '' === $lingua_negozio || $lingua_negozio === mee_lang_lingua_del_sito() ) ? $url : preg_replace( '#^(https?://[^/]+)(/(?!' . preg_quote( $lingua_negozio, '#' ) . '/))#', '$1/' . $lingua_negozio . '$2', (string) $url );
+	}
 	$post_id = mee_lang_post_corrente_id();
 	if ( $post_id <= 0 ) {
 		return $url;
@@ -214,6 +219,6 @@ if ( ! defined( 'MEE_LANG_HREFLANG_GANCIO' ) ) {
 	add_action( 'wp_head', 'mee_lang_hreflang_apri', 0 );
 	add_action( 'wp_head', 'mee_lang_hreflang_chiudi', 999 );
 	add_filter( 'get_canonical_url', 'mee_lang_canonical' );
-	add_filter( 'wpseo_canonical', 'mee_lang_canonical' );
+	add_filter( 'wpseo_canonical', 'mee_lang_canonical', 20 );
 	add_filter( 'rank_math/frontend/canonical', 'mee_lang_canonical' );
 }
