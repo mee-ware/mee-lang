@@ -386,7 +386,7 @@ if ( ! function_exists( 'mee_lang_redirect_html' ) ) {
 
 		$elenco = mee_lang_redirect_elenco( 100 );
 		$fuori  = '<div class="mee-lang-redirect">';
-		$fuori .= '<h2 class="mee-lang-titolo">' . esc_html( sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( 'Un vecchio indirizzo porta al nuovo (301)', '%d vecchi indirizzi portano al nuovo (301)', $quanti, 'mee-lang' ), $quanti ) ) . '</h2>';
+		$fuori .= '<h2 class="mee-lang-titolo">' . esc_html( ( 1 === (int) $quanti ? __( 'Un vecchio indirizzo porta al nuovo (301)', 'mee-lang' ) : sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( '%d vecchio indirizzo porta al nuovo (301)', '%d vecchi indirizzi portano al nuovo (301)', $quanti, 'mee-lang' ), $quanti ) ) ) . '</h2>';
 		$fuori .= '<p class="mee-lang-nota">' . esc_html__( 'Chi arriva con un indirizzo di prima non trova un 404: viene portato al nuovo con un redirect permanente. Se un indirizzo non deve piu\' essere portato, si toglie annullando l\'import.', 'mee-lang' ) . '</p>';
 		$fuori .= '<details><summary class="mee-lang-nota">' . esc_html__( 'Vedi gli indirizzi', 'mee-lang' ) . '</summary><ul class="mee-lang-redirect-elenco">';
 		foreach ( $elenco as $vecchio => $nuovo ) {
@@ -661,7 +661,7 @@ if ( ! function_exists( 'mee_lang_redirect_tabella_html' ) ) {
         if ( 0 === $quanti ) {
             $fuori .= '<p class="mee-lang-nota">' . esc_html__( 'Nessun vecchio indirizzo porta al nuovo: tutto a posto.', 'mee-lang' ) . '</p>';
         } else {
-            $fuori .= '<h2 class="mee-lang-titolo">' . esc_html( sprintf( _n( 'Un vecchio indirizzo porta al nuovo', '%d indirizzi vecchi portano al nuovo', $quanti, 'mee-lang' ), $quanti ) ) . '</h2>';
+            $fuori .= '<h2 class="mee-lang-titolo">' . esc_html( ( 1 === (int) $quanti ? __( 'Un vecchio indirizzo porta al nuovo', 'mee-lang' ) : sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( '%d indirizzo vecchio porta al nuovo', '%d indirizzi vecchi portano al nuovo', $quanti, 'mee-lang' ), $quanti ) ) ) . '</h2>';
         }
 
         // Tabella dei percorsi esatti.

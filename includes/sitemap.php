@@ -307,7 +307,7 @@ function mee_lang_sitemap_invia_xml() {
         header('X-Robots-Tag: noindex, follow');
     }
 
-    echo $xml;
+    echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML: ogni valore passa da esc_url/esc_attr/esc_html in mee_lang_sitemap_genera_xml
     exit;
 }
 add_action('template_redirect', 'mee_lang_sitemap_invia_xml');
