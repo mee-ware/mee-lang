@@ -168,16 +168,9 @@ function mee_lang_elenco_archiviato() {
  * perche' trenta hreflang su ogni pagina sono un danno per Google, non un
  * servizio. Un'agenzia lo alza con un filtro, senza toccare il codice.
  */
-function mee_lang_max_lingue() {
-	/* [25/10/2026] Decisione del titolare: gratis due lingue (quella del sito
-	   piu' una). Le altre arrivano con un componente a pagamento separato, che
-	   alza il tetto con questo filtro: nel plugin di wordpress.org non c'e'
-	   nessun codice bloccato (regola 5 delle linee guida, niente trialware). */
-	/* [1/11/2026] Il titolare ha fissato di nuovo il piano gratuito: la lingua
-	   del sito piu' UNA, quindi due in tutto. Il filtro resta per il componente
-	   a pagamento che alza il tetto: nel plugin di wordpress.org non c'e'
-	   nessun codice bloccato (regola 5 delle linee guida, niente trialware). */
-	return max( 1, (int) apply_filters( 'mee_lang_max_lingue', 1 ) );
+function mee_lang_lingue_secondarie() {
+	// Determine maximum secondary languages allowed (default is 1 for free version: site language plus one).
+	return max( 1, (int) apply_filters( 'mee_lang_secondary_languages', 1 ) );
 }
 
 /**
@@ -202,7 +195,7 @@ function mee_lang_motivo_rifiuto( $codice, $lingue ) {
 			return 'gia_presente';
 		}
 	}
-	if ( count( (array) $lingue ) >= mee_lang_max_lingue() ) {
+	if ( count( (array) $lingue ) >= mee_lang_lingue_secondarie() ) {
 		return 'pieno';
 	}
 	return '';
@@ -363,7 +356,7 @@ function mee_lang_messaggi_esito() {
 		'aggiunta'     => __( 'Lingua aggiunta.', 'mee-lang' ),
 		'gia_presente' => __( 'Quella lingua c\'era gia\'.', 'mee-lang' ),
 		'non_valida'   => __( 'Questa lingua non e\' disponibile: scegline una dall\'elenco.', 'mee-lang' ),
-		'pieno'        => __( 'Hai gia\' aggiunto tutte le lingue che puoi. Togline una per aggiungerne un\'altra.', 'mee-lang' ),
+		'pieno'        => __( 'Il sito ha gia\' la sua lingua e una lingua di traduzione. Altre lingue si aggiungono con l\'add-on separato di mee-table.com.', 'mee-lang' ),
 		'tolta'        => __( 'Lingua tolta. Le pagine tradotte restano dove sono.', 'mee-lang' ),
 		'base'         => __( 'La lingua del sito e\' l\'originale: non si aggiunge e non si toglie.', 'mee-lang' ),
 		'tradotta'     => __( 'Copia creata. Ora puoi scrivere la traduzione a mano, oppure collegare un servizio di traduzione automatica.', 'mee-lang' ),
@@ -2413,11 +2406,11 @@ function mee_lang_vista_importa() {
 		</ul>
 	<?php endif; ?>
 
-	<?php if ( function_exists( 'mee_lang_import_lingue_fuori_piano' ) && array() !== mee_lang_import_lingue_fuori_piano() ) : ?>
+	<?php if ( function_exists( 'mee_lang_import_lingue_escluse' ) && array() !== mee_lang_import_lingue_escluse() ) : ?>
 		<div class="notice notice-warning inline"><p>
 			<?php
 			/* translators: %s: language codes */
-			printf( esc_html__( 'Il vecchio plugin resta acceso e il sito non cambia: queste lingue superano il piano: %s.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_fuori_piano() ) ) );
+			printf( esc_html__( 'Il vecchio plugin resta acceso e il sito non cambia: queste lingue non sono in questa versione (si aggiungono con l\'add-on separato di mee-table.com): %s.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
 			?>
 		</p></div>
 	<?php endif; ?>

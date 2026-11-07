@@ -829,7 +829,7 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 		   pagine collegate ma solo l'inglese attivo. Solo le lingue che hanno
 		   davvero una pagina (una prima versione accendeva tutto l'elenco di
 		   WPML, spagnolo compreso, che Breed non ha). Stessa regola del
-		   pannello (mee_lang_aggiungi_lingua): oltre il limite del piano la
+		   pannello (mee_lang_aggiungi_lingua): oltre il tetto delle lingue la
 		   lingua resta spenta. */
 		if ( function_exists( 'mee_lang_aggiungi_lingua' ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
 			$prima_lingue = mee_lang_elenco_archiviato();
@@ -1005,7 +1005,7 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 		);
 		$lavoro = mee_lang_import_normalizza( $lavoro );
 
-		update_option( 'mee_lang_import_lingue_fuori_piano', array(), false );
+		update_option( 'mee_lang_import_lingue_escluse', array(), false );
 
 		$lavori                  = mee_lang_import_leggi();
 		$lavori[ $lavoro['id'] ] = $lavoro;
@@ -1386,7 +1386,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 			}
 			update_option( 'mee_lang_senza_x_default', 1 ); /* come WPML su questo sito: hreflang uguali a prima */
 		}
-		if ( 'finito' === $lavoro['stato'] && array() === mee_lang_import_lingue_fuori_piano() ) {
+		if ( 'finito' === $lavoro['stato'] && array() === mee_lang_import_lingue_escluse() ) {
 			mee_lang_import_spegni_fonte( $lavoro['fonte'], $lavoro['id'] );
 		}
 
@@ -1524,7 +1524,7 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 		   mee-lang, come per le pagine collegate: TranslatePress, WPGlobus e
 		   qTranslate non hanno pagine, solo stringhe, e senza questo passo
 		   spento il vecchio plugin /it/ e /nl/ davano 301/404. Solo le lingue
-		   che hanno davvero stringhe e dentro il limite del piano. */
+		   che hanno davvero stringhe e dentro il tetto delle lingue. */
 		if ( ! empty( $accendere ) && function_exists( 'mee_lang_aggiungi_lingua' ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
 			$prima_lingue = mee_lang_elenco_archiviato();
 			$dopo_lingue  = $prima_lingue;
@@ -1650,7 +1650,7 @@ if ( ! function_exists( 'mee_lang_altro_plugin_attivo' ) ) {
  * @param string $id    L'id del lavoro.
  */
 /**
- * [5/11/2026] Accende una lingua dell'import e segna quelle che il piano non consente. Se ne resta
+ * [5/11/2026] Accende una lingua dell'import e segna quelle che il tetto non consente. Se ne resta
  * fuori una, il vecchio plugin non si spegne: spento, tutta quella lingua darebbe 404 (copia di Breed).
  *
  * @param string $lingua La lingua da accendere.
@@ -1687,9 +1687,9 @@ if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
 	function mee_lang_import_accendi_lingua( $lingua, $lingue ) {
 		$dopo = mee_lang_aggiungi_lingua( $lingua, $lingue );
 		if ( function_exists( 'mee_lang_motivo_rifiuto' ) && 'pieno' === mee_lang_motivo_rifiuto( $lingua, $dopo ) ) {
-			$fuori            = mee_lang_import_lingue_fuori_piano();
+			$fuori            = mee_lang_import_lingue_escluse();
 			$fuori[ $lingua ] = $lingua;
-			update_option( 'mee_lang_import_lingue_fuori_piano', $fuori, false );
+			update_option( 'mee_lang_import_lingue_escluse', $fuori, false );
 		}
 
 		return $dopo;
@@ -1697,13 +1697,13 @@ if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
 }
 
 /**
- * Le lingue dell'import rimaste fuori dal piano.
+ * Le lingue dell'import rimaste fuori dal tetto.
  *
  * @return array
  */
-if ( ! function_exists( 'mee_lang_import_lingue_fuori_piano' ) ) {
-	function mee_lang_import_lingue_fuori_piano() {
-		return (array) get_option( 'mee_lang_import_lingue_fuori_piano', array() );
+if ( ! function_exists( 'mee_lang_import_lingue_escluse' ) ) {
+	function mee_lang_import_lingue_escluse() {
+		return (array) get_option( 'mee_lang_import_lingue_escluse', array() );
 	}
 }
 

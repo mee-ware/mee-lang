@@ -118,7 +118,7 @@ meelang_regola( false !== strpos( $woo, '\'private\' === $variante->post_status 
 /* [1/11/2026] Piano gratuito: la lingua del sito piu' una. Il tetto e' 1, e
    il filtro resta per il componente a pagamento che lo alza. */
 $pannello_tetto = meelang_leggi( 'includes/pannello.php' );
-meelang_regola( false !== strpos( $pannello_tetto, "apply_filters( 'mee_lang_max_lingue', 1 )" ), 'una lingua in piu gratis, e il filtro per il componente a pagamento', 'il 1/11/2026' );
+meelang_regola( false !== strpos( $pannello_tetto, "apply_filters( 'mee_lang_secondary_languages', 1 )" ), 'una lingua in piu gratis, e il filtro per l\'add-on', 'il 1/11/2026' );
 
 /* [31/10/2026] srwebdemo: "/" -> /en/home-2/ -> "/" senza fine dopo l'import da Polylang. */
 $url_casa = meelang_leggi( 'includes/url.php' );

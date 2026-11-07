@@ -8,7 +8,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translation plugin for WordPress and WooCommerce: real pages per language, SEO and AI search ready, side-by-side editor. 2 languages free.
+Translation plugin for WordPress and WooCommerce. Site language and one translation language, for bilingual sites.
 
 == Description ==
 
@@ -41,9 +41,9 @@ These are the complaints we read every week. mee-lang is built around them.
 * **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
 * **Import from WPML or Polylang.** mee-lang imports translations, categories and tags from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and from the files you export from Weglot. It shows a preview first, keeps a copy of the original data and can be undone.
 
-= Free and Pro =
+= Free version and add-ons =
 
-The free version translates your site into one more language (two in total), with every feature above, WooCommerce included. More languages come with the mee-lang Pro add-on from mee-table.com, a one-time purchase.
+The free version has your site language and one translation language, for bilingual sites, with every feature above, WooCommerce included. More languages are added with a separate add-on from mee-table.com.
 
 = How it works inside (for developers) =
 
@@ -103,7 +103,7 @@ mee-lang translates text only when the site administrator chooses a translation 
 
 = Do I need a subscription? =
 
-Not for two languages: mee-lang is free for the site language plus one more, WooCommerce included. More languages need the mee-lang Pro add-on, a separate plugin sold on mee-table.com. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
+No. The free version covers a bilingual site: your site language and one translation language, WooCommerce included. More languages are added with a separate add-on from mee-table.com. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
 
 = Do the translations stay with me if I uninstall? =
 

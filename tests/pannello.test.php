@@ -375,7 +375,7 @@ require __DIR__ . '/../includes/import.php';
 
 /* Il tetto delle lingue si pilota da qui, cosi' la prova dell'elenco pieno non
    lascia il filtro acceso sulle prove dopo. */
-add_filter( 'mee_lang_max_lingue', function ( $n ) { return $GLOBALS['__max_lingue']; } );
+add_filter( 'mee_lang_secondary_languages', function ( $n ) { return $GLOBALS['__max_lingue']; } );
 
 $ko = 0;
 function ok( $cond, $desc ) { global $ko; if ( $cond ) { echo "  ok   $desc\n"; } else { echo "  NO   $desc\n"; $ko++; } }
@@ -476,7 +476,7 @@ ok( mee_lang_aggiungi_lingua( 'DE', array( 'de' ) ) === array( 'de' ), 'il doppi
 /* Elenco pieno: il tetto e' 3, l'elenco ha gia' tre lingue. */
 $GLOBALS['__max_lingue'] = 3;
 ok( mee_lang_aggiungi_lingua( 'es', array( 'en', 'de', 'fr' ) ) === array( 'en', 'de', 'fr' ), 'elenco pieno: la quarta lingua non entra' );
-ok( mee_lang_max_lingue() === 3, 'il tetto delle lingue si puo\' alzare o abbassare con un filtro' );
+ok( mee_lang_lingue_secondarie() === 3, 'il tetto delle lingue si puo\' alzare o abbassare con un filtro' );
 $GLOBALS['__max_lingue'] = 10;
 
 /* Il percorso con l'option: si chiama con un argomento solo, come dice il
