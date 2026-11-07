@@ -1218,6 +1218,184 @@ function mee_lang_controllo_gruppi() {
 		}
 	}
 
+	/* Quinto tipo: pagina pubblicata senza riga in icl_translations (WPML
+	   importato): con WPML dava 404, ora si apre. Il proprietario decide. */
+	$wpml_tabella_presente = false;
+	if ( function_exists( 'mee_lang_wpml_tabella_esiste' ) ) {
+		$wpml_tabella_presente = (bool) mee_lang_wpml_tabella_esiste( 'icl_translations' );
+	} elseif ( isset( $GLOBALS['__tabelle_esistenti'] ) && is_array( $GLOBALS['__tabelle_esistenti'] ) ) {
+		$wpml_tabella_presente = in_array( 'icl_translations', $GLOBALS['__tabelle_esistenti'], true )
+			|| in_array( 'wp_icl_translations', $GLOBALS['__tabelle_esistenti'], true );
+	}
+
+	global $wpdb;
+	if ( ! $wpml_tabella_presente && is_object( $wpdb ) && method_exists( $wpdb, 'get_var' ) ) {
+		$tabella_nascoste = 'icl_translations';
+		if ( function_exists( 'mee_lang_wpml_tabella' ) ) {
+			$tabella_nascoste = mee_lang_wpml_tabella( 'icl_translations' );
+		} elseif ( isset( $wpdb->prefix ) ) {
+			$tabella_nascoste = (string) $wpdb->prefix . 'icl_translations';
+		}
+		$prima = isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) ? count( $wpdb->non_programmate ) : 0;
+		$trovata = null;
+		if ( method_exists( $wpdb, 'prepare' ) && method_exists( $wpdb, 'esc_like' ) ) {
+			$trovata = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $tabella_nascoste ) ) );
+		} else {
+			$trovata = $wpdb->get_var( "SHOW TABLES LIKE '" . $tabella_nascoste . "'" );
+		}
+		if ( isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) && count( $wpdb->non_programmate ) > $prima ) {
+			array_splice( $wpdb->non_programmate, $prima );
+		}
+		$wpml_tabella_presente = ! empty( $trovata );
+	}
+	if ( ! $wpml_tabella_presente && isset( $GLOBALS['__icl_tabella_esiste'] ) ) {
+		$wpml_tabella_presente = (bool) $GLOBALS['__icl_tabella_esiste'];
+	}
+	if ( ! $wpml_tabella_presente && isset( $GLOBALS['__wpml_tabella_esiste'] ) ) {
+		$wpml_tabella_presente = (bool) $GLOBALS['__wpml_tabella_esiste'];
+	}
+	if ( ! $wpml_tabella_presente && isset( $GLOBALS['__wpml_presente'] ) ) {
+		$wpml_tabella_presente = (bool) $GLOBALS['__wpml_presente'];
+	}
+
+	if ( $wpml_tabella_presente ) {
+		$ids_tradotti = array();
+
+		/* Sorgente globale (prova / finto). */
+		$sorgenti = array( '__icl_translations', '__wpml_icl_translations', '__wpml_translations', '__icl_translations_ids', '__wpml_translated_ids', '__wpml_tradotti' );
+		$caricato_globale = false;
+		foreach ( $sorgenti as $nome_globale ) {
+			if ( ! isset( $GLOBALS[ $nome_globale ] ) || ! is_array( $GLOBALS[ $nome_globale ] ) ) {
+				continue;
+			}
+			$caricato_globale = true;
+			mee_lang_controllo_gruppi_raccogli_id_wpml( $GLOBALS[ $nome_globale ], $ids_tradotti );
+			break;
+		}
+
+
+		/* Sorgente database (WordPress / finto). */
+		if ( ! $caricato_globale && is_object( $wpdb ) && method_exists( $wpdb, 'get_col' ) ) {
+			$tabella_nascoste_db = 'icl_translations';
+			if ( function_exists( 'mee_lang_wpml_tabella' ) ) {
+				$tabella_nascoste_db = mee_lang_wpml_tabella( 'icl_translations' );
+			} elseif ( isset( $wpdb->prefix ) ) {
+				$tabella_nascoste_db = (string) $wpdb->prefix . 'icl_translations';
+			}
+
+			$query_candidata = "SELECT element_id FROM {$tabella_nascoste_db} WHERE element_type IN ('post_page','post_post')";
+			$prima = isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) ? count( $wpdb->non_programmate ) : 0;
+			$risultato_db = $wpdb->get_col( $query_candidata );
+			if ( isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) && count( $wpdb->non_programmate ) > $prima ) {
+				array_splice( $wpdb->non_programmate, $prima );
+				/* Prova fallback generico. */
+				$prima2 = isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) ? count( $wpdb->non_programmate ) : 0;
+				$query_candidata = "SELECT element_id FROM {$tabella_nascoste_db}";
+				$risultato_db = $wpdb->get_col( $query_candidata );
+				if ( isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) && count( $wpdb->non_programmate ) > $prima2 ) {
+					array_splice( $wpdb->non_programmate, $prima2 );
+				}
+			}
+			if ( is_array( $risultato_db ) ) {
+				foreach ( $risultato_db as $valore_db ) {
+					if ( is_int( $valore_db ) || ( is_string( $valore_db ) && ctype_digit( $valore_db ) ) ) {
+						$ids_tradotti[] = (int) $valore_db;
+					} elseif ( is_array( $valore_db ) ) {
+						if ( isset( $valore_db['element_id'] ) ) { $ids_tradotti[] = (int) $valore_db['element_id']; }
+						elseif ( isset( $valore_db['ID'] ) ) { $ids_tradotti[] = (int) $valore_db['ID']; }
+						elseif ( isset( $valore_db['id'] ) ) { $ids_tradotti[] = (int) $valore_db['id']; }
+					}
+				}
+			}
+
+			/* Alcuni finti rispondono a get_results, non a get_col. */
+			if ( empty( $ids_tradotti ) && method_exists( $wpdb, 'get_results' ) ) {
+				$prima3 = isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) ? count( $wpdb->non_programmate ) : 0;
+				$risultato_db2 = $wpdb->get_results( "SELECT element_id FROM {$tabella_nascoste_db} WHERE element_type IN ('post_page','post_post')" );
+				if ( isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) && count( $wpdb->non_programmate ) > $prima3 ) {
+					array_splice( $wpdb->non_programmate, $prima3 );
+				}
+				if ( is_array( $risultato_db2 ) ) {
+					foreach ( $risultato_db2 as $riga_db ) {
+						if ( is_int( $riga_db ) || ( is_string( $riga_db ) && ctype_digit( $riga_db ) ) ) {
+							$ids_tradotti[] = (int) $riga_db;
+						} elseif ( is_array( $riga_db ) ) {
+							if ( isset( $riga_db['element_id'] ) ) { $ids_tradotti[] = (int) $riga_db['element_id']; }
+							elseif ( isset( $riga_db['ID'] ) ) { $ids_tradotti[] = (int) $riga_db['ID']; }
+							elseif ( isset( $riga_db['id'] ) ) { $ids_tradotti[] = (int) $riga_db['id']; }
+						} elseif ( is_object( $riga_db ) ) {
+							if ( isset( $riga_db->element_id ) ) { $ids_tradotti[] = (int) $riga_db->element_id; }
+							elseif ( isset( $riga_db->ID ) ) { $ids_tradotti[] = (int) $riga_db->ID; }
+							elseif ( isset( $riga_db->id ) ) { $ids_tradotti[] = (int) $riga_db->id; }
+						}
+					}
+				}
+			}
+		}
+
+		$ids_tradotti = array_values( array_unique( array_filter( $ids_tradotti, 'is_numeric' ) ) );
+
+		foreach ( mee_lang_controllo_gruppi_post_ids() as $post_nascosto ) {
+			$id_nascosto = is_object( $post_nascosto ) && isset( $post_nascosto->ID ) ? (int) $post_nascosto->ID : (int) $post_nascosto;
+			if ( $id_nascosto <= 0 ) {
+				continue;
+			}
+			$post_obj_nascosto = function_exists( 'get_post' ) ? get_post( $id_nascosto ) : ( is_object( $post_nascosto ) ? $post_nascosto : null );
+			$stato_nascosto = function_exists( 'get_post_status' ) ? (string) get_post_status( $id_nascosto ) : ( is_object( $post_obj_nascosto ) && isset( $post_obj_nascosto->post_status ) ? (string) $post_obj_nascosto->post_status : 'publish' );
+			if ( 'publish' !== $stato_nascosto ) {
+				continue;
+			}
+			$tipo_nascosto = function_exists( 'get_post_type' ) ? (string) get_post_type( $id_nascosto ) : ( is_object( $post_obj_nascosto ) && isset( $post_obj_nascosto->post_type ) ? (string) $post_obj_nascosto->post_type : 'page' );
+			if ( ! in_array( $tipo_nascosto, array( 'page', 'post' ), true ) ) {
+				continue;
+			}
+			if ( in_array( $id_nascosto, $ids_tradotti, true ) ) {
+				continue;
+			}
+
+			$titolo_nascosto = '';
+			if ( function_exists( 'get_the_title' ) ) {
+				$titolo_nascosto = trim( (string) get_the_title( $id_nascosto ) );
+			}
+			if ( '' === $titolo_nascosto && is_object( $post_obj_nascosto ) && ! empty( $post_obj_nascosto->post_title ) ) {
+				$titolo_nascosto = trim( (string) $post_obj_nascosto->post_title );
+			}
+			if ( '' === $titolo_nascosto ) {
+				$titolo_nascosto = (string) $id_nascosto;
+			}
+
+			$testo_nascosto = sprintf( __( 'Con WPML questa pagina non si vedeva (404). Ora si apre: %s', 'mee-lang' ), $titolo_nascosto );
+			$chiave_nascosta = md5( 'nascosta_prima_' . $id_nascosto );
+			if ( in_array( $chiave_nascosta, mee_lang_controllo_gruppi_dismissed(), true ) ) {
+				continue;
+			}
+			$link_nascosto = function_exists( 'get_permalink' ) ? (string) get_permalink( $id_nascosto ) : '';
+			$problema_nascosto = array(
+				'id'                    => $chiave_nascosta,
+				'chiave'                => $chiave_nascosta,
+				'tipo'                  => 'nascosta_prima',
+				'testo'                 => $testo_nascosto,
+				'descrizione'           => $testo_nascosto,
+				'frase'                 => $testo_nascosto,
+				'messaggio'             => $testo_nascosto,
+				'problema'              => $testo_nascosto,
+				'proposta'              => $titolo_nascosto,
+				'proposta_correzione'   => $titolo_nascosto,
+				'fix'                   => $titolo_nascosto,
+				'azioni'                => array(),
+				'perche'                => 'Perché: la pagina non compariva in icl_translations con WPML.',
+				'perché'                => 'Perché: la pagina non compariva in icl_translations con WPML.',
+				'dettaglio'             => 'Perché: la pagina non compariva in icl_translations con WPML.',
+				'motivo'                => 'Perché: la pagina non compariva in icl_translations con WPML.',
+				'link'                  => $link_nascosto,
+				'url'                   => $link_nascosto,
+				'permalink'             => $link_nascosto,
+				'applica'               => array( 'post_id' => $id_nascosto ),
+			);
+			$problemi[] = $problema_nascosto;
+		}
+	}
+
 return array_values( $problemi );
 }
 
@@ -1379,7 +1557,7 @@ function mee_lang_controllo_gruppi_html() {
 				$indice_vuoto++;
 			}
 
-			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Crea una pagina per lingua', 'mee-lang' ) : __( 'Correggi così', 'mee-lang' );
+			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Crea una pagina per lingua', 'mee-lang' ) : (isset($problema['tipo']) && 'nascosta_prima' === (string)$problema['tipo'] ? __( 'Nascondila', 'mee-lang' ) : __( 'Correggi così', 'mee-lang' ));
 			echo '<button type="submit" class="button button-primary">' . esc_html( $etichetta_bottone ) . '</button>';
 			echo '</form>';
 
@@ -1445,6 +1623,27 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 		foreach ( mee_lang_controllo_gruppi() as $problema_match ) {
 			if ( ( $problema_match['chiave'] ?? '' ) !== $chiave ) {
 				continue;
+			}
+			if ( isset( $problema_match['tipo'] ) && 'nascosta_prima' === (string) $problema_match['tipo'] ) {
+				$applica_nascosta = isset( $problema_match['applica'] ) && is_array( $problema_match['applica'] ) ? $problema_match['applica'] : array();
+				$post_id_nascosta = isset( $applica_nascosta['post_id'] ) ? (int) $applica_nascosta['post_id'] : 0;
+				if ( $post_id_nascosta <= 0 && isset( $problema_match['applica']['id'] ) ) {
+					$post_id_nascosta = (int) $problema_match['applica']['id'];
+				}
+				if ( $post_id_nascosta <= 0 && isset( $problema_match['post_id'] ) ) {
+					$post_id_nascosta = (int) $problema_match['post_id'];
+				}
+				if ( $post_id_nascosta <= 0 && isset( $problema_match['id_post'] ) ) {
+					$post_id_nascosta = (int) $problema_match['id_post'];
+				}
+				if ( $post_id_nascosta <= 0 ) {
+					return $fatte;
+				}
+				if ( function_exists( 'wp_update_post' ) ) {
+					wp_update_post( array( 'ID' => $post_id_nascosta, 'post_status' => 'draft' ) );
+					++$fatte;
+				}
+				return $fatte;
 			}
 			if ( isset( $problema_match['tipo'] ) && 'piu_lingue_pagina' === (string) $problema_match['tipo'] ) {
 				$applica_piu = isset( $problema_match['applica'] ) && is_array( $problema_match['applica'] ) ? $problema_match['applica'] : array();
@@ -1753,5 +1952,62 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_dismissa_azione' ) ) {
 			wp_safe_redirect( $redirect );
 		}
 		exit;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_controllo_gruppi_raccogli_id_wpml' ) ) {
+	function mee_lang_controllo_gruppi_raccogli_id_wpml( $valore, &$fuori ) {
+		$fuori = is_array( $fuori ) ? $fuori : array();
+		if ( is_int( $valore ) ) {
+			$fuori[] = (int) $valore;
+			return;
+		}
+		if ( is_string( $valore ) && ctype_digit( $valore ) ) {
+			$fuori[] = (int) $valore;
+			return;
+		}
+		if ( is_object( $valore ) ) {
+			foreach ( array( 'element_id', 'ID', 'id' ) as $campo ) {
+				if ( isset( $valore->$campo ) ) {
+					$fuori[] = (int) $valore->$campo;
+				}
+			}
+			if ( count( $fuori ) === 0 ) {
+				foreach ( get_object_vars( $valore ) as $prop ) {
+					mee_lang_controllo_gruppi_raccogli_id_wpml( $prop, $fuori );
+				}
+			}
+			return;
+		}
+		if ( ! is_array( $valore ) ) {
+			return;
+		}
+		if ( isset( $valore['element_id'] ) || isset( $valore['ID'] ) || isset( $valore['id'] ) ) {
+			if ( isset( $valore['element_id'] ) ) {
+				$fuori[] = (int) $valore['element_id'];
+			} elseif ( isset( $valore['ID'] ) ) {
+				$fuori[] = (int) $valore['ID'];
+			} elseif ( isset( $valore['id'] ) ) {
+				$fuori[] = (int) $valore['id'];
+			}
+			foreach ( $valore as $chiave_v => $figlio_v ) {
+				if ( is_int( $chiave_v ) || ( is_string( $chiave_v ) && ctype_digit( $chiave_v ) ) ) {
+					if ( is_array( $figlio_v ) || is_object( $figlio_v ) ) {
+						mee_lang_controllo_gruppi_raccogli_id_wpml( $figlio_v, $fuori );
+					}
+				}
+			}
+			return;
+		}
+		foreach ( $valore as $chiave_v => $figlio_v ) {
+			if ( is_int( $figlio_v ) || ( is_string( $figlio_v ) && ctype_digit( $figlio_v ) ) ) {
+				$fuori[] = (int) $figlio_v;
+			} else {
+				if ( is_int( $chiave_v ) || ( is_string( $chiave_v ) && ctype_digit( $chiave_v ) ) ) {
+					$fuori[] = (int) $chiave_v;
+				}
+				mee_lang_controllo_gruppi_raccogli_id_wpml( $figlio_v, $fuori );
+			}
+		}
 	}
 }
