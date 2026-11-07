@@ -160,6 +160,13 @@ class wpdb_finto {
 		$this->query_fatte[] = $query;
 		if ( 'get_var' === $GLOBALS['__fallisci'] ) { return null; }
 
+		/* [7/11/2026] La creazione della tabella adesso chiede a WordPress se la
+		   tabella c'e' (SHOW TABLES LIKE): il finto risponde come il database. */
+		if ( false !== stripos( (string) $query, 'SHOW TABLES LIKE' ) ) {
+			$nome = trim( str_replace( "'", '', substr( (string) $query, stripos( (string) $query, 'SHOW TABLES LIKE' ) + 17 ) ) );
+			return isset( $GLOBALS['__tabelle'][ $nome ] ) ? $nome : null;
+		}
+
 		$tabella = $this->tabella( $query );
 		$righe   = $GLOBALS['__tabelle'][ $tabella ] ?? array();
 

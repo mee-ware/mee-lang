@@ -169,15 +169,14 @@ function mee_lang_elenco_archiviato() {
  * servizio. Un'agenzia lo alza con un filtro, senza toccare il codice.
  */
 function mee_lang_max_lingue() {
-	/* [25/10/2026] Decisione del titolare: gratis due lingue (quella del sito
-	   piu' una). Le altre arrivano con un componente a pagamento separato, che
-	   alza il tetto con questo filtro: nel plugin di wordpress.org non c'e'
-	   nessun codice bloccato (regola 5 delle linee guida, niente trialware). */
-	/* [1/11/2026] Il titolare ha fissato di nuovo il piano gratuito: la lingua
-	   del sito piu' UNA, quindi due in tutto. Il filtro resta per il componente
-	   a pagamento che alza il tetto: nel plugin di wordpress.org non c'e'
-	   nessun codice bloccato (regola 5 delle linee guida, niente trialware). */
-	return max( 1, (int) apply_filters( 'mee_lang_max_lingue', 1 ) );
+	/* [7/11/2026] NESSUN TETTO. Il revisore di wordpress.org boccia come
+	   trialware (regola 5) qualunque funzione limitata dentro il plugin: il
+	   tetto a due lingue della 1.0.0 e' stato segnalato due volte, anche se il
+	   limite si alzava con un filtro. Adesso il plugin e' completo: tutte le
+	   lingue che servono, senza chiave e senza piano. Il filtro resta solo per
+	   chi vuole mettere un tetto suo (un'agenzia), e il valore di serie e'
+	   illimitato. Come mee-table e mee-class, che sono stati approvati cosi'. */
+	return max( 1, (int) apply_filters( 'mee_lang_max_lingue', PHP_INT_MAX ) );
 }
 
 /**
@@ -2417,7 +2416,7 @@ function mee_lang_vista_importa() {
 		<div class="notice notice-warning inline"><p>
 			<?php
 			/* translators: %s: language codes */
-			printf( esc_html__( 'Il vecchio plugin resta acceso e il sito non cambia: queste lingue superano il piano: %s.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_fuori_piano() ) ) );
+			printf( esc_html__( 'Il vecchio plugin resta acceso e il sito non cambia: queste lingue non si sono potute accendere: %s.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_fuori_piano() ) ) );
 			?>
 		</p></div>
 	<?php endif; ?>

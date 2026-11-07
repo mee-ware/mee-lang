@@ -322,22 +322,6 @@ function mee_lang_admin_avviso_editor() {
 		$stanza  = mee_lang_editor_url( $base_id, $lingua['codice'] );
 	}
 	?>
-	<style>
-		/* [26/10/2026] LA BARRA NON DEVE TOCCARE IL LAYOUT DELL'EDITORE.
-		   Avevo spostato con !important la testata dell'editor e il contenitore: risultato, la
-		   tela dell'editor si era schiacciata a 40 pixel di altezza e le foto della pagina non si
-		   vedevano piu'. Verificato contando le immagini dentro la tela: 2 dentro, ma tela alta 40px.
-		   Ora la barra sta nel flusso normale, sopra il contenuto, e non sposta piu' niente. */
-		#mee-lang-barra-lingua {
-			display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; overflow: hidden;
-			padding: 8px 16px; font-size: 13px; line-height: 1;
-			background: #fff; color: #1f2937; border-bottom: 1px solid #dcdfe4;
-		}
-		#mee-lang-barra-lingua .mee-lang-voce { display: inline-flex; align-items: center; gap: 5px; }
-		#mee-lang-barra-lingua .mee-lang-voce-attiva .mee-lang-nome-lingua { font-weight: 700; color: #111827; }
-		#mee-lang-barra-lingua .mee-lang-barra-punta { flex: 1 1 auto; }
-		#mee-lang-barra-lingua .mee-lang-barra-azione { color: #1d4ed8; text-decoration: underline; font-size: 12px; }
-	</style>
 	<div id="mee-lang-barra-lingua">
 		<?php
 		/* IL SELETTORE E' GIA' IN CASA: mee_lang_selettore_elenco() disegna lo stesso
@@ -505,6 +489,37 @@ function mee_lang_admin_stile_selettore( $gancio ) {
 	}
 	$versione = function_exists( 'mee_lang_versione' ) ? mee_lang_versione() : '1';
 	wp_enqueue_style( 'mee-lang-selettore', mee_lang_url_asset( 'assets/css/selettore.css' ), array(), $versione );
+
+	/* [7/11/2026] Il revisore di wordpress.org: niente <style> stampato a mano.
+	   Lo stile della barra viaggia come stile in linea sulla maniglia dello
+	   stesso foglio, caricato solo su post.php e post-new.php. */
+	if ( function_exists( 'wp_add_inline_style' ) ) {
+		wp_add_inline_style( 'mee-lang-selettore', mee_lang_admin_css_barra() );
+	}
+}
+
+/**
+ * Il CSS della barra della lingua sopra l'editore.
+ *
+ * @return string
+ */
+function mee_lang_admin_css_barra() {
+	return <<<'CSS'
+		/* [26/10/2026] LA BARRA NON DEVE TOCCARE IL LAYOUT DELL'EDITORE.
+		   Avevo spostato con !important la testata dell'editor e il contenitore: risultato, la
+		   tela dell'editor si era schiacciata a 40 pixel di altezza e le foto della pagina non si
+		   vedevano piu'. Verificato contando le immagini dentro la tela: 2 dentro, ma tela alta 40px.
+		   Ora la barra sta nel flusso normale, sopra il contenuto, e non sposta piu' niente. */
+		#mee-lang-barra-lingua {
+			display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; overflow: hidden;
+			padding: 8px 16px; font-size: 13px; line-height: 1;
+			background: #fff; color: #1f2937; border-bottom: 1px solid #dcdfe4;
+		}
+		#mee-lang-barra-lingua .mee-lang-voce { display: inline-flex; align-items: center; gap: 5px; }
+		#mee-lang-barra-lingua .mee-lang-voce-attiva .mee-lang-nome-lingua { font-weight: 700; color: #111827; }
+		#mee-lang-barra-lingua .mee-lang-barra-punta { flex: 1 1 auto; }
+		#mee-lang-barra-lingua .mee-lang-barra-azione { color: #1d4ed8; text-decoration: underline; font-size: 12px; }
+CSS;
 }
 add_action( 'admin_enqueue_scripts', 'mee_lang_admin_stile_selettore' );
 

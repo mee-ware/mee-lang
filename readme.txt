@@ -26,7 +26,7 @@ These are the complaints we read every week in the support forums of other trans
 * **"I have to buy more AI words."** No word packs, no credits to renew. You use your own translator key, or translate by hand for free.
 * **"My /en/ pages redirect in a loop" or "the wrong language shows up."** Each language has its own clean address and hreflang tags only for languages that really exist.
 * **"Leaving WPML means redoing everything."** Import your existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot, with a preview before anything is written.
-* **"After the import, Google sees a mess."** mee-lang audits what it imported and tells you, in one plain sentence each, which pages are linked to the wrong translation, which language is missing, which pages look untranslated and which pages still show two languages. Each finding offers "Fix it this way" or "Leave it" and nothing changes until you choose. WPML and Polylang have no built-in check that proposes the fix.
+* **"After the import, Google sees a mess."** mee-lang audits what it imported and tells you, in one plain sentence each, which pages are linked to the wrong translation, which language is missing, which pages look untranslated and which pages still show two languages. Each finding offers "Fix it this way" or "Leave it" and nothing changes until you choose.
 * **"The shop costs extra."** WooCommerce translation is included, in the free version too.
 
 = Why mee-lang is different =
@@ -68,18 +68,6 @@ For those who want to use mee-lang from their code:
 * `mee_lang_nome_tradotto( $codice )`: the language name in Italian (Tedesco), to use in the admin panel.
 
 Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_fornitori`, `mee_lang_nomi_tradotti`, `mee_lang_lingue_base`, `mee_lang_locale_varianti`.
-
-= mee-lang vs WPML, the real numbers =
-
-| | mee-lang | WPML |
-|---|---|---|
-| Price for the webshop | included, 0 EUR | only with a plan starting at 99 EUR/year |
-| Own tables in the database | 1, and it is a cache | at least five (icl_*) |
-| How translations are linked | three meta fields on normal posts | its own tables (icl_*) |
-| Translation provider | you choose, the key is yours | theirs |
-| Import from WPML | yes | not needed |
-| hreflang | yes, with x-default | yes |
-
 
 == Installation ==
 

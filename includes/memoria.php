@@ -110,15 +110,23 @@ if ( ! function_exists( 'mee_lang_memoria_crea_tabella' ) ) {
 			originale longtext NOT NULL,
 			tradotto longtext NOT NULL,
 			a_mano tinyint(1) NOT NULL DEFAULT 0,
-			aggiornata datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			aggiornata datetime NOT NULL,
 			PRIMARY KEY  (id),
 			UNIQUE KEY impronta (impronta),
 			KEY lingua_a (lingua_a)
 		) {$collation};";
 
+		/* [7/11/2026] Il revisore: con DEFAULT '0000-00-00 00:00:00' MySQL in
+		   modalita' stretta rifiuta la colonna e dbDelta fallisce in silenzio.
+		   Qui non si torna piu' true per finta: si guarda se la tabella c'e'. */
 		dbDelta( $sql );
 
-		return true;
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) ) {
+			return true;
+		}
+		$esiste = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tabella ) );
+		return ( $esiste === $tabella );
 	}
 }
 

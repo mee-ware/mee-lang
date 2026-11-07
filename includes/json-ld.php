@@ -178,11 +178,9 @@ function mee_lang_ld_stampa() {
 		| JSON_HEX_APOS
 		| JSON_HEX_QUOT;
 
-	if ( function_exists( 'wp_json_encode' ) ) {
-		$json = wp_json_encode( $dati, $opzioni );
-	} else {
-		$json = json_encode( $dati, $opzioni );
-	}
+	/* [7/11/2026] Solo wp_json_encode: il revisore di wordpress.org segnala il
+	   ripiego json_encode() (escaping). wp_json_encode c'e' da WordPress 4.1. */
+	$json = wp_json_encode( $dati, $opzioni );
 
 	if ( ! is_string( $json ) || '' === $json ) {
 		return;

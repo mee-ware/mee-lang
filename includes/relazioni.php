@@ -888,10 +888,22 @@ if ( ! function_exists( 'mee_lang_collega' ) ) {
 		$scelta_id = (int) $scelta_id;
 
 		if ( '' === (string) $lingua ) {
-			if ( isset( $_REQUEST['mee_lang_collega_lingua'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce already verified by mee_lang_collega_azione()
-				$lingua = sanitize_key( wp_unslash( $_REQUEST['mee_lang_collega_lingua'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce already verified by mee_lang_collega_azione()
-			} elseif ( isset( $_REQUEST['lingua'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce already verified by mee_lang_collega_azione()
-				$lingua = sanitize_key( wp_unslash( $_REQUEST['lingua'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce already verified by mee_lang_collega_azione()
+			/* [7/11/2026] Il revisore di wordpress.org non accetta un commento che
+			   rimanda a un controllo fatto altrove: il nonce e i permessi si
+			   verificano QUI, dove il valore si legge. Quando la lingua arriva
+			   come argomento (controllo-gruppi) questo ramo non si tocca. */
+			if ( isset( $_REQUEST['mee_lang_collega_lingua'] ) || isset( $_REQUEST['lingua'] ) ) {
+				$nonce_ok = function_exists( 'wp_verify_nonce' )
+					&& isset( $_REQUEST['_wpnonce'] )
+					&& wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_REQUEST['_wpnonce'] ) ), 'mee_lang_collega' );
+				if ( ! $nonce_ok || ( function_exists( 'current_user_can' ) && $base_id > 0 && ! current_user_can( 'edit_post', $base_id ) ) ) {
+					return false;
+				}
+			}
+			if ( isset( $_REQUEST['mee_lang_collega_lingua'] ) ) {
+				$lingua = sanitize_key( wp_unslash( $_REQUEST['mee_lang_collega_lingua'] ) );
+			} elseif ( isset( $_REQUEST['lingua'] ) ) {
+				$lingua = sanitize_key( wp_unslash( $_REQUEST['lingua'] ) );
 			}
 		}
 		$lingua = strtolower( trim( (string) $lingua ) );

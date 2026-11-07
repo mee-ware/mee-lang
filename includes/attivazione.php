@@ -92,8 +92,16 @@ function mee_lang_crea_le_tabelle() {
 		return false;
 	}
 
+	$creata = true;
 	if ( function_exists( 'mee_lang_memoria_crea_tabella' ) ) {
-		mee_lang_memoria_crea_tabella();
+		$creata = ( false !== mee_lang_memoria_crea_tabella() );
+	}
+
+	/* [7/11/2026] Il revisore: prima si registrava la versione anche quando
+	   dbDelta non aveva creato la tabella, e il giro dopo non riprovava mai.
+	   Adesso la versione si scrive solo se la tabella c'e' davvero. */
+	if ( ! $creata ) {
+		return false;
 	}
 
 	update_option( 'mee_lang_db_version', MEE_LANG_DB_VERSION );
