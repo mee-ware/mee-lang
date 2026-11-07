@@ -277,8 +277,9 @@ if ( ! function_exists( 'mee_lang_woo_variante_tradotta' ) ) {
 			'post_status'    => 'any',
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- variant lookup by meta is the feature
 			'meta_key'       => '_mee_lang_variante_di',
-			'meta_value'     => $variante_id,
+			'meta_value'     => $variante_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- meta value is the lookup key
 			'no_found_rows'  => true,
 		);
 		if ( $copia_id > 0 ) {
@@ -952,6 +953,7 @@ if ( ! function_exists( 'mee_lang_woo_prodotti_da_tradurre' ) ) {
 			/* I prodotti della lingua base: quelli col meta uguale alla lingua
 			   del sito, PIU' quelli che il meta non ce l'hanno ancora (sono
 			   nati prima di mee-lang, e sono comunque prodotti da tradurre). */
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query is the feature itself
 			'meta_query'     => array(
 				'relation' => 'OR',
 				array(
@@ -1051,9 +1053,9 @@ if ( ! function_exists( 'mee_lang_woo_copie_di' ) ) {
 					/* Sul sito pubblico elenchi.php nasconde le altre lingue: senza questo una
 					   vendita dalla pagina non trovava le copie (provato su WordPress vero, 31/10). */
 					'mee_lang_senza_filtro' => true,
-					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key,WordPress.DB.SlowDBQuery.slow_query_meta_value -- poche copie per prodotto, solo al salvataggio
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- poche copie per prodotto, solo al salvataggio
 					'meta_key'         => 'mee_lang_base',
-					'meta_value'       => $originale_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+					'meta_value'       => $originale_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 				)
 			)
 		);
@@ -1071,7 +1073,7 @@ if ( ! function_exists( 'mee_lang_woo_allinea_copie' ) ) {
 		/* Variante accesa o spenta nell'originale: le sue traduzioni la seguono. */
 		if ( 'product_variation' === get_post_type( $id ) ) {
 			$stato = 'private' === get_post_status( $id ) ? 'private' : 'publish';
-			foreach ( get_posts( array( 'post_type' => 'product_variation', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => '_mee_lang_variante_di', 'meta_value' => $id ) ) as $tradotta ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key,WordPress.DB.SlowDBQuery.slow_query_meta_value -- poche varianti, solo al salvataggio
+			foreach ( get_posts( array( 'post_type' => 'product_variation', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => '_mee_lang_variante_di', 'meta_value' => $id ) ) as $tradotta ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- poche varianti, solo al salvataggio
 				if ( get_post_status( (int) $tradotta ) !== $stato ) {
 					wp_update_post( array( 'ID' => (int) $tradotta, 'post_status' => $stato ) );
 				}
