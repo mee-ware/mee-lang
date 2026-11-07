@@ -5,22 +5,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! function_exists( 'mee_lang_sospetto_lingua_probabile' ) ) {
-	$_mee_lang_sospetto = dirname( __FILE__ ) . '/sospetto.php';
-	if ( file_exists( $_mee_lang_sospetto ) ) {
-		require_once $_mee_lang_sospetto;
+	$mee_lang_sospetto = dirname( __FILE__ ) . '/sospetto.php';
+	if ( file_exists( $mee_lang_sospetto ) ) {
+		require_once $mee_lang_sospetto;
 	}
 }
 if ( ! function_exists( 'mee_lang_segmenta' ) ) {
-	$_mee_lang_segmenti = dirname( __FILE__ ) . '/segmenti.php';
-	if ( file_exists( $_mee_lang_segmenti ) ) {
-		require_once $_mee_lang_segmenti;
+	$mee_lang_segmenti = dirname( __FILE__ ) . '/segmenti.php';
+	if ( file_exists( $mee_lang_segmenti ) ) {
+		require_once $mee_lang_segmenti;
 	}
 }
 
-if ( ! function_exists( '__' ) ) { function __( $text, $domain = null ) { return $text; } }
-if ( ! function_exists( 'esc_html' ) ) { function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); } }
-if ( ! function_exists( 'esc_attr' ) ) { function esc_attr( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); } }
-if ( ! function_exists( 'esc_url' ) ) { function esc_url( $url ) { return (string) $url; } }
 
 function mee_lang_controllo_gruppi_post_ids() {
 	$ids = array();
@@ -82,8 +78,8 @@ function mee_lang_controllo_gruppi_lingua_post( $post_id ) {
 	if ( $post_id <= 0 ) {
 		return '';
 	}
-	if ( isset( $GLOBALS['__mee_lang_controllo_lingua'] ) && is_array( $GLOBALS['__mee_lang_controllo_lingua'] ) && array_key_exists( $post_id, $GLOBALS['__mee_lang_controllo_lingua'] ) ) {
-		return strtolower( trim( (string) $GLOBALS['__mee_lang_controllo_lingua'][ $post_id ] ) );
+	if ( isset( $GLOBALS['mee_lang_controllo_lingua'] ) && is_array( $GLOBALS['mee_lang_controllo_lingua'] ) && array_key_exists( $post_id, $GLOBALS['mee_lang_controllo_lingua'] ) ) {
+		return strtolower( trim( (string) $GLOBALS['mee_lang_controllo_lingua'][ $post_id ] ) );
 	}
 	if ( function_exists( 'mee_lang_lingua_del_post' ) ) {
 		$lingua = (string) mee_lang_lingua_del_post( $post_id );
@@ -217,8 +213,8 @@ function mee_lang_controllo_gruppi_colore( $a, $b ) {
 }
 
 function mee_lang_controllo_gruppi_usa_fonte() {
-	if ( isset( $GLOBALS['__mee_lang_controllo_fonte'] ) ) {
-		return (string) $GLOBALS['__mee_lang_controllo_fonte'];
+	if ( isset( $GLOBALS['mee_lang_controllo_fonte'] ) ) {
+		return (string) $GLOBALS['mee_lang_controllo_fonte'];
 	}
 	$ha_propri = false;
 	foreach ( mee_lang_controllo_gruppi_post_ids() as $post ) {
@@ -233,16 +229,16 @@ function mee_lang_controllo_gruppi_usa_fonte() {
 		}
 	}
 	if ( $ha_propri ) {
-		$GLOBALS['__mee_lang_controllo_fonte'] = '';
+		$GLOBALS['mee_lang_controllo_fonte'] = '';
 		return '';
 	}
 	$fonti = function_exists( 'mee_lang_lettori_presenti' ) ? (array) mee_lang_lettori_presenti() : array();
 	if ( empty( $fonti ) ) {
-		$GLOBALS['__mee_lang_controllo_fonte'] = '';
+		$GLOBALS['mee_lang_controllo_fonte'] = '';
 		return '';
 	}
-	$GLOBALS['__mee_lang_controllo_fonte'] = (string) reset( $fonti );
-	return (string) $GLOBALS['__mee_lang_controllo_fonte'];
+	$GLOBALS['mee_lang_controllo_fonte'] = (string) reset( $fonti );
+	return (string) $GLOBALS['mee_lang_controllo_fonte'];
 }
 
 function mee_lang_controllo_gruppi_lingue_attive() {
@@ -274,7 +270,7 @@ function mee_lang_controllo_gruppi_gruppi() {
 	$gruppi = array();
 	$cache  = array();
 
-	$GLOBALS['__mee_lang_controllo_forced_empty'] = array();
+	$GLOBALS['mee_lang_controllo_forced_empty'] = array();
 
 	$fonte = mee_lang_controllo_gruppi_usa_fonte();
 
@@ -477,7 +473,7 @@ function mee_lang_controllo_gruppi_gruppi() {
 	}
 
 	foreach ( $cache as $pid => $lingua ) {
-		$GLOBALS['__mee_lang_controllo_lingua'][ (int) $pid ] = (string) $lingua;
+		$GLOBALS['mee_lang_controllo_lingua'][ (int) $pid ] = (string) $lingua;
 	}
 
 	return array_values( $gruppi );
@@ -609,11 +605,11 @@ function mee_lang_controllo_gruppi() {
 				/* Due pagine della stessa lingua nello stesso cluster: una e'
 				   una lingua sbagliata (di solito importata col codice del sito).
 				   La seconda viene trattata come «lingua da scegliere» */
-				$GLOBALS['__mee_lang_controllo_forced_empty'][ $cid ] = true;
-				if ( ! isset( $GLOBALS['__mee_lang_controllo_lingua'] ) || ! is_array( $GLOBALS['__mee_lang_controllo_lingua'] ) ) {
-					$GLOBALS['__mee_lang_controllo_lingua'] = array();
+				$GLOBALS['mee_lang_controllo_forced_empty'][ $cid ] = true;
+				if ( ! isset( $GLOBALS['mee_lang_controllo_lingua'] ) || ! is_array( $GLOBALS['mee_lang_controllo_lingua'] ) ) {
+					$GLOBALS['mee_lang_controllo_lingua'] = array();
 				}
-				$GLOBALS['__mee_lang_controllo_lingua'][ $cid ] = '';
+				$GLOBALS['mee_lang_controllo_lingua'][ $cid ] = '';
 				$lang = '';
 			} else {
 				$visti_lingua[ $lang ] = true;
@@ -803,7 +799,7 @@ function mee_lang_controllo_gruppi() {
 			$vuoti_naturali = array();
 			foreach ( $vuoti_cluster as $vid_tmp ) {
 				$vid_tmp = (int) $vid_tmp;
-				if ( empty( $GLOBALS['__mee_lang_controllo_forced_empty'][ $vid_tmp ] ) ) {
+				if ( empty( $GLOBALS['mee_lang_controllo_forced_empty'][ $vid_tmp ] ) ) {
 					$vuoti_naturali[] = $vid_tmp;
 				}
 			}
@@ -1422,7 +1418,8 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 		$chiave = isset( $_POST['mee_lang_controllo_gruppi_chiave'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) : '';
 		$lingue_scelte = array();
 		if ( isset( $_POST['mee_lang_controllo_gruppi_lingua'] ) && is_array( $_POST['mee_lang_controllo_gruppi_lingua'] ) ) {
-			foreach ( (array) $_POST['mee_lang_controllo_gruppi_lingua'] as $chiave_id => $valore_lingua ) {
+			$_mee_lang_lingue_input = array_map( 'sanitize_key', (array) wp_unslash( $_POST['mee_lang_controllo_gruppi_lingua'] ) );
+			foreach ( $_mee_lang_lingue_input as $chiave_id => $valore_lingua ) {
 				$id_lingua = absint( wp_unslash( $chiave_id ) );
 				if ( $id_lingua <= 0 ) {
 					continue;
@@ -1648,13 +1645,14 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti_azione' ) ) {
 
 		$chiavi = array();
 		if ( isset( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) {
-			$grezzi = (array) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] );
+			$grezzi = array_map( 'sanitize_key', (array) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) );
 			foreach ( $grezzi as $grezzo ) {
 				$chiavi[] = sanitize_key( (string) $grezzo );
 			}
 		}
 		if ( isset( $_POST['chiavi'] ) && is_array( $_POST['chiavi'] ) ) {
-			foreach ( (array) wp_unslash( $_POST['chiavi'] ) as $grezzo ) {
+			$chiavi_grezzi = array_map( 'sanitize_key', (array) wp_unslash( $_POST['chiavi'] ) );
+			foreach ( $chiavi_grezzi as $grezzo ) {
 				$chiavi[] = sanitize_key( (string) $grezzo );
 			}
 		}
@@ -1688,13 +1686,21 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti_ajax' ) ) {
 
 		$chiavi = array();
 		if ( isset( $_POST['chiavi'] ) ) {
-			$grezzi = is_array( $_POST['chiavi'] ) ? (array) wp_unslash( $_POST['chiavi'] ) : array( (string) wp_unslash( $_POST['chiavi'] ) );
+			if ( is_array( $_POST['chiavi'] ) ) {
+				$grezzi = array_map( 'sanitize_key', (array) wp_unslash( $_POST['chiavi'] ) );
+			} else {
+				$grezzi = array( sanitize_key( (string) wp_unslash( $_POST['chiavi'] ) ) );
+			}
 			foreach ( $grezzi as $grezzo ) {
 				$chiavi[] = sanitize_key( (string) $grezzo );
 			}
 		}
 		if ( isset( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) {
-			$grezzi = is_array( $_POST['mee_lang_controllo_gruppi_chiave'] ) ? (array) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) : array( (string) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) );
+			if ( is_array( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) {
+				$grezzi = array_map( 'sanitize_key', (array) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) );
+			} else {
+				$grezzi = array( sanitize_key( (string) wp_unslash( $_POST['mee_lang_controllo_gruppi_chiave'] ) ) );
+			}
 			foreach ( $grezzi as $grezzo ) {
 				$chiavi[] = sanitize_key( (string) $grezzo );
 			}
