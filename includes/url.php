@@ -243,7 +243,7 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 			return array( '', '' );
 		}
 
-		$richiesto = (string) strtok( (string) $_SERVER['REQUEST_URI'], '?' );
+		$richiesto = (string) strtok( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' );
 		$richiesto = urldecode( $richiesto );
 
 		/* La cartella del sito, se il sito sta in una sottocartella. */
@@ -430,7 +430,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				$vars['taxonomy'] = $tassonomia;
 				$vars['term'] = (string) get_term_field( 'slug', $termine_id, $tassonomia );
 				/* [6/11/2026] Con lo stesso slug WordPress prendeva il primo termine: /it/2016/ apriva la categoria inglese. */
-				$vars['tax_query'] = array( array( 'taxonomy' => $tassonomia, 'field' => 'term_id', 'terms' => (int) $termine_id ) );
+				$vars['tax_query'] = array( array( 'taxonomy' => $tassonomia, 'field' => 'term_id', 'terms' => (int) $termine_id ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- tax_query is the feature itself
 				/* attachment: /it/<slug>/ puo' arrivare dalla regola degli allegati (copia di Breed, 30/10). */
 				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['attachment'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
 				return $vars;
@@ -508,7 +508,7 @@ if ( ! function_exists( 'mee_lang_url_cerca' ) ) {
 			);
 
 			if ( '' !== $lingua ) {
-				$argomenti['meta_query'] = array(
+				$argomenti['meta_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query is the feature itself
 					array(
 						'key'   => 'mee_lang',
 						'value' => $lingua,
@@ -646,7 +646,7 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 			return;
 		}
 
-		$richiesto = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';
+		$richiesto = isset( $_SERVER['REQUEST_URI'] ) ? (string) sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		if ( '' === $richiesto ) {
 			return;
 		}
