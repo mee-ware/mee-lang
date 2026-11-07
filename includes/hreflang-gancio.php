@@ -194,6 +194,16 @@ function mee_lang_canonical( $url ) {
 		$lingua_negozio = (string) mee_lang_lingua_corrente();
 		return ( '' === $lingua_negozio || $lingua_negozio === mee_lang_lingua_del_sito() ) ? $url : preg_replace( '#^(https?://[^/]+)(/(?!' . preg_quote( $lingua_negozio, '#' ) . '/))#', '$1/' . $lingua_negozio . '$2', (string) $url );
 	}
+	/* [7/11/2026] Archivio di un termine di mee-lang: il suo indirizzo vero. Spento WPML, Yoast dava il canonico salvato nei suoi dati (noweapon /it/category/call3it/ -> /category/call3it/). */
+	if ( ( function_exists( 'is_category' ) && is_category() ) || ( function_exists( 'is_tag' ) && is_tag() ) || ( function_exists( 'is_tax' ) && is_tax() ) ) {
+		$termine = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+		if ( is_object( $termine ) && ! empty( $termine->term_id ) && '' !== (string) get_term_meta( (int) $termine->term_id, 'mee_lang', true ) ) {
+			$suo = get_term_link( (int) $termine->term_id, (string) $termine->taxonomy );
+			return ( is_string( $suo ) && '' !== $suo ) ? $suo : $url;
+		}
+		return $url;
+	}
+
 	$post_id = mee_lang_post_corrente_id();
 	if ( $post_id <= 0 ) {
 		return $url;

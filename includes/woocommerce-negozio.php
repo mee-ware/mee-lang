@@ -358,7 +358,10 @@ if ( ! function_exists( 'mee_lang_woo_links_cassa' ) ) {
 		if ( ! in_array( $base, mee_lang_woo_pagine_cassa_ids(), true ) || ! function_exists( 'mee_lang_lingue_attive' ) ) {
 			return $links;
 		}
-		$sito                                 = mee_lang_woo_lingua_base();
+		$sito = mee_lang_woo_lingua_base();
+		/* [7/11/2026] Si parte dalla pagina della lingua del sito, non da quella che si guarda: da /it/carrello/ l'inglese dava /carrello/ (noweapon). */
+		$gruppo                               = function_exists( 'mee_lang_gruppo' ) ? (array) mee_lang_gruppo( $base ) : array();
+		$base                                 = isset( $gruppo[ $sito ] ) ? (int) $gruppo[ $sito ] : $base;
 		$GLOBALS['mee_lang_permalink_grezzo'] = true;
 		$grezzo                               = (string) get_permalink( $base );
 		unset( $GLOBALS['mee_lang_permalink_grezzo'] );

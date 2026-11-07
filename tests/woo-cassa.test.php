@@ -145,6 +145,18 @@ ok( 'https://sito.test/de/cart/' === ( $lk['de'] ?? '' ) && 'https://sito.test/i
 $lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/chi-siamo/' ), 55 );
 ok( array( 'en' => 'https://sito.test/chi-siamo/' ) === $lk, 'una pagina che non e\' di cassa resta com\'e\'' );
 
+echo "== [7/11/2026] dalla copia italiana del carrello (slug proprio) l'inglese resta /cart/ (noweapon: dava /carrello/) ==\n";
+$GLOBALS['__post'][30] = (object) array( 'ID' => 30, 'post_name' => 'carrello', 'post_status' => 'publish', 'post_type' => 'page' );
+$GLOBALS['__meta'][30] = array( 'mee_lang' => 'it', 'mee_lang_base' => 10, 'mee_lang_gruppo' => array( 'en' => 10, 'it' => 30 ) );
+$GLOBALS['__meta'][10] = array( 'mee_lang' => 'en', 'mee_lang_gruppo' => array( 'en' => 10, 'it' => 30 ) );
+$GLOBALS['__opzioni']['woocommerce_cart_page_id'] = 30; /* l'opzione puo' indicare la copia della lingua che si guarda */
+$lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/it/cart/', 'it' => 'https://sito.test/it/carrello/' ), 30 );
+ok( 'https://sito.test/cart/' === ( $lk['en'] ?? '' ), 'la lingua del sito punta alla pagina inglese /cart/, non alla copia italiana /carrello/' );
+ok( 'https://sito.test/it/carrello/' === ( $lk['it'] ?? '' ), 'la copia italiana tiene il suo indirizzo' );
+$GLOBALS['__opzioni']['woocommerce_cart_page_id'] = 10;
+unset( $GLOBALS['__post'][30], $GLOBALS['__meta'][30] );
+$GLOBALS['__meta'][10] = array();
+
 echo "== [30/10/2026] la copia tedesca del carrello non prende il prefisso due volte (/de/en/cart/) ==\n";
 $GLOBALS['__post'][20] = (object) array( 'ID' => 20, 'post_name' => 'cart-de', 'post_status' => 'publish', 'post_type' => 'page' );
 $GLOBALS['__meta'][20] = array( 'mee_lang' => 'de', 'mee_lang_base' => 10 );

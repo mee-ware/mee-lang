@@ -222,5 +222,9 @@ verifica( 'it' === mee_lang_lingua_corrente(), 'la lingua corrente dell’archiv
 $hreflang = mee_lang_hreflang_del_post();
 verifica( false !== strpos( $hreflang, 'hreflang="it" href="https://example.test/it/notizie/"' ), 'l’archivio stampa hreflang col link nella lingua giusta' );
 
+/* [7/11/2026] noweapon e Breed: spento WPML, Yoast dava il canonico vecchio salvato nei suoi dati (/category/call3it/ senza /it/). */
+$canonico = mee_lang_canonical( 'https://vecchio.test/category/sbagliato/' );
+verifica( get_term_link( 101, 'category' ) === $canonico, 'il canonico di un archivio di mee-lang e\' l\'indirizzo vero del termine, non quello salvato da Yoast' );
+
 echo $ko ? "{$ko} PROVE ROSSE\n" : "TUTTO VERDE\n";
 exit( $ko ? 1 : 0 );
