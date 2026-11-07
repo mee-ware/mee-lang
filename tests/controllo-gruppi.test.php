@@ -27,6 +27,7 @@ if ( ! function_exists( 'do_action' ) ) { function do_action( $t ) { return null
 if ( ! function_exists( 'has_filter' ) ) { function has_filter( $t, $c = false ) { return false; } }
 if ( ! function_exists( 'is_wp_error' ) ) { function is_wp_error( $t ) { return false; } }
 if ( ! function_exists( 'esc_url' ) ) { function esc_url( $u ) { return $u; } }
+if ( ! function_exists( '__' ) ) { function __( $text, $domain = null ) { return $text; } }
 if ( ! function_exists( 'esc_attr' ) ) { function esc_attr( $s ) { return $s; } }
 if ( ! function_exists( 'esc_html' ) ) { function esc_html( $s ) { return $s; } }
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $k ) ); } }
@@ -188,13 +189,13 @@ function ml_reset_scenario() {
 	$GLOBALS['__cestinati']     = array();
 	$GLOBALS['__termini']       = array();
 	$GLOBALS['__tassonomie']    = array();
-	unset( $GLOBALS['__mee_lang_controllo_fonte'] );
-	unset( $GLOBALS['__mee_lang_controllo_lingua'] );
-	unset( $GLOBALS['__mee_lang_controllo_forced_empty'] );
+	unset( $GLOBALS['mee_lang_controllo_fonte'] );
+	unset( $GLOBALS['mee_lang_controllo_lingua'] );
+	unset( $GLOBALS['mee_lang_controllo_forced_empty'] );
 }
-unset( $GLOBALS['__mee_lang_controllo_fonte'] );
-unset( $GLOBALS['__mee_lang_controllo_lingua'] );
-unset( $GLOBALS['__mee_lang_controllo_forced_empty'] );
+unset( $GLOBALS['mee_lang_controllo_fonte'] );
+unset( $GLOBALS['mee_lang_controllo_lingua'] );
+unset( $GLOBALS['mee_lang_controllo_forced_empty'] );
 
 /* Caso 1: Gift Card, sette lingue, solo shortcode: nessun problema. */
 ml_reset_scenario();
