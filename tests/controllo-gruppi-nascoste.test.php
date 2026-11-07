@@ -209,5 +209,38 @@ mee_lang_controllo_gruppi_applica( $chiave_c );
 ok( isset( $GLOBALS['__post'][2032] ), 'la pagina non e\' stata cancellata' );
 ok( 'draft' === (string) get_post_status( 2032 ), '«Nascondila» mette la pagina in bozza' );
 
-echo "\n";
+/* Scenario (d): due post pubblicati con lo stesso slug, uno senza riga WPML:
+   NON esce 'nascosta_prima'. */
+ml_reset_scenario();
+crea_post( 520, 'filippo moroni', '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->', 'it' );
+crea_post( 1476, 'filippo moroni', '<!-- wp:paragraph --><p>y</p><!-- /wp:paragraph -->', 'it' );
+$GLOBALS['__icl_translations'] = array( 520 );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it' );
+
+$problemi_d = mee_lang_controllo_gruppi();
+$trovato_d = false;
+foreach ( $problemi_d as $p ) {
+	if ( isset( $p['tipo'] ) && 'nascosta_prima' === (string) $p['tipo'] ) {
+		$trovato_d = true;
+	}
+}
+ok( ! $trovato_d, 'due post pubblicati con lo stesso slug, uno senza riga WPML: nessun nascosta_prima' );
+
+/* Scenario (e): le chiavi nascosta_prima non sono in chiavi correggibili. */
+ml_reset_scenario();
+crea_post( 2032, 'NoWeapon.world - mobile', '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->', 'it' );
+$GLOBALS['__icl_translations'] = array();
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it' );
+$problemi_e = mee_lang_controllo_gruppi();
+$chiavi_e = mee_lang_controllo_gruppi_chiavi_correggibili( $problemi_e );
+$nascoste_e = array();
+foreach ( $problemi_e as $p ) {
+	if ( isset( $p['tipo'] ) && 'nascosta_prima' === (string) $p['tipo'] && isset( $p['chiave'] ) ) {
+		$nascoste_e[] = (string) $p['chiave'];
+	}
+}
+$intersezione_e = array_intersect( $chiavi_e, $nascoste_e );
+ok( empty( $intersezione_e ), 'le chiavi nascosta_prima non sono in chiavi correggibili' );
+
+echo "\\n";
 exit( $ko > 0 ? 1 : 0 );
