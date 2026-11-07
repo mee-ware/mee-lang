@@ -346,7 +346,7 @@ if ( ! function_exists( 'mee_lang_redirect_oggi' ) ) {
 			return;
 		}
 
-		$richiesto = (string) strtok( (string) $_SERVER['REQUEST_URI'], '?' );
+		$richiesto = (string) strtok( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_URI'] ) ), '?' );
 		if ( '' === $richiesto || '/' === $richiesto ) {
 			return;
 		}
@@ -556,8 +556,8 @@ if ( ! function_exists( 'mee_lang_redirect_permesso' ) ) {
 if ( ! function_exists( 'mee_lang_redirect_azione_aggiungi' ) ) {
 	function mee_lang_redirect_azione_aggiungi() {
 		mee_lang_redirect_permesso( 'mee_lang_redirect_aggiungi' );
-		$vecchio = isset( $_POST['vecchio'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) : '';
-		$nuovo   = isset( $_POST['nuovo'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['nuovo'] ) ) : '';
+		$vecchio = isset( $_POST['vecchio'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by mee_lang_redirect_permesso()
+		$nuovo   = isset( $_POST['nuovo'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['nuovo'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by mee_lang_redirect_permesso()
 		$fatto   = mee_lang_redirect_aggiungi( $vecchio, $nuovo );
 		mee_lang_redirect_torna( $fatto ? 'fatto' : 'niente' );
 	}
@@ -567,8 +567,8 @@ if ( ! function_exists( 'mee_lang_redirect_azione_aggiungi' ) ) {
 if ( ! function_exists( 'mee_lang_redirect_azione_aggiungi_prefisso' ) ) {
 	function mee_lang_redirect_azione_aggiungi_prefisso() {
 		mee_lang_redirect_permesso( 'mee_lang_redirect_aggiungi_prefisso' );
-		$vecchio = isset( $_POST['vecchio'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) : '';
-		$nuovo   = isset( $_POST['nuovo'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['nuovo'] ) ) : '';
+		$vecchio = isset( $_POST['vecchio'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by mee_lang_redirect_permesso()
+		$nuovo   = isset( $_POST['nuovo'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['nuovo'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by mee_lang_redirect_permesso()
 		$fatto   = mee_lang_redirect_aggiungi_prefisso( $vecchio, $nuovo );
 		mee_lang_redirect_torna( $fatto ? 'fatto' : 'niente' );
 	}
@@ -578,7 +578,7 @@ if ( ! function_exists( 'mee_lang_redirect_azione_aggiungi_prefisso' ) ) {
 if ( ! function_exists( 'mee_lang_redirect_azione_togli' ) ) {
 	function mee_lang_redirect_azione_togli() {
 		mee_lang_redirect_permesso( 'mee_lang_redirect_togli' );
-		$vecchio = isset( $_POST['vecchio'] ) ? mee_lang_redirect_pulito( sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) ) : '';
+		$vecchio = isset( $_POST['vecchio'] ) ? mee_lang_redirect_pulito( sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by mee_lang_redirect_permesso()
 		$esito   = mee_lang_redirect_togli( $vecchio );
 		mee_lang_redirect_torna( $esito ? 'fatto' : 'niente' );
 	}
@@ -588,7 +588,7 @@ if ( ! function_exists( 'mee_lang_redirect_azione_togli' ) ) {
 if ( ! function_exists( 'mee_lang_redirect_azione_togli_prefisso' ) ) {
 	function mee_lang_redirect_azione_togli_prefisso() {
 		mee_lang_redirect_permesso( 'mee_lang_redirect_togli_prefisso' );
-		$vecchio = isset( $_POST['vecchio'] ) ? mee_lang_redirect_pulito( sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) ) : '';
+		$vecchio = isset( $_POST['vecchio'] ) ? mee_lang_redirect_pulito( sanitize_text_field( wp_unslash( (string) $_POST['vecchio'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by mee_lang_redirect_permesso()
 		$esito   = mee_lang_redirect_togli_prefisso( $vecchio );
 		mee_lang_redirect_torna( $esito ? 'fatto' : 'niente' );
 	}
