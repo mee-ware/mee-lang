@@ -2100,7 +2100,7 @@ function mee_lang_vista_impostazioni() {
 						<label for="mee-lang-selettore-scritta"><?php esc_html_e( 'Scritta della lingua', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_scritta" id="mee-lang-selettore-scritta">
 							<option value="nome" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'nome' ); ?>><?php esc_html_e( 'Nome intero (Nederlands)', 'mee-lang' ); ?></option>
-							<option value="sigla" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'sigla' ); ?>><?php esc_html_e( 'Sigla (NL)', 'mee-lang' ); ?></option>
+							<option value="sigla" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'sigla' ); ?>><?php esc_html_e( 'Sigla (nl)', 'mee-lang' ); ?></option>
 						</select>
 					</p>
 					<p>

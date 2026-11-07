@@ -66,7 +66,7 @@ ok( false !== strpos( $uscita, 'Nederlands' ), 'senza opzione esce Nederlands' )
 echo "\n--- selettore_elenco con sigla ---\n";
 $GLOBALS['__option']['mee_lang_selettore_scritta'] = 'sigla';
 $uscita = mee_lang_selettore_elenco();
-ok( false !== strpos( $uscita, 'NL' ), 'con sigla esce NL' );
+ok( false !== strpos( $uscita, 'nl' ), 'con sigla esce nl' );
 ok( false === strpos( $uscita, 'Nederlands' ), 'con sigla non esce Nederlands' );
 
 echo "\n--- nel menu con opzione ---\n";
@@ -83,7 +83,7 @@ ok( false !== strpos( $uscita, 'Nederlands' ), 'nel menu senza opzione esce Nede
 $GLOBALS['__option']['mee_lang_selettore_scritta'] = 'sigla';
 $args2 = (object) array( 'theme_location' => 'primary', 'menu_id' => 'mn2' );
 $uscita2 = mee_lang_selettore_nel_menu( '<ul><li>Home</li></ul>', $args2 );
-ok( false !== strpos( $uscita2, 'NL' ), 'nel menu con sigla esce NL' );
+ok( false !== strpos( $uscita2, 'nl' ), 'nel menu con sigla esce nl' );
 ok( false === strpos( $uscita2, 'Nederlands' ), 'nel menu con sigla non esce Nederlands' );
 
 echo "\n";

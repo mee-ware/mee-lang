@@ -1874,5 +1874,5 @@ msgstr "Taallabel"
 msgid "Nome intero (Nederlands)"
 msgstr "Volledige naam (Nederlands)"
 
-msgid "Sigla (NL)"
+msgid "Sigla (nl)"
 msgstr "Afkorting (NL)"

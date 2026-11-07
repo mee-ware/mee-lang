@@ -305,7 +305,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 		}
 		if ( 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' ) ) {
 			foreach ( $voci as $i => $voce ) {
-				$voci[ $i ]['nome'] = strtoupper( (string) $voce['codice'] );
+				$voci[ $i ]["nome"] = strtolower( (string) $voce["codice"] );
 			}
 		}
 		$classe    = 'mee-lang-selettore-elenco' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
@@ -321,7 +321,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			}
 
 			if ( ! empty( $voce['attiva'] ) ) {
-				$testo_voce = $con_nomi ? (string) $voce['nome'] : strtoupper( (string) $voce['codice'] );
+				$testo_voce = $con_nomi ? (string) $voce['nome'] : strtolower( (string) $voce['codice'] );
 				$html .= '<li class="mee-lang-voce mee-lang-voce-attiva">' . $bandiera
 					. '<span class="mee-lang-nome-lingua" aria-current="true">' . esc_html( $testo_voce ) . '</span></li>';
 				continue;
@@ -331,7 +331,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 				. '<a href="' . esc_url( (string) $voce['url'] ) . '"'
 				. ' hreflang="' . esc_attr( (string) $voce['codice'] ) . '"'
 				. ' lang="' . esc_attr( (string) $voce['codice'] ) . '">'
-				. esc_html( $con_nomi ? (string) $voce['nome'] : strtoupper( (string) $voce['codice'] ) ) . '</a></li>';
+				. esc_html( $con_nomi ? (string) $voce['nome'] : strtolower( (string) $voce['codice'] ) ) . '</a></li>';
 		}
 
 		$html .= '</ul>';
@@ -342,7 +342,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			foreach ( $voci as $voce ) {
 				if ( ! empty( $voce['attiva'] ) ) {
 					$in_testa = ( $con_bandiere && '' !== (string) $voce['bandiera'] ? '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '' )
-						. esc_html( $con_nomi ? (string) $voce['nome'] : strtoupper( (string) $voce['codice'] ) );
+						. esc_html( $con_nomi ? (string) $voce['nome'] : strtolower( (string) $voce['codice'] ) );
 				}
 			}
 			$classe_tendina = 'mee-lang-tendina' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
@@ -443,7 +443,7 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 			}
 			if ( 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' ) ) {
 				foreach ( $voci as $i => $voce ) {
-					$voci[ $i ]['nome'] = strtoupper( (string) $voce['codice'] );
+					$voci[ $i ]["nome"] = strtolower( (string) $voce["codice"] );
 				}
 			}
 			$bandiere = ! empty( $come_prima['bandiere'] );

@@ -1843,5 +1843,5 @@ msgstr "Language label"
 msgid "Nome intero (Nederlands)"
 msgstr "Full name (Nederlands)"
 
-msgid "Sigla (NL)"
+msgid "Sigla (nl)"
 msgstr "Short code (NL)"
