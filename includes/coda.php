@@ -320,7 +320,9 @@ if ( ! function_exists( 'mee_lang_coda_ha_copia' ) ) {
 					'post_status'    => 'any',
 					'posts_per_page' => 1,
 					'fields'         => 'ids',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- lookup by translation meta is the feature
 					'meta_key'       => 'mee_lang',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- lookup by translation meta is the feature
 					'meta_value'     => $lingua,
 					'post_parent'    => $post_id,
 					'no_found_rows'  => true,

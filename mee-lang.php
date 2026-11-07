@@ -172,6 +172,7 @@ mee_lang_carica( 'bozze.php' );
  * Se il file non c'e' ancora, WordPress non se ne accorge e va avanti.
  */
 function mee_lang_carica_testi() {
+	// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- keeps translations bundled with the plugin when installed outside wordpress.org
 	load_plugin_textdomain( 'mee-lang', false, dirname( plugin_basename( MEE_LANG_PLUGIN_FILE ) ) . '/languages' );
 }
 add_action( 'init', 'mee_lang_carica_testi' );

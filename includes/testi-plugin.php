@@ -162,6 +162,7 @@ function mee_lang_testi_plugin_traduci_opzione( $valore ) {
 }
 
 /* Registra i filtri per i nomi noti, subito. */
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- local variable of an included file
 foreach ( mee_lang_testi_plugin_nomi_opzioni() as $nome ) {
 	if ( ! is_string( $nome ) || '' === trim( $nome ) ) {
 		continue;

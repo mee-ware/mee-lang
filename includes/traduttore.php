@@ -65,6 +65,7 @@ if ( ! function_exists( 'mee_lang_fornitori' ) ) {
 				'nome'      => 'Groq',
 				'chiave'    => true,
 				'modello'   => true,
+				// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- optional translation provider chosen by the site owner, declared in readme
 				'indirizzo' => 'https://api.groq.com/openai/v1/chat/completions',
 				'nota'      => __( 'Veloce ed economico. Modello consigliato: openai/gpt-oss-20b.', 'mee-lang' ),
 			),
@@ -72,6 +73,7 @@ if ( ! function_exists( 'mee_lang_fornitori' ) ) {
 				'nome'      => 'OpenRouter',
 				'chiave'    => true,
 				'modello'   => true,
+				// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- optional translation provider chosen by the site owner, declared in readme
 				'indirizzo' => 'https://openrouter.ai/api/v1/chat/completions',
 				'nota'      => __( 'Una chiave sola per tanti modelli. Modello gratuito consigliato: minimax/minimax-m3.1-flash:free.', 'mee-lang' ),
 			),
@@ -79,6 +81,7 @@ if ( ! function_exists( 'mee_lang_fornitori' ) ) {
 				'nome'      => 'OpenAI',
 				'chiave'    => true,
 				'modello'   => true,
+				// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- optional translation provider chosen by the site owner, declared in readme
 				'indirizzo' => 'https://api.openai.com/v1/chat/completions',
 				'nota'      => __( 'Il piu\' conosciuto. Modello consigliato: gpt-4o-mini.', 'mee-lang' ),
 			),

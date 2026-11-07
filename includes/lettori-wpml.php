@@ -152,7 +152,7 @@ function mee_lang_wpml_locale_per_codice() {
 	if ( ! mee_lang_wpml_tabella_esiste( 'icl_locale_map' ) ) {
 		return $fuori;
 	}
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+	// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 	$righe = $wpdb->get_results( 'SELECT code, locale FROM ' . mee_lang_wpml_tabella( 'icl_locale_map' ), ARRAY_A );
 	if ( ! is_array( $righe ) ) {
 		return $fuori;
@@ -178,7 +178,7 @@ function mee_lang_wpml_righe_lingue() {
 	if ( ! mee_lang_wpml_tabella_esiste( 'icl_languages' ) ) {
 		return array();
 	}
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+	// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 	$righe = $wpdb->get_results(
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 		'SELECT code, default_locale, english_name, active FROM ' . mee_lang_wpml_tabella( 'icl_languages' ),
@@ -422,7 +422,7 @@ function mee_lang_wpml_trids( $da = 0, $quanti = 0 ) {
 		$query = "SELECT DISTINCT trid FROM {$tabella} WHERE {$where} ORDER BY trid ASC";
 	}
 
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+	// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 	$trids = $wpdb->get_col( $query );
 	if ( ! is_array( $trids ) ) {
 		return array();
@@ -870,7 +870,7 @@ function mee_lang_wpml_conta_elementi( $valore, $like = true ) {
 		);
 	}
 
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+	// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 	return (int) $wpdb->get_var( $query );
 }
 
@@ -915,7 +915,7 @@ function mee_lang_wpml_quante_stringhe() {
 	$query    = "SELECT COUNT(*) FROM {$stringhe} t INNER JOIN {$origini} s ON s.id = t.string_id WHERE "
 		. mee_lang_wpml_condizione_stringhe();
 
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+	// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 	return (int) $wpdb->get_var( $query );
 }
 
@@ -948,7 +948,7 @@ function mee_lang_wpml_stringhe( $da = 0, $quanti = 100 ) {
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 	$query    = $wpdb->prepare( $sql, max( 0, (int) $da ), $quanti );
 
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+	// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 	$righe = $wpdb->get_results( $query, ARRAY_A );
 	if ( ! is_array( $righe ) ) {
 		return $fuori;

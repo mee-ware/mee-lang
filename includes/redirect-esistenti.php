@@ -40,7 +40,7 @@ if ( ! defined( 'MEE_LANG_REDIRECT_ESISTENTI' ) ) {
 				return array();
 			}
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- il nome della tabella viene da $wpdb->prefix
+			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- il nome della tabella viene da $wpdb->prefix
 			$righe = $wpdb->get_results( "SELECT url, action_code, action_type, action_data, regex, status FROM {$tabella}" );
 			if ( ! is_array( $righe ) ) {
 				return array();

@@ -123,6 +123,7 @@ function mee_lang_sitemap_ids_traduzione($id_post, $tipi) {
                     'posts_per_page' => -1,
                     'fields' => 'ids',
                     'no_found_rows' => true,
+                    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- language filter is the feature
                     'meta_query' => array(
                         array(
                             'key' => $chiave,

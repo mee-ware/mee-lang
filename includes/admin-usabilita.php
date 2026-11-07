@@ -177,6 +177,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 
 function mee_lang_admin_usabilita_scelta_base( $post, $selezionata = 0, $id = 'mee-lang-nuova-base' ) {
 	$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+	// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- short admin-only list
 	$fonti = get_posts( array( 'post_type' => $post->post_type, 'post_status' => array( 'publish', 'draft', 'private' ), 'numberposts' => 100, 'orderby' => 'title', 'order' => 'ASC', 'exclude' => array( (int) $post->ID ) ) );
 	echo '<select id="' . esc_attr( $id ) . '" name="mee_lang_nuova_base" class="widefat"><option value="0">' . esc_html__( 'Nessun collegamento', 'mee-lang' ) . '</option>';
 	foreach ( $fonti as $fonte ) {
