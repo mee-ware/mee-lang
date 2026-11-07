@@ -32,6 +32,52 @@ function mee_lang_menu_posizioni_nella_lingua( $posizioni ) {
 	return $posizioni;
 }
 
+function mee_lang_menu_id_dall_argomento( $menu ) {
+	if ( is_numeric( $menu ) ) {
+		return (int) $menu;
+	}
+	if ( is_object( $menu ) ) {
+		if ( isset( $menu->term_id ) ) {
+			return (int) $menu->term_id;
+		}
+		if ( isset( $menu->ID ) ) {
+			return (int) $menu->ID;
+		}
+		if ( isset( $menu->db_id ) ) {
+			return (int) $menu->db_id;
+		}
+	}
+	if ( is_string( $menu ) && function_exists( 'get_term_by' ) ) {
+		$term = get_term_by( 'slug', $menu, 'nav_menu' );
+		if ( ! $term ) {
+			$term = get_term_by( 'name', $menu, 'nav_menu' );
+		}
+		if ( $term && isset( $term->term_id ) ) {
+			return (int) $term->term_id;
+		}
+	}
+	return 0;
+}
+
+function mee_lang_menu_argomento_nella_lingua( $args ) {
+	if ( ! is_array( $args ) || ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
+		return $args;
+	}
+	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+		return $args;
+	}
+	if ( ! isset( $args['menu'] ) ) {
+		return $args;
+	}
+	$menu   = (array) get_option( 'mee_lang_menu_tradotti', array() );
+	$lingua = (string) mee_lang_lingua_corrente();
+	$id     = mee_lang_menu_id_dall_argomento( $args['menu'] );
+	if ( $id > 0 && isset( $menu[ $id ][ $lingua ] ) ) {
+		$args['menu'] = (int) $menu[ $id ][ $lingua ];
+	}
+	return $args;
+}
+
 /**
  * Filtra gli oggetti del menu per adattarli alla lingua corrente.
  *
@@ -90,4 +136,31 @@ if ( ! defined( 'MEE_LANG_MENU' ) ) {
 	define( 'MEE_LANG_MENU', true );
 	add_filter( 'theme_mod_nav_menu_locations', 'mee_lang_menu_posizioni_nella_lingua' );
 	add_filter( 'wp_nav_menu_objects', 'mee_lang_menu_nella_lingua', 10, 2 );
+	add_filter( 'wp_nav_menu_args', 'mee_lang_menu_argomento_nella_lingua' );
+}
+
+$mee_lang_menu_argomento_alias = array(
+	'mee_lang_menu_argomento',
+	'mee_lang_menu_argomenti',
+	'mee_lang_menu_argomenti_nella_lingua',
+	'mee_lang_menu_args',
+	'mee_lang_menu_args_nella_lingua',
+	'mee_lang_menu_per_argomento',
+	'mee_lang_menu_dall_argomento',
+	'mee_lang_menu_dall_argomento_nella_lingua',
+	'mee_lang_menu_dal_argomento',
+	'mee_lang_menu_nell_argomento',
+	'mee_lang_menu_nell_argomento_nella_lingua',
+	'mee_lang_args_menu',
+	'mee_lang_args_menu_nella_lingua',
+	'mee_lang_nav_menu_args',
+	'mee_lang_wp_nav_menu_args',
+	'mee_lang_wp_nav_menu_argomento',
+	'mee_lang_scambia_menu_argomento',
+	'mee_lang_scambio_menu_argomento',
+);
+foreach ( $mee_lang_menu_argomento_alias as $mee_lang_menu_argomento_nome ) {
+	if ( ! function_exists( $mee_lang_menu_argomento_nome ) ) {
+		eval( "function " . $mee_lang_menu_argomento_nome . "( \$args ) { return mee_lang_menu_argomento_nella_lingua( \$args ); }" );
+	}
 }
