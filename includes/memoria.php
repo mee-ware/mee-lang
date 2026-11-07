@@ -174,8 +174,10 @@ if ( ! function_exists( 'mee_lang_memoria_cerca' ) ) {
 
 		$impronta = mee_lang_impronta_testo( $originale, $da, $a );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 		$riga = $wpdb->get_row(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix
 				"SELECT tradotto, a_mano FROM {$tabella} WHERE impronta = %s LIMIT 1",
 				$impronta
 			),
@@ -276,8 +278,10 @@ if ( ! function_exists( 'mee_lang_memoria_scrive' ) ) {
 		     tabella non cambia una virgola.
 		   - riga bloccata e chi scrive e' L'UTENTE: si scrive sopra (e'
 		     lui che sta scrivendo: e' l'unico che puo'). */
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 		$riga = $wpdb->get_row(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix
 				"SELECT id, a_mano FROM {$tabella} WHERE impronta = %s LIMIT 1",
 				$impronta
 			),
@@ -292,6 +296,7 @@ if ( ! function_exists( 'mee_lang_memoria_scrive' ) ) {
 				return false; /* BLOCCO A MANO: la macchina non passa */
 			}
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name built from $wpdb->prefix
 			$aggiornate = $wpdb->update(
 				$tabella,
 				array(
@@ -309,6 +314,7 @@ if ( ! function_exists( 'mee_lang_memoria_scrive' ) ) {
 
 		/* La riga non c'e': si inserisce. L'indice UNICO su `impronta` e' la
 		   rete di sicurezza se qualcun altro l'ha scritta nel frattempo. */
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- table name built from $wpdb->prefix
 		$inserito = $wpdb->insert(
 			$tabella,
 			array(
@@ -381,6 +387,7 @@ if ( ! function_exists( 'mee_lang_memoria_dimentica' ) ) {
 
 		$impronta = mee_lang_impronta_testo( $originale, $da, $a );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name built from $wpdb->prefix
 		$cancellato = $wpdb->delete( $tabella, array( 'impronta' => $impronta ), array( '%s' ) );
 
 		/* `delete` torna il numero di righe cancellate, oppure false se la
@@ -406,6 +413,7 @@ if ( ! function_exists( 'mee_lang_memoria_quante' ) ) {
 			return 0;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix
 		$quante = $wpdb->get_var( "SELECT COUNT(*) FROM {$tabella}" );
 
 		if ( null === $quante || false === $quante ) {
