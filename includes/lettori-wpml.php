@@ -85,6 +85,7 @@ function mee_lang_wpml_tabella_esiste( $nome ) {
 	}
 	$tabella = mee_lang_wpml_tabella( $nome );
 	/* esc_like: in LIKE il _ e' un jolly, il nome icl_* potrebbe combaciare con un'altra tabella. TranslatePress lo fa gia' (revisione 24/10, F2). */
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- reading tables of another plugin during import
 	$trovata = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $tabella ) ) );
 
 	return ! empty( $trovata );
@@ -179,7 +180,7 @@ function mee_lang_wpml_righe_lingue() {
 	}
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 	$righe = $wpdb->get_results(
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
 		'SELECT code, default_locale, english_name, active FROM ' . mee_lang_wpml_tabella( 'icl_languages' ),
 		ARRAY_A
 	);
@@ -322,7 +323,7 @@ function mee_lang_wpml_codici_ignoti() {
 	$usate = array();
 	if ( mee_lang_wpml_tabella_esiste( 'icl_translations' ) ) {
 		$tabella = mee_lang_wpml_tabella( 'icl_translations' );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery -- tabella da $wpdb->prefix, WHERE gia' preparato
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- tabella da $wpdb->prefix, WHERE gia' preparato
 		$usate = (array) $wpdb->get_col( "SELECT DISTINCT language_code FROM {$tabella} WHERE " . mee_lang_wpml_where_tipi() );
 	}
 	$fuori = array();
@@ -448,8 +449,9 @@ function mee_lang_wpml_quanti_gruppi() {
 		return 0;
 	}
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 	$quanti  = $wpdb->get_var(
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- nome tabella dal prefisso WordPress, condizione gia' preparata in mee_lang_wpml_where_tipi()
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, condizione gia' preparata in mee_lang_wpml_where_tipi()
 		"SELECT COUNT(DISTINCT trid) FROM {$tabella} WHERE " . mee_lang_wpml_where_tipi()
 	);
 
@@ -492,8 +494,10 @@ function mee_lang_wpml_membri( $trid, $mappa = null ) {
 		$mappa = mee_lang_wpml_mappa_lingue();
 	}
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 	$righe   = $wpdb->get_results(
 		$wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix
 			"SELECT element_id, language_code FROM {$tabella} WHERE trid = %d AND element_type LIKE %s",
 			(int) $trid,
 			'post\_%'
@@ -723,7 +727,7 @@ function mee_lang_wpml_trids_termini( $da = 0, $quanti = 0 ) {
 	}
 	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql e' una stringa fissa con segnaposti, i valori passano da prepare()
 	$query = $wpdb->prepare( $sql, $valori );
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, valori preparati
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, valori preparati
 	$righe = $wpdb->get_col( $query );
 	return is_array( $righe ) ? array_map( 'intval', $righe ) : array();
 }
@@ -743,6 +747,7 @@ function mee_lang_wpml_termine_valido( $riga ) {
 	global $wpdb;
 	$id = 0;
 	if ( isset( $wpdb ) && is_object( $wpdb ) && ! empty( $wpdb->term_taxonomy ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name built from $wpdb->prefix
 		$id = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- nome tabella dal prefisso WordPress
@@ -769,7 +774,7 @@ function mee_lang_wpml_gruppo_termini( $trid, $mappa, $base_fonte ) {
 	$sql = "SELECT element_type, element_id, language_code FROM {$tabella} WHERE trid = %d AND element_type IN (%s, %s, %s, %s) ORDER BY element_id ASC";
 	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql e' una stringa fissa con segnaposti, i valori passano da prepare()
 	$query = $wpdb->prepare( $sql, (int) $trid, 'tax_category', 'tax_post_tag', 'tax_product_cat', 'tax_product_tag' );
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, valori preparati
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella dal prefisso WordPress, valori preparati
 	$righe = $wpdb->get_results( $query, ARRAY_A );
 	$membri = array();
 	$ignoti = array();
@@ -853,11 +858,13 @@ function mee_lang_wpml_conta_elementi( $valore, $like = true ) {
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
 	if ( $like ) {
 		$query = $wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix
 			"SELECT COUNT(DISTINCT element_id) FROM {$tabella} WHERE element_type LIKE %s",
 			(string) $valore
 		);
 	} else {
 		$query = $wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix
 			"SELECT COUNT(DISTINCT element_id) FROM {$tabella} WHERE element_type = %s",
 			(string) $valore
 		);
@@ -1022,6 +1029,7 @@ function mee_lang_wpml_opzioni_admin() {
 		return $fuori;
 	}
 	$tabella = mee_lang_wpml_tabella( 'icl_strings' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix
 	$righe   = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT context FROM {$tabella} WHERE context LIKE %s", 'admin_texts_%' ) );
 	if ( ! is_array( $righe ) ) {
 		return $fuori;
@@ -1052,7 +1060,7 @@ function mee_lang_wpml_sole() {
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
 	$base    = (string) mee_lang_wpml_lingua_base();
 	$where   = mee_lang_wpml_where_tipi();
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 	$righe = $wpdb->get_results( $wpdb->prepare( "SELECT t.element_id, t.language_code FROM {$tabella} t INNER JOIN {$wpdb->posts} p ON p.ID = t.element_id WHERE {$where} AND p.post_status = 'publish' AND t.language_code <> %s AND (SELECT COUNT(*) FROM {$tabella} a WHERE a.trid = t.trid) = 1", $base ) );
 	$fuori = array();
 	foreach ( (array) $righe as $riga ) {
@@ -1074,7 +1082,7 @@ function mee_lang_wpml_menu_tradotti() {
 	}
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
 	$base    = (string) mee_lang_wpml_lingua_base();
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 	$righe = $wpdb->get_results( "SELECT t.trid, t.language_code, x.term_id FROM {$tabella} t INNER JOIN {$wpdb->term_taxonomy} x ON x.term_taxonomy_id = t.element_id WHERE t.element_type = 'tax_nav_menu'" );
 	$gruppi = array();
 	foreach ( (array) $righe as $riga ) {
@@ -1151,7 +1159,7 @@ function mee_lang_wpml_termini_soli() {
 	}
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
 	$base    = (string) mee_lang_wpml_lingua_base();
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 	$righe = $wpdb->get_results( $wpdb->prepare( "SELECT x.term_id, x.taxonomy, t.language_code FROM {$tabella} t INNER JOIN {$wpdb->term_taxonomy} x ON x.term_taxonomy_id = t.element_id WHERE t.element_type IN ('tax_category','tax_post_tag','tax_product_cat','tax_product_tag') AND t.language_code <> %s AND (SELECT COUNT(*) FROM {$tabella} a WHERE a.trid = t.trid) = 1", $base ) );
 	$fuori = array();
 	foreach ( (array) $righe as $riga ) {
