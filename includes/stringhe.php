@@ -41,6 +41,7 @@ function mee_lang_stringhe_della_lingua( $lingua ) {
 	if ( '' === $tabella ) {
 		return null;
 	}
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix; cached per request in $cache.
 	$righe = $wpdb->get_results(
 		$wpdb->prepare( "SELECT impronta, tradotto FROM {$tabella} WHERE lingua_a = %s LIMIT 5000", $lingua ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- nome tabella nostro, valore preparato.
 		ARRAY_A
