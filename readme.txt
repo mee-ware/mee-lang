@@ -8,7 +8,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translation plugin for WordPress and WooCommerce: real pages per language, SEO and AI search ready, side-by-side editor. 2 languages free.
+Translation plugin for WordPress and WooCommerce: real pages per language, SEO and AI search ready, side-by-side editor. Unlimited languages.
 
 == Description ==
 
@@ -41,9 +41,9 @@ These are the complaints we read every week. mee-lang is built around them.
 * **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
 * **Import from WPML or Polylang.** mee-lang imports translations, categories and tags from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and from the files you export from Weglot. It shows a preview first, keeps a copy of the original data and can be undone.
 
-= Free and Pro =
+= Languages =
 
-The free version translates your site into one more language (two in total), with every feature above, WooCommerce included. More languages come with the mee-lang Pro add-on from mee-table.com, a one-time purchase.
+Unlimited languages, with every feature above, WooCommerce included. No add-on needed.
 
 = How it works inside (for developers) =
 
