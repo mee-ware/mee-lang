@@ -103,7 +103,7 @@ mee-lang translates text only when the site administrator chooses a translation 
 
 = Do I need a subscription? =
 
-Not for two languages: mee-lang is free for the site language plus one more, WooCommerce included. More languages need the mee-lang Pro add-on, a separate plugin sold on mee-table.com. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
+No. mee-lang is free with no limit on the number of languages, WooCommerce included. No add-on is needed. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
 
 = Do the translations stay with me if I uninstall? =
 
