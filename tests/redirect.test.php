@@ -36,6 +36,12 @@ function esc_html( $testo ) {
 function esc_attr( $testo ) {
 	return htmlspecialchars( (string) $testo, ENT_QUOTES, 'UTF-8' );
 }
+function wp_unslash( $valore ) {
+	return $valore;
+}
+function sanitize_text_field( $str ) {
+	return is_string( $str ) ? trim( $str ) : $str;
+}
 function esc_html__( $testo, $dominio = null ) {
 	return esc_html( $testo );
 }
