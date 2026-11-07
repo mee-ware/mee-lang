@@ -989,6 +989,7 @@ function mee_lang_contenuti_da_tradurre( $tipo, $lingua = '' ) {
 	   meta uguale sia quelli che non hanno ancora il meta (sono nati prima di
 	   mee-lang). Per le altre lingue conta solo il meta. */
 	if ( $lingua === mee_lang_sito() ) {
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query is the feature itself
 		$argomenti['meta_query'] = array(
 			'relation' => 'OR',
 			array(
@@ -1001,6 +1002,7 @@ function mee_lang_contenuti_da_tradurre( $tipo, $lingua = '' ) {
 			),
 		);
 	} else {
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query is the feature itself
 		$argomenti['meta_query'] = array(
 			array(
 				'key'   => 'mee_lang',
@@ -2826,11 +2828,11 @@ function mee_lang_import_avvia_azione() {
 	}
 	check_admin_referer( 'mee_lang_import_avvia' );
 
-	$fonte  = mee_lang_normalizza_codice( isset( $_POST['mee_lang_fonte'] ) ? wp_unslash( $_POST['mee_lang_fonte'] ) : '' );
+	$fonte  = mee_lang_normalizza_codice( isset( $_POST['mee_lang_fonte'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_fonte'] ) ) : '' );
 	$lingue = array();
 
 	if ( isset( $_POST['mee_lang_lingua'] ) && is_array( $_POST['mee_lang_lingua'] ) ) {
-		$confermate = wp_unslash( $_POST['mee_lang_lingua'] );
+		$confermate = array_map( 'sanitize_text_field', wp_unslash( $_POST['mee_lang_lingua'] ) );
 		foreach ( (array) $confermate as $codice_fonte => $codice_nostro ) {
 			if ( ! is_scalar( $codice_fonte ) || ! is_scalar( $codice_nostro ) ) {
 				continue;
@@ -2864,10 +2866,9 @@ function mee_lang_weglot_carica_azione() {
 
 	$raccolte = array();
 	if ( isset( $_FILES['mee_lang_weglot_file'] ) && is_array( $_FILES['mee_lang_weglot_file'] ) ) {
-		$file = $_FILES['mee_lang_weglot_file'];
-		$nomi = isset( $file['name'] ) ? (array) $file['name'] : array();
-		$tmp  = isset( $file['tmp_name'] ) ? (array) $file['tmp_name'] : array();
-		$err  = isset( $file['error'] ) ? (array) $file['error'] : array();
+		$nomi = isset( $_FILES['mee_lang_weglot_file']['name'] ) ? array_map( 'sanitize_file_name', wp_unslash( (array) $_FILES['mee_lang_weglot_file']['name'] ) ) : array();
+		$tmp  = isset( $_FILES['mee_lang_weglot_file']['tmp_name'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_FILES['mee_lang_weglot_file']['tmp_name'] ) ) : array();
+		$err  = isset( $_FILES['mee_lang_weglot_file']['error'] ) ? array_map( 'absint', wp_unslash( (array) $_FILES['mee_lang_weglot_file']['error'] ) ) : array();
 		$n    = count( $nomi );
 		for ( $i = 0; $i < $n; $i++ ) {
 			$errore = isset( $err[ $i ] ) ? (int) $err[ $i ] : UPLOAD_ERR_NO_FILE;
@@ -2969,8 +2970,8 @@ function mee_lang_salva_lingue() {
 	}
 	check_admin_referer( 'mee_lang_salva_lingue' );
 
-	$azione = mee_lang_normalizza_codice( isset( $_POST['mee_lang_azione'] ) ? wp_unslash( $_POST['mee_lang_azione'] ) : '' );
-	$codice = mee_lang_normalizza_codice( isset( $_POST['mee_lang_codice'] ) ? wp_unslash( $_POST['mee_lang_codice'] ) : '' );
+	$azione = mee_lang_normalizza_codice( isset( $_POST['mee_lang_azione'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_azione'] ) ) : '' );
+	$codice = mee_lang_normalizza_codice( isset( $_POST['mee_lang_codice'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_codice'] ) ) : '' );
 	$prima  = mee_lang_elenco_archiviato();
 	$esito  = 'non_valida';
 
@@ -3016,7 +3017,7 @@ function mee_lang_salva_impostazioni() {
 	check_admin_referer( 'mee_lang_salva_impostazioni' );
 
 	$fornitori = mee_lang_fornitori_pannello();
-	$servizio  = mee_lang_normalizza_codice( isset( $_POST['mee_lang_fornitore'] ) ? wp_unslash( $_POST['mee_lang_fornitore'] ) : '' );
+	$servizio  = mee_lang_normalizza_codice( isset( $_POST['mee_lang_fornitore'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_fornitore'] ) ) : '' );
 	if ( ! isset( $fornitori[ $servizio ] ) ) {
 		$servizio = 'manuale';
 	}
@@ -3026,7 +3027,7 @@ function mee_lang_salva_impostazioni() {
 	$glossario = isset( $_POST['mee_lang_glossario'] ) ? sanitize_textarea_field( wp_unslash( $_POST['mee_lang_glossario'] ) ) : '';
 
 	$lingua_chiave = mee_lang_lingua_valida(
-		isset( $_POST['mee_lang_lingua_chiave'] ) ? wp_unslash( $_POST['mee_lang_lingua_chiave'] ) : '',
+		isset( $_POST['mee_lang_lingua_chiave'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_lingua_chiave'] ) ) : '',
 		mee_lang_sito()
 	);
 
@@ -3036,7 +3037,7 @@ function mee_lang_salva_impostazioni() {
 	update_option( 'mee_lang_lingua_chiave', $lingua_chiave );
 	update_option( 'mee_lang_woocommerce', empty( $_POST['mee_lang_woocommerce'] ) ? 0 : 1 );
 	/* [28/10/2026] «Subito» solo se l'utente l'ha scelto lui; ogni altro valore e' «bozza». */
-	update_option( 'mee_lang_quando_pronta', ( isset( $_POST['mee_lang_quando_pronta'] ) && 'subito' === wp_unslash( $_POST['mee_lang_quando_pronta'] ) ) ? 'subito' : 'bozza' );
+	update_option( 'mee_lang_quando_pronta', ( isset( $_POST['mee_lang_quando_pronta'] ) && 'subito' === sanitize_key( wp_unslash( $_POST['mee_lang_quando_pronta'] ) ) ) ? 'subito' : 'bozza' );
 	update_option( 'mee_lang_selettore_nel_menu', empty( $_POST['mee_lang_selettore_nel_menu'] ) ? 0 : 1 );
 	update_option( 'mee_lang_ascolto_attivo', empty( $_POST['mee_lang_ascolto_attivo'] ) ? 0 : 1 );
 	/* [26/10/2026] Ordine del titolare: il selettore deve essere opzionale e personalizzabile. */
@@ -3082,10 +3083,10 @@ function mee_lang_traduci_azione() {
 	}
 	check_admin_referer( 'mee_lang_traduci' );
 
-	$azione = mee_lang_normalizza_codice( isset( $_POST['mee_lang_azione'] ) ? wp_unslash( $_POST['mee_lang_azione'] ) : '' );
-	$tipo   = mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_tipo'] ) ? wp_unslash( $_POST['mee_lang_tipo'] ) : '' );
-	$da     = mee_lang_lingua_valida( isset( $_POST['mee_lang_da'] ) ? wp_unslash( $_POST['mee_lang_da'] ) : '', mee_lang_sito() );
-	$lingua = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' );
+	$azione = mee_lang_normalizza_codice( isset( $_POST['mee_lang_azione'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_azione'] ) ) : '' );
+	$tipo   = mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_tipo'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_tipo'] ) ) : '' );
+	$da     = mee_lang_lingua_valida( isset( $_POST['mee_lang_da'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_da'] ) ) : '', mee_lang_sito() );
+	$lingua = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_lingua'] ) ) : '' );
 
 	$ritorno = array(
 		'cosa' => $tipo,
@@ -3161,9 +3162,12 @@ function mee_lang_traduci_azione() {
  */
 function mee_lang_ritorno_traduci() {
 	return array(
-		'cosa' => mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_tipo'] ) ? wp_unslash( $_POST['mee_lang_tipo'] ) : '' ),
-		'da'   => mee_lang_lingua_valida( isset( $_POST['mee_lang_da'] ) ? wp_unslash( $_POST['mee_lang_da'] ) : '', mee_lang_sito() ),
-		'a'    => mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' ),
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by the calling function
+		'cosa' => mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_tipo'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_tipo'] ) ) : '' ),
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by the calling function
+		'da'   => mee_lang_lingua_valida( isset( $_POST['mee_lang_da'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_da'] ) ) : '', mee_lang_sito() ),
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by the calling function
+		'a'    => mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_lingua'] ) ) : '' ),
 	);
 }
 
@@ -3172,6 +3176,7 @@ function mee_lang_ritorno_traduci() {
  * un numero: un ID storto non deve far toccare la pagina sbagliata.
  */
 function mee_lang_id_dal_modulo() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by the calling function
 	return isset( $_POST['mee_lang_post'] ) ? (int) $_POST['mee_lang_post'] : 0;
 }
 
@@ -3284,12 +3289,12 @@ function mee_lang_salva_seo_azione() {
 	check_admin_referer( 'mee_lang_salva_seo' );
 
 	$post_id = isset( $_POST['mee_lang_post'] ) ? (int) $_POST['mee_lang_post'] : 0;
-	$lingua  = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' );
+	$lingua  = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_lingua'] ) ) : '' );
 	$titolo  = isset( $_POST['mee_lang_seo_titolo'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_seo_titolo'] ) ) : '';
 	$descr   = isset( $_POST['mee_lang_seo_descrizione'] ) ? sanitize_textarea_field( wp_unslash( $_POST['mee_lang_seo_descrizione'] ) ) : '';
 
 	$ritorno = array(
-		'cosa' => mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_cosa'] ) ? wp_unslash( $_POST['mee_lang_cosa'] ) : '' ),
+		'cosa' => mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_cosa'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_cosa'] ) ) : '' ),
 		'a'    => $lingua,
 		'apri' => $post_id,
 	);
@@ -3328,10 +3333,10 @@ function mee_lang_salva_alt_azione() {
 	check_admin_referer( 'mee_lang_salva_alt' );
 
 	$post_id = isset( $_POST['mee_lang_post'] ) ? (int) $_POST['mee_lang_post'] : 0;
-	$lingua  = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' );
+	$lingua  = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_lingua'] ) ) : '' );
 
 	$ritorno = array(
-		'cosa' => mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_cosa'] ) ? wp_unslash( $_POST['mee_lang_cosa'] ) : '' ),
+		'cosa' => mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_cosa'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_cosa'] ) ) : '' ),
 		'a'    => $lingua,
 		'apri' => $post_id,
 	);
