@@ -201,7 +201,7 @@ function mee_lang_admin_filtro() {
 		return;
 	}
 
-	$scelta = isset( $_GET['mee_lang_filtro'] ) ? sanitize_key( wp_unslash( $_GET['mee_lang_filtro'] ) ) : '';
+	$scelta = isset( $_GET['mee_lang_filtro'] ) ? sanitize_key( wp_unslash( $_GET['mee_lang_filtro'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter, no state change
 	?>
 	<label for="mee-lang-filtro" class="screen-reader-text"><?php esc_html_e( 'Filtra per lingua', 'mee-lang' ); ?></label>
 	<select name="mee_lang_filtro" id="mee-lang-filtro">
@@ -240,10 +240,10 @@ function mee_lang_admin_filtro_query( $query ) {
 	if ( ! function_exists( 'is_admin' ) || ! is_admin() ) {
 		return;
 	}
-	if ( empty( $_GET['mee_lang_filtro'] ) ) {
+	if ( empty( $_GET['mee_lang_filtro'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter, no state change
 		return;
 	}
-	$lingua = sanitize_key( wp_unslash( $_GET['mee_lang_filtro'] ) );
+	$lingua = sanitize_key( wp_unslash( $_GET['mee_lang_filtro'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter, no state change
 	if ( '' === $lingua ) {
 		return;
 	}
@@ -522,13 +522,13 @@ add_action( 'admin_enqueue_scripts', 'mee_lang_admin_stile_traduzioni' );
 if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	define( 'MEE_LANG_ADMIN_COLONNE', true );
 
-	foreach ( mee_lang_admin_tipi_colonna() as $mee_tipo ) {
-		$mee_tipo = preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $mee_tipo ) );
-		if ( '' === $mee_tipo ) {
+	foreach ( mee_lang_admin_tipi_colonna() as $mee_lang_tipo ) {
+		$mee_lang_tipo = preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $mee_lang_tipo ) );
+		if ( '' === $mee_lang_tipo ) {
 			continue;
 		}
-		add_filter( "manage_{$mee_tipo}_posts_columns", 'mee_lang_admin_colonna' );
-		add_action( "manage_{$mee_tipo}_posts_custom_column", 'mee_lang_admin_colonna_valore', 10, 2 );
+		add_filter( "manage_{$mee_lang_tipo}_posts_columns", 'mee_lang_admin_colonna' );
+		add_action( "manage_{$mee_lang_tipo}_posts_custom_column", 'mee_lang_admin_colonna_valore', 10, 2 );
 		add_action( "restrict_manage_posts", 'mee_lang_admin_filtro' );
 	}
 	add_action( 'pre_get_posts', 'mee_lang_admin_filtro_query' );
