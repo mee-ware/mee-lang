@@ -1,4 +1,5 @@
 <?php
+if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
 /**
  * Arbitro: Carrello, Cassa, Il mio account senza copia tradotta.
  * /it/cart/ non deve finire sull'inglese con un 301: resta sull'indirizzo

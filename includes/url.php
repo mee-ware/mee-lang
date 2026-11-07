@@ -243,7 +243,7 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 			return array( '', '' );
 		}
 
-		$richiesto = (string) strtok( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' );
+		$richiesto = (string) strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' );
 		$richiesto = urldecode( $richiesto );
 
 		/* La cartella del sito, se il sito sta in una sottocartella. */
@@ -646,7 +646,7 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 			return;
 		}
 
-		$richiesto = isset( $_SERVER['REQUEST_URI'] ) ? (string) sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		$richiesto = isset( $_SERVER['REQUEST_URI'] ) ? (string) esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		if ( '' === $richiesto ) {
 			return;
 		}

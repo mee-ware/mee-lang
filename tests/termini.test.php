@@ -1,4 +1,5 @@
 <?php
+if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
 /** Prove isolate per l'adozione e la conversione dei termini WPML. */
 
 define( 'ABSPATH', __DIR__ . '/' );

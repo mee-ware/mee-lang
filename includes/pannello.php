@@ -2867,7 +2867,7 @@ function mee_lang_weglot_carica_azione() {
 	$raccolte = array();
 	if ( isset( $_FILES['mee_lang_weglot_file'] ) && is_array( $_FILES['mee_lang_weglot_file'] ) ) {
 		$nomi = isset( $_FILES['mee_lang_weglot_file']['name'] ) ? array_map( 'sanitize_file_name', wp_unslash( (array) $_FILES['mee_lang_weglot_file']['name'] ) ) : array();
-		$tmp  = isset( $_FILES['mee_lang_weglot_file']['tmp_name'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_FILES['mee_lang_weglot_file']['tmp_name'] ) ) : array();
+		$tmp  = isset( $_FILES['mee_lang_weglot_file']['tmp_name'] ) ? (array) $_FILES['mee_lang_weglot_file']['tmp_name'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- server path: unslash would break it on Windows
 		$err  = isset( $_FILES['mee_lang_weglot_file']['error'] ) ? array_map( 'absint', wp_unslash( (array) $_FILES['mee_lang_weglot_file']['error'] ) ) : array();
 		$n    = count( $nomi );
 		for ( $i = 0; $i < $n; $i++ ) {

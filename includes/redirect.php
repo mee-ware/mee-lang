@@ -346,7 +346,7 @@ if ( ! function_exists( 'mee_lang_redirect_oggi' ) ) {
 			return;
 		}
 
-		$richiesto = (string) strtok( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_URI'] ) ), '?' );
+		$richiesto = (string) strtok( esc_url_raw( wp_unslash( (string) $_SERVER['REQUEST_URI'] ) ), '?' );
 		if ( '' === $richiesto || '/' === $richiesto ) {
 			return;
 		}

@@ -1,4 +1,5 @@
 <?php
+if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
 /**
  * Arbitro per gli INDIRIZZI delle pagine tradotte (includes/url.php).
  *
