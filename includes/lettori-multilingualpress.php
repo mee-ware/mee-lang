@@ -80,6 +80,7 @@ function mee_lang_mlp_tabella_relazione_presente() {
 		return false;
 	}
 
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- reading tables of another plugin during import
 	$esiste = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tabella ) );
 	if ( null === $esiste || false === $esiste || '' === (string) $esiste ) {
 		return false;
@@ -143,6 +144,7 @@ function mee_lang_mlp_relazioni_post( $blog_id, $post_id ) {
 	$fonte = null;
 	if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_results' ) ) {
 		$tabella = mee_lang_mlp_tabella_relazioni();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 		$fonte   = $wpdb->get_results(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 			"SELECT ml_source_blogid, ml_source_elementid, ml_blogid, ml_elementid FROM " . $tabella . " WHERE ml_type = 'post'"
@@ -179,6 +181,7 @@ function mee_lang_mlp_sorgenti() {
 	$righe = array();
 	if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_results' ) ) {
 		$tabella = mee_lang_mlp_tabella_relazioni();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 		$risultato = $wpdb->get_results(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 			"SELECT ml_source_blogid, ml_source_elementid, ml_type FROM " . $tabella
@@ -234,6 +237,7 @@ function mee_lang_mlp_relazioni_gruppo( $source_site_id, $source_content_id ) {
 	}
 
 	$tabella  = mee_lang_mlp_tabella_relazioni();
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
 	$righe    = $wpdb->get_results(
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->base_prefix, nessun valore esterno nella query
 		"SELECT ml_source_blogid, ml_source_elementid, ml_blogid, ml_elementid, ml_type FROM " . $tabella
