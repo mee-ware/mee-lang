@@ -169,6 +169,7 @@ function mee_lang_bozze_elenco( $lingua, $con_stato = true ) {
 			/* Il filtro di elenchi.php (una sola lingua nelle liste) qui non serve: si cercano
 			   proprio le copie di una lingua precisa. */
 			'mee_lang_senza_filtro' => true,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query is the feature itself
 			'meta_query'     => array(
 				array(
 					'key'   => 'mee_lang',
@@ -321,8 +322,8 @@ function mee_lang_bozze_pubblica_azione() {
 	}
 	check_admin_referer( 'mee_lang_bozze_pubblica' );
 
-	$lingua = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' );
-	$quali  = ( isset( $_POST['mee_lang_quali'] ) && 'pulite' === wp_unslash( $_POST['mee_lang_quali'] ) ) ? 'pulite' : 'tutte';
+	$lingua = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_lingua'] ) ) : '' );
+	$quali  = ( isset( $_POST['mee_lang_quali'] ) && 'pulite' === sanitize_text_field( wp_unslash( $_POST['mee_lang_quali'] ) ) ) ? 'pulite' : 'tutte';
 	$attese = isset( $_POST['mee_lang_attese'] ) ? (int) $_POST['mee_lang_attese'] : 0;
 
 	if ( '' === $lingua || $lingua === mee_lang_sito() ) {
