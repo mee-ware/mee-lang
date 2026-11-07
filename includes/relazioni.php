@@ -762,7 +762,7 @@ function mee_lang_quante_da_aggiornare() {
 			'post_status'    => 'any',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'meta_key'       => 'mee_lang_base',
+			'meta_key'       => 'mee_lang_base', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- filtering by the translated-post meta key is the feature
 			'no_found_rows'  => true,
 		)
 	);
@@ -888,10 +888,10 @@ if ( ! function_exists( 'mee_lang_collega' ) ) {
 		$scelta_id = (int) $scelta_id;
 
 		if ( '' === (string) $lingua ) {
-			if ( isset( $_REQUEST['mee_lang_collega_lingua'] ) ) {
-				$lingua = (string) wp_unslash( $_REQUEST['mee_lang_collega_lingua'] );
-			} elseif ( isset( $_REQUEST['lingua'] ) ) {
-				$lingua = (string) wp_unslash( $_REQUEST['lingua'] );
+			if ( isset( $_REQUEST['mee_lang_collega_lingua'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce already verified by mee_lang_collega_azione()
+				$lingua = sanitize_key( wp_unslash( $_REQUEST['mee_lang_collega_lingua'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce already verified by mee_lang_collega_azione()
+			} elseif ( isset( $_REQUEST['lingua'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce already verified by mee_lang_collega_azione()
+				$lingua = sanitize_key( wp_unslash( $_REQUEST['lingua'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce already verified by mee_lang_collega_azione()
 			}
 		}
 		$lingua = strtolower( trim( (string) $lingua ) );
