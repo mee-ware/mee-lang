@@ -10,15 +10,15 @@ Page builders: optional modules read the text inside Elementor data, BeTheme, Br
 
 Bundled third-party code: none.
 
-Licence: GPLv2 or later. The plugin is complete and works without an account, a licence key or our server: the site language and one translation language are handled entirely by this plugin. More translation languages are added by a separate add-on plugin, hosted outside WordPress.org on mee-table.com; there is no licence check, no blocked feature and no time limit inside this package.
+Licence: GPLv2 or later. The plugin is complete and works without an account or a licence key: the site language and one translation language are handled entirely by this plugin, with no licence check, no blocked feature, no quota and no time limit. More languages are added by a separate add-on plugin, hosted outside WordPress.org.
 
 
 Corrections after the review of 6 November 2026
 1. readme.txt: all comparative claims, the comparison table and every comparison with other plugins removed.
-2. No locked functionality: no licence check, no trial, no quota, no time limit anywhere in the code. The one-language limit spoken of in the review is gone; the free package is fully functional.
+2. No locked functionality: no licence check, no trial, no quota, no time limit anywhere in the code. This package handles the site language and one translation language, with every feature available; the number of translation languages is raised by a separate add-on plugin hosted outside WordPress.org, as in other bilingual plugins in the directory.
 3. Styles and scripts: loaded with wp_register_style/script + wp_add_inline_style/script (no <style> or <script> printed by hand).
 4. Nonce and capability check added where the language of a "link this page" request is read.
 5. Request URI read through esc_url_raw( wp_unslash( ... ) ) in redirect.php and url.php.
 6. JSON-LD printed only with wp_json_encode().
 7. Activation: the cache table no longer uses the zero default date rejected by strict MySQL, and the database version is recorded only when the table really exists.
-8. Interface translations are no longer loaded with load_plugin_textdomain, and .po/.pot files are not in the package.
+8. Interface translations are no longer loaded with load_plugin_textdomain. The package ships the .mo files and the .pot, as in our already approved mee-table package; no .po files are included.

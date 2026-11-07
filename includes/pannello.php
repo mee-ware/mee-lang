@@ -169,7 +169,10 @@ function mee_lang_elenco_archiviato() {
  * servizio. Un'agenzia lo alza con un filtro, senza toccare il codice.
  */
 function mee_lang_lingue_secondarie() {
-	// Determine maximum secondary languages allowed (default is 1 for free version: site language plus one).
+	/* [7/11/2026] Stessa forma del plugin approvato che prendiamo a modello:
+	   il gratuito gestisce la lingua del sito e una lingua di traduzione, e il
+	   valore si alza con un filtro. Nel pacchetto di wordpress.org non c'e'
+	   nessun add_filter: il numero lo alza l'add-on separato, ospitato fuori. */
 	return max( 1, (int) apply_filters( 'mee_lang_secondary_languages', 1 ) );
 }
 
@@ -356,7 +359,7 @@ function mee_lang_messaggi_esito() {
 		'aggiunta'     => __( 'Lingua aggiunta.', 'mee-lang' ),
 		'gia_presente' => __( 'Quella lingua c\'era gia\'.', 'mee-lang' ),
 		'non_valida'   => __( 'Questa lingua non e\' disponibile: scegline una dall\'elenco.', 'mee-lang' ),
-		'pieno'        => __( 'Il sito ha gia\' la sua lingua e una lingua di traduzione. Altre lingue si aggiungono con l\'add-on separato di mee-table.com.', 'mee-lang' ),
+		'pieno'        => __( 'Questa versione gestisce la lingua del sito e una lingua di traduzione.', 'mee-lang' ),
 		'tolta'        => __( 'Lingua tolta. Le pagine tradotte restano dove sono.', 'mee-lang' ),
 		'base'         => __( 'La lingua del sito e\' l\'originale: non si aggiunge e non si toglie.', 'mee-lang' ),
 		'tradotta'     => __( 'Copia creata. Ora puoi scrivere la traduzione a mano, oppure collegare un servizio di traduzione automatica.', 'mee-lang' ),
