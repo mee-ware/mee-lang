@@ -91,9 +91,9 @@ function mee_lang_lingua_corrente() {
 function mee_lang_lingua_da_richiesta() {
 	$chiesa = null;
 	if ( isset( $_GET['lang'] ) && is_string( $_GET['lang'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna scrittura
-		$chiesa = $_GET['lang']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna scrittura
+		$chiesa = sanitize_key( wp_unslash( $_GET['lang'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna scrittura
 	} elseif ( isset( $_REQUEST['lang'] ) && is_string( $_REQUEST['lang'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna scrittura
-		$chiesa = $_REQUEST['lang']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna scrittura
+		$chiesa = sanitize_key( wp_unslash( $_REQUEST['lang'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna scrittura
 	}
 
 	if ( ! is_string( $chiesa ) || '' === $chiesa ) {
