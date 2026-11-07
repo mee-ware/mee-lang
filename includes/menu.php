@@ -74,6 +74,25 @@ function mee_lang_menu_argomento_nella_lingua( $args ) {
 	$id     = mee_lang_menu_id_dall_argomento( $args['menu'] );
 	if ( $id > 0 && isset( $menu[ $id ][ $lingua ] ) ) {
 		$args['menu'] = (int) $menu[ $id ][ $lingua ];
+	} elseif ( ! ( function_exists( 'wp_get_nav_menu_object' ) && wp_get_nav_menu_object( $args['menu'] ) ) ) {
+		// Menu richiesto inesistente: per questo tema, il menu del posto 'header-menu'
+		// (gia' nella lingua della pagina) sostituisce il numero inesistente.
+		$posizioni = array();
+		if ( function_exists( 'get_theme_mod' ) ) {
+			$mod = get_theme_mod( 'nav_menu_locations' );
+			if ( is_array( $mod ) ) {
+				$posizioni = $mod;
+			}
+		}
+		if ( isset( $posizioni['header-menu'] ) ) {
+			$id_posto = mee_lang_menu_id_dall_argomento( $posizioni['header-menu'] );
+			if ( $id_posto > 0 && isset( $menu[ $id_posto ][ $lingua ] ) ) {
+				$id_posto = (int) $menu[ $id_posto ][ $lingua ];
+			}
+			if ( $id_posto > 0 && ( ! function_exists( 'wp_get_nav_menu_object' ) || wp_get_nav_menu_object( $id_posto ) ) ) {
+				$args['menu'] = $id_posto;
+			}
+		}
 	}
 	return $args;
 }
