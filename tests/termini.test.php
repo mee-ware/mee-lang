@@ -78,7 +78,9 @@ function get_term_link( $id, $tassonomia = '' ) {
 }
 function esc_attr( $testo ) { return (string) $testo; }
 function esc_url( $testo ) { return (string) $testo; }
-function sanitize_key( $valore ) { return strtolower( preg_replace( '/[^a-z0-9_\\-]/', '', (string) $valore ) ); }
+function sanitize_key( $valore ) { return strtolower( preg_replace( '/[^a-z0-9_\\\\-]/', '', (string) $valore ) ); }
+if ( ! function_exists( 'wp_unslash' ) ) { function wp_unslash( $valore ) { return is_string( $valore ) ? stripslashes( $valore ) : $valore; } }
+if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $valore ) { return trim( (string) $valore ); } }
 
 class wpdb_finto_termini {
 	public $prefix = 'wp_';
