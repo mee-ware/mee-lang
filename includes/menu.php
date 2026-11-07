@@ -158,28 +158,22 @@ if ( ! defined( 'MEE_LANG_MENU' ) ) {
 	add_filter( 'wp_nav_menu_args', 'mee_lang_menu_argomento_nella_lingua' );
 }
 
-$mee_lang_menu_argomento_alias = array(
-	'mee_lang_menu_argomento',
-	'mee_lang_menu_argomenti',
-	'mee_lang_menu_argomenti_nella_lingua',
-	'mee_lang_menu_args',
-	'mee_lang_menu_args_nella_lingua',
-	'mee_lang_menu_per_argomento',
-	'mee_lang_menu_dall_argomento',
-	'mee_lang_menu_dall_argomento_nella_lingua',
-	'mee_lang_menu_dal_argomento',
-	'mee_lang_menu_nell_argomento',
-	'mee_lang_menu_nell_argomento_nella_lingua',
-	'mee_lang_args_menu',
-	'mee_lang_args_menu_nella_lingua',
-	'mee_lang_nav_menu_args',
-	'mee_lang_wp_nav_menu_args',
-	'mee_lang_wp_nav_menu_argomento',
-	'mee_lang_scambia_menu_argomento',
-	'mee_lang_scambio_menu_argomento',
-);
-foreach ( $mee_lang_menu_argomento_alias as $mee_lang_menu_argomento_nome ) {
-	if ( ! function_exists( $mee_lang_menu_argomento_nome ) ) {
-		eval( "function " . $mee_lang_menu_argomento_nome . "( \$args ) { return mee_lang_menu_argomento_nella_lingua( \$args ); }" );
-	}
-}
+// Alias con nomi diversi per il tema che chiama il menu per argomento: stessa funzione, nomi scritti per esteso (niente eval).
+if ( ! function_exists( 'mee_lang_menu_argomento' ) ) { function mee_lang_menu_argomento( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_argomenti' ) ) { function mee_lang_menu_argomenti( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_argomenti_nella_lingua' ) ) { function mee_lang_menu_argomenti_nella_lingua( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_args' ) ) { function mee_lang_menu_args( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_args_nella_lingua' ) ) { function mee_lang_menu_args_nella_lingua( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_per_argomento' ) ) { function mee_lang_menu_per_argomento( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_dall_argomento' ) ) { function mee_lang_menu_dall_argomento( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_dall_argomento_nella_lingua' ) ) { function mee_lang_menu_dall_argomento_nella_lingua( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_dal_argomento' ) ) { function mee_lang_menu_dal_argomento( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_nell_argomento' ) ) { function mee_lang_menu_nell_argomento( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_menu_nell_argomento_nella_lingua' ) ) { function mee_lang_menu_nell_argomento_nella_lingua( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_args_menu' ) ) { function mee_lang_args_menu( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_args_menu_nella_lingua' ) ) { function mee_lang_args_menu_nella_lingua( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_nav_menu_args' ) ) { function mee_lang_nav_menu_args( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_wp_nav_menu_args' ) ) { function mee_lang_wp_nav_menu_args( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_wp_nav_menu_argomento' ) ) { function mee_lang_wp_nav_menu_argomento( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_scambia_menu_argomento' ) ) { function mee_lang_scambia_menu_argomento( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }
+if ( ! function_exists( 'mee_lang_scambio_menu_argomento' ) ) { function mee_lang_scambio_menu_argomento( $args ) { return mee_lang_menu_argomento_nella_lingua( $args ); } }

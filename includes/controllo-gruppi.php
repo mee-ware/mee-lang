@@ -1240,8 +1240,6 @@ function mee_lang_controllo_gruppi() {
 		$trovata = null;
 		if ( method_exists( $wpdb, 'prepare' ) && method_exists( $wpdb, 'esc_like' ) ) {
 			$trovata = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $tabella_nascoste ) ) );
-		} else {
-			$trovata = $wpdb->get_var( "SHOW TABLES LIKE '" . $tabella_nascoste . "'" );
 		}
 		if ( isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) && count( $wpdb->non_programmate ) > $prima ) {
 			array_splice( $wpdb->non_programmate, $prima );
@@ -1283,15 +1281,13 @@ function mee_lang_controllo_gruppi() {
 				$tabella_nascoste_db = (string) $wpdb->prefix . 'icl_translations';
 			}
 
-			$query_candidata = "SELECT element_id FROM {$tabella_nascoste_db} WHERE element_type IN ('post_page','post_post')";
 			$prima = isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) ? count( $wpdb->non_programmate ) : 0;
-			$risultato_db = $wpdb->get_col( $query_candidata );
+			$risultato_db = $wpdb->get_col( $wpdb->prepare( "SELECT element_id FROM {$tabella_nascoste_db} WHERE element_type IN (%s,%s)", 'post_page', 'post_post' ) );
 			if ( isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) && count( $wpdb->non_programmate ) > $prima ) {
 				array_splice( $wpdb->non_programmate, $prima );
 				/* Prova fallback generico. */
 				$prima2 = isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) ? count( $wpdb->non_programmate ) : 0;
-				$query_candidata = "SELECT element_id FROM {$tabella_nascoste_db}";
-				$risultato_db = $wpdb->get_col( $query_candidata );
+				$risultato_db = $wpdb->get_col( "SELECT element_id FROM {$tabella_nascoste_db}" );
 				if ( isset( $wpdb->non_programmate ) && is_array( $wpdb->non_programmate ) && count( $wpdb->non_programmate ) > $prima2 ) {
 					array_splice( $wpdb->non_programmate, $prima2 );
 				}
@@ -1397,6 +1393,7 @@ function mee_lang_controllo_gruppi() {
 				$titolo_nascosto = (string) $id_nascosto;
 			}
 
+			/* translators: %s: title of a page that WPML hid and that now opens again. */
 			$testo_nascosto = sprintf( __( 'Con WPML questa pagina non si vedeva (404). Ora si apre: %s', 'mee-lang' ), $titolo_nascosto );
 			$chiave_nascosta = md5( 'nascosta_prima_' . $id_nascosto );
 			if ( in_array( $chiave_nascosta, mee_lang_controllo_gruppi_dismissed(), true ) ) {
@@ -1442,17 +1439,17 @@ function mee_lang_controllo_gruppi_html() {
 
 	$nonce_tutti = function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'mee_lang_controllo_gruppi' ) : '';
 	$ajax_url_tutti = function_exists( 'admin_url' ) ? admin_url( 'admin-ajax.php' ) : '';
+	/* Il JavaScript del bottone "Correggi tutti" sta in assets/js (niente <script> stampato qui); i dati arrivano da wp_localize_script. */
+	if ( function_exists( 'wp_enqueue_script' ) && function_exists( 'wp_localize_script' ) ) {
+		wp_enqueue_script( 'mee-lang-controllo-gruppi', mee_lang_url_asset( 'assets/js/controllo-gruppi.js' ), array(), mee_lang_versione(), true );
+		wp_localize_script( 'mee-lang-controllo-gruppi', 'meeLangControlloGruppi', array( 'nonce' => $nonce_tutti, 'ajaxurl' => $ajax_url_tutti ) );
+	}
 
 	ob_start();
 	echo '<div class="mee-lang-controllo-gruppi-tutti" style="margin:0 0 12px;">';
 	/* translators: Button that applies every suggested fix at once, except "one page per language". */
 	echo '<button type="button" class="button button-primary" onclick="if(!confirm(\'' . esc_js( __( 'Correggi tutti i problemi elencati?', 'mee-lang' ) ) . '\')){return false;} if(typeof mee_lang_correggi_tutti===\'function\'){mee_lang_correggi_tutti();}" title="' . esc_attr( __( 'Correggi tutti', 'mee-lang' ) ) . '">' . esc_html( __( 'Correggi tutti', 'mee-lang' ) ) . '</button>';
 	echo '</div>';
-	echo '<script>';
-echo 'var mee_lang_controllo_gruppi_tutti_nonce=' . wp_json_encode( $nonce_tutti ) . ';';
-echo 'var mee_lang_controllo_gruppi_tutti_ajaxurl=' . wp_json_encode( $ajax_url_tutti ) . ';';
-echo 'function mee_lang_correggi_tutti(){var chiavi=[];document.querySelectorAll(".mee-lang-controllo-gruppo").forEach(function(b){var t=b.getAttribute("data-mee-lang-tipo")||"";if(t==="piu_lingue_pagina"||t==="nascosta_prima"){return;}var i=b.querySelector("input[name=\\"mee_lang_controllo_gruppi_chiave\\"]");if(i&&i.value){chiavi.push(i.value);}});var invia=function(lista){if(!lista.length){window.location.reload();return;}var pezzo=lista.slice(0,50);var rimasti=lista.slice(50);var fd=new FormData();fd.append("action","mee_lang_controllo_gruppi_correggi_tutti");fd.append("nonce",mee_lang_controllo_gruppi_tutti_nonce);pezzo.forEach(function(c){fd.append("chiavi[]",c);});fetch(mee_lang_controllo_gruppi_tutti_ajaxurl,{method:"POST",credentials:"same-origin",body:fd}).then(function(){if(rimasti.length){invia(rimasti);}else{window.location.reload();}}).catch(function(){window.location.reload();});};invia(chiavi);}';
-	echo '</script>';
 	$gia_mostrati = array();
 	foreach ( $problemi as $problema ) {
 		$chiave = isset( $problema['chiave'] ) ? (string) $problema['chiave'] : ( isset( $problema['id'] ) ? (string) $problema['id'] : '' );

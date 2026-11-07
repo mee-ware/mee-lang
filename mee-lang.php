@@ -165,17 +165,7 @@ mee_lang_carica( 'selettore.php' );
 /* [28/10/2026] Le bozze tradotte: rivederle e pubblicarle in blocco, solo con un gesto dell'utente. */
 mee_lang_carica( 'bozze.php' );
 
-/**
- * Carica le traduzioni dell'interfaccia del plugin.
- *
- * Le stringhe visibili sono in italiano semplice e vivono in languages/.
- * Se il file non c'e' ancora, WordPress non se ne accorge e va avanti.
- */
-function mee_lang_carica_testi() {
-	// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- keeps translations bundled with the plugin when installed outside wordpress.org
-	load_plugin_textdomain( 'mee-lang', false, dirname( plugin_basename( MEE_LANG_PLUGIN_FILE ) ) . '/languages' );
-}
-add_action( 'init', 'mee_lang_carica_testi' );
+/* Le traduzioni dell'interfaccia le carica WordPress da solo (da WP 4.6, dalla cartella languages/): niente load_plugin_textdomain. */
 
 /**
  * L'indirizzo della cartella del plugin, per CSS e JavaScript.
