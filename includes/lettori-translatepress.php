@@ -126,6 +126,7 @@ function mee_lang_tp_tabella_esiste( $tabella ) {
     $pattern = method_exists( $wpdb, 'esc_like' )
         ? $wpdb->esc_like( $tabella )
         : addcslashes( $tabella, '_%\\' );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- reading tables of another plugin during import
     $trovata = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $pattern ) );
     if ( true === $trovata ) {
         return true;
@@ -166,18 +167,18 @@ function mee_lang_tp_conta_lingua( $lingua ) {
     $gettext    = 0;
     if ( mee_lang_tp_tabella_esiste( $tabelle['dizionario'] ) ) {
         $query = $wpdb->prepare(
-            "SELECT COUNT(*) FROM `{$tabelle['dizionario']}` WHERE `status` != %d",
+            "SELECT COUNT(*) FROM `{$tabelle['dizionario']}` WHERE `status` != %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name built from $wpdb->prefix
             0
         );
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
         $dizionario = (int) $wpdb->get_var( $query );
     }
     if ( mee_lang_tp_tabella_esiste( $tabelle['gettext'] ) && mee_lang_tp_tabella_esiste( $tabelle['originali'] ) ) {
         $query = $wpdb->prepare(
-            "SELECT COUNT(*) FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelle['originali']}` AS o ON o.id = g.original_id WHERE g.`translated` != %s",
+            "SELECT COUNT(*) FROM `{$tabelle['gettext']}` AS g INNER JOIN `{$tabelle['originali']}` AS o ON o.id = g.original_id WHERE g.`translated` != %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name built from $wpdb->prefix
             ''
         );
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
         $gettext = (int) $wpdb->get_var( $query );
     }
 
@@ -269,7 +270,7 @@ function mee_lang_tp_stringhe_lingua( $lingua, $limite = 100, $scarto = 0 ) {
     $sql = implode( ' UNION ALL ', $fonti ) . ' ORDER BY `origine`, `riga` LIMIT %d OFFSET %d';
     $parametri[] = $limite;
     $parametri[] = $scarto;
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- nome di tabella da $wpdb->prefix, nessun valore esterno nella query
     $risultati = $wpdb->get_results( $wpdb->prepare( $sql, ...$parametri ) );
     $fuori     = array();
     foreach ( (array) $risultati as $riga ) {
