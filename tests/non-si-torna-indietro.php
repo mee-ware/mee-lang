@@ -169,4 +169,7 @@ meelang_regola( false !== strpos( $ml_cg, "mee_lang_carica( 'controllo-gruppi.ph
 /* [1/11/2026] Più lingue sulla stessa pagina: il controllo lo segnala. */
 $controllo_gruppi = meelang_leggi( 'includes/controllo-gruppi.php' );
 meelang_regola( false !== strpos( $controllo_gruppi, "'piu_lingue_pagina'" ) && false !== strpos( $controllo_gruppi, 'Crea una pagina per lingua' ), 'una pagina con più lingue viene segnalata e si può creare una pagina per lingua', 'l\'1/11/2026' );
+/* [7/11/2026] Le nostre traduzioni in languages/ si caricano da sole: WordPress non le legge senza questa riga. */
+$ml_testi = meelang_leggi( 'mee-lang.php' );
+meelang_regola( false !== strpos( $ml_testi, "load_plugin_textdomain( 'mee-lang'" ) && false !== strpos( $ml_testi, "add_action( 'init'" ), 'le traduzioni di languages/ si caricano su init', 'il 7/11/2026' );
 exit( $errori > 0 ? 1 : 0 );
