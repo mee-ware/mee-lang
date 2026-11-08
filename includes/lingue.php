@@ -284,6 +284,25 @@ function mee_lang_nome_nativo( $codice ) {
  * cambiare un nome passa dal filtro `mee_lang_nomi_tradotti`.
  */
 function mee_lang_nome_tradotto( $codice ) {
+	/* [8/11/2026] Il nome esce nella lingua dell'interfaccia, non sempre in
+	   italiano: su un pannello in inglese "Inglese" e' un difetto (visto sul
+	   sito del titolare). Prima si prova la lingua dell'utente vera; l'elenco
+	   scritto a mano qui sotto resta come ripiego, per quando intl non c'e'. */
+	$codice = strtolower( trim( (string) $codice ) );
+	if ( '' !== $codice && class_exists( 'Locale' ) && function_exists( 'get_user_locale' ) ) {
+		$locale = (string) get_user_locale();
+		if ( '' !== $locale ) {
+			try {
+				$nome = (string) \Locale::getDisplayLanguage( $codice, $locale );
+				if ( '' !== $nome && strtolower( $nome ) !== $codice ) {
+					return function_exists( 'mb_strtoupper' ) ? mb_strtoupper( mb_substr( $nome, 0, 1 ) ) . mb_substr( $nome, 1 ) : ucfirst( $nome );
+				}
+			} catch ( \Exception $e ) {
+				/* si passa all'elenco scritto a mano */
+			}
+		}
+	}
+
 	$nomi = array(
 		'ar'      => 'Arabo',
 		'bg'      => 'Bulgaro',
