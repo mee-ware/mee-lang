@@ -1875,4 +1875,4 @@ msgid "Nome intero (Nederlands)"
 msgstr "Volledige naam (Nederlands)"
 
 msgid "Sigla (nl)"
-msgstr "Afkorting (NL)"
+msgstr "Afkorting (nl)"
