@@ -333,11 +333,11 @@ function mee_lang_admin_avviso_editor() {
 		   raggiungibili dal selettore dentro la pagina (blocco [mee_lang_lingue]) e dai link. */
 		$bandiera_sola = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
 		$elenco = '<span class="mee-lang-voce mee-lang-voce-attiva">'
-			. '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( $bandiera_sola ) . '</span> '
+			. '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( $bandiera_sola ) . '</span> '
 			. '<span class="mee-lang-nome-lingua">' . esc_html( $nome ) . '</span></span>';
 		if ( false ) {
 			$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
-			$elenco   = '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( $bandiera ) . '</span>'
+			$elenco   = '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( $bandiera ) . '</span>'
 				. '<strong>' . esc_html( $nome ) . '</strong>'
 				. ' <span style="opacity:0.85;">' . esc_html( $testo ) . '</span>';
 		}

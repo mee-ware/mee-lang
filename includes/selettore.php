@@ -317,7 +317,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 				/* aria-hidden: la bandiera e' un ornamento, il nome della lingua
 				   e' l'informazione. Un lettore di schermo che legge "bandiera
 				   dell'Italia" prima di "Italiano" e' rumore. */
-				$bandiera = '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span> ';
+				$bandiera = '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span> ';
 			}
 
 			if ( ! empty( $voce['attiva'] ) ) {
@@ -341,7 +341,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			$in_testa = '';
 			foreach ( $voci as $voce ) {
 				if ( ! empty( $voce['attiva'] ) ) {
-					$in_testa = ( $con_bandiere && '' !== (string) $voce['bandiera'] ? '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '' )
+					$in_testa = ( $con_bandiere && '' !== (string) $voce['bandiera'] ? '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '' )
 						. esc_html( $con_nomi ? (string) $voce['nome'] : strtolower( (string) $voce['codice'] ) );
 				}
 			}
@@ -460,7 +460,7 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 				}
 				$flag = '';
 				if ( $bandiere && '' !== (string) $voce['bandiera'] ) {
-					$flag = '<span class="mee-lang-bandiera" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span>';
+					$flag = '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span>';
 				}
 				$aria = $attiva ? ' aria-current="page"' : '';
 				$extra .= '<li class="' . esc_attr( $classe ) . '"><a href="' . $url . '" class="menu-link" hreflang="' . $cc . '" lang="' . $cc . '"' . $aria . '>' . $flag . '<span class="wpml-ls-native" lang="' . $cc . '">' . $nome . '</span></a></li>';
