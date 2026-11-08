@@ -143,3 +143,16 @@ di traduzione resta.
 sono coperti solo per WooCommerce, e alcuni contenuti di page builder molto
 particolari possono richiedere di essere tradotti a mano. Se una pagina si apre
 nella lingua sbagliata, il punto 6 la segnala invece di lasciarla passare.
+
+## 10. Cosa e' cambiato l'8/11/2026 (dopo la revisione di wordpress.org)
+
+- **Importa e' la prima scheda.** E' la prima cosa che si fa appena si installa; Correggi viene dopo, perche' se non hai ancora importato niente non c'e' niente da correggere.
+- **Il controllo dei collegamenti non blocca piu' le pagine.** Prima partiva a ogni apertura e su un sito grande ci metteva minuti. Adesso c'e' il bottone "Controlla adesso" e il risultato resta buono per qualche minuto; si butta via appena fai un import o una correzione.
+- **Il controllo vive solo nella scheda Importa.** Prima finiva su ogni scheda e SEO, Negozio e Impostazioni sembravano la stessa pagina.
+- **Il pannello ha il colore dell'icona**, il blu #12529c, non piu' verde.
+- **Le lingue si chiamano nella lingua dell'interfaccia**: con il pannello in inglese esce "English", in italiano "Inglese".
+- **La sigla della lingua e' minuscola** ("nl"), come vogliono hreflang e il prefisso degli indirizzi.
+- **Il link per avere altre lingue** sta in testata e in fondo alle impostazioni: discreto, una riga sola, senza pubblicita' dentro i messaggi.
+- **La scheda SEO**: una riga per pagina (prima la stessa pagina usciva una volta per lingua), la lingua si sceglie sopra e sotto vedi solo quella, e le pastiglie dicono cosa manca ("EN: da scrivere" oppure "EN: pronto").
+- **La scheda SEO legge i testi che ci sono gia' in Yoast** per quella lingua, invece di mostrarli vuoti: su mille pagine non si riscrive niente.
+- **La bandiera non e' piu' rotta**: WordPress non la sostituisce piu' con l'immagine presa da un CDN che non risponde.
