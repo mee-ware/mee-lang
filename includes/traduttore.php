@@ -1129,7 +1129,9 @@ if ( ! function_exists( 'mee_lang_chiama_fornitore' ) ) {
 if ( ! function_exists( 'mee_lang_prova_fornitore' ) ) {
 	function mee_lang_prova_fornitore( $testo = '', $a = '' ) {
 		if ( '' === trim( (string) $testo ) ) {
-			$testo = 'Ciao, questo e\' un test.';
+			/* [8/11/2026] Il testo di prova va nella lingua del pannello, non
+			   sempre in italiano: questo plugin e' internazionale. */
+			$testo = __( 'Hello, this is a test.', 'mee-lang' );
 		}
 		if ( '' === trim( (string) $a ) ) {
 			$a = mee_lang_lingua_di_prova();
