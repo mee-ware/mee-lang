@@ -529,7 +529,7 @@ ok( ( $da_aggiungere['fr'] ?? '' ) === 'Francese', 'le lingue disponibili arriva
  * ---------------------------------------------------------------------- */
 
 $schede = mee_lang_schede();
-ok( array_keys( $schede ) === array( 'lingue', 'traduci', 'negozio', 'seo', 'importa', 'impostazioni' ), 'le schede sono sei e nell\'ordine giusto (Negozio dopo Traduci, SEO quarta, Importa quinta, Impostazioni ultima)' );
+ok( array_keys( $schede ) === array( 'importa', 'lingue', 'traduci', 'negozio', 'seo', 'impostazioni' ), 'le schede sono sei e nell\'ordine giusto (Importa prima, come ordine del titolare dell\'8/11)' );
 
 $_GET = array();
 ok( mee_lang_scheda_corrente() === 'lingue', 'senza niente nell\'indirizzo si apre la scheda Lingue' );
@@ -1209,7 +1209,7 @@ function mee_lang_prova_valore_area( $html, $nome ) {
 echo "\n--- la scheda SEO: quattro linguette, con SEO terza ---\n";
 
 $schede_seo = mee_lang_schede();
-ok( array_keys( $schede_seo ) === array( 'lingue', 'traduci', 'negozio', 'seo', 'importa', 'impostazioni' ), 'le schede sono sei, con Negozio e SEO dopo Traduci e Importa prima di Impostazioni (' . implode( ',', array_keys( $schede_seo ) ) . ')' );
+ok( array_keys( $schede_seo ) === array( 'importa', 'lingue', 'traduci', 'negozio', 'seo', 'impostazioni' ), 'le schede sono sei, con Importa prima e Impostazioni ultima (' . implode( ',', array_keys( $schede_seo ) ) . ')' );
 ok( ( $schede_seo['seo'] ?? '' ) === 'SEO', 'la terza linguetta si chiama SEO' );
 
 /* Premessa del ripiego: in questa prova seo.php non e' mai stato caricato. */
@@ -1911,7 +1911,7 @@ echo $coda_cancellata
 echo "\n--- la scheda Importa: la quinta, fra SEO e Impostazioni ---\n";
 
 $schede_imp = mee_lang_schede();
-ok( array_keys( $schede_imp ) === array( 'lingue', 'traduci', 'negozio', 'seo', 'importa', 'impostazioni' ), 'le schede sono sei e Importa e\' la QUINTA (' . implode( ',', array_keys( $schede_imp ) ) . ')' );
+ok( array_keys( $schede_imp ) === array( 'importa', 'lingue', 'traduci', 'negozio', 'seo', 'impostazioni' ), 'le schede sono sei e Importa e\' la PRIMA (' . implode( ',', array_keys( $schede_imp ) ) . ')' );
 ok( isset( $schede_imp['importa'] ) && 'Importa' === $schede_imp['importa'], 'la quinta scheda si chiama "Importa"' );
 
 $pagina_imp = mee_lang_prova_corpo_funzione( (string) file_get_contents( __DIR__ . '/../includes/pannello.php' ), 'mee_lang_pagina_pannello' );

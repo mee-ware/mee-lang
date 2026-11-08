@@ -1430,7 +1430,18 @@ return array_values( $problemi );
 }
 
 function mee_lang_controllo_gruppi_html() {
-	$problemi = function_exists( 'mee_lang_controllo_gruppi' ) ? mee_lang_controllo_gruppi() : array();
+	/* [8/11/2026] Il controllo legge tutti i post e le tabelle del vecchio
+	   plugin: su un sito grande sono minuti, e prima girava a OGNI pagina del
+	   pannello (il titolare ha visto Impostazioni metterci due o tre minuti).
+	   Adesso il risultato resta buono per qualche minuto e si butta via appena
+	   una correzione o un import cambia qualcosa (mee_lang_controllo_cache_pulisci). */
+	$problemi = function_exists( 'get_transient' ) ? get_transient( 'mee_lang_controllo_gruppi_cache' ) : false;
+	if ( ! is_array( $problemi ) ) {
+		$problemi = function_exists( 'mee_lang_controllo_gruppi' ) ? mee_lang_controllo_gruppi() : array();
+		if ( function_exists( 'set_transient' ) && is_array( $problemi ) ) {
+			set_transient( 'mee_lang_controllo_gruppi_cache', $problemi, 5 * MINUTE_IN_SECONDS );
+		}
+	}
 	if ( ! is_array( $problemi ) || empty( $problemi ) ) {
 		return '';
 	}
@@ -2044,6 +2055,20 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_raccogli_id_wpml' ) ) {
 				}
 				mee_lang_controllo_gruppi_raccogli_id_wpml( $figlio_v, $fuori );
 			}
+		}
+	}
+}
+
+/**
+ * Butta via il risultato del controllo: si chiama quando qualcosa lo cambia
+ * (import, correzione, collegamento). [8/11/2026]
+ *
+ * @return void
+ */
+if ( ! function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
+	function mee_lang_controllo_cache_pulisci() {
+		if ( function_exists( 'delete_transient' ) ) {
+			delete_transient( 'mee_lang_controllo_gruppi_cache' );
 		}
 	}
 }

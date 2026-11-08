@@ -302,11 +302,14 @@ function mee_lang_lingue_da_aggiungere() {
  */
 function mee_lang_schede() {
 	return array(
+		/* [8/11/2026] Ordine del titolare: Importa per primo, perche' e' la prima
+		   cosa che si fa appena si installa. Correggi viene dopo: se non hai
+		   ancora importato niente, non c'e' niente da correggere. */
+		'importa'      => __( 'Importa', 'mee-lang' ),
 		'lingue'       => __( 'Lingue', 'mee-lang' ),
 		'traduci'      => __( 'Traduci', 'mee-lang' ),
 		'negozio'      => __( 'Negozio', 'mee-lang' ),
 		'seo'          => __( 'SEO', 'mee-lang' ),
-		'importa'      => __( 'Importa', 'mee-lang' ),
 		'impostazioni' => __( 'Impostazioni', 'mee-lang' ),
 	);
 }
@@ -2940,6 +2943,12 @@ function mee_lang_import_annulla_azione() {
  * fisso e i valori che ci mettiamo sono codici nostri, mai testo libero.
  */
 function mee_lang_torna_al_pannello( $scheda, $esito, $extra = array() ) {
+	/* [8/11/2026] Ogni azione che cambia qualcosa (import, correzione, collegamento)
+	   passa di qui: si butta via il risultato del controllo gruppi, cosi' la
+	   pagina dopo mostra lo stato nuovo e non quello in cache. */
+	if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
+		mee_lang_controllo_cache_pulisci();
+	}
 	$argomenti = array_merge(
 		array(
 			'page'            => mee_lang_slug_pannello(),
