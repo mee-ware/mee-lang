@@ -659,7 +659,7 @@ if ( ! function_exists( 'mee_lang_redirect_tabella_html' ) ) {
 
         // Numero in testa, con frase gentile se non c'e' nulla.
         if ( 0 === $quanti ) {
-            $fuori .= '<p class="mee-lang-nota">' . esc_html__( 'Nessun vecchio indirizzo porta al nuovo: tutto a posto.', 'mee-lang' ) . '</p>';
+            $fuori .= '<p class="mee-lang-nota">' . esc_html__( 'No old address points to a new one: all good.', 'mee-lang' ) . '</p>';
         } else {
             $fuori .= '<h2 class="mee-lang-titolo">' . esc_html( ( 1 === (int) $quanti ? __( 'Un vecchio indirizzo porta al nuovo', 'mee-lang' ) : sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( '%d indirizzo vecchio porta al nuovo', '%d indirizzi vecchi portano al nuovo', $quanti, 'mee-lang' ), $quanti ) ) ) . '</h2>';
         }

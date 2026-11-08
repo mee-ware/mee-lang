@@ -820,8 +820,18 @@ function mee_lang_controllo_gruppi() {
 				$titoli[ $cid ] = is_object( $p ) && isset( $p->post_title ) ? trim( (string) $p->post_title ) : '';
 			}
 
-			$frammenti = array();
-			$frammenti[] = $etichetta_nuova . ' ' . $prima;
+			/* [8/11/2026] Il gruppo si scrive UNA volta sola, col titolo VERO di
+			   ogni pagina e la sua lingua, senza inventare niente. Prima lo stesso
+			   gruppo usciva due volte: una volta giusto ("Contatti it") e una
+			   volta con le pagine col titolo uguale alla base che perdevano il
+			   titolo ("contact" al posto di "Contatti"). Resta solo la riga vera. */
+			$titoli_completi = array();
+			foreach ( $componenti as $cid ) {
+				$cid = (int) $cid;
+				$p = function_exists( 'get_post' ) ? get_post( $cid ) : null;
+				$titoli_completi[ $cid ] = is_object( $p ) && isset( $p->post_title ) ? trim( (string) $p->post_title ) : '';
+			}
+			$membri_ordinati = array();
 			foreach ( $componenti as $cid ) {
 				$cid = (int) $cid;
 				if ( $cid === (int) $nuova_base ) {
@@ -831,19 +841,21 @@ function mee_lang_controllo_gruppi() {
 				if ( '' === $lingua_raw && isset( $assegnazione_lingua[ $cid ] ) ) {
 					$lingua_raw = (string) $assegnazione_lingua[ $cid ];
 				}
-				$lingua_cid = '' === $lingua_raw ? 'lingua da scegliere' : $lingua_raw;
-				$titolo_cid = $titoli[ $cid ];
-				if ( '' === $lingua_raw ) {
-					if ( '' !== $titolo_cid ) {
-						$frammenti[] = $titolo_cid . ' ' . $lingua_cid;
-					} else {
-						$frammenti[] = $lingua_cid;
-					}
-				} elseif ( '' !== $titolo_cid && $titolo_cid !== $etichetta_nuova ) {
-					$frammenti[] = $titolo_cid . ' ' . $lingua_cid;
-				} else {
-					$frammenti[] = $lingua_cid;
+				$membri_ordinati[ $cid ] = strtolower( trim( (string) $lingua_raw ) );
+			}
+			$frammenti = array();
+			foreach ( $componenti as $cid ) {
+				$cid = (int) $cid;
+				$lingua_raw = ( $cid === (int) $nuova_base ) ? (string) $prima_raw : '';
+				if ( '' === $lingua_raw && isset( $membri_ordinati[ $cid ] ) ) {
+					$lingua_raw = (string) $membri_ordinati[ $cid ];
 				}
+				$lingua_cid = '' === $lingua_raw ? 'lingua da scegliere' : strtolower( (string) $lingua_raw );
+				$titolo_cid = isset( $titoli_completi[ $cid ] ) ? (string) $titoli_completi[ $cid ] : '';
+				if ( '' === $titolo_cid ) {
+					$titolo_cid = (string) $cid;
+				}
+				$frammenti[] = $titolo_cid . ' ' . $lingua_cid;
 			}
 			$nuovo_gruppo = implode( ' + ', $frammenti );
 			$membri_applica = array();
@@ -906,7 +918,13 @@ function mee_lang_controllo_gruppi() {
 				$perche_cluster = 'Perché: ' . $perche_cluster;
 			}
 
-			$testo = __( 'Ci sono pagine nel gruppo sbagliato; conviene spostarle. Vuoi che corregga?', 'mee-lang' );
+			/* [8/11/2026] Messaggio conciso: pagina in una lingua con testo in un'altra. */
+			if ( '' !== $prima_raw ) {
+				/* translators: 1: lingua della pagina, 2: lingua del testo. */
+				$testo = sprintf( __( 'Pagina (%1$s) ha testo (%2$s). Correggo', 'mee-lang' ), $prima_raw, $sito );
+			} else {
+				$testo = __( 'C\'è una pagina nel gruppo sbagliato. Correggo?', 'mee-lang' );
+			}
 			$chiave = md5( $proposta );
 
 			if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
@@ -1604,7 +1622,7 @@ function mee_lang_controllo_gruppi_html() {
 				$indice_vuoto++;
 			}
 
-			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Crea una pagina per lingua', 'mee-lang' ) : (isset($problema['tipo']) && 'nascosta_prima' === (string)$problema['tipo'] ? __( 'Nascondila', 'mee-lang' ) : __( 'Correggi così', 'mee-lang' ));
+			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Crea una pagina per lingua', 'mee-lang' ) : (isset($problema['tipo']) && 'nascosta_prima' === (string)$problema['tipo'] ? __( 'Nascondila', 'mee-lang' ) : __( 'Correggi', 'mee-lang' ));
 			echo '<button type="submit" class="button button-primary">' . esc_html( $etichetta_bottone ) . '</button>';
 			echo '</form>';
 

@@ -673,14 +673,37 @@ function mee_lang_seo_righe( $tipo = 'page', $numero = 50 ) {
 			continue;
 		}
 
-		/* [8/11/2026] Una riga per PAGINA, non una per lingua: prima la stessa
-		   pagina usciva tre volte ("AUDIO", "AUDIO", "AUDIO") perche' comparivano
-		   anche le copie tradotte, e non si capiva piu' niente. Le copie si
-		   leggono dal gruppo, dentro la riga della pagina base. */
-		if ( function_exists( 'mee_lang_lingua_del_post' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
-			$lingua_post = (string) mee_lang_lingua_del_post( $post_id );
-			if ( '' !== $lingua_post && $lingua_post !== (string) mee_lang_lingua_del_sito() ) {
-				continue;
+		/* [8/11/2026] Una riga per PAGINA BASE, non una per ogni copia tradotta:
+		   prima la stessa pagina usciva tre volte ("AUDIO", "AUDIO", "AUDIO").
+		   Prima si guarda il meta mee_lang (quando c'e', e' la lingua vera);
+		   quando e' vuoto si legge la lingua dal gruppo, perche' sul sito vero il
+		   meta spesso non c'e'. Le copie (inglese, olandese, ...) si saltano. */
+		if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+			$sito_seo = (string) mee_lang_lingua_del_sito();
+			$lingua_post_seo = '';
+			if ( function_exists( 'mee_lang_lingua_del_post' ) ) {
+				$lingua_post_seo = (string) mee_lang_lingua_del_post( $post_id );
+			}
+			if ( '' === $lingua_post_seo && function_exists( 'mee_lang_gruppo' ) ) {
+				$gruppo_post = mee_lang_gruppo( $post_id );
+				foreach ( $gruppo_post as $codice_gr => $id_gr ) {
+					if ( (int) $id_gr === $post_id ) {
+						$lingua_post_seo = strtolower( trim( (string) $codice_gr ) );
+						break;
+					}
+				}
+			}
+			if ( '' !== $sito_seo && '' !== $lingua_post_seo && $lingua_post_seo !== $sito_seo ) {
+				continue; /* e' una copia tradotta: non va in elenco */
+			}
+			/* Se la lingua resta vuota e nel gruppo esiste una base del sito
+			   diversa da questa pagina, la pagina e' una copia: si salta. */
+			if ( '' === $lingua_post_seo && function_exists( 'mee_lang_gruppo' ) ) {
+				$gruppo_controllo = mee_lang_gruppo( $post_id );
+				$id_base_ctrl = isset( $gruppo_controllo[ $sito_seo ] ) ? (int) $gruppo_controllo[ $sito_seo ] : 0;
+				if ( $id_base_ctrl > 0 && $id_base_ctrl !== $post_id ) {
+					continue;
+				}
 			}
 		}
 
