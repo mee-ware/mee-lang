@@ -447,6 +447,39 @@ function mee_lang_menu() {
 		'dashicons-translation',
 		81
 	);
+
+	/* [8/11/2026] La voce Guida, come in mee-table e mee-class: un punto
+	   interrogativo nel menu che porta alla guida del plugin. L'indirizzo e'
+	   quello vero, verificato: mee-table.com/mee-lang/guida risponde 200. */
+	add_submenu_page(
+		mee_lang_slug_pannello(),
+		__( 'Guida di mee-lang', 'mee-lang' ),
+		__( 'Guida', 'mee-lang' ),
+		'manage_options',
+		'mee-lang-guida',
+		'mee_lang_pagina_guida'
+	);
+}
+
+/**
+ * La pagina della voce Guida: un riquadro che manda alla guida completa.
+ *
+ * Non si aggiunge una voce due volte: mee_lang_menu gira una volta sola, e
+ * l'elenco lo tiene WordPress.
+ *
+ * @return void
+ */
+if ( ! function_exists( 'mee_lang_pagina_guida' ) ) {
+	function mee_lang_pagina_guida() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Non hai i permessi per aprire questa pagina.', 'mee-lang' ), 403 );
+		}
+		$indirizzo = 'https://mee-table.com/mee-lang/guida';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Guida di mee-lang', 'mee-lang' ) . '</h1>';
+		echo '<p>' . esc_html__( 'La guida spiega ogni scheda del plugin: le lingue, la traduzione, il negozio, la SEO, l\'import e le impostazioni.', 'mee-lang' ) . '</p>';
+		echo '<p><a class="button button-primary" href="' . esc_url( $indirizzo ) . '" target="_blank" rel="noopener">' . esc_html__( 'Apri la guida', 'mee-lang' ) . '</a></p>';
+		echo '</div>';
+	}
 }
 
 /**
