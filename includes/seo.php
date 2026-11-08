@@ -240,6 +240,16 @@ function mee_lang_seo_leggi( $post_id, $lingua ) {
 
 	$salvato = mee_lang_seo_mappa_lingue( get_post_meta( $post_id, mee_lang_meta_seo(), true ) );
 	if ( ! isset( $salvato[ $lingua ] ) || ! is_array( $salvato[ $lingua ] ) ) {
+		/* [8/11/2026] Il difetto vero, trovato sul sito del titolare: la pagina
+		   "AUDIO" aveva gia' titolo e descrizione scritti in Yoast, e mee-lang
+		   li mostrava vuoti perche' guardava solo i suoi campi. Su mille pagine
+		   voleva dire riscrivere tutto. Qui si legge il testo che il sito ha
+		   GIA' in quella lingua: per l'originale i campi Yoast del post, per le
+		   copie i campi Yoast della copia (che sono post veri). */
+		$trovato = mee_lang_seo_da_yoast( $post_id, $lingua );
+		if ( '' !== $trovato['titolo'] || '' !== $trovato['descrizione'] ) {
+			return $trovato;
+		}
 		return $vuoto;
 	}
 
@@ -818,4 +828,44 @@ if ( ! defined( 'MEE_LANG_SEO' ) ) {
 	add_filter( 'rank_math/frontend/description', 'mee_lang_seo_filtro_rankmath_descrizione' );
 
 	add_filter( 'wp_get_attachment_image_attributes', 'mee_lang_seo_alt_attributi', 10, 3 );
+}
+
+/**
+ * I testi SEO che il sito ha GIA' scritti in Yoast, per una lingua.
+ *
+ * Non si inventa niente: si guarda la pagina di quella lingua (l'originale o la
+ * sua copia) e si leggono i due campi di Yoast. Se Yoast non c'e', torna vuoto.
+ * [8/11/2026]
+ *
+ * @param int    $post_id Pagina (in qualunque lingua).
+ * @param string $lingua  Codice lingua.
+ * @return array titolo, descrizione
+ */
+if ( ! function_exists( 'mee_lang_seo_da_yoast' ) ) {
+	function mee_lang_seo_da_yoast( $post_id, $lingua ) {
+		$vuoto = array( 'titolo' => '', 'descrizione' => '' );
+		$post_id = (int) $post_id;
+		$lingua  = mee_lang_seo_lingua_pulita( $lingua );
+		if ( $post_id <= 0 || '' === $lingua || ! function_exists( 'get_post_meta' ) ) {
+			return $vuoto;
+		}
+
+		/* La pagina di quella lingua: se e' una copia, la copia; se e' l'originale,
+		   l'originale. */
+		$id_lingua = $post_id;
+		if ( function_exists( 'mee_lang_gruppo' ) ) {
+			$gruppo = mee_lang_gruppo( $post_id );
+			if ( is_array( $gruppo ) && isset( $gruppo[ $lingua ] ) && (int) $gruppo[ $lingua ] > 0 ) {
+				$id_lingua = (int) $gruppo[ $lingua ];
+			}
+		}
+
+		$titolo = (string) get_post_meta( $id_lingua, '_yoast_wpseo_title', true );
+		$descr  = (string) get_post_meta( $id_lingua, '_yoast_wpseo_metadesc', true );
+
+		return array(
+			'titolo'      => trim( $titolo ),
+			'descrizione' => trim( $descr ),
+		);
+	}
 }
