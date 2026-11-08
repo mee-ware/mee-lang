@@ -601,6 +601,28 @@ function mee_lang_pagina_pannello() {
 	   si sta lavorando e dove si puo' andare. Le linguette si stampano UNA
 	   volta sola: prima ne uscivano due, una dalla testata e una da qui. */
 	mee_lang_testata( $scheda );
+
+	/* [8/11/2026] Ordine del titolare: si deve capire SUBITO che il primo passo
+	   e' importare. Se il plugin non ha ancora nessuna lingua di traduzione,
+	   ogni scheda lo dice in faccia, con il bottone che porta a Importa. */
+	if ( 'importa' !== $scheda && function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$attive_ora = (array) mee_lang_lingue_attive();
+		$sito_ora   = (string) mee_lang_lingua_del_sito();
+		$altre_ora  = array_filter(
+			$attive_ora,
+			function ( $codice ) use ( $sito_ora ) {
+				return (string) $codice !== $sito_ora;
+			}
+		);
+		if ( array() === $altre_ora ) {
+			echo '<div class="notice notice-info inline" style="margin:12px 0;"><p><strong>'
+				. esc_html__( 'Primo passo: importa le lingue.', 'mee-lang' )
+				. '</strong> '
+				. esc_html__( 'Finche\' non importi, non c\'e\' niente da tradurre ne\' da correggere.', 'mee-lang' )
+				. ' <a class="button button-primary" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'importa' ), admin_url( 'admin.php' ) ) ) . '">'
+				. esc_html__( 'Vai a Importa', 'mee-lang' ) . '</a></p></div>';
+		}
+	}
 	mee_lang_avviso_da_aggiornare();
 
 	/* [8/11/2026] Il controllo dei gruppi vive SOLO sulla scheda Importa: prima
