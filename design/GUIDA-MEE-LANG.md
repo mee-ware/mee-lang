@@ -97,6 +97,8 @@ caso). Non cancella l'originale e non pubblica niente.
 
 ## 7. Importare da WPML, Polylang e gli altri
 
+**Il primo passo e' sempre Importa.** Se non c'e' ancora nessuna lingua di traduzione, ogni scheda lo dice in cima, col bottone che porta qui: prima si importa, poi si traduce e si corregge.
+
 **Il vecchio plugin NON si spegne prima.** WPML (o Polylang...) resta ACCESO,
 si installa e si attiva mee-lang, si preme **Importa** e si aspetta la barra.
 A fine import mee-lang spegne WPML da solo e accende il suo selettore. Se WPML si

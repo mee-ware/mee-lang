@@ -72,6 +72,7 @@ Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forn
 
 = Moving from WPML, Polylang or another multilingual plugin =
 
+0. The plugin says so itself: until a translation language exists, every tab shows "First step: import your languages", with the button that opens the Import tab.
 1. Leave WPML (or Polylang, TranslatePress...) ACTIVE. Do not deactivate it.
 2. Install and activate mee-lang. Your site keeps working with the old plugin.
 3. Go to mee-lang > Import and press "Import". Wait for the progress bar to finish.
