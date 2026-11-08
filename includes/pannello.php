@@ -1523,9 +1523,11 @@ function mee_lang_seo_pastiglie( $lingue ) {
 	foreach ( $lingue as $codice => $dati ) {
 		$completo = is_array( $dati ) && ! empty( $dati['completo'] );
 		$classe   = $completo ? 'mee-lang-pill-ok' : 'mee-lang-pill-aggiornare';
-		$parola   = $completo ? __( 'fatto', 'mee-lang' ) : __( 'da fare', 'mee-lang' );
+		/* [8/11/2026] "EN da fare" non diceva niente. Adesso dice cosa manca:
+		   "EN da scrivere" oppure "EN pronto". */
+		$parola   = $completo ? __( 'pronto', 'mee-lang' ) : __( 'da scrivere', 'mee-lang' );
 		echo '<span class="mee-lang-pill ' . esc_attr( $classe ) . '">';
-		echo esc_html( mee_lang_sigla( $codice ) . ' ' . $parola );
+		echo esc_html( mee_lang_sigla( $codice ) . ': ' . $parola );
 		echo '</span>';
 	}
 }

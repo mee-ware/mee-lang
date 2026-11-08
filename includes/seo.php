@@ -663,6 +663,17 @@ function mee_lang_seo_righe( $tipo = 'page', $numero = 50 ) {
 			continue;
 		}
 
+		/* [8/11/2026] Una riga per PAGINA, non una per lingua: prima la stessa
+		   pagina usciva tre volte ("AUDIO", "AUDIO", "AUDIO") perche' comparivano
+		   anche le copie tradotte, e non si capiva piu' niente. Le copie si
+		   leggono dal gruppo, dentro la riga della pagina base. */
+		if ( function_exists( 'mee_lang_lingua_del_post' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+			$lingua_post = (string) mee_lang_lingua_del_post( $post_id );
+			if ( '' !== $lingua_post && $lingua_post !== (string) mee_lang_lingua_del_sito() ) {
+				continue;
+			}
+		}
+
 		$lingue = array();
 		foreach ( mee_lang_seo_lingue_del_post( $post_id ) as $lingua ) {
 			$testi = mee_lang_seo_leggi( $post_id, $lingua );

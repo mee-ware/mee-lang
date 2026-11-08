@@ -990,12 +990,12 @@ msgid "Ne mostriamo %d per volta: gli altri li trovi traducendo questi."
 msgstr "Showing %d at a time: find the others by translating these."
 
 #: includes/pannello.php:1451
-msgid "fatto"
-msgstr "done"
+msgid "pronto"
+msgstr "ready"
 
 #: includes/pannello.php:1451
-msgid "da fare"
-msgstr "to do"
+msgid "da scrivere"
+msgstr "to write"
 
 #: includes/pannello.php:1511
 msgid "Il motore SEO non e' ancora installato."

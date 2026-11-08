@@ -1328,8 +1328,8 @@ mee_lang_seo_pastiglie(
 	)
 );
 $html = ob_get_clean();
-ok( strpos( $html, 'mee-lang-pill-ok' ) !== false && strpos( $html, 'IT fatto' ) !== false, 'la lingua con titolo e descrizione ha la pastiglia verde "fatto"' );
-ok( strpos( $html, 'mee-lang-pill-aggiornare' ) !== false && strpos( $html, 'DE da fare' ) !== false, 'la lingua a cui manca qualcosa ha la pastiglia gialla "da fare"' );
+ok( strpos( $html, 'mee-lang-pill-ok' ) !== false && strpos( $html, 'IT: pronto' ) !== false, 'la lingua con titolo e descrizione ha la pastiglia verde "pronto"' );
+ok( strpos( $html, 'mee-lang-pill-aggiornare' ) !== false && strpos( $html, 'DE: da scrivere' ) !== false, 'la lingua a cui manca qualcosa ha la pastiglia gialla "da scrivere"' );
 
 echo "\n--- l'elenco, la riga che si apre, i campi ---\n";
 
@@ -1362,8 +1362,8 @@ $html = ob_get_clean();
 
 ok( strpos( $html, 'data-mee-lang-post="100"' ) !== false, 'l\'elenco mostra la pagina' );
 ok( strpos( $html, 'Chi siamo' ) !== false, 'l\'elenco mostra il titolo vero della pagina' );
-ok( strpos( $html, 'mee-lang-pill-ok' ) !== false && strpos( $html, 'IT fatto' ) !== false, 'nell\'elenco la lingua completa ha la pastiglia verde' );
-ok( strpos( $html, 'DE da fare' ) !== false, 'nell\'elenco la lingua incompleta ha la pastiglia gialla' );
+ok( strpos( $html, 'mee-lang-pill-ok' ) !== false && strpos( $html, 'IT: pronto' ) !== false, 'nell\'elenco la lingua completa ha la pastiglia verde' );
+ok( strpos( $html, 'DE: da scrivere' ) !== false, 'nell\'elenco la lingua incompleta ha la pastiglia gialla' );
 ok( strpos( $html, 'name="mee_lang_seo_titolo"' ) !== false && strpos( $html, 'name="mee_lang_seo_descrizione"' ) !== false, 'la riga aperta ha i campi del titolo e della descrizione' );
 ok( strpos( $html, 'Salva i testi' ) !== false, 'la riga aperta ha il bottone "Salva i testi"' );
 ok( strpos( $html, 'Ultimo salvataggio: FORMATTATA:2026-10-08 09:30:00' ) !== false, 'accanto al bottone c\'e\' la data dell\'ultimo salvataggio' );
