@@ -671,6 +671,16 @@ function mee_lang_testata( $scheda = '' ) {
 	echo '</ul>';
 
 	echo '<h1 class="mee-lang-titolo-pagina">' . esc_html__( 'mee-lang: le lingue del sito', 'mee-lang' ) . '</h1>';
+
+	/* [8/11/2026] Ordine del titolare: il link per avere altre lingue deve stare
+	   anche qui, sulla testata, che e' la prima cosa che si vede. Discreto: una
+	   riga piccola sotto il titolo, non un bottone e non un riquadro. */
+	echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue" style="margin:8px 0 12px;opacity:.9;">'
+		. esc_html__( 'Questa versione gestisce la lingua del sito e una lingua di traduzione.', 'mee-lang' )
+		. ' <a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">'
+		. esc_html__( 'Altre lingue con l\'add-on mee-lang', 'mee-lang' )
+		. '</a>.</p>';
+
 	echo '</header>';
 
 	/* La testata porta anche le tre linguette: e' la stessa fascia, come nel
