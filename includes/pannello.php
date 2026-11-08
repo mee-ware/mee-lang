@@ -561,11 +561,11 @@ function mee_lang_pagina_pannello() {
 	mee_lang_testata( $scheda );
 	mee_lang_avviso_da_aggiornare();
 
-	/* [8/11/2026] Il controllo dei gruppi non si calcola aprendo la pagina (su un
-	   sito grande sono minuti). Se il risultato c'e' gia' in cache si mostra, se
-	   no si offre il bottone: la pagina si apre subito, sempre, anche quando il
-	   controllo deve ancora girare. */
-	if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
+	/* [8/11/2026] Il controllo dei gruppi vive SOLO sulla scheda Importa: prima
+	   finiva su ogni scheda e faceva sembrare SEO, Shop e Impostazioni la stessa
+	   pagina. Non si calcola aprendo: se il risultato e' in cache si mostra, se no
+	   c'e' il bottone "Controlla adesso". */
+	if ( 'importa' === $scheda && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
 		$mee_lang_controllo = mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
 		if ( '' !== (string) $mee_lang_controllo ) {
 			echo $mee_lang_controllo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- idem sopra.
