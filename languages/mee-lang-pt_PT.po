@@ -664,7 +664,7 @@ msgstr "Adicionar um idioma"
 
 #: includes/pannello.php:848
 msgid "Le hai gia' aggiunte tutte."
-msgstr "Você já adicionou todos."
+msgstr "Você já adicionou todas."
 
 #: includes/pannello.php:854
 msgid "Lingua da aggiungere"
@@ -948,7 +948,7 @@ msgstr "Se preferir colocá-lo onde quiser, deixe desativado e use o bloco [mee_
 
 #: includes/pannello.php:2049
 msgid "Salva impostazioni"
-msgstr "Salvar configurações"
+msgstr "Guardar configurações"
 
 #: includes/pannello.php:2052
 msgid "Prova la connessione"

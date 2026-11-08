@@ -824,7 +824,7 @@ msgstr "Alt-Texte speichern"
 
 #: includes/pannello.php:1689
 msgid "Qui scrivi il titolo e la descrizione che Google mostra, e la descrizione delle foto (si chiama \\\"alt\\\"), lingua per lingua. Si scrivono a mano: quello che scrivi tu resta tuo."
-msgstr "Hier schreibst du den Titel und die Beschreibung, die Google anzeigt, und die Beschreibung der Fotos (das nennt man \"Alt-Text\"), Sprache für Sprache. Sie werden von Hand geschrieben: was du schreibst, bleibt dir."
+msgstr "Hier schreiben Sie den Titel und die Beschreibung, die Google anzeigt, und die Beschreibung der Fotos (das nennt man \"Alt-Text\"), Sprache für Sprache. Sie werden von Hand geschrieben: was du schreibst, bleibt dir."
 
 #: includes/pannello.php:1712
 msgid "Mostra"

@@ -1486,7 +1486,7 @@ msgstr ""
 
 #: includes/traduttore.php:104
 msgid "Copre tantissime lingue. Non serve scegliere un modello."
-msgstr ""
+msgstr "Dekt heel veel talen. U hoeft geen model te kiezen."
 "Ondersteunt zeer vele talen. Het is niet nodig om een model te kiezen."
 
 #: includes/traduttore.php:471
