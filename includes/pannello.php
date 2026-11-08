@@ -541,6 +541,15 @@ function mee_lang_pagina_pannello() {
 		wp_die( esc_html__( 'Non hai i permessi per aprire questa pagina.', 'mee-lang' ), 403 );
 	}
 
+	/* [8/11/2026] Sulla NOSTRA pagina gli avvisi degli altri plugin non entrano:
+	   erano pubblicita' (per esempio "Google Automated Discounts") disegnate
+	   dentro il nostro riquadro verde, in mezzo ai nostri contenuti. Gli avvisi
+	   di mee-lang restano: li stampa il plugin stesso piu' sotto. */
+	if ( function_exists( 'remove_all_actions' ) ) {
+		remove_all_actions( 'admin_notices' );
+		remove_all_actions( 'all_admin_notices' );
+	}
+
 	$scheda = mee_lang_scheda_corrente();
 
 	echo '<div class="wrap mee-lang-pannello">';
