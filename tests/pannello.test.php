@@ -1362,7 +1362,7 @@ $html = ob_get_clean();
 
 ok( strpos( $html, 'data-mee-lang-post="100"' ) !== false, 'l\'elenco mostra la pagina' );
 ok( strpos( $html, 'Chi siamo' ) !== false, 'l\'elenco mostra il titolo vero della pagina' );
-ok( strpos( $html, 'mee-lang-pill-ok' ) !== false && strpos( $html, 'IT: pronto' ) !== false, 'nell\'elenco la lingua completa ha la pastiglia verde' );
+ok( strpos( $html, 'IT: pronto' ) === false, 'nell\'elenco, con la lingua DE scelta, la pastiglia dell\'italiano NON compare (se ne vede una sola: quella della lingua scelta)' );
 ok( strpos( $html, 'DE: da scrivere' ) !== false, 'nell\'elenco la lingua incompleta ha la pastiglia gialla' );
 ok( strpos( $html, 'name="mee_lang_seo_titolo"' ) !== false && strpos( $html, 'name="mee_lang_seo_descrizione"' ) !== false, 'la riga aperta ha i campi del titolo e della descrizione' );
 ok( strpos( $html, 'Salva i testi' ) !== false, 'la riga aperta ha il bottone "Salva i testi"' );

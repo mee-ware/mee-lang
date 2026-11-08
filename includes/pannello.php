@@ -1824,7 +1824,17 @@ function mee_lang_vista_seo() {
 				<a class="mee-lang-seo-apri" href="<?php echo esc_url( $link ); ?>">
 					<span class="mee-lang-nome"><?php echo esc_html( '' === $titolo ? __( '(senza titolo)', 'mee-lang' ) : $titolo ); ?></span>
 					<span class="mee-lang-stato">
-						<?php mee_lang_seo_pastiglie( $lingue ); ?>
+						<?php
+						/* [8/11/2026] Ordine del titolare: si sceglie la lingua sopra e
+						   sotto si vede quello che manca IN QUELLA lingua. Prima
+						   comparivano tutte le lingue insieme e non si capiva
+						   cosa fare. */
+						$lingue_della_scelta = array();
+						if ( isset( $lingue[ $a ] ) ) {
+							$lingue_della_scelta[ $a ] = $lingue[ $a ];
+						}
+						mee_lang_seo_pastiglie( $lingue_della_scelta );
+						?>
 						<span class="mee-lang-pill mee-lang-pill-base"><?php echo esc_html( $aperta ? __( 'Chiudi', 'mee-lang' ) : __( 'Apri', 'mee-lang' ) ); ?></span>
 					</span>
 				</a>
