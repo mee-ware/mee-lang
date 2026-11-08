@@ -552,7 +552,22 @@ function mee_lang_pagina_pannello() {
 	mee_lang_testata( $scheda );
 	mee_lang_avviso_da_aggiornare();
 
-	if ( 'importa' !== $scheda && function_exists( 'mee_lang_controllo_gruppi_html' ) ) { echo mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
+	/* [8/11/2026] Il controllo dei gruppi non si calcola aprendo la pagina (su un
+	   sito grande sono minuti). Se il risultato c'e' gia' in cache si mostra, se
+	   no si offre il bottone: la pagina si apre subito, sempre, anche quando il
+	   controllo deve ancora girare. */
+	if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
+		$mee_lang_controllo = mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
+		if ( '' !== (string) $mee_lang_controllo ) {
+			echo $mee_lang_controllo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- idem sopra.
+		} elseif ( function_exists( 'wp_create_nonce' ) ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 12px;">';
+			echo '<input type="hidden" name="action" value="mee_lang_controllo_adesso" />';
+			wp_nonce_field( 'mee_lang_controllo_adesso' );
+			echo '<button type="submit" class="button">' . esc_html__( 'Controlla adesso i collegamenti fra le lingue', 'mee-lang' ) . '</button>';
+			echo ' <span class="description">' . esc_html__( 'Su un sito grande ci mette qualche minuto: la pagina non si blocca, si calcola quando premi.', 'mee-lang' ) . '</span>';
+			echo '</form>';
+		}
 	}
 
 	mee_lang_stampa_esito();

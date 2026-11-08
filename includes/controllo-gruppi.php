@@ -1437,6 +1437,12 @@ function mee_lang_controllo_gruppi_html() {
 	   una correzione o un import cambia qualcosa (mee_lang_controllo_cache_pulisci). */
 	$problemi = function_exists( 'get_transient' ) ? get_transient( 'mee_lang_controllo_gruppi_cache' ) : false;
 	if ( ! is_array( $problemi ) ) {
+		/* [8/11/2026] Il controllo NON parte da solo mentre si apre la pagina: su
+		   un sito grande sono minuti e il pannello sembra piantato. Si calcola
+		   quando lo chiede il titolare, dal bottone in testa alla pagina. */
+		if ( empty( $GLOBALS['mee_lang_controllo_forza'] ) ) {
+			return '';
+		}
 		$problemi = function_exists( 'mee_lang_controllo_gruppi' ) ? mee_lang_controllo_gruppi() : array();
 		if ( function_exists( 'set_transient' ) && is_array( $problemi ) ) {
 			set_transient( 'mee_lang_controllo_gruppi_cache', $problemi, 5 * MINUTE_IN_SECONDS );
@@ -2071,4 +2077,31 @@ if ( ! function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
 			delete_transient( 'mee_lang_controllo_gruppi_cache' );
 		}
 	}
+}
+
+/**
+ * Il bottone "Controlla adesso": e' l'unico momento in cui il controllo gira
+ * mentre qualcuno guarda. Calcola, mette in cache e torna alla pagina.
+ * [8/11/2026]
+ *
+ * @return void
+ */
+if ( ! function_exists( 'mee_lang_controllo_adesso_azione' ) ) {
+	function mee_lang_controllo_adesso_azione() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		}
+		check_admin_referer( 'mee_lang_controllo_adesso' );
+
+		$problemi = mee_lang_controllo_gruppi();
+		set_transient( 'mee_lang_controllo_gruppi_cache', is_array( $problemi ) ? $problemi : array(), 5 * MINUTE_IN_SECONDS );
+
+		$destinazione = wp_get_referer();
+		if ( ! $destinazione ) {
+			$destinazione = admin_url( 'admin.php?page=mee-lang' );
+		}
+		wp_safe_redirect( $destinazione );
+		exit;
+	}
+	add_action( 'admin_post_mee_lang_controllo_adesso', 'mee_lang_controllo_adesso_azione' );
 }
