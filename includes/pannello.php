@@ -2374,11 +2374,27 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 			<?php endif; ?>
 		</ul>
 	</div>
+
+	<?php
+	/* [8/11/2026] Ordine del titolare: il link per avere altre lingue ci deve
+	   stare, se no nessuno sa come comprarle. Discreto, in fondo alle
+	   impostazioni, con una frase sola e senza pubblicita' dentro i messaggi
+	   del plugin: cosi' resta anche la regola 5 di wordpress.org. */
+	?>
+	<p class="mee-lang-nota" style="margin:18px 0 0;">
+		<?php
+		printf(
+			/* translators: %s: link to the add-on page. */
+			esc_html__( 'This version handles the site language and one translation language. More languages: %s.', 'mee-lang' ),
+			'<a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">' . esc_html__( 'mee-lang add-on', 'mee-lang' ) . '</a>'
+		);
+		?>
+	</p>
 	<?php
 }
 
 /**
- * La scheda "Importa": cosa ho trovato, cosa importerebbe, le lingue da
+ * La scheda "Importa": cosa ha trovato, cosa importerebbe, le lingue da
  * confermare, il bottone e la barra, cosa NON importo, l'annulla e la riga del
  * dopo.
  */
