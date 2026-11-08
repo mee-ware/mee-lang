@@ -10,8 +10,10 @@
  * che si vedono prima delle tabelle, righe impilate sullo schermo stretto.
  *
  * Niente !important, niente librerie esterne, niente compilazione.
- * Colori: #0f766e (principale), #14b8a6 (barra), #ecfdf3 + #027a48 (pastiglia
- * "ok"), #f2f4f7 (sfondo righe), giallo #fffaeb + #b54708 ("da aggiornare").
+ * [8/11/2026] Colori: il blu dell'icona del plugin, #12529c (principale) e
+ * #0d3f78 (scuro), #3b82f6 (barra), #eff6ff + #1e40af (pastiglia "ok"),
+ * #f2f4f7 (sfondo righe), giallo #fffaeb + #b54708 ("da aggiornare").
+ * Prima era verde: il titolare vuole il colore dell'icona, che e' blu.
  */
 
 /* Il pannello: un po' di respiro in piu' del solito. */
@@ -22,7 +24,7 @@
 /* --- la testata: nome, pastiglie delle lingue, linguette ----------------- */
 
 .mee-lang-testata {
-	background: linear-gradient(135deg, #0f766e, #0b5e57);
+	background: linear-gradient(135deg, #12529c, #0d3f78);
 	border-radius: 14px;
 	color: #ffffff;
 	margin: 12px 0 0;
@@ -50,7 +52,7 @@
 	background: #ffffff;
 	border: 1px solid rgba(255, 255, 255, .35);
 	border-radius: 999px;
-	color: #0b5e57;
+	color: #0d3f78;
 	font-size: 15px;
 	font-weight: 600;
 	line-height: 1.4;
@@ -59,9 +61,9 @@
 }
 
 .mee-lang-linguetta-base {
-	background: #ecfdf3;
+	background: #eff6ff;
 	border-color: #abefc6;
-	color: #027a48;
+	color: #1e40af;
 }
 
 .mee-lang-titolo-pagina {
@@ -99,13 +101,13 @@
 .mee-lang-linguetta:hover,
 .mee-lang-linguetta:focus {
 	background: #f2f4f7;
-	color: #0f766e;
+	color: #12529c;
 }
 
 .mee-lang-linguetta.nav-tab-active,
 .mee-lang-linguetta[aria-current="page"] {
-	border-bottom-color: #0f766e;
-	color: #0f766e;
+	border-bottom-color: #12529c;
+	color: #12529c;
 	font-weight: 700;
 }
 
@@ -203,16 +205,16 @@
 }
 
 .mee-lang-cta {
-	background: #0f766e;
-	border-color: #0f766e;
+	background: #12529c;
+	border-color: #12529c;
 	box-shadow: 0 6px 16px rgba(15, 118, 110, .28);
 	color: #ffffff;
 }
 
 .mee-lang-cta:hover,
 .mee-lang-cta:focus {
-	background: #0b5e57;
-	border-color: #0b5e57;
+	background: #0d3f78;
+	border-color: #0d3f78;
 	color: #ffffff;
 }
 
@@ -313,7 +315,7 @@
 }
 
 .mee-lang-scheda-base {
-	background: #ecfdf3;
+	background: #eff6ff;
 	border-color: #abefc6;
 }
 
@@ -339,9 +341,9 @@
 
 .mee-lang-pill-ok,
 .mee-lang-pill-base {
-	background: #ecfdf3;
+	background: #eff6ff;
 	border: 1px solid #abefc6;
-	color: #027a48;
+	color: #1e40af;
 }
 
 .mee-lang-pill-aggiornare {
@@ -373,7 +375,7 @@
 }
 
 .mee-lang-barra-pieno {
-	background: linear-gradient(90deg, #0f766e, #14b8a6);
+	background: linear-gradient(90deg, #12529c, #3b82f6);
 	display: block;
 	height: 100%;
 }
@@ -464,7 +466,7 @@
 
 .mee-lang-seo-apri:hover,
 .mee-lang-seo-apri:focus {
-	color: #0f766e;
+	color: #12529c;
 }
 
 .mee-lang-seo-apri .mee-lang-nome {
@@ -512,7 +514,7 @@
 }
 
 .mee-lang-contatore-ok {
-	color: #027a48;
+	color: #1e40af;
 }
 
 .mee-lang-contatore-lungo {
@@ -660,7 +662,7 @@
 }
 
 .mee-lang-coda-stato {
-	color: #0f766e;
+	color: #12529c;
 	font-size: 16px;
 	font-weight: 600;
 	margin: 0 0 8px;
@@ -814,10 +816,10 @@
    conferma. Niente !important: la classe sta sull'ID, che e' nostro. */
 #mee-lang-affianca[aria-pressed="true"],
 .mee-lang-acceso {
-	background: #ecfdf3;
-	border-color: #027a48;
+	background: #eff6ff;
+	border-color: #1e40af;
 	box-shadow: none;
-	color: #027a48;
+	color: #1e40af;
 }
 
 #mee-lang-affianca[aria-pressed="true"]:hover,
@@ -825,7 +827,7 @@
 .mee-lang-acceso:hover,
 .mee-lang-acceso:focus {
 	background: #d1fadf;
-	border-color: #027a48;
+	border-color: #1e40af;
 	color: #02693e;
 }
 
@@ -836,7 +838,7 @@
 }
 
 .mee-lang-ritorno a {
-	color: #0f766e;
+	color: #12529c;
 }
 
 /* La barra "Da / A / Cambia": i due menu' in fila, il bottone in fondo. */
@@ -888,7 +890,7 @@
 }
 
 .mee-lang-blocco-etichetta {
-	color: #0b5e57;
+	color: #0d3f78;
 	font-size: 15px;
 	font-weight: 700;
 	letter-spacing: .01em;
