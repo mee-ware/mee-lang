@@ -625,15 +625,6 @@ function mee_lang_pagina_pannello() {
 	}
 	mee_lang_avviso_da_aggiornare();
 
-	/* [8/11/2026] Il controllo dei gruppi vive SOLO sulla scheda Importa, e
-	   SOTTO all'importazione: prima si importa, poi si controllano i
-	   collegamenti. Non si calcola aprendo: se il risultato e' in cache si
-	   mostra, se no c'e' il bottone "Controlla adesso". */
-	$mee_lang_controllo = '';
-	if ( 'importa' === $scheda && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
-		$mee_lang_controllo = mee_lang_controllo_gruppi_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' passato da esc_html/esc_attr/esc_url riga per riga in controllo-gruppi.php.
-	}
-
 	mee_lang_stampa_esito();
 
 	if ( 'traduci' === $scheda ) {
@@ -652,19 +643,6 @@ function mee_lang_pagina_pannello() {
 		mee_lang_woo_vista_negozio();
 	} elseif ( 'importa' === $scheda ) {
 		mee_lang_vista_importa();
-
-		/* Il controllo sotto l'importazione: prima "Import Now", poi, in fondo,
-		   "Controlla adesso i collegamenti". */
-		if ( '' !== (string) $mee_lang_controllo ) {
-			echo $mee_lang_controllo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- idem sopra.
-		} elseif ( function_exists( 'wp_create_nonce' ) && 'importa' === $scheda ) {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:12px 0;">';
-			echo '<input type="hidden" name="action" value="mee_lang_controllo_adesso" />';
-			wp_nonce_field( 'mee_lang_controllo_adesso' );
-			echo '<button type="submit" class="button">' . esc_html__( 'Check the language links now', 'mee-lang' ) . '</button>';
-			echo ' <span class="description">' . esc_html__( 'Su un sito grande ci mette qualche minuto: la pagina non si blocca, si calcola quando premi.', 'mee-lang' ) . '</span>';
-			echo '</form>';
-		}
 	} elseif ( 'impostazioni' === $scheda ) {
 		mee_lang_vista_impostazioni();
 	} else {
