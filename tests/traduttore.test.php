@@ -783,7 +783,7 @@ ok( 1 === quante_chiamate(), 'la prova chiama il fornitore una volta sola' );
 
 prepara_fornitore( 'groq', 'gsk_finta_123' );
 $GLOBALS['__memoria_di_prova'] = array();
-$GLOBALS['__risposte_rete']    = array( risposta_llm( 'Ciao, questo e\' un test.' ) );
+$GLOBALS['__risposte_rete']    = array( risposta_llm( 'Hello, this is a test.' ) );
 $esito = mee_lang_prova_fornitore();
 ok( is_wp_error( $esito ), 'se il fornitore risponde con la frase di partenza, la prova dice di no: non e\' un verde' );
 
