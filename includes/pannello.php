@@ -121,7 +121,16 @@ function mee_lang_url_asset( $percorso ) {
  * (per esempio dentro una prova in PHP puro).
  */
 function mee_lang_versione() {
-	return defined( 'MEE_LANG_VERSION' ) ? (string) MEE_LANG_VERSION : '0.1.0';
+	$base = defined( 'MEE_LANG_VERSION' ) ? (string) MEE_LANG_VERSION : '0.1.0';
+	/* [8/11/2026] La versione del PLUGIN resta quella (il numero lo decide il
+	   titolare), ma il foglio di stile e il JavaScript devono cambiare indirizzo
+	   quando cambiano: senza questo la cache del browser teneva il CSS verde
+	   vecchio anche col plugin nuovo installato. Si usa la data del file. */
+	$file = defined( 'MEE_LANG_PLUGIN_DIR' ) ? MEE_LANG_PLUGIN_DIR . '/assets/css/pannello.css' : '';
+	if ( '' !== $file && function_exists( 'filemtime' ) && @filemtime( $file ) ) {
+		$base .= '.' . (string) filemtime( $file );
+	}
+	return $base;
 }
 
 /**
