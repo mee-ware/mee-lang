@@ -1135,11 +1135,11 @@ echo "\n--- il vestito: le regole della proposta B ---\n";
 $css_b = (string) file_get_contents( __DIR__ . '/../assets/css/pannello.css' );
 $css_b = (string) preg_replace( '#/\*.*?\*/#s', '', $css_b );
 
-ok( strpos( $css_b, '#0f766e' ) !== false, 'il verde acqua del mockup (#0f766e) c\'e\'' );
-ok( strpos( $css_b, '#14b8a6' ) !== false, 'la barra usa il verde acqua chiaro (#14b8a6)' );
-ok( strpos( $css_b, '#ecfdf3' ) !== false && strpos( $css_b, '#027a48' ) !== false, 'la pastiglia "ok" usa i colori del mockup' );
+ok( strpos( $css_b, '#12529c' ) !== false, 'il blu dell\'icona (#12529c) c\'e\' (ordine dell\'8/11: il pannello ha il colore dell\'icona)' );
+ok( strpos( $css_b, '#3b82f6' ) !== false, 'la barra usa il blu chiaro (#3b82f6)' );
+ok( strpos( $css_b, '#eff6ff' ) !== false && strpos( $css_b, '#1e40af' ) !== false, 'la pastiglia "ok" usa il blu chiaro e il blu scuro' );
 ok( strpos( $css_b, '#f2f4f7' ) !== false, 'lo sfondo delle righe e\' quello del mockup (#f2f4f7)' );
-ok( strpos( $css_b, 'border-bottom-color: #0f766e' ) !== false, 'la linguetta aperta e\' sottolineata in verde acqua' );
+ok( strpos( $css_b, 'border-bottom-color: #12529c' ) !== false, 'la linguetta aperta e\' sottolineata in blu' );
 ok( strpos( $css_b, 'max-width: 782px' ) !== false, 'c\'e\' la regola per il telefono (sotto i 782px)' );
 ok( strpos( $css_b, 'flex-direction: column' ) !== false, 'sul telefono le righe diventano schede impilate' );
 
