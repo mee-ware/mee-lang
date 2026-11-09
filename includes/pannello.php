@@ -567,9 +567,9 @@ function mee_lang_asset_pannello( $gancio ) {
 			/* translators: 1: stringhe importate, 2: stringhe totali. */
 			'importStringhe'  => __( 'Pages imported. Now the strings: %1$d of %2$d', 'mee-lang' ),
 			/* translators: 1: gruppi importati, 2: stringhe importate. */
-			'importFatto'     => __( 'Done: %1$d groups imported, %2$d strings. Your translations belong to mee-lang.', 'mee-lang' ),
+			'importFatto'     => __( 'Done: the import worked. Your translations are now mee-lang.', 'mee-lang' ),
 			/* translators: 1: gruppi importati, 2: gruppi saltati. */
-			'importFattoMale' => __( 'Done: %1$d groups imported, %2$d skipped.', 'mee-lang' ),
+			'importFattoMale' => __( 'Done, with some pages skipped. Check the list below.', 'mee-lang' ),
 			'importFermato'   => __( 'Import stopped.', 'mee-lang' ),
 		)
 	);
