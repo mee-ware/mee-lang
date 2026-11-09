@@ -2516,8 +2516,14 @@ function mee_lang_vista_importa() {
 						$mee_lingue_trovate = (array) mee_lang_lettore_lingue( $codice );
 						if ( array() !== $mee_lingue_trovate ) {
 							$mee_nomi = array();
-							foreach ( $mee_lingue_trovate as $mee_cod ) {
-								$mee_nomi[] = mee_lang_nome_tradotto( (string) $mee_cod );
+							foreach ( $mee_lingue_trovate as $mee_cod => $mee_dato ) {
+								/* La forma cambia da plugin a plugin: codice => nome. */
+								if ( is_string( $mee_dato ) && '' !== $mee_dato && ! is_numeric( $mee_cod ) ) {
+									$mee_nomi[] = $mee_dato;
+								} else {
+									$mee_codice = is_string( $mee_cod ) ? $mee_cod : (string) $mee_dato;
+									$mee_nomi[] = mee_lang_nome_tradotto( $mee_codice );
+								}
 							}
 							echo '<br /><span class="mee-lang-nota">' . esc_html( sprintf(
 								/* translators: 1: number of languages, 2: list of languages. */
