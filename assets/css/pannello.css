@@ -66,6 +66,7 @@
 	color: #1e40af;
 }
 
+.mee-lang-testata .mee-lang-titolo-page,
 .mee-lang-testata .mee-lang-titolo-pagina {
 	/* [9/11/2026] Il tema (Twenty Twenty-Five) forza il colore dei titoli h1:
 	   dentro la testata blu il testo deve restare bianco. */
@@ -1052,8 +1053,13 @@
 /* [9/11/2026] Il pulsante "Upgrade to Pro", come in Elementor: si vede, non
    e' una riga nascosta. Sta dentro la testata blu, quindi bianco su blu. */
 .mee-lang-testata .mee-lang-nota-piu-lingue {
-	color: #e8f0fb;
+	color: #ffffff;
+	line-height: 1.9;
 	margin: 0 0 14px;
+}
+
+.mee-lang-testata .mee-lang-nota-piu-lingue .mee-lang-upgrade {
+	margin: 0 4px;
 }
 
 .mee-lang-upgrade {
