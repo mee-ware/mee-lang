@@ -608,7 +608,7 @@ ob_start();
 mee_lang_woo_vista_negozio();
 $html = ob_get_clean();
 
-ok( strpos( $html, 'Negozio WooCommerce' ) !== false, 'la vista si disegna' );
+ok( strpos( $html, 'WooCommerce Store' ) !== false, 'la vista si disegna' );
 ok( strpos( $html, '&lt;script&gt;' ) !== false && strpos( $html, '<script>' ) === false, 'IL TITOLO COL TAG SI ESCAPA: nella pagina non entra uno script' );
 ok( strpos( $html, 'Traduci il negozio' ) !== false, 'c\'e\' il pulsante «Traduci il negozio»' );
 ok( strpos( $html, 'NONCE-mee_lang_woo_negozio' ) !== false, 'ogni form porta il suo gettone' );

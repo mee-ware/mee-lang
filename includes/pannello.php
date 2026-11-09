@@ -1814,7 +1814,7 @@ function mee_lang_vista_seo() {
 		<input type="hidden" name="scheda" value="seo" />
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-seo-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
-			<select name="cosa" id="mee-lang-seo-cosa" class="mee-lang-select">
+			<select name="cosa" id="mee-lang-seo-cosa" class="mee-lang-select" onchange="this.form.submit()">
 				<?php foreach ( $tipi as $chiave => $dati ) : ?>
 					<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
 				<?php endforeach; ?>
@@ -1822,7 +1822,7 @@ function mee_lang_vista_seo() {
 		</p>
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-seo-lingua"><?php esc_html_e( 'Language', 'mee-lang' ); ?></label>
-			<select name="a" id="mee-lang-seo-lingua" class="mee-lang-select">
+			<select name="a" id="mee-lang-seo-lingua" class="mee-lang-select" onchange="this.form.submit()">
 				<?php foreach ( $attive as $codice ) : ?>
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>

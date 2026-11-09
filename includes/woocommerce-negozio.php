@@ -1224,7 +1224,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 			}
 		}
 		?>
-		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Negozio WooCommerce', 'mee-lang' ); ?></h2>
+		<h2 class="mee-lang-titolo"><?php esc_html_e( 'WooCommerce Store', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'negozio' ); } ?></h2>
 
 		<?php if ( ! $c_e_woo ) : ?>
 			<p class="mee-lang-nota">
@@ -1334,7 +1334,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 					<tbody>
 						<?php foreach ( mee_lang_woo_frasi_da_mostrare( $lingue ) as $chiave => $frase ) : ?>
 							<tr>
-								<td><?php echo esc_html( $frase ); ?></td>
+								<td><?php echo esc_html( function_exists( 'mee_lang_woo_frase_nel_sito' ) ? mee_lang_woo_frase_nel_sito( $frase, $sito ) : $frase ); ?></td>
 								<?php foreach ( $lingue as $codice ) : ?>
 									<td>
 										<input type="text" class="regular-text" name="mee_lang_woo_frase[<?php echo esc_attr( $chiave ); ?>][<?php echo esc_attr( $codice ); ?>]" value="<?php echo esc_attr( mee_lang_woo_frase_in_memoria( $frase, $codice ) ); ?>" />
@@ -1504,4 +1504,37 @@ if ( ! defined( 'MEE_LANG_WOO_NEGOZIO' ) ) {
 
 	/* L'unica azione che scrive: interruttore e accodamento. */
 	add_action( 'admin_post_mee_lang_woo_negozio', 'mee_lang_woo_salva_negozio' );
+}
+
+if ( ! function_exists( 'mee_lang_woo_frase_nel_sito' ) ) {
+	/**
+	 * La frase del negozio nella lingua del sito.
+	 *
+	 * [9/11/2026] Le frasi sono scritte in italiano nel codice, ma su un sito
+	 * con la lingua base inglese la colonna "English" mostrava l'italiano:
+	 * sembrava un guasto. Qui si sceglie la variante giusta.
+	 *
+	 * @param string $frase La frase come sta nel codice.
+	 * @param string $lingua La lingua del sito.
+	 * @return string
+	 */
+	function mee_lang_woo_frase_nel_sito( $frase, $lingua ) {
+		$frase  = (string) $frase;
+		$lingua = strtolower( (string) $lingua );
+		if ( '' === $lingua || 'it' === $lingua ) {
+			return $frase;
+		}
+		foreach ( mee_lang_woo_frasi_negozio() as $nome => $varianti ) {
+			if ( (string) $nome !== $frase && ! in_array( $frase, array_map( 'strval', (array) $varianti ), true ) ) {
+				continue;
+			}
+			if ( isset( $varianti[ $lingua ] ) && '' !== trim( (string) $varianti[ $lingua ] ) ) {
+				return (string) $varianti[ $lingua ];
+			}
+			if ( isset( $varianti['en'] ) && '' !== trim( (string) $varianti['en'] ) ) {
+				return (string) $varianti['en'];
+			}
+		}
+		return $frase;
+	}
 }
