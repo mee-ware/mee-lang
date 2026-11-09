@@ -453,8 +453,8 @@ function mee_lang_menu() {
 	   quello vero, verificato: mee-table.com/mee-lang/guida risponde 200. */
 	add_submenu_page(
 		mee_lang_slug_pannello(),
-		__( 'Guida di mee-lang', 'mee-lang' ),
-		__( 'Guida', 'mee-lang' ),
+		__( 'mee-lang guide', 'mee-lang' ),
+		__( 'Guide', 'mee-lang' ),
 		'manage_options',
 		'mee-lang-guida',
 		'mee_lang_page_guida'
@@ -475,9 +475,9 @@ if ( ! function_exists( 'mee_lang_page_guida' ) ) {
 			wp_die( esc_html__( 'You don\'t have permission to open this page.', 'mee-lang' ), 403 );
 		}
 		$indirizzo = 'https://mee-table.com/mee-lang/guida';
-		echo '<div class="wrap"><h1>' . esc_html__( 'Guida di mee-lang', 'mee-lang' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'mee-lang guide', 'mee-lang' ) . '</h1>';
 		echo '<p>' . esc_html__( 'The guide explains each tab of the plugin: languages, translation, shop, SEO, import, and settings.', 'mee-lang' ) . '</p>';
-		echo '<p><a class="button button-primary" href="' . esc_url( $indirizzo ) . '" target="_blank" rel="noopener">' . esc_html__( 'Apri la guida', 'mee-lang' ) . '</a></p>';
+		echo '<p><a class="button button-primary" href="' . esc_url( $indirizzo ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the guide', 'mee-lang' ) . '</a></p>';
 		echo '</div>';
 	}
 }
