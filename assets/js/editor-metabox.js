@@ -154,19 +154,4 @@
 	}
 	[300, 1200, 2500, 5000].forEach(function (ms) { setTimeout(apriRiquadri, ms); });
 
-	/* [9/11/2026] Ordine del titolare: la linguetta si deve chiamare TRANSLATIONS,
-	   non «Meta Boxes». Nessuno capisce cosa sono le meta box. */
-	function rinominaLinguetta() {
-		document.querySelectorAll('button, [role="button"], .edit-post-meta-boxes-area__toggle, .edit-post-layout__metaboxes button').forEach(function (b) {
-			var t = (b.textContent || '').trim();
-			if (/^meta ?boxes$/i.test(t) || /^translations$/i.test(t)) {
-				b.textContent = 'TRANSLATIONS';
-				/* e lo apre subito: niente linguetta da cliccare */
-				if (document.getElementById('mee-lang-traduzione') && !document.getElementById('mee-lang-traduzione').offsetParent) {
-					b.click();
-				}
-			}
-		});
-	}
-	[300, 1200, 2500, 5000].forEach(function (ms) { setTimeout(rinominaLinguetta, ms); });
 }());
