@@ -66,10 +66,10 @@
 	color: #1e40af;
 }
 
-.mee-lang-titolo-pagina {
+.mee-lang-testata .mee-lang-titolo-pagina {
 	/* [9/11/2026] Il tema (Twenty Twenty-Five) forza il colore dei titoli h1:
 	   dentro la testata blu il testo deve restare bianco. */
-	color: #ffffff !important;
+	color: #ffffff;
 	font-size: 22px;
 	font-weight: 600;
 	margin: 0 0 14px;
@@ -77,7 +77,7 @@
 
 .mee-lang-testata .mee-lang-nota,
 .mee-lang-testata .mee-lang-nota a {
-	color: #ffffff !important;
+	color: #ffffff;
 }
 
 /* Le tre linguette: restano quelle di WordPress, qui si ingrandiscono e si
