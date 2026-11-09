@@ -341,17 +341,31 @@
 					function vaiA(e) { if (e.target.value) { window.location.href = e.target.value; } }
 					function bersaglio(e) { stato.bersaglio = e.target.value; forza[1](forza[0] + 1); avvisa(); }
 					function cambiaTitolo(e) {
+						var valore = e.target.value;
+						if (dati.ecopia) {
+							/* Sulla copia il titolo tradotto e' il titolo della pagina stessa. */
+							try { window.wp.data.dispatch('core/editor').editPost({ title: valore }); } catch (err) {}
+							stato.titoli['copia'] = valore;
+							forza[1](forza[0] + 1);
+							return;
+						}
 						var cod = stato.bersaglio;
 						if (!cod) { return; }
-						stato.titoli[cod] = e.target.value;
+						stato.titoli[cod] = valore;
 						forza[1](forza[0] + 1);
 						try { window.wp.data.dispatch('core/editor').editPost({ meeLangToccoTitolo: Date.now() }); } catch (err) {}
 					}
-					var codTitolo = !dati.ecopia ? stato.bersaglio : '';
+					/* [9/11/2026] Sulla COPIA la casella serve a lei: originale sopra (sola
+					   lettura) e campo sotto per scrivere la traduzione. Prima sulla copia
+					   non compariva niente, ed era il difetto segnalato. */
+					var codTitolo = dati.ecopia ? 'copia' : stato.bersaglio;
 					var valoreTitolo = '';
 					if (codTitolo) {
 						if (stato.titoli[codTitolo] !== undefined) {
 							valoreTitolo = stato.titoli[codTitolo];
+						} else if (dati.ecopia) {
+							/* Il campo della traduzione parte vuoto: l'originale sta sopra. */
+							valoreTitolo = '';
 						} else {
 							valoreTitolo = copie[codTitolo].titolo || '';
 							/* Se dentro c'e' ancora il titolo originale, il campo resta vuoto:
@@ -359,7 +373,17 @@
 							if (valoreTitolo === originaleTitolo()) { valoreTitolo = ''; }
 						}
 					}
+					var titoloBase = '';
+					if (dati.ecopia && dati.a && copie && copie[dati.a] && copie[dati.a].titolo) {
+						titoloBase = String(copie[dati.a].titolo);
+					}
 					function originaleTitolo() {
+						if (dati.ecopia) {
+							if (titoloBase) { return titoloBase; }
+							/* Sulla copia non ancora tradotta il testo e' quello della
+							   lingua base: il titolo del documento stesso. */
+							try { return String(window.wp.data.select('core/editor').getEditedPostAttribute('title') || ''); } catch (e) { return ''; }
+						}
 						try { return String(window.wp.data.select('core/editor').getEditedPostAttribute('title') || ''); } catch (e) { return ''; }
 					}
 					return el(Pannello, { name: 'mee-lang-traduzione', title: (corrente.bandiera + ' ' + corrente.nome), initialOpen: true },
@@ -387,7 +411,7 @@
 							var prossima = altre.filter(function (l) { return visibili.indexOf(l.codice) < 0; })[0];
 							if (prossima) { stato.extra = stato.extra.concat([prossima.codice]); ricordaExtra(); avvisa(); }
 						} }, dati.aggiungiLingua || '+ Aggiungi lingua') : null,
-						(!dati.ecopia && codTitolo) ? el('div', { style: { marginTop: '12px' } },
+						codTitolo ? el('div', { style: { marginTop: '12px' } },
 							el('label', { style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Titolo'),
 							/* [9/11/2026] Ordine del titolare: PRIMA il testo originale
 							   dentro una casella (sola lettura), SOTTO la casella vuota

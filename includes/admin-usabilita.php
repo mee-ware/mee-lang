@@ -323,3 +323,10 @@ if ( ! function_exists( 'mee_lang_collega_azione' ) ) {
 		exit;
 	}
 }
+
+/* [9/11/2026] Il riquadro di traduzione nell'editor si carica anche da qui:
+   admin-usabilita.php e' il file che WordPress carica di sicuro per l'editor. */
+$mee_lang_metabox_file = __DIR__ . '/editor-metabox.php';
+if ( is_readable( $mee_lang_metabox_file ) ) {
+	require_once $mee_lang_metabox_file;
+}
