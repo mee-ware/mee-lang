@@ -1082,13 +1082,14 @@
 /* [9/11/2026] Il punto interrogativo accanto al titolo: porta al passo della
    guida. Stesso cerchio di mee-class, cosi' i tre plugin si somigliano. */
 .mee-lang-aiuto {
-	display: inline-flex;
 	align-items: center;
+	display: flex;
 	justify-content: center;
 	width: 24px;
 	height: 24px;
-	margin-left: -6px;
-	margin-bottom: 14px;
+	/* [9/11/2026] Staccato sopra, su una riga sua: accanto al titolo sembrava
+	   una domanda dentro la frase. */
+	margin: 0 0 14px;
 	border: 1px solid #c3c8cf;
 	border-radius: 50%;
 	color: #50575e;
@@ -1103,4 +1104,17 @@
 .mee-lang-aiuto:focus {
 	background: #f0f0f1;
 	color: #1d2327;
+}
+
+/* [9/11/2026] Dentro la testata blu il punto interrogativo spariva (bordo e
+   testo grigi su blu). Qui diventa bianco, come il titolo. */
+.mee-lang-testata .mee-lang-aiuto {
+	border-color: rgba(255, 255, 255, .75);
+	color: #ffffff;
+}
+
+.mee-lang-testata .mee-lang-aiuto:hover,
+.mee-lang-testata .mee-lang-aiuto:focus {
+	background: rgba(255, 255, 255, .18);
+	color: #ffffff;
 }
