@@ -141,4 +141,16 @@
 			aggiornaFoto(riquadro, scelta === '1');
 		});
 	});
+
+	/* [9/11/2026] Ordine del titolare: la traduzione si deve vedere aperta, non
+	   dietro la linguetta «Meta Boxes». Se l'area dei riquadri e' chiusa, si apre. */
+	function apriRiquadri() {
+		var area = document.querySelector('.edit-post-layout__metaboxes');
+		if (!area || getComputedStyle(area).display !== 'none') { return; }
+		var bottone = document.querySelector('.edit-post-meta-boxes-area__toggle, button[aria-label*="Meta Box"], button[aria-label*="Meta box"]');
+		if (bottone) { bottone.click(); return; }
+		var liner = document.querySelector('.edit-post-meta-boxes-main__liner');
+		if (liner) { liner.style.display = 'block'; }
+	}
+	[300, 1200, 2500, 5000].forEach(function (ms) { setTimeout(apriRiquadri, ms); });
 }());

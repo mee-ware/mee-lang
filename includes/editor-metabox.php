@@ -96,6 +96,12 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 		echo '<div class="mee-lang-metabox-griglia">';
 		echo '<div class="mee-lang-metabox-sinistra">';
 
+		/* I due nomi di lingua, una volta sola. */
+		$lingua_da = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : '';
+		$lingua_a  = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
+		$nome_da   = '' !== $lingua_da && function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $lingua_da ) : strtoupper( $lingua_da );
+		$nome_a    = '' !== $lingua_a && function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $lingua_a ) : strtoupper( $lingua_a );
+
 		foreach ( $blocchi as $blocco ) {
 			$chiave  = isset( $blocco['chiave'] ) ? (string) $blocco['chiave'] : '';
 			$etichet  = isset( $blocco['etichetta'] ) ? (string) $blocco['etichetta'] : '';
@@ -106,7 +112,12 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			$tradotto = function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $blocco ) : '';
 			echo '<div style="margin:0 0 18px;">';
 			echo '<p style="margin:0 0 4px;"><strong>' . esc_html( $etichet ) . '</strong></p>';
+			/* [9/11/2026] Ordine del titolare: sopra la lingua dell'originale, sotto
+			   la lingua in cui si traduce. Senza i due nomi non si capisce quale
+			   casella e' cosa. */
+			echo '<p style="margin:0 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;color:#6b7280;">' . esc_html( $nome_da ) . '</p>';
 			echo '<div style="background:#f6f7f7;border:1px solid #dcdcde;padding:8px;margin:0 0 6px;">' . esc_html( $sorgente ) . '</div>';
+			echo '<p style="margin:0 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;color:#6b7280;">' . esc_html( $nome_a ) . '</p>';
 			if ( 'titolo' === (string) $blocco['tipo'] ) {
 				echo '<input type="text" class="widefat" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" value="' . esc_attr( $tradotto ) . '" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '" />';
 			} else {
