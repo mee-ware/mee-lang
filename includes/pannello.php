@@ -2287,7 +2287,7 @@ function mee_lang_import_frase_fonte( $nome, $dati ) {
 	if ( $gruppi > 0 ) {
 		$pezzi[] = sprintf(
 			/* translators: %d: quanti gruppi di pages tradotte. */
-			_n( '%d page group', '%d page groups', $gruppi, 'mee-lang' ),
+			_n( '%d page', '%d pages', $gruppi, 'mee-lang' ),
 			$gruppi
 		);
 	}
@@ -2338,7 +2338,7 @@ function mee_lang_import_riassunto_prova( $prova ) {
 		echo '<p class="mee-lang-importa-riassunto">';
 		printf(
 			/* translators: 1: quante pages, 2: quante lingue, 3: quanti gruppi. */
-			esc_html( _n( 'Importing %1$d pages into %2$d languages (%3$d groups).', 'Importing %1$d pages into %2$d languages (%3$d groups).', $post, 'mee-lang' ) ),
+			esc_html( _n( 'Importing %1$d pages into %2$d languages.', 'Importing %1$d pages into %2$d languages.', $post, 'mee-lang' ) ),
 			(int) $post,
 			(int) $lingue,
 			(int) $gruppi
@@ -2350,7 +2350,7 @@ function mee_lang_import_riassunto_prova( $prova ) {
 		echo '<p class="mee-lang-importa-riassunto">';
 		printf(
 			/* translators: %d: quanti gruppi restano da importare. */
-			esc_html( _n( 'Now there are %d page groups to import.', 'Now there are %d page groups to import.', $da_fare, 'mee-lang' ) ),
+			esc_html( _n( 'Now there are %d pages with translations to import.', 'Now there are %d pages with translations to import.', $da_fare, 'mee-lang' ) ),
 			(int) $da_fare
 		);
 		echo '</p>';
