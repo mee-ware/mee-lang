@@ -332,14 +332,8 @@ if ( is_readable( $mee_lang_metabox_file ) ) {
 }
 
 
-/* [9/11/2026] Il riquadro di traduzione dentro l'editor: originale nella casella
-   sopra e campo sotto per scrivere la traduzione. Registrato qui perche' questo
-   file e' caricato di sicuro nell'editor. */
-add_action( 'add_meta_boxes', function () {
-	foreach ( array( 'page', 'post' ) as $tipo ) {
-		add_meta_box( 'mee-lang-traduzione', __( 'Translations', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'high' );
-	}
-} );
+/* [9/11/2026] NIENTE metabox in fondo: era un doppione delle finestre dentro la tela. */
+
 
 /* La funzione che disegna il riquadro vive in editor-metabox.php. */
 $mee_lang_box_file = __DIR__ . '/editor-metabox.php';
