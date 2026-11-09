@@ -100,6 +100,19 @@
 			return l ? (l.bandiera + ' ' + l.nome) : String(cod).toUpperCase();
 		}
 		function html(v) { return v === undefined || v === null ? '' : (v.toString ? v.toString() : String(v)); }
+		/* [9/11/2026] Ordine del titolare: il traduttore scrive SOLO il testo, i tag
+		   HTML non si devono vedere mai. La formattazione (grassetto, titolo, ecc.)
+		   la rimette il plugin prendendola dal blocco sopra. */
+		function senzaTag(htmlTesto) {
+			var d = document.createElement('div');
+			d.innerHTML = htmlTesto || '';
+			return d.textContent || '';
+		}
+		function conFormato(originale, soloTesto) {
+			var m = String(originale || '').match(/^(\s*<[^>]+>)([\s\S]*)(<\/[^>]+>\s*)$/);
+			return m ? m[1] + soloTesto + m[3] : soloTesto;
+		}
+
 
 		/* L'albero dei blocchi in fila: [{percorso:'0.1.2', blocco}], solo i blocchi di testo. */
 		function inFila(blocchi, prefisso, fuori) {
@@ -239,10 +252,41 @@
 				valore = html(suo.attributes[ATTRIBUTO[suo.name]]);
 			}
 
+			var propsClientId = clientId;
+			function nomeBlocco() {
+				try {
+					var b = window.wp.data.select('core/block-editor').getBlock(clientId);
+					return b ? b.name : '';
+				} catch (e) { return ''; }
+			}
+			function testoCorrente() {
+				try {
+					var b = window.wp.data.select('core/block-editor').getBlock(clientId);
+					var a = ATTRIBUTO[b.name];
+					return a ? html(b.attributes[a]) : '';
+				} catch (e) { return ''; }
+			}
 			if (dati.ecopia) {
+				/* [9/11/2026] Ordine del titolare: dentro la tela, sotto la foto,
+				   prima l'inglese e sotto l'italiano da scrivere. Prima qui c'era
+				   SOLO l'inglese in sola lettura: mancava il campo. */
+				var attr = ATTRIBUTO[nomeBlocco()];
+				function scriviCopia(nuovoTesto) {
+					if (!attr) { return; }
+					try {
+						window.wp.data.dispatch('core/block-editor').updateBlockAttributes(propsClientId, { [attr]: nuovoTesto });
+					} catch (e) {}
+				}
 				return el('div', { className: 'mee-lang-inline-editor', style: stileRiquadro },
 					el('div', { style: stileEtichetta }, nomeLingua(cod)),
-					el('div', { style: { fontSize: '14px', color: '#374151', marginBottom: '8px' }, dangerouslySetInnerHTML: { __html: valore } })
+					el('div', { style: { fontSize: '14px', color: '#374151', marginBottom: '8px' }, dangerouslySetInnerHTML: { __html: valore } }),
+					el('div', { style: stileEtichetta }, nomeLingua(dati.a || 'it')),
+					el('textarea', {
+						value: senzaTag(testoCorrente()),
+						onChange: function (e) { scriviCopia(conFormato(valore, e.target.value)); forza[1](function (n) { return n + 1; }); },
+						rows: 3,
+						style: { width: '100%', fontSize: '14px' }
+					})
 				);
 			}
 			function cambia(nuovo) {
