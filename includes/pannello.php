@@ -3337,15 +3337,25 @@ function mee_lang_traduci_copia_azione() {
 		mee_lang_torna_al_pannello( 'traduci', 'non_tradotta', $ritorno );
 	}
 
-	$fatte = 0;
-	if ( ! mee_lang_gia_tradotto( $id, $lingua ) && mee_lang_crea_traduzione( $id, $lingua ) ) {
-		$fatte = 1;
+	/* [9/11/2026] Ordine del titolare: premendo Translate si apre SUBITO l'editor
+	   di WordPress della pagina da tradurre, con l'inglese sopra e l'italiano
+	   sotto. Niente stanza, niente elenco: solo l'editor. */
+	$copia_id = 0;
+	if ( mee_lang_gia_tradotto( $id, $lingua ) ) {
+		if ( function_exists( 'mee_lang_id_copia' ) ) {
+			$copia_id = (int) mee_lang_id_copia( $id, $lingua );
+		}
+	} elseif ( function_exists( 'mee_lang_crea_traduzione' ) ) {
+		$copia_id = (int) mee_lang_crea_traduzione( $id, $lingua );
 	}
 
-	$ritorno['mee_lang_quante'] = $fatte;
-	/* Ricarica la scheda: la pastiglia nuova si vede subito, senza ricaricare a
-	   mano. Il conteggio si ricalcola da solo perche' la page si ridisegna. */
-	mee_lang_torna_al_pannello( 'traduci', $fatte > 0 ? 'tradotta' : 'non_tradotta', $ritorno );
+	if ( $copia_id > 0 ) {
+		wp_safe_redirect( admin_url( 'post.php?post=' . $copia_id . '&action=edit' ) );
+		exit;
+	}
+
+	$ritorno['mee_lang_quante'] = 0;
+	mee_lang_torna_al_pannello( 'traduci', 'non_tradotta', $ritorno );
 }
 
 /**
