@@ -2669,19 +2669,31 @@ function mee_lang_vista_importa() {
 	<?php endif; ?>
 
 	<?php
-	/* [8/11/2026] Il controllo dei collegamenti sta QUI, in fondo, DOPO tutto
-	   l'import: prima si importa, poi si controlla. Non si calcola aprendo la
-	   page: se il risultato non c'e' in cache, c'e' solo il bottone. */
-	if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
+	/* [9/11/2026] Il controllo dei collegamenti sta QUI, in fondo, DOPO tutto
+	   l'import: prima si importa, poi si controlla. E si vede SOLO se c'e'
+	   almeno una lingua di traduzione: senza lingue non c'e' nessun
+	   collegamento da controllare, e il bottone era solo una domanda senza
+	   risposta ("a cosa serve?"). */
+	$mee_lang_ha_lingue = false;
+	if ( function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$mee_lang_sito_qui = (string) mee_lang_lingua_del_sito();
+		foreach ( (array) mee_lang_lingue_attive() as $mee_lang_codice_qui ) {
+			if ( (string) $mee_lang_codice_qui !== $mee_lang_sito_qui ) {
+				$mee_lang_ha_lingue = true;
+				break;
+			}
+		}
+	}
+	if ( $mee_lang_ha_lingue && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
 		$mee_lang_controllo_html = mee_lang_controllo_gruppi_html();
 		if ( '' !== (string) $mee_lang_controllo_html ) {
-			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Language links', 'mee-lang' ) . '</h2>';
+			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Pages in the wrong language', 'mee-lang' ) . '</h2>';
 			echo $mee_lang_controllo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' ripulito riga per riga in controllo-gruppi.php.
 		} elseif ( function_exists( 'wp_create_nonce' ) ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:12px 0;">';
 			echo '<input type="hidden" name="action" value="mee_lang_controllo_adesso" />';
 			wp_nonce_field( 'mee_lang_controllo_adesso' );
-			echo '<button type="submit" class="button">' . esc_html__( 'Check the language links now', 'mee-lang' ) . '</button>';
+			echo '<button type="submit" class="button">' . esc_html__( 'Check for pages in the wrong language', 'mee-lang' ) . '</button>';
 			echo '</form>';
 		}
 	}
