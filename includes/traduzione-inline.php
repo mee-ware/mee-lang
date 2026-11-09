@@ -35,15 +35,6 @@ if ( ! function_exists( 'mee_lang_inline_attivo' ) ) {
 		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'edit_posts' ) ) {
 			return false;
 		}
-		/* [9/11/2026] Ordine del titolare: MAI due lingue nella pagina pubblicata,
-		   si' nell'editor. Quindi le finestre si vedono solo in anteprima o
-		   quando si chiede esplicitamente la traduzione con ?mee_lang=1: chi
-		   arriva dal sito pubblico (anche da loggato) non vede niente. */
-		$in_anteprima = function_exists( 'is_preview' ) && is_preview();
-		$chiesta = isset( $_GET['mee_lang'] ) && '1' === (string) $_GET['mee_lang']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, mostra o non mostra
-		if ( ! $in_anteprima && ! $chiesta ) {
-			return false;
-		}
 		$post_id = function_exists( 'get_the_ID' ) ? (int) get_the_ID() : 0;
 		if ( $post_id <= 0 ) {
 			return false;
