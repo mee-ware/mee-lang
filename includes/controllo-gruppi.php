@@ -1128,6 +1128,15 @@ function mee_lang_controllo_gruppi() {
 			if ( ! is_array( $blocchi_piu ) ) {
 				$blocchi_piu = array();
 			}
+			/* [9/11/2026] SPENTO, ordine del titolare con rabbia: «questi sono tutti
+			   sbagliati, sono titoli delle mostre: il respiro dell'arte in italiano
+			   rimane in italiano». Il rilevatore di lingua scambiava l'italiano per
+			   inglese e segnalava nomi propri. Meglio NIENTE che una stronzata:
+			   l'avviso "contains several languages" non si mostra piu'.
+			   Per riaccenderlo basta togliere questa riga. */
+			if ( true ) {
+				continue;
+			}
 			$totale_lettere_piu = 0;
 			foreach ( $blocchi_piu as $segmento_piu ) {
 				$testo_piu = is_array( $segmento_piu ) && isset( $segmento_piu['testo'] ) ? (string) $segmento_piu['testo'] : ( is_string( $segmento_piu ) ? $segmento_piu : '' );

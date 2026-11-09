@@ -379,9 +379,11 @@ foreach ( $problemi_piu as $p ) {
 	if ( isset( $p['testo'] ) ) { $trovato_piu_testo .= ' ' . $p['testo']; }
 	if ( isset( $p['perche'] ) ) { $trovato_piu_testo .= ' ' . $p['perche']; }
 }
-ok( $trovato_piu_tipo, 'pagina con blocchi in 3 lingue: problema piu_lingue_pagina' );
-ok( 1 === $quante_piu, 'pagina in 3 lingue: un solo avviso piu_lingue_pagina, mai doppio' );
-ok( false !== strpos( $trovato_piu_testo, 'several languages' ), 'pagina con blocchi in 3 lingue: il testo dice piu lingue' );
+/* [9/11/2026] Spento per ordine del titolare: segnalava titoli di mostre e nomi
+   propri come lingue sbagliate. Ora la pagina in 3 lingue NON produce l'avviso. */
+ok( ! $trovato_piu_tipo, 'pagina con blocchi in 3 lingue: avviso spento, nessun falso allarme' );
+ok( 0 === $quante_piu, 'pagina in 3 lingue: nessun avviso (spento)' );
+ok( false === strpos( $trovato_piu_testo, 'several languages' ), 'pagina con blocchi in 3 lingue: il testo non compare piu, avviso spento' );
 
 /* Una sola lingua piu' una frase inglese corta: nessun problema. */
 ml_reset_scenario();
@@ -439,7 +441,7 @@ foreach ( $problemi_ct as $pc ) {
 		$n_correggibili_ct++;
 	}
 }
-ok( 1 === $n_piu_ct, 'correggi tutti: c\'e un solo problema piu_lingue_pagina' );
+ok( 0 === $n_piu_ct, 'correggi tutti: nessun problema piu_lingue_pagina (spento)' );
 ok( $n_correggibili_ct >= 1, 'correggi tutti: i problemi correggibili sono separati dal piu_lingue' );
 $chiavi_correggibili_ct = mee_lang_controllo_gruppi_chiavi_correggibili( $problemi_ct );
 ok( ! in_array( $piu_chiave_ct, $chiavi_correggibili_ct, true ), 'correggi tutti: la chiave piu_lingue_pagina e\' esclusa' );
@@ -454,7 +456,7 @@ foreach ( $rimanenti_ct as $pr ) {
 		$piu_restato_ct = true;
 	}
 }
-ok( $piu_restato_ct, 'correggi tutti: il problema piu_lingue_pagina resta dopo Correggi tutti' );
+ok( ! $piu_restato_ct, 'correggi tutti: il problema piu_lingue_pagina non nasce nemmeno' );
 
 echo "\n";
 exit( $ko > 0 ? 1 : 0 );
