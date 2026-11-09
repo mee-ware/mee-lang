@@ -2205,7 +2205,7 @@ ok( false !== strpos( $importa_con_barra, 'Importate 25 pagine su 84' ), 'e dice
 ok( false !== strpos( $importa_con_barra, 'data-mee-lang-lavoro="imp-1"' ), 'porta l\'id del lavoro, cosi\' il JavaScript lo puo\' richiamare' );
 ok( preg_match( '/id="mee-lang-importa-pieno" style="width:30%"/', $importa_con_barra ) === 1, 'la barra e\' piena al 30 per cento (25 su 84)' );
 ok( false !== strpos( $importa_con_barra, esc_html( "Stop the import" ) ), 'e c\'e\' il bottone per fermare il lavoro' );
-ok( false !== strpos( $importa_con_barra, esc_html( "Annulla l'import" ) ), 'e il bottone per annullare' );
+ok( false !== strpos( $importa_con_barra, esc_html( "Undo the import" ) ), 'e il bottone per annullare' );
 ok( false !== strpos( $importa_con_barra, 'It only removes mee-lang data' ), 'con la conferma scritta in chiaro: si tolgono solo i nostri dati' );
 ok( false !== strpos( $importa_con_barra, 'data-mee-lang-conferma' ), 'e la conferma passa dal JavaScript che c\'e\' gia\'' );
 

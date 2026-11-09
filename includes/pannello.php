@@ -708,6 +708,10 @@ function mee_lang_testata( $scheda = '' ) {
 	echo '</ul>';
 
 	echo '<h1 class="mee-lang-titolo-page">' . esc_html__( 'mee-lang: site languages', 'mee-lang' ) . '</h1>';
+	/* Il punto interrogativo porta al passo della guida della scheda aperta. */
+	if ( function_exists( 'mee_lang_aiuto' ) ) {
+		mee_lang_aiuto( (string) mee_lang_parametro_get( 'scheda' ) );
+	}
 
 	/* [9/11/2026] Ordine del titolare: il link per il Pro si fa come Elementor,
 	   "Upgrade to Pro" in vista, non una riga discreta. E si dice in chiaro cosa
@@ -1346,7 +1350,7 @@ function mee_lang_vista_traduci() {
 	}
 	?>
 
-	<h2 class="mee-lang-titolo"><?php esc_html_e( 'I contenuti', 'mee-lang' ); ?></h2>
+	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Your content', 'mee-lang' ); ?></h2>
 
 	<?php if ( empty( $contenuti ) ) : ?>
 		<p class="mee-lang-nota"><?php esc_html_e( 'There\'s nothing to translate here.', 'mee-lang' ); ?></p>
@@ -2545,7 +2549,7 @@ function mee_lang_vista_importa() {
 			$scatola     = 'mee-lang-importa-prova-' . $codice;
 			$nome_fonte  = isset( $dati['nome'] ) ? (string) $dati['nome'] : strtoupper( $codice );
 			?>
-			<h2 class="mee-lang-titolo"><?php echo esc_html( sprintf( /* translators: %s: nome dell'altro plugin. */ __( 'What importerebbe da %s', 'mee-lang' ), $nome_fonte ) ); ?></h2>
+			<h2 class="mee-lang-titolo"><?php echo esc_html( sprintf( /* translators: %s: nome dell'altro plugin. */ __( 'What it would import from %s', 'mee-lang' ), $nome_fonte ) ); ?></h2>
 
 			<p>
 				<button type="button" class="button mee-lang-bottone mee-lang-bottone-prova"
@@ -2649,7 +2653,7 @@ function mee_lang_vista_importa() {
 	?>
 
 	<?php if ( array() !== (array) $elenco ) : ?>
-		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Annulla l\'import', 'mee-lang' ); ?></h2>
+		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Undo the import', 'mee-lang' ); ?></h2>
 		<p class="mee-lang-spiega"><?php esc_html_e( 'It only removes mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ); ?></p>
 		<?php foreach ( $elenco as $riga ) : ?>
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
@@ -2658,7 +2662,7 @@ function mee_lang_vista_importa() {
 				<?php wp_nonce_field( 'mee_lang_import_annulla' ); ?>
 				<button type="submit" class="button mee-lang-bottone mee-lang-bottone-rifai"
 					data-mee-lang-conferma="<?php echo esc_attr__( 'Cancel the import? It only removes mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ); ?>">
-					<?php esc_html_e( 'Annulla l\'import', 'mee-lang' ); ?>
+					<?php esc_html_e( 'Undo the import', 'mee-lang' ); ?>
 				</button>
 			</form>
 		<?php endforeach; ?>
@@ -3511,3 +3515,29 @@ function mee_lang_salva_alt_azione() {
 	mee_lang_torna_al_pannello( 'seo', 'seo_niente', $ritorno );
 }
 
+
+/**
+ * Il punto interrogativo accanto a una funzione: porta al passo della guida
+ * che spiega quella funzione.
+ *
+ * [9/11/2026] Ordine del titolare: «in ogni funzione ci deve essere il punto
+ * interrogativo, che poi rimanda alla pagina della guida, come dentro mee-table
+ * e mee-class». Copiato da mee-class (funzione mecl_aiuto), stesso aspetto:
+ * cerchio con il punto interrogativo, accanto al titolo.
+ *
+ * @param string $ancora Il passo della guida (es. "lingue", "importa").
+ * @return void
+ */
+function mee_lang_aiuto( $ancora ) {
+	$url = 'https://mee-table.com/mee-lang/guida';
+	$ancora = preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $ancora ) );
+	if ( '' !== $ancora ) {
+		$url .= '#' . $ancora;
+	}
+	printf(
+		'<a class="mee-lang-aiuto" href="%s" target="_blank" rel="noopener" title="%s" aria-label="%s">?</a>',
+		esc_url( $url ),
+		esc_attr__( 'How this works', 'mee-lang' ),
+		esc_attr__( 'How this works', 'mee-lang' )
+	);
+}
