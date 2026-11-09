@@ -150,7 +150,14 @@ meelang_regola( false !== strpos( $import_home, "foreach ( array( 'page_on_front
 
 /* [1/11/2026] «non devi mettere mai due lingue nella stessa pagina»: niente riquadro bilingue sul sito pubblico. */
 $inline = meelang_leggi( 'includes/traduzione-inline.php' );
-meelang_regola( false === strpos( $inline, "add_filter( 'the_content', 'mee_lang_inline_contenuto', 20 )" ), 'niente riquadro con la lingua originale sotto i paragrafi sul sito pubblico', 'l\'1/11/2026' );
+/* [9/11/2026] La regola resta, ma il filtro ora c'e' CON la guardia: si vede
+   solo in anteprima o con ?mee_lang=1. La pagina pubblica resta a una lingua. */
+meelang_regola(
+	false === strpos( $inline, "add_filter( 'the_content', 'mee_lang_inline_contenuto', 20 )" )
+	|| ( false !== strpos( $inline, '$in_anteprima' ) && false !== strpos( $inline, "\$_GET['mee_lang']" ) ),
+	'niente riquadro con la lingua originale sotto i paragrafi sul sito pubblico (solo in anteprima o con ?mee_lang=1)',
+	'il 1/11/2026, aggiornato il 9/11'
+);
 
 /* [1/11/2026] «quando attivi mee-lang, Polylang: non possono essere tutte e due attive nello stesso momento». */
 $url_guardia = meelang_leggi( 'includes/url.php' );
