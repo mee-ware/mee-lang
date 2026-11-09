@@ -45,7 +45,13 @@ if ( ! function_exists( 'mee_lang_metabox_originale' ) ) {
 
 if ( ! function_exists( 'mee_lang_metabox_registra' ) ) {
 	function mee_lang_metabox_registra() {
-		$tipi = function_exists( 'mee_lang_admin_usabilita_tipi' ) ? (array) mee_lang_admin_usabilita_tipi() : array( 'page', 'post' );
+		$tipi = array( 'page', 'post' );
+		if ( function_exists( 'mee_lang_tipi_contenuto' ) ) {
+			foreach ( array_keys( (array) mee_lang_tipi_contenuto() ) as $t ) {
+				$tipi[] = (string) $t;
+			}
+		}
+		$tipi = array_values( array_unique( $tipi ) );
 		foreach ( $tipi as $tipo ) {
 			add_meta_box( 'mee-lang-traduzione', __( 'Translation', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'high', array( '__back_compat_meta_box' => true ) );
 		}
@@ -70,6 +76,13 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 		wp_nonce_field( 'mee_lang_metabox_salva', 'mee_lang_metabox_nonce' );
 		echo '<p class="description">' . esc_html__( 'The original is on top of each block. Write the translation underneath.', 'mee-lang' ) . '</p>';
 
+		/* [9/11/2026] Ordine del titolare: «voglio tradurre davanti alla foto, col
+		   testo sopra, il testo sotto da tradurre». Due colonne: a sinistra
+		   originale e campo, a destra le foto della pagina. */
+		$contesto_html = function_exists( 'mee_lang_contesto_html' ) ? mee_lang_contesto_html( $base_id ) : '';
+		echo '<div class="mee-lang-metabox-griglia">';
+		echo '<div class="mee-lang-metabox-sinistra">';
+
 		foreach ( $blocchi as $blocco ) {
 			$chiave  = isset( $blocco['chiave'] ) ? (string) $blocco['chiave'] : '';
 			$etichet  = isset( $blocco['etichetta'] ) ? (string) $blocco['etichetta'] : '';
@@ -88,6 +101,14 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			}
 			echo '</div>';
 		}
+
+		echo '</div>'; /* sinistra */
+		if ( '' !== $contesto_html ) {
+			echo '<div class="mee-lang-metabox-destra">';
+			echo $contesto_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- l'escaping lo fa contesto.php, campo per campo
+			echo '</div>';
+		}
+		echo '</div>'; /* griglia */
 	}
 }
 

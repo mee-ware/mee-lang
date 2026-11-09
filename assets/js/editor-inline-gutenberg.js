@@ -348,7 +348,20 @@
 						try { window.wp.data.dispatch('core/editor').editPost({ meeLangToccoTitolo: Date.now() }); } catch (err) {}
 					}
 					var codTitolo = !dati.ecopia ? stato.bersaglio : '';
-					var valoreTitolo = codTitolo ? (stato.titoli[codTitolo] !== undefined ? stato.titoli[codTitolo] : (copie[codTitolo].titolo || '')) : '';
+					var valoreTitolo = '';
+					if (codTitolo) {
+						if (stato.titoli[codTitolo] !== undefined) {
+							valoreTitolo = stato.titoli[codTitolo];
+						} else {
+							valoreTitolo = copie[codTitolo].titolo || '';
+							/* Se dentro c'e' ancora il titolo originale, il campo resta vuoto:
+							   la traduzione non e' stata scritta. */
+							if (valoreTitolo === originaleTitolo()) { valoreTitolo = ''; }
+						}
+					}
+					function originaleTitolo() {
+						try { return String(window.wp.data.select('core/editor').getEditedPostAttribute('title') || ''); } catch (e) { return ''; }
+					}
 					return el(Pannello, { name: 'mee-lang-traduzione', title: (corrente.bandiera + ' ' + corrente.nome), initialOpen: true },
 						el('select', { onChange: vaiA, value: '', style: { width: '100%' } },
 							el('option', { value: '' }, corrente.bandiera + ' ' + corrente.nome),
@@ -375,8 +388,12 @@
 							if (prossima) { stato.extra = stato.extra.concat([prossima.codice]); ricordaExtra(); avvisa(); }
 						} }, dati.aggiungiLingua || '+ Aggiungi lingua') : null,
 						(!dati.ecopia && codTitolo) ? el('div', { style: { marginTop: '12px' } },
-							el('label', { htmlFor: 'mee-lang-titolo-tradotto', style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Titolo'),
-							el('textarea', { id: 'mee-lang-titolo-tradotto', value: valoreTitolo, onChange: cambiaTitolo, rows: 2, style: { width: '100%' }, placeholder: dati.placeholderTitolo || '' })
+							el('label', { style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Titolo'),
+							/* [9/11/2026] Ordine del titolare: PRIMA il testo originale
+							   dentro una casella (sola lettura), SOTTO la casella vuota
+							   dove scrivere la traduzione. */
+							el('div', { style: { background: '#f6f7f7', border: '1px solid #dcdcde', padding: '6px', marginBottom: '6px' } }, originaleTitolo()),
+							el('textarea', { id: 'mee-lang-titolo-tradotto', value: valoreTitolo, onChange: cambiaTitolo, rows: 2, style: { width: '100%' }, placeholder: dati.placeholderTitolo || (corrente.nome + ': ' + (dati.scrivi || 'scrivi qui')) })
 						) : null
 					);
 				}
