@@ -116,12 +116,18 @@ function mee_lang_lettori_post_valido( $id ) {
 		$stato = (string) $post['post_status'];
 	}
 
-	/* [31/10/2026] Ordine del titolare: «se le pagine non sono pubblicate nel sito, rimangono in
-	   draft» (prima, 25/10: solo le pubblicate). Si importano anche bozze, in attesa, private e
-	   programmate, ognuna col suo stato: mee-lang non cambia lo stato a nessuna. Restano fuori il
-	   cestino e le bozze automatiche di WordPress. Le lingue si accendono solo se hanno almeno
-	   una pagina pubblicata (import.php), come voleva il 25/10. */
-	if ( ! in_array( $stato, array( 'publish', 'draft', 'pending', 'private', 'future' ), true ) ) {
+	/* [9/11/2026] Ordine del titolare: si importa SOLO quello che e' pubblicato.
+	   Bozze, in attesa, private e programmate restano fuori: non sono il sito,
+	   e vedere come "da tradurre" roba che nessuno ha pubblicato e' confusione. */
+	if ( 'publish' !== $stato ) {
+		return false;
+	}
+
+	/* E il tipo di contenuto deve esistere davvero: un modello di Elementor
+	   rimasto nel database dopo aver disinstallato Elementor non e' contenuto
+	   del sito, e' un avanzo. Se il tipo non e' piu' registrato, non si importa. */
+	$tipo = is_object( $post ) && isset( $post->post_type ) ? (string) $post->post_type : '';
+	if ( '' !== $tipo && function_exists( 'post_type_exists' ) && ! post_type_exists( $tipo ) ) {
 		return false;
 	}
 

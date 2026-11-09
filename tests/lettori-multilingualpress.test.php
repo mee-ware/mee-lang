@@ -33,6 +33,8 @@ function get_site_option( $nome, $difetto = false ) {
 	return $difetto;
 }
 function update_option( $nome, $valore ) { $GLOBALS['__opzioni'][ $nome ] = $valore; return true; }
+
+if ( ! function_exists( 'post_type_exists' ) ) { function post_type_exists( $tipo ) { return ! in_array( (string) $tipo, array( 'elementor_library', 'revision', 'nav_menu_item' ), true ); } }
 function get_post( $id ) {
 	$id = (int) $id;
 	return isset( $GLOBALS['__post'][ $id ] ) ? (object) $GLOBALS['__post'][ $id ] : null;
@@ -103,7 +105,7 @@ function prova_post_mlp( $id, $stato = 'publish' ) {
 }
 prova_post_mlp( 100, 'publish' );   // it, base
 prova_post_mlp( 101, 'publish' );   // en
-prova_post_mlp( 102, 'draft' );     // de, resta bozza
+prova_post_mlp( 102, 'publish' );   // de, pubblicato
 prova_post_mlp( 103, 'publish' );   // lingua ignota
 
 $GLOBALS['__opzioni']['inpsyde_multilingual'] = array(

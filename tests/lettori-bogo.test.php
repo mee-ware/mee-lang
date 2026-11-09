@@ -42,6 +42,8 @@ function get_option( $nome, $difetto = false ) {
 	return array_key_exists( $nome, $GLOBALS['__opzioni'] ) ? $GLOBALS['__opzioni'][ $nome ] : $difetto;
 }
 function get_locale() { return $GLOBALS['__locale']; }
+
+if ( ! function_exists( 'post_type_exists' ) ) { function post_type_exists( $tipo ) { return ! in_array( (string) $tipo, array( 'elementor_library', 'revision', 'nav_menu_item' ), true ); } }
 function get_post( $id ) {
 	$id = (int) $id;
 	return isset( $GLOBALS['__post'][ $id ] ) ? (object) $GLOBALS['__post'][ $id ] : null;
@@ -117,7 +119,7 @@ $postato = function ( $id, $stato, $locale ) {
 /* gruppo 1: 3 lingue */
 $postato( 10, 'publish', 'it_IT' );
 $postato( 11, 'publish', 'en_US' );
-$postato( 12, 'draft',    'de_DE' );
+$postato( 12, 'publish',  'de_DE' );
 foreach ( array( 10, 11, 12 ) as $id ) { $meta[ $id ]['_original_post'] = 'guid-1'; }
 /* gruppo 2: 2 lingue */
 $postato( 20, 'publish', 'it_IT' );

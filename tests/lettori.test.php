@@ -47,6 +47,8 @@ function is_wp_error( $valore ) { return $valore instanceof WP_Error; }
 function get_option( $nome, $difetto = false ) {
 	return array_key_exists( $nome, $GLOBALS['__opzioni'] ) ? $GLOBALS['__opzioni'][ $nome ] : $difetto;
 }
+
+if ( ! function_exists( 'post_type_exists' ) ) { function post_type_exists( $tipo ) { return ! in_array( (string) $tipo, array( 'elementor_library', 'revision', 'nav_menu_item' ), true ); } }
 function get_post( $id ) {
 	$id = (int) $id;
 	return isset( $GLOBALS['__post'][ $id ] ) ? (object) $GLOBALS['__post'][ $id ] : null;
