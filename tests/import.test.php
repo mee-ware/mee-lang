@@ -537,7 +537,7 @@ $GLOBALS['__lettori']['wpml']['orfani'] = 2;
 $prova = mee_lang_import_prova( 'wpml' );
 ok( 2 === $prova['orfani'], 'gli avanzi (gruppi con meno di due pagine) li conta il lettore e il preventivo li riporta (2)' );
 ok( 5 === $prova['gruppi'], 'e i gruppi in tutto sono i validi piu\' gli avanzi (3 + 2)' );
-ok( false !== strpos( implode( ' ', $prova['problemi'] ), '2 gruppi hanno una sola pagina valida' ), 'e lo dice in italiano semplice fra i problemi' );
+ok( false === strpos( implode( ' ', $prova['problemi'] ), 'una sola pagina valida' ), 'i gruppi senza traduzione non si nominano: non serve a nessuno' );
 
 echo "\n--- il preventivo dice gia' fatto e da fare (prova 4) ---\n";
 

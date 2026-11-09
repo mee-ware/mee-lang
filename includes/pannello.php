@@ -2356,16 +2356,6 @@ function mee_lang_import_riassunto_prova( $prova ) {
 		echo '</p>';
 	}
 
-	if ( $orfani > 0 ) {
-		echo '<p class="mee-lang-nota">';
-		printf(
-			/* translators: %d: quanti gruppi hanno una sola page valida. */
-			esc_html( _n( '%d group has only one valid page; skipping it.', '%d groups have only one valid page and will be skipped.', $orfani, 'mee-lang' ) ),
-			(int) $orfani
-		);
-		echo '</p>';
-	}
-
 	if ( ! empty( $problemi ) ) {
 		echo '<ul class="mee-lang-importa-problemi">';
 		foreach ( $problemi as $problema ) {

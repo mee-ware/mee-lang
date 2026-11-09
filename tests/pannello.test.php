@@ -2049,7 +2049,7 @@ ok( false === strpos( $importa, 'Non ho trovato nessun altro plugin multilingue'
 ok( false !== strpos( $importa, 'Let&#039;s see what would be imported' ), 'c\'e\' il bottone della prova a vuoto' );
 ok( false !== strpos( $importa, 'Import now' ), 'e c\'e\' il bottone che importa davvero' );
 ok( false !== strpos( $importa, 'Importing 173 pages into 4 languages (84 groups).' ), 'il preventivo dice quante pagine porterebbe dentro' );
-ok( false !== strpos( $importa, '6 groups have only one valid page and will be skipped.' ), 'e la lista dei problemi, in italiano semplice' );
+ok( false === strpos( $importa, 'only one valid page' ), 'la riga dei gruppi senza traduzione non c\'e\' piu\'' );
 ok( false !== strpos( $importa, '2 lingue non le riconosco: sceglile tu.' ), 'comprese le lingue da scegliere a mano' );
 ok( false !== strpos( $importa, 'At the end of the import the old plugin turns itself off' ), 'e in fondo la riga del dopo: il vecchio plugin si spegne da solo e l\'annulla lo riaccende (31/10)' );
 

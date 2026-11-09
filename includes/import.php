@@ -520,15 +520,6 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		$prova    = (array) $prova;
 		$problemi = array();
 
-		$orfani = isset( $prova['orfani'] ) ? (int) $prova['orfani'] : 0;
-		if ( $orfani > 0 ) {
-			$problemi[] = sprintf(
-				/* translators: %d: quanti gruppi hanno una sola pagina valida. */
-				_n( '%d gruppo ha una sola pagina valida e verra\' saltato.', '%d gruppi hanno una sola pagina valida e verranno saltati.', $orfani, 'mee-lang' ),
-				$orfani
-			);
-		}
-
 		$ignote = isset( $prova['ignote'] ) ? (array) $prova['ignote'] : array();
 		if ( ! empty( $ignote ) ) {
 			$problemi[] = sprintf(
