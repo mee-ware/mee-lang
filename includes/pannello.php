@@ -2501,13 +2501,33 @@ function mee_lang_vista_importa() {
 				break;
 			}
 			/* translators: %s: name of the other multilingual plugin (e.g. Polylang). */
-			printf( esc_html__( "Finché %s è attivo, mee-lang non cambia niente sul sito: fai l'import e lo spegnerà da solo.", 'mee-lang' ), esc_html( $mee_lang_nome_fonte_attiva ) );
+			printf( esc_html__( "While %s is active, mee-lang changes nothing on the site: run the import and it switches itself off.", 'mee-lang' ), esc_html( $mee_lang_nome_fonte_attiva ) );
 			?>
 		</p>
 		<ul class="mee-lang-importa-trovati">
 			<?php foreach ( $presenti as $codice => $dati ) : ?>
 				<li class="mee-lang-importa-trovato">
 					<?php echo esc_html( mee_lang_import_frase_fonte( isset( $dati['nome'] ) ? $dati['nome'] : $codice, $dati ) ); ?>
+					<?php
+					/* [9/11/2026] Ordine del titolare: prima di importare si deve
+					   poter VEDERE che lingue ha l'altro plugin. Si leggono, non si
+					   importa niente. */
+					if ( function_exists( 'mee_lang_lettore_lingue' ) && function_exists( 'mee_lang_nome_tradotto' ) ) {
+						$mee_lingue_trovate = (array) mee_lang_lettore_lingue( $codice );
+						if ( array() !== $mee_lingue_trovate ) {
+							$mee_nomi = array();
+							foreach ( $mee_lingue_trovate as $mee_cod ) {
+								$mee_nomi[] = mee_lang_nome_tradotto( (string) $mee_cod );
+							}
+							echo '<br /><span class="mee-lang-nota">' . esc_html( sprintf(
+								/* translators: 1: number of languages, 2: list of languages. */
+								__( 'The languages it has, right now: %1$d (%2$s).', 'mee-lang' ),
+								count( $mee_nomi ),
+								implode( ', ', $mee_nomi )
+							) ) . '</span>';
+						}
+					}
+					?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
