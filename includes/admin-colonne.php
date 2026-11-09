@@ -347,7 +347,7 @@ function mee_lang_admin_avviso_editor() {
 				. '<strong>' . esc_html( $nome ) . '</strong>'
 				. ' <span style="opacity:0.85;">' . esc_html( $testo ) . '</span>';
 		}
-		echo $elenco; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' costruito e scappato da mee_lang_selettore_elenco()
+		echo wp_kses_post( $elenco );
 
 		/* [26/10/2026] LA TENDINA PER CAMBIARE LINGUA, SEMPRE.
 		   Ordine del titolare: «anche il selettore deve avere un drop-down menu: adesso appare solo
@@ -385,7 +385,7 @@ function mee_lang_admin_avviso_editor() {
 		/* [28/10/2026] Rilettura veloce: su una copia tradotta ancora in bozza, il tasto che la
 		   pubblica (clic con gettone) e apre la prossima. */
 		if ( function_exists( 'mee_lang_bozze_bottone_avanti' ) ) {
-			echo mee_lang_bozze_bottone_avanti( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' scappato dalla funzione
+			echo wp_kses_post( mee_lang_bozze_bottone_avanti( $post_id ) );
 		}
 		?>
 		<?php

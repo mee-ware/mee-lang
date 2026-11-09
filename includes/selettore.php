@@ -626,7 +626,12 @@ if ( ! function_exists( 'mee_lang_selettore_nel_footer' ) ) {
 		if ( '' === $html ) {
 			return;
 		}
-		echo '<div class="mee-lang-selettore mee-lang-selettore-footer">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML di mee_lang_selettore_elenco()
+		$permessi = function_exists( 'wp_kses_allowed_html' ) ? wp_kses_allowed_html( 'post' ) : array();
+		if ( ! isset( $permessi['a'] ) || ! is_array( $permessi['a'] ) ) {
+			$permessi['a'] = array();
+		}
+		$permessi['a']['hreflang'] = true;
+		echo wp_kses( '<div class="mee-lang-selettore mee-lang-selettore-footer">' . $html . '</div>', $permessi );
 	}
 	add_action( 'wp_footer', 'mee_lang_selettore_nel_footer' );
 }

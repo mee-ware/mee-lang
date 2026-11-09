@@ -250,6 +250,12 @@ if ( ! function_exists( 'esc_html' ) ) {
 if ( ! function_exists( 'esc_attr' ) ) {
 	function esc_attr( $testo ) { return htmlspecialchars( (string) $testo, ENT_QUOTES, 'UTF-8' ); }
 }
+/* [9/11/2026] wp_kses_post: qui si prova la LOGICA, non il filtro di WordPress,
+   quindi si lascia passare l'HTML cosi' com'e' (le prove verificano che i pezzi
+   ci siano, non che wp_kses li ripulisca). */
+if ( ! function_exists( 'wp_kses_post' ) ) {
+	function wp_kses_post( $html ) { return (string) $html; }
+}
 if ( ! function_exists( 'esc_url' ) ) {
 	function esc_url( $url ) { return (string) $url; }
 }

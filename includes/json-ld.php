@@ -189,13 +189,11 @@ function mee_lang_ld_stampa() {
 	/*
 	 * Il JSON non viene passato a esc_html: dentro uno script le entità
 	 * HTML non vengono decodificate e il contenuto JSON risulterebbe alterato.
+	 * wp_print_inline_script_tag() (da WordPress 5.7) stampa il tag script e
+	 * scappa l'attributo type da solo; il JSON e' gia' sicuro perche' nasce da
+	 * wp_json_encode con i flag JSON_HEX_* (nessun </script> possibile dentro).
 	 */
-	printf(
-		'<script type="%s">%s</script>',
-		esc_attr( 'application/ld+json' ),
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON con JSON_HEX_*: esc_html o wp_kses lo rovinerebbero dentro lo script
-		$json
-	);
+	wp_print_inline_script_tag( $json, array( 'type' => 'application/ld+json' ) );
 }
 
 if ( function_exists( 'add_action' ) ) {

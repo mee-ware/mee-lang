@@ -1534,7 +1534,7 @@ function mee_lang_controllo_gruppi_html() {
 			foreach ( $righe_perche as $riga_perche ) {
 				$righe_escape[] = esc_html( $riga_perche );
 			}
-			echo '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ogni riga gia' passata da esc_html.
+			echo wp_kses_post( '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>' );
 		}
 		if ( '' !== $indirizzo && '' !== $chiave ) {
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;">';

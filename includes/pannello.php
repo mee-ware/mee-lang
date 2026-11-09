@@ -371,7 +371,9 @@ function mee_lang_messaggi_esito() {
 		'aggiunta'     => __( 'Language added.', 'mee-lang' ),
 		'gia_presente' => __( 'That language was already there.', 'mee-lang' ),
 		'non_valida'   => __( 'This language is not available: pick one from the list.', 'mee-lang' ),
-		'pieno'        => __( 'This version handles the site language and one translation language.', 'mee-lang' ),
+		/* [9/11/2026] Stessa formula di TranslatePress, che wordpress.org ha
+		   approvato: dice cosa permette la versione e dove si va per averne di piu'. */
+		'pieno'        => __( 'Your current version allows the site language and one translation language. Upgrade to Pro to add more.', 'mee-lang' ),
 		'tolta'        => __( 'Language removed. Translated pages stay where they are.', 'mee-lang' ),
 		'base'         => __( 'The site language is the original: it cannot be added or removed.', 'mee-lang' ),
 		'tradotta'     => __( 'Copy created. Now you can write the translation by hand, or connect an automatic translation service.', 'mee-lang' ),
