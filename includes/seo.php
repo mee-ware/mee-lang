@@ -652,6 +652,23 @@ function mee_lang_seo_righe( $tipo = 'page', $numero = 50 ) {
 		$numero = 50;
 	}
 
+	/* [9/11/2026] Ordine del titolare: finche' non c'e' una lingua di
+	   traduzione (cioe' finche' non hai importato, o aggiunto una lingua a
+	   mano) questa lista deve essere VUOTA. Mostrare tutte le pagine del sito
+	   prima dell'import e' solo confusione. */
+	if ( function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$sito_qui  = (string) mee_lang_lingua_del_sito();
+		$altre_qui = array_filter(
+			(array) mee_lang_lingue_attive(),
+			function ( $codice ) use ( $sito_qui ) {
+				return (string) $codice !== $sito_qui;
+			}
+		);
+		if ( array() === $altre_qui ) {
+			return array();
+		}
+	}
+
 	$post = get_posts(
 		array(
 			'post_type'        => $tipo,
