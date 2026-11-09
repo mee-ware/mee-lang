@@ -158,8 +158,14 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 				$stato_testo = __( 'Lingua del sito', 'mee-lang' );
 			} elseif ( 'base' === $stato_cod ) {
 				$stato_testo = __( 'Base', 'mee-lang' );
-			} elseif ( ( $esiste && 'ok' === $stato_cod ) || ( $esiste && '' === $stato_cod ) ) {
-				$stato_testo = __( 'Aggiornata', 'mee-lang' );
+			} elseif ( $esiste && ( 'ok' === $stato_cod || '' === $stato_cod ) ) {
+				/* [9/11/2026] Ordine del titolare: una copia appena creata NON e'
+				   "aggiornata", e' ancora da tradurre. Se il testo della copia e'
+				   identico a quello della lingua base, nessuno ha ancora tradotto
+				   niente: dirlo "updated" era falso. */
+				$stato_testo = mee_lang_admin_mai_tradotta( $id_voce, $base_id )
+					? __( 'Da tradurre', 'mee-lang' )
+					: __( 'Aggiornata', 'mee-lang' );
 			} elseif ( $esiste && 'da_aggiornare' === $stato_cod ) {
 				$stato_testo = __( 'Da aggiornare', 'mee-lang' );
 			} else {
@@ -857,3 +863,32 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 	} );
 }
 
+
+/**
+ * La copia ha ancora il testo della lingua base, cioe' nessuno l'ha tradotta?
+ *
+ * [9/11/2026] Nasce dall'ordine del titolare: una copia appena creata con
+ * "Translate" veniva mostrata come "aggiornata", ma la traduzione non c'e'
+ * ancora. Si confrontano titolo e contenuto con l'originale.
+ */
+if ( ! function_exists( 'mee_lang_admin_mai_tradotta' ) ) {
+	function mee_lang_admin_mai_tradotta( $copia_id, $base_id ) {
+		$copia_id = (int) $copia_id;
+		$base_id  = (int) $base_id;
+		if ( $copia_id <= 0 || $base_id <= 0 || $copia_id === $base_id ) {
+			return false;
+		}
+		if ( ! function_exists( 'get_post' ) ) {
+			return false;
+		}
+		$copia = get_post( $copia_id );
+		$base  = get_post( $base_id );
+		if ( ! is_object( $copia ) || ! is_object( $base ) ) {
+			return false;
+		}
+		$stesso_titolo  = trim( (string) $copia->post_title ) === trim( (string) $base->post_title );
+		$stesso_testo   = trim( (string) $copia->post_content ) === trim( (string) $base->post_content );
+
+		return $stesso_titolo && $stesso_testo;
+	}
+}
