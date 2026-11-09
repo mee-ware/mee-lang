@@ -1085,14 +1085,14 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 22px;
-	height: 22px;
-	margin-left: -8px;
+	width: 24px;
+	height: 24px;
+	margin-left: -6px;
 	margin-bottom: 14px;
 	border: 1px solid #c3c8cf;
 	border-radius: 50%;
 	color: #50575e;
-	font-size: 13px;
+	font-size: 15px;
 	font-weight: 700;
 	line-height: 1;
 	text-decoration: none;
