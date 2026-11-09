@@ -1048,3 +1048,27 @@
 		margin-top: 6px;
 	}
 }
+
+/* [9/11/2026] Il pulsante "Upgrade to Pro", come in Elementor: si vede, non
+   e' una riga nascosta. Sta dentro la testata blu, quindi bianco su blu. */
+.mee-lang-testata .mee-lang-nota-piu-lingue {
+	color: #e8f0fb;
+	margin: 0 0 14px;
+}
+
+.mee-lang-upgrade {
+	background: #ffffff;
+	border-radius: 4px;
+	color: #12529c;
+	display: inline-block;
+	font-weight: 700;
+	line-height: 1.2;
+	padding: 4px 10px;
+	text-decoration: none;
+}
+
+.mee-lang-upgrade:hover,
+.mee-lang-upgrade:focus {
+	background: #eff6ff;
+	color: #0d3f78;
+}

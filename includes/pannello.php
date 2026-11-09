@@ -709,14 +709,16 @@ function mee_lang_testata( $scheda = '' ) {
 
 	echo '<h1 class="mee-lang-titolo-page">' . esc_html__( 'mee-lang: site languages', 'mee-lang' ) . '</h1>';
 
-	/* [8/11/2026] Ordine del titolare: il link per avere altre lingue deve stare
-	   anche qui, sulla testata, che e' la prima cosa che si vede. Discreto: una
-	   riga piccola sotto il titolo, non un bottone e non un riquadro. */
-	echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue" style="margin:8px 0 12px;opacity:.9;">'
-		. esc_html__( 'More languages with the mee-lang add-on', 'mee-lang' )
-		. ' <a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">'
-		. esc_html__( 'mee-lang add-on', 'mee-lang' )
-		. '</a>.</p>';
+	/* [9/11/2026] Ordine del titolare: il link per il Pro si fa come Elementor,
+	   "Upgrade to Pro" in vista, non una riga discreta. E si dice in chiaro cosa
+	   da' il gratis e cosa aggiunge il Pro. */
+	echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue">'
+		. esc_html__( 'Free: your site language and one translation language, for life.', 'mee-lang' )
+		. ' <a class="mee-lang-upgrade" href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">'
+		. esc_html__( 'Upgrade to Pro', 'mee-lang' )
+		. '</a> '
+		. esc_html__( 'for more languages.', 'mee-lang' )
+		. '</p>';
 
 	echo '</header>';
 
