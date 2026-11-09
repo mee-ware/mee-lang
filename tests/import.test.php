@@ -358,7 +358,7 @@ ok( ! function_exists( 'mee_lang_lettore_dry_run' ), 'in questo punto i lettori 
 $prova_senza = mee_lang_import_prova( 'wpml' );
 ok( is_array( $prova_senza ) && isset( $prova_senza['problemi'] ) && ! empty( $prova_senza['problemi'] ), 'senza lettori il preventivo torna un array con dentro i problemi, non muore' );
 ok( 0 === $prova_senza['gruppi'] && 0 === $prova_senza['post'] && array() === $prova_senza['lingue'], 'senza lettori non si inventano ne\' lingue ne\' numeri' );
-ok( false !== strpos( implode( ' ', $prova_senza['problemi'] ), 'lettori non sono ancora installati' ), 'e lo dice in chiaro: "I lettori non sono ancora installati"' );
+ok( false !== strpos( implode( ' ', $prova_senza['problemi'] ), 'readers are not installed yet' ), 'e lo dice in chiaro: "The readers are not installed yet"' );
 ok( array() === mee_lang_import_fonti(), 'senza lettori il riassunto per il pannello e\' vuoto' );
 ok( array() === mee_lang_import_avvia( 'wpml' ), 'senza lettori non si avvia nessun lavoro' );
 ok( 0 === $GLOBALS['__scritture']['option'], 'e non si e\' scritta nessuna option' );
@@ -552,7 +552,7 @@ prova_meta( 12, 'mee_lang_gruppo', array( 'it' => 10, 'de' => 12 ) );
 $prova = mee_lang_import_prova( 'wpml' );
 ok( 1 === $prova['gia_fatti'], 'un gruppo gia\' importato si conta (1)' );
 ok( 2 === $prova['da_fare'], 'e da fare ne restano due (3 - 1)' );
-ok( false !== strpos( implode( ' ', $prova['problemi'] ), 'gia\' importato' ), 'e lo dice: quelli non li tocca' );
+ok( false !== strpos( implode( ' ', $prova['problemi'] ), 'already imported' ), 'e lo dice: quelli non li tocca' );
 
 echo "\n--- il preventivo dice quanti termini importera' e quanti commenti restano ---\n";
 
@@ -564,9 +564,9 @@ $prova = mee_lang_import_prova( 'wpml' );
 ok( 41 === $prova['termini'] && 3 === $prova['commenti'], 'i termini e i commenti si contano e si dicono (41 e 3)' );
 ok( array( 'xx', 'zz' ) === $prova['ignote'], 'le lingue che non riconosciamo finiscono in "ignote" (2)' );
 $testo_problemi = implode( ' ', $prova['problemi'] );
-ok( false !== strpos( $testo_problemi, '2 lingue non le riconosco' ), 'e si dice in chiaro che vanno scelte a mano' );
-ok( false !== strpos( $testo_problemi, '41 termini tradotti verranno importati' ), 'e che i termini tradotti verranno importati' );
-ok( false !== strpos( $testo_problemi, '3 commenti tradotti' ), 'e che i commenti restano dove stanno' );
+ok( false !== strpos( $testo_problemi, '2 languages I do not recognize' ), 'e si dice in chiaro che vanno scelte a mano' );
+ok( false !== strpos( $testo_problemi, '41 translated terms will be imported' ), 'e che i termini tradotti verranno importati' );
+ok( false !== strpos( $testo_problemi, '3 translated comments' ), 'e che i commenti restano dove stanno' );
 
 echo "\n--- il riassunto per il pannello ---\n";
 
@@ -985,21 +985,21 @@ ok( false === prova_ha_meta( 70, 'mee_lang' ) && false === prova_ha_meta( 50, 'm
 
 echo "\n--- la frase delle PAGINE in lingue ignote (prova 24) ---\n";
 
-$frase_pagine = 'pagine sono in lingue che non riconosco: dimmi tu che lingua sono, oppure quelle pagine non le porto dentro.';
+$frase_pagine = 'pages are in languages I do not recognize: tell me what they are, or I will not bring them in.';
 $con_sette    = implode( ' ', mee_lang_import_problemi( array( 'gruppi' => 1, 'ignote' => array( 'zz' ), 'ignote_post' => 7 ) ) );
 ok( false !== strpos( $con_sette, '7 ' . $frase_pagine ), 'con 7 pagine dietro le lingue ignote la frase c\'e\', col numero giusto' );
 $senza_zero = implode( ' ', mee_lang_import_problemi( array( 'gruppi' => 1, 'ignote' => array( 'zz' ), 'ignote_post' => 0 ) ) );
-ok( false === strpos( $senza_zero, 'non le porto dentro' ), 'con ignote_post = 0 la frase NON compare' );
+ok( false === strpos( $senza_zero, 'I will not bring' ), 'con ignote_post = 0 la frase NON compare' );
 $senza_voce = implode( ' ', mee_lang_import_problemi( array( 'gruppi' => 1 ) ) );
-ok( false === strpos( $senza_voce, 'non le porto dentro' ), 'e nemmeno quando la voce proprio non c\'e\'' );
+ok( false === strpos( $senza_voce, 'I will not bring' ), 'e nemmeno quando la voce proprio non c\'e\'' );
 $una_pagina = implode( ' ', mee_lang_import_problemi( array( 'gruppi' => 1, 'ignote_post' => 1 ) ) );
-ok( false !== strpos( $una_pagina, '1 pagina e\' in una lingua che non riconosco' ), 'con UNA pagina la frase va al singolare' );
+ok( false !== strpos( $una_pagina, '1 page is in a language I do not recognize' ), 'con UNA pagina la frase va al singolare' );
 
 /* E dal preventivo vero, che la prende dal lettore (qui la pagina e' UNA,
    quindi la frase va al singolare). */
 prova_scena_ignote();
 $prova_frase = mee_lang_import_prova( 'wpml' );
-ok( false !== strpos( implode( ' ', $prova_frase['problemi'] ), '1 pagina e\' in una lingua che non riconosco' ), 'e il preventivo la mostra quando il lettore dice ignote_post = 1' );
+ok( false !== strpos( implode( ' ', $prova_frase['problemi'] ), '1 page is in a language I do not recognize' ), 'e il preventivo la mostra quando il lettore dice ignote_post = 1' );
 
 echo "\n--- un lettore senza `non_mappati` e senza `ignote_post` non fa morire niente ---\n";
 
@@ -1015,7 +1015,7 @@ prova_scena();
 $GLOBALS['__lettori']['wpml']['senza_ignote_post'] = true;
 $prova_vecchia = mee_lang_import_prova( 'wpml' );
 ok( isset( $prova_vecchia['ignote_post'] ) && 0 === $prova_vecchia['ignote_post'], 'se il lettore non manda ignote_post il preventivo lo mette a 0, senza inventare' );
-ok( false === strpos( implode( ' ', $prova_vecchia['problemi'] ), 'non le porto dentro' ), 'e la frase delle pagine ignote non compare' );
+ok( false === strpos( implode( ' ', $prova_vecchia['problemi'] ), 'I will not bring' ), 'e la frase delle pagine ignote non compare' );
 unset( $GLOBALS['__lettori']['wpml']['senza_ignote_post'] );
 
 echo "\n--- un membro ignoto il cui post non esiste non si adotta ---\n";

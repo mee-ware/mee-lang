@@ -205,10 +205,10 @@ ok( array( 'it', 'nl' ) === $dry['lingue'], 'dry_run: lingue e\' un elenco' );
 echo "== 5. il preventivo non dice \"niente da importare\" quando ci sono stringhe ==\n";
 $p = mee_lang_import_problemi( array( 'gruppi' => 0, 'stringhe' => 16 ) );
 $niente = false;
-foreach ( $p as $frase ) { if ( false !== strpos( $frase, 'niente da importare' ) ) { $niente = true; } }
+foreach ( $p as $frase ) { if ( false !== strpos( $frase, 'nothing to import' ) ) { $niente = true; } }
 ok( ! $niente, 'gruppi 0 e 16 stringhe: nessun avviso "niente da importare"' );
 $p = mee_lang_import_problemi( array( 'gruppi' => 0, 'stringhe' => 0 ) );
-ok( 1 === count( $p ) && false !== strpos( $p[0], 'niente da importare' ), 'gruppi 0 e stringhe 0: l\'avviso resta' );
+ok( 1 === count( $p ) && false !== strpos( $p[0], 'nothing to import' ), 'gruppi 0 e stringhe 0: l\'avviso resta' );
 
 echo "== 6. i testi con i marcatori si ripuliscono (e si rimettono) ==\n";
 $wpdb->post = array(

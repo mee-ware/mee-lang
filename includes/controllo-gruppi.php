@@ -811,7 +811,7 @@ function mee_lang_controllo_gruppi() {
 			if ( '' === $prima_raw && isset( $assegnazione_lingua[ (int) $nuova_base ] ) ) {
 				$prima_raw = (string) $assegnazione_lingua[ (int) $nuova_base ];
 			}
-			$prima = '' === $prima_raw ? 'lingua da scegliere' : $prima_raw;
+			$prima = '' === $prima_raw ? 'choose language' : $prima_raw;
 			$titoli = array();
 			foreach ( $componenti as $cid ) {
 				$cid = (int) $cid;
@@ -849,7 +849,7 @@ function mee_lang_controllo_gruppi() {
 				if ( '' === $lingua_raw && isset( $membri_ordinati[ $cid ] ) ) {
 					$lingua_raw = (string) $membri_ordinati[ $cid ];
 				}
-				$lingua_cid = '' === $lingua_raw ? 'lingua da scegliere' : strtolower( (string) $lingua_raw );
+				$lingua_cid = '' === $lingua_raw ? 'choose language' : strtolower( (string) $lingua_raw );
 				$titolo_cid = isset( $titoli_completi[ $cid ] ) ? (string) $titoli_completi[ $cid ] : '';
 				if ( '' === $titolo_cid ) {
 					$titolo_cid = (string) $cid;
@@ -1428,7 +1428,7 @@ function mee_lang_controllo_gruppi() {
 			}
 
 			/* translators: %s: title of a page that WPML hid and that now opens again. */
-			$testo_nascosto = sprintf( __( 'Con WPML questa pagina non si vedeva (404). Ora si apre: %s', 'mee-lang' ), $titolo_nascosto );
+			$testo_nascosto = sprintf( __( 'This page was hidden before and now it is visible again: %s', 'mee-lang' ), $titolo_nascosto );
 			$chiave_nascosta = md5( 'nascosta_prima_' . $id_nascosto );
 			if ( in_array( $chiave_nascosta, mee_lang_controllo_gruppi_dismissed(), true ) ) {
 				continue;
@@ -1638,7 +1638,7 @@ function mee_lang_controllo_gruppi_html() {
 				$indice_vuoto++;
 			}
 
-			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Create one page per language', 'mee-lang' ) : (isset($problema['tipo']) && 'nascosta_prima' === (string)$problema['tipo'] ? __( 'Nascondila', 'mee-lang' ) : __( 'Fix', 'mee-lang' ));
+			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Create one page per language', 'mee-lang' ) : (isset($problema['tipo']) && 'nascosta_prima' === (string)$problema['tipo'] ? __( 'Hide it', 'mee-lang' ) : __( 'Fix', 'mee-lang' ));
 			echo '<button type="submit" class="button button-primary">' . esc_html( $etichetta_bottone ) . '</button>';
 			echo '</form>';
 
@@ -1669,7 +1669,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 		}
 		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_pages' ) ) {
 			if ( function_exists( 'wp_die' ) ) {
-				wp_die( esc_html( __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ), 403 );
+				wp_die( esc_html( __( 'You do not have permission to make this change.', 'mee-lang' ) ), 403 );
 			}
 			return;
 		}
@@ -1924,7 +1924,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti_azione' ) ) {
 		}
 		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
 			if ( function_exists( 'wp_die' ) ) {
-				wp_die( esc_html( __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ), 403 );
+				wp_die( esc_html( __( 'You do not have permission to make this change.', 'mee-lang' ) ), 403 );
 			}
 			return;
 		}
@@ -1965,7 +1965,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti_ajax' ) ) {
 		}
 		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
 			if ( function_exists( 'wp_send_json_error' ) ) {
-				wp_send_json_error( array( 'messaggio' => __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ), 403 );
+				wp_send_json_error( array( 'messaggio' => __( 'You do not have permission to make this change.', 'mee-lang' ) ), 403 );
 			}
 			return;
 		}
@@ -2022,7 +2022,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_dismissa_azione' ) ) {
 		}
 		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_pages' ) ) {
 			if ( function_exists( 'wp_die' ) ) {
-				wp_die( esc_html( __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ), 403 );
+				wp_die( esc_html( __( 'You do not have permission to make this change.', 'mee-lang' ) ), 403 );
 			}
 			return;
 		}
@@ -2123,7 +2123,7 @@ if ( ! function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
 if ( ! function_exists( 'mee_lang_controllo_adesso_azione' ) ) {
 	function mee_lang_controllo_adesso_azione() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 403 );
 		}
 		check_admin_referer( 'mee_lang_controllo_adesso' );
 

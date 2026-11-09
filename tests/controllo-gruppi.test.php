@@ -354,7 +354,7 @@ foreach ( $problemi_after as $p ) {
 }
 ok( ! empty( $problemi_after ), 'after import: la check propone comunque' );
 ok( strpos( $testo_after, 'Home it+en' ) !== false, 'after import: Home it+en' );
-foreach ( array( 'Prenota it', 'Reservieren de', 'Reserveer nl', 'Reservar es', 'Book lingua da scegliere' ) as $pezzo ) {
+foreach ( array( 'Prenota it', 'Reservieren de', 'Reserveer nl', 'Reservar es', 'Book choose language' ) as $pezzo ) {
 	ok( strpos( $testo_after, $pezzo ) !== false, "after import: nella proposta c'e " . $pezzo );
 }
 

@@ -462,19 +462,19 @@ if ( ! function_exists( 'mee_lang_import_prova' ) ) {
 		);
 
 		if ( '' === $fonte ) {
-			$fuori['problemi'][] = __( 'Non so da quale plugin importare: scegline uno.', 'mee-lang' );
+			$fuori['problemi'][] = __( 'I do not know which plugin to import from: pick one.', 'mee-lang' );
 			return $fuori;
 		}
 
 		/* I lettori non ci sono ancora: si dice e basta, non si muore. */
 		if ( ! function_exists( 'mee_lang_lettore_dry_run' ) ) {
-			$fuori['problemi'][] = __( 'I lettori non sono ancora installati.', 'mee-lang' );
+			$fuori['problemi'][] = __( 'The readers are not installed yet.', 'mee-lang' );
 			return $fuori;
 		}
 
 		$dry = mee_lang_lettore_dry_run( $fonte );
 		if ( ! is_array( $dry ) || array() === $dry ) {
-			$fuori['problemi'][] = __( 'Non ho trovato niente da importare da questo plugin.', 'mee-lang' );
+			$fuori['problemi'][] = __( 'I found nothing to import from this plugin.', 'mee-lang' );
 			return $fuori;
 		}
 
@@ -524,7 +524,7 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		if ( ! empty( $ignote ) ) {
 			$problemi[] = sprintf(
 				/* translators: %d: quante lingue non riconosciute. */
-				_n( '%d lingua non la riconosco: scegline una tu.', '%d lingue non le riconosco: sceglile tu.', count( $ignote ), 'mee-lang' ),
+				_n( '%d language I do not recognize: pick it.', '%d languages I do not recognize: pick them.', count( $ignote ), 'mee-lang' ),
 				count( $ignote )
 			);
 		}
@@ -536,7 +536,7 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		if ( $ignote_post > 0 ) {
 			$problemi[] = sprintf(
 				/* translators: %d: quante pagine sono in una lingua che non riconosciamo. */
-				_n( '%d pagina e\' in una lingua che non riconosco: dimmi tu che lingua e\', oppure quella pagina non la porto dentro.', '%d pagine sono in lingue che non riconosco: dimmi tu che lingua sono, oppure quelle pagine non le porto dentro.', $ignote_post, 'mee-lang' ),
+				_n( '%d page is in a language I do not recognize: tell me what it is, or I will not bring it in.', '%d pages are in languages I do not recognize: tell me what they are, or I will not bring them in.', $ignote_post, 'mee-lang' ),
 				$ignote_post
 			);
 		}
@@ -545,7 +545,7 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		if ( $gia > 0 ) {
 			$problemi[] = sprintf(
 				/* translators: %d: quanti gruppi sono gia' stati importati. */
-				_n( '%d gruppo l\'hai gia\' importato: quello non lo tocco.', '%d gruppi li hai gia\' importati: quelli non li tocco.', $gia, 'mee-lang' ),
+				_n( '%d group was already imported: I will not touch it.', '%d groups were already imported: I will not touch them.', $gia, 'mee-lang' ),
 				$gia
 			);
 		}
@@ -554,12 +554,12 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		/* TranslatePress, WPGlobus e qTranslate non hanno pagine collegate: portano solo
 		   stringhe. Con stringhe da importare "niente da importare" sarebbe falso. */
 		if ( $gruppi <= 0 && ( isset( $prova['stringhe'] ) ? (int) $prova['stringhe'] : 0 ) <= 0 ) {
-			$problemi[] = __( 'Non ci sono pagine tradotte da portare dentro: non c\'e\' niente da importare.', 'mee-lang' );
+			$problemi[] = __( 'There are no translated pages to bring in: there is nothing to import.', 'mee-lang' );
 		}
 
 		$stringhe = isset( $prova['stringhe'] ) ? (int) $prova['stringhe'] : 0;
 		if ( $stringhe > 0 && ! function_exists( 'mee_lang_memoria_salva_a_mano' ) ) {
-			$problemi[] = __( 'Le stringhe tradotte non si possono portare dentro adesso: manca il magazzino delle traduzioni.', 'mee-lang' );
+			$problemi[] = __( 'The translated strings cannot be brought in right now: the translation storage is missing.', 'mee-lang' );
 		}
 
 		$termini = isset( $prova['termini'] ) ? (int) $prova['termini'] : 0;
@@ -567,9 +567,9 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 			$fonte_termini = isset( $prova['fonte'] ) ? (string) $prova['fonte'] : '';
 			$frase_termini = in_array( $fonte_termini, array( 'wpml', 'polylang' ), true )
 				/* translators: %d: quanti termini tradotti (categorie, tag). */
-				? _n( '%d termine tradotto verra\' importato.', '%d termini tradotti verranno importati.', $termini, 'mee-lang' )
+				? _n( '%d translated term will be imported.', '%d translated terms will be imported.', $termini, 'mee-lang' )
 				/* translators: %d: quanti termini tradotti (categorie, tag). */
-				: _n( '%d termine tradotto resta nella fonte: questo lettore non importa ancora i termini.', '%d termini tradotti restano nella fonte: questo lettore non importa ancora i termini.', $termini, 'mee-lang' );
+				: _n( '%d translated term stays in the other plugin: this reader does not import terms yet.', '%d translated terms stay in the other plugin: this reader does not import terms yet.', $termini, 'mee-lang' );
 			$problemi[] = sprintf(
 				/* translators: %d: quanti termini (categorie, tag) tradotti. */
 				$frase_termini,
@@ -581,7 +581,7 @@ if ( ! function_exists( 'mee_lang_import_problemi' ) ) {
 		if ( $commenti > 0 ) {
 			$problemi[] = sprintf(
 				/* translators: %d: quanti commenti tradotti. */
-				_n( '%d commento tradotto resta dove sta.', '%d commenti tradotti restano dove stanno.', $commenti, 'mee-lang' ),
+				_n( '%d translated comment stays where it is.', '%d translated comments stay where they are.', $commenti, 'mee-lang' ),
 				$commenti
 			);
 		}
@@ -1063,13 +1063,13 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 		$lavoro = mee_lang_import_normalizza( $lavoro );
 
 		if ( 'errore' === $lavoro['stato'] ) {
-			return __( 'L\'import si e\' fermato. Riprova fra un minuto: le pagine gia\' importate restano.', 'mee-lang' );
+			return __( 'The import stopped. Try again in a minute: the pages already imported stay where they are.', 'mee-lang' );
 		}
 
 		if ( 'fermato' === $lavoro['stato'] ) {
 			return sprintf(
 				/* translators: 1: gruppi importati, 2: gruppi in tutto. */
-				__( 'Import fermato a %1$d gruppi su %2$d.', 'mee-lang' ),
+				__( 'Import stopped at %1$d of %2$d groups.', 'mee-lang' ),
 				(int) $lavoro['fatti'],
 				(int) $lavoro['totale']
 			);
@@ -1079,7 +1079,7 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 			if ( $lavoro['falliti'] > 0 ) {
 				return sprintf(
 					/* translators: 1: gruppi importati, 2: gruppi saltati. */
-					__( 'Fatto: %1$d gruppi importati, %2$d saltati. I gruppi saltati non avevano due pagine valide.', 'mee-lang' ),
+					__( 'Done: %1$d groups imported, %2$d skipped. The skipped groups had no valid pages.', 'mee-lang' ),
 					(int) $lavoro['fatti'],
 					(int) $lavoro['falliti']
 				);
@@ -1088,14 +1088,14 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 			if ( $lavoro['copie_fatte'] > 0 ) {
 				return sprintf(
 					/* translators: %d: pagine tradotte create dalle traduzioni importate. */
-					__( 'Fatto: %d pagine tradotte create dalle tue traduzioni, con lo stesso stato delle originali. Le trovi gia\' nel sito.', 'mee-lang' ),
+					__( 'Done: %d translated pages created from your translations, with the same status as the originals. They are already on your site.', 'mee-lang' ),
 					(int) $lavoro['copie_fatte']
 				);
 			}
 
 			return sprintf(
 				/* translators: 1: gruppi importati, 2: stringhe importate. */
-				__( 'Fatto: %1$d gruppi importati, %2$d stringhe. Le tue traduzioni sono di mee-lang.', 'mee-lang' ),
+				__( 'Done: %1$d groups imported, %2$d strings. Your translations now belong to mee-lang.', 'mee-lang' ),
 				(int) $lavoro['fatti'],
 				(int) $lavoro['stringhe_salvate']
 			);
@@ -1104,7 +1104,7 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 		if ( 'copie' === $lavoro['fase'] ) {
 			return sprintf(
 				/* translators: %d: pagine tradotte create finora. */
-				__( 'Frasi importate. Adesso creo le pagine tradotte: %d fatte', 'mee-lang' ),
+				__( 'Strings imported. Now I create the translated pages: %d done', 'mee-lang' ),
 				(int) $lavoro['copie_fatte']
 			);
 		}
@@ -1112,7 +1112,7 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 		if ( 'stringhe' === $lavoro['fase'] ) {
 			return sprintf(
 				/* translators: 1: stringhe importate, 2: stringhe in tutto. */
-				__( 'Pagine importate. Adesso le stringhe: %1$d su %2$d', 'mee-lang' ),
+				__( 'Pages imported. Now the strings: %1$d of %2$d', 'mee-lang' ),
 				(int) $lavoro['stringhe_da'],
 				(int) $lavoro['stringhe']
 			);
@@ -1121,7 +1121,7 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 		if ( 'termini' === $lavoro['fase'] ) {
 			return sprintf(
 				/* translators: 1: termini elaborati, 2: termini in tutto. */
-				__( 'Termini importati: %1$d su %2$d', 'mee-lang' ),
+				__( 'Terms imported: %1$d of %2$d', 'mee-lang' ),
 				(int) $lavoro['termini_fatti'],
 				(int) $lavoro['termini']
 			);
@@ -1129,7 +1129,7 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 
 		return sprintf(
 			/* translators: 1: pagine importate, 2: pagine in tutto. */
-			__( 'Importate %1$d pagine su %2$d', 'mee-lang' ),
+			__( 'Imported %1$d of %2$d pages', 'mee-lang' ),
 			(int) $lavoro['fatti'],
 			(int) $lavoro['totale']
 		);
@@ -1171,7 +1171,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 				'stato'     => 'errore',
 				'adottati'  => 0,
 				'falliti'   => 0,
-				'messaggio' => __( 'Questo lavoro non esiste piu\'.', 'mee-lang' ),
+				'messaggio' => __( 'This job no longer exists.', 'mee-lang' ),
 			);
 		}
 
@@ -1190,7 +1190,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 			if ( ! function_exists( 'mee_lang_lettore_gruppi' ) ) {
 				$lavoro['stato'] = 'errore';
 				mee_lang_import_aggiorna( $lavoro );
-				return mee_lang_import_risposta( $lavoro, __( 'I lettori non sono ancora installati.', 'mee-lang' ) );
+				return mee_lang_import_risposta( $lavoro, __( 'The readers are not installed yet.', 'mee-lang' ) );
 			}
 
 			$totale_fonte = function_exists( 'mee_lang_lettore_quanti_gruppi' ) ? (int) mee_lang_lettore_quanti_gruppi( $lavoro['fonte'] ) : 0;

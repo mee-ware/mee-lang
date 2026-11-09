@@ -532,9 +532,9 @@ function mee_lang_asset_pannello( $gancio ) {
 			/* I tre messaggi del contatore dei caratteri: li mette il
 			   JavaScript accanto al numerino, cosi' non c'e' nessuna frase
 			   italiana scritta dentro il file .js. */
-			'contatoreOk'     => __( 'Lunghezza giusta.', 'mee-lang' ),
-			'contatoreLungo'  => __( 'Un po\' lungo: se puoi, accorcia.', 'mee-lang' ),
-			'contatoreTroppo' => __( 'Troppo lungo: Google ne taglia una parte.', 'mee-lang' ),
+			'contatoreOk'     => __( 'Good length.', 'mee-lang' ),
+			'contatoreLungo'  => __( 'A bit long: shorten it if you can.', 'mee-lang' ),
+			'contatoreTroppo' => __( 'Too long: Google will cut part of it.', 'mee-lang' ),
 			/* La coda a blocchi: la barra di avanzamento chiama due rotte
 			   AJAX. L'indirizzo, il gettone e i messaggi arrivano da qui,
 			   cosi' nel file .js non c'e' nessuna frase italiana scritta a
@@ -553,7 +553,7 @@ function mee_lang_asset_pannello( $gancio ) {
 			'erroreCoda'      => __( 'Translation has stopped: reload the page and try again.', 'mee-lang' ),
 			'provaInCorso'    => __( 'Testing the connection...', 'mee-lang' ),
 			'provaOk'         => __( 'The connection works.', 'mee-lang' ),
-			'provaNo'         => __( 'Non funziona.', 'mee-lang' ),
+			'provaNo'         => __( 'It does not work.', 'mee-lang' ),
 			/* Il gettone, i numeri e le frasi della scheda Importa: le due
 			   rotte AJAX (il preventivo e il pezzo di lavoro) controllano
 			   'mee_lang_import' come gettone. */
@@ -929,7 +929,7 @@ function mee_lang_vista_lingue() {
 					<?php if ( $riga['e_base'] ) : ?>
 						<span class="mee-lang-pill mee-lang-pill-base"><?php esc_html_e( 'site language', 'mee-lang' ); ?></span>
 					<?php else : ?>
-						<span class="mee-lang-pill mee-lang-pill-manca"><?php esc_html_e( 'attiva', 'mee-lang' ); ?></span>
+						<span class="mee-lang-pill mee-lang-pill-manca"><?php esc_html_e( 'active', 'mee-lang' ); ?></span>
 					<?php endif; ?>
 				</p>
 				<?php if ( $riga['e_base'] ) : ?>
@@ -991,16 +991,16 @@ function mee_lang_tipi_contenuto() {
 			'molti' => __( 'pages', 'mee-lang' ),
 		),
 		'post' => array(
-			'nome'  => __( 'Articoli', 'mee-lang' ),
-			'uno'   => __( 'articolo', 'mee-lang' ),
-			'molti' => __( 'articoli', 'mee-lang' ),
+			'nome'  => __( 'Posts', 'mee-lang' ),
+			'uno'   => __( 'post', 'mee-lang' ),
+			'molti' => __( 'posts', 'mee-lang' ),
 		),
 	);
 	if ( mee_lang_woocommerce_attivo() ) {
 		$tipi['product'] = array(
-			'nome'  => __( 'Prodotti', 'mee-lang' ),
-			'uno'   => __( 'prodotto', 'mee-lang' ),
-			'molti' => __( 'prodotti', 'mee-lang' ),
+			'nome'  => __( 'Products', 'mee-lang' ),
+			'uno'   => __( 'product', 'mee-lang' ),
+			'molti' => __( 'products', 'mee-lang' ),
 		);
 	}
 	return $tipi;
@@ -1313,7 +1313,7 @@ function mee_lang_vista_traduci() {
 		<?php wp_nonce_field( 'mee_lang_traduci' ); ?>
 
 		<p class="mee-lang-scelta">
-			<label class="mee-lang-etichetta" for="mee-lang-da"><?php esc_html_e( 'Da', 'mee-lang' ); ?></label>
+			<label class="mee-lang-etichetta" for="mee-lang-da"><?php esc_html_e( 'From', 'mee-lang' ); ?></label>
 			<select name="mee_lang_da" id="mee-lang-da" class="mee-lang-select" onchange="this.form.submit()">
 				<?php foreach ( $attive as $codice ) : ?>
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $da ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
@@ -1322,7 +1322,7 @@ function mee_lang_vista_traduci() {
 		</p>
 
 		<p class="mee-lang-scelta">
-			<label class="mee-lang-etichetta" for="mee-lang-a"><?php esc_html_e( 'A', 'mee-lang' ); ?></label>
+			<label class="mee-lang-etichetta" for="mee-lang-a"><?php esc_html_e( 'To', 'mee-lang' ); ?></label>
 			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select" onchange="this.form.submit()">
 				<?php foreach ( $destinazioni as $codice ) : ?>
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
@@ -1410,7 +1410,7 @@ function mee_lang_vista_traduci() {
 					<?php elseif ( 'ok' === $stato ) : ?>
 						<span class="mee-lang-pill mee-lang-pill-ok">&#10003; <?php esc_html_e( 'updated', 'mee-lang' ); ?></span>
 						<?php if ( $copia > 0 && function_exists( 'mee_lang_editor_url' ) ) : ?>
-							<a class="button mee-lang-bottone" href="<?php echo esc_url( mee_lang_editor_url( $id, $a, $da ) ); ?>"><?php esc_html_e( 'Scrivi tu', 'mee-lang' ); ?></a>
+							<a class="button mee-lang-bottone" href="<?php echo esc_url( mee_lang_editor_url( $id, $a, $da ) ); ?>"><?php esc_html_e( 'Write it yourself', 'mee-lang' ); ?></a>
 						<?php endif; ?>
 					<?php elseif ( function_exists( 'mee_lang_crea_traduzione' ) ) : ?>
 						<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
@@ -1642,7 +1642,7 @@ function mee_lang_seo_ripiego() {
 	echo '<input type="text" class="mee-lang-seo-testo" id="mee-lang-seo-titolo-finto" value="" disabled="disabled" />';
 	echo '</p>';
 	echo '<p class="mee-lang-seo-campo">';
-	echo '<label class="mee-lang-etichetta" for="mee-lang-seo-descrizione-finta">' . esc_html__( 'Descrizione', 'mee-lang' ) . '</label>';
+	echo '<label class="mee-lang-etichetta" for="mee-lang-seo-descrizione-finta">' . esc_html__( 'Description', 'mee-lang' ) . '</label>';
 	echo '<textarea class="mee-lang-seo-testo" id="mee-lang-seo-descrizione-finta" rows="4" disabled="disabled"></textarea>';
 	echo '</p>';
 	echo '<p class="mee-lang-seo-azione">';
@@ -1697,7 +1697,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 			</p>
 
 			<p class="mee-lang-seo-campo">
-				<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_descr ); ?>"><?php esc_html_e( 'Descrizione', 'mee-lang' ); ?></label>
+				<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_descr ); ?>"><?php esc_html_e( 'Description', 'mee-lang' ); ?></label>
 				<textarea class="mee-lang-seo-testo" id="<?php echo esc_attr( $id_descr ); ?>" name="mee_lang_seo_descrizione" rows="4"<?php echo mee_lang_seo_attributi_contatore( 'descrizione', $limite_descr ); // phpcs:ignore WordPress.Security.EscapeOutput -- attributi gia' ripuliti dentro ?>><?php echo esc_textarea( $testi['descrizione'] ); ?></textarea>
 				<?php echo mee_lang_seo_contatore( 'descrizione', $testi['descrizione'], $limite_descr ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML gia' ripulito dentro ?>
 			</p>
@@ -1711,7 +1711,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 						<?php
 						printf(
 							/* translators: %s: data e ora dell'ultimo salvataggio. */
-							esc_html__( 'Ultimo salvataggio: %s', 'mee-lang' ),
+							esc_html__( 'Last saved: %s', 'mee-lang' ),
 							esc_html( $quando )
 						);
 						?>
@@ -1884,7 +1884,7 @@ function mee_lang_vista_seo() {
 						}
 						mee_lang_seo_pastiglie( $lingue_della_scelta );
 						?>
-						<span class="mee-lang-pill mee-lang-pill-base"><?php echo esc_html( $aperta ? __( 'Chiudi', 'mee-lang' ) : __( 'Apri', 'mee-lang' ) ); ?></span>
+						<span class="mee-lang-pill mee-lang-pill-base"><?php echo esc_html( $aperta ? __( 'Close', 'mee-lang' ) : __( 'Open', 'mee-lang' ) ); ?></span>
 					</span>
 				</a>
 				<?php if ( $aperta ) : ?>
@@ -1912,7 +1912,7 @@ function mee_lang_vista_seo() {
  */
 function mee_lang_servizi_traduzione() {
 	return array(
-		'manuale'    => __( 'A mano (gratis, decidi tu)', 'mee-lang' ),
+		'manuale'    => __( 'By hand (free, you decide)', 'mee-lang' ),
 		'groq'       => 'Groq',
 		'openrouter' => 'OpenRouter',
 		'openai'     => 'OpenAI',
@@ -2032,7 +2032,7 @@ function mee_lang_vista_impostazioni() {
 			<tbody>
 			<tr>
 				<th scope="row">
-					<label for="mee-lang-servizio"><?php esc_html_e( 'Come si traduce', 'mee-lang' ); ?></label>
+					<label for="mee-lang-servizio"><?php esc_html_e( 'How to translate', 'mee-lang' ); ?></label>
 				</th>
 				<td>
 					<select name="mee_lang_fornitore" id="mee-lang-servizio" class="mee-lang-select" data-mee-lang-modello-c-e="1">
@@ -2204,21 +2204,21 @@ function mee_lang_vista_impostazioni() {
 						<label for="mee-lang-selettore-scritta"><?php esc_html_e( 'Language label', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_scritta" id="mee-lang-selettore-scritta">
 							<option value="nome" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'nome' ); ?>><?php esc_html_e( 'Full name (Nederlands)', 'mee-lang' ); ?></option>
-							<option value="sigla" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'sigla' ); ?>><?php esc_html_e( 'Sigla (nl)', 'mee-lang' ); ?></option>
+							<option value="sigla" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'sigla' ); ?>><?php esc_html_e( 'Code (nl)', 'mee-lang' ); ?></option>
 						</select>
 					</p>
 					<p>
-						<label for="mee-lang-selettore-forma"><?php esc_html_e( 'Come si vede', 'mee-lang' ); ?></label>
+						<label for="mee-lang-selettore-forma"><?php esc_html_e( 'How it looks', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_forma" id="mee-lang-selettore-forma">
-							<option value="affiancate" <?php selected( get_option( 'mee_lang_selettore_forma', 'affiancate' ), 'affiancate' ); ?>><?php esc_html_e( 'Una accanto all\'altra', 'mee-lang' ); ?></option>
-							<option value="tendina" <?php selected( get_option( 'mee_lang_selettore_forma', 'affiancate' ), 'tendina' ); ?>><?php esc_html_e( 'Menu a tendina', 'mee-lang' ); ?></option>
+							<option value="affiancate" <?php selected( get_option( 'mee_lang_selettore_forma', 'affiancate' ), 'affiancate' ); ?>><?php esc_html_e( 'Side by side', 'mee-lang' ); ?></option>
+							<option value="tendina" <?php selected( get_option( 'mee_lang_selettore_forma', 'affiancate' ), 'tendina' ); ?>><?php esc_html_e( 'Dropdown menu', 'mee-lang' ); ?></option>
 						</select>
 					</p>
 					<p>
 						<label for="mee-lang-selettore-grandezza"><?php esc_html_e( 'Selector size', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_grandezza" id="mee-lang-selettore-grandezza">
-							<option value="normale" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'normale' ); ?>><?php esc_html_e( 'Normale', 'mee-lang' ); ?></option>
-							<option value="grande" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'grande' ); ?>><?php esc_html_e( 'Grande', 'mee-lang' ); ?></option>
+							<option value="normale" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'normale' ); ?>><?php esc_html_e( 'Normal', 'mee-lang' ); ?></option>
+							<option value="grande" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'grande' ); ?>><?php esc_html_e( 'Large', 'mee-lang' ); ?></option>
 						</select>
 					</p>
 					<p>

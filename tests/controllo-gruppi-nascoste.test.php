@@ -172,7 +172,7 @@ foreach ( $problemi_a as $p ) {
 }
 ok( $trovato_a, 'pagina pubblicata senza riga WPML: problema nascosta_prima' );
 ok( false !== strpos( $testo_a, 'NoWeapon.world - mobile' ), 'il testo contiene il titolo' );
-ok( false !== strpos( $testo_a, '404' ), 'il testo parla di 404' );
+ok( false !== strpos( $testo_a, 'hidden before' ), 'il testo dice che prima era nascosta' );
 
 /* Scenario (b): pagina con la sua riga WPML. */
 ml_reset_scenario();

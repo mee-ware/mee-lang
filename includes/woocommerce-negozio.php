@@ -993,15 +993,15 @@ if ( ! function_exists( 'mee_lang_woo_etichetta_stato' ) ) {
 	function mee_lang_woo_etichetta_stato( $stato ) {
 		switch ( (string) $stato ) {
 			case 'base':
-				return __( 'Originale', 'mee-lang' );
+				return __( 'Original', 'mee-lang' );
 			case 'ok':
-				return __( 'Tradotta', 'mee-lang' );
+				return __( 'Translated', 'mee-lang' );
 			case 'da_aggiornare':
-				return __( 'Da aggiornare', 'mee-lang' );
+				return __( 'Needs update', 'mee-lang' );
 			case 'bozza':
-				return __( 'In bozza', 'mee-lang' );
+				return __( 'Draft', 'mee-lang' );
 			default:
-				return __( 'Manca', 'mee-lang' );
+				return __( 'Missing', 'mee-lang' );
 		}
 	}
 }
@@ -1142,7 +1142,7 @@ if ( ! function_exists( 'mee_lang_woo_torna_al_negozio' ) ) {
 if ( ! function_exists( 'mee_lang_woo_salva_negozio' ) ) {
 	function mee_lang_woo_salva_negozio() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 403 );
 		}
 		check_admin_referer( 'mee_lang_woo_negozio' );
 
@@ -1228,13 +1228,13 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 
 		<?php if ( ! $c_e_woo ) : ?>
 			<p class="mee-lang-nota">
-				<?php esc_html_e( 'WooCommerce non e\' installato su questo sito: non c\'e\' nessun negozio da tradurre.', 'mee-lang' ); ?>
+				<?php esc_html_e( 'WooCommerce is not installed on this site: there is no store to translate.', 'mee-lang' ); ?>
 			</p>
 			<?php return; ?>
 		<?php endif; ?>
 
 		<p class="mee-lang-nota">
-			<?php esc_html_e( 'I prodotti tradotti sono pagine vere del negozio: prezzo, disponibilita\', categorie e tag seguono la lingua della pagina.', 'mee-lang' ); ?>
+			<?php esc_html_e( 'The translated products are real store pages: price, availability, categories and tags follow the page language.', 'mee-lang' ); ?>
 		</p>
 
 		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-form-negozio">
@@ -1244,7 +1244,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 			<p>
 				<label for="mee-lang-woo-negozio">
 					<input type="checkbox" name="mee_lang_woocommerce" id="mee-lang-woo-negozio" value="1" <?php checked( $acceso ); ?> />
-					<?php esc_html_e( 'Traduci il negozio WooCommerce', 'mee-lang' ); ?>
+					<?php esc_html_e( 'Translate the WooCommerce store', 'mee-lang' ); ?>
 				</label>
 			</p>
 			<p>
@@ -1254,24 +1254,24 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 
 		<?php if ( ! $acceso ) : ?>
 			<p class="mee-lang-nota">
-				<?php esc_html_e( 'Il negozio e\' spento: le pagine e le stringhe di WooCommerce restano come sono.', 'mee-lang' ); ?>
+				<?php esc_html_e( 'The store is off: the WooCommerce pages and strings stay as they are.', 'mee-lang' ); ?>
 			</p>
 			<?php return; ?>
 		<?php endif; ?>
 
-		<h3 class="mee-lang-sottotitolo"><?php esc_html_e( 'I prodotti del negozio', 'mee-lang' ); ?></h3>
+		<h3 class="mee-lang-sottotitolo"><?php esc_html_e( 'The store products', 'mee-lang' ); ?></h3>
 
 		<?php if ( empty( $righe ) ) : ?>
-			<p class="mee-lang-nota"><?php esc_html_e( 'Non c\'e\' ancora nessun prodotto pubblicato da tradurre.', 'mee-lang' ); ?></p>
+			<p class="mee-lang-nota"><?php esc_html_e( 'There are no published products to translate yet.', 'mee-lang' ); ?></p>
 		<?php else : ?>
 			<table class="widefat striped mee-lang-tabella-negozio">
 				<thead>
 					<tr>
-						<th scope="col"><?php esc_html_e( 'Prodotto', 'mee-lang' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Product', 'mee-lang' ); ?></th>
 						<?php foreach ( $attive as $codice ) : ?>
 							<th scope="col">
 								<?php echo esc_html( mee_lang_woo_nome_lingua( $codice ) ); ?>
-								<?php echo ( $codice === $sito ) ? '(' . esc_html__( 'originale', 'mee-lang' ) . ')' : ''; ?>
+								<?php echo ( $codice === $sito ) ? '(' . esc_html__( 'original', 'mee-lang' ) . ')' : ''; ?>
 							</th>
 						<?php endforeach; ?>
 					</tr>
@@ -1359,7 +1359,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 					</button>
 				</p>
 				<p class="mee-lang-nota">
-					<?php esc_html_e( 'Mette in coda i prodotti che non hanno ancora una copia nella loro lingua. Si puo\' fermare dalla scheda Traduci.', 'mee-lang' ); ?>
+					<?php esc_html_e( 'Queues the products that do not have a copy in their language yet. You can stop it from the Translate tab.', 'mee-lang' ); ?>
 				</p>
 			</form>
 		<?php endif; ?>

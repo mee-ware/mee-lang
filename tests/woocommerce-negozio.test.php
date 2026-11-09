@@ -600,7 +600,7 @@ ok( ( $per_id[500]['stati']['de'] ?? '' ) === 'ok', 'la copia tedesca pubblicata
 ok( ( $per_id[500]['stati']['fr'] ?? '' ) === 'bozza', 'la copia francese in bozza si segnala come bozza' );
 ok( ( $per_id[510]['stati']['fr'] ?? '' ) === 'manca', 'una lingua senza copia si segnala come mancante' );
 ok( strpos( (string) ( $per_id[500]['modifica'] ?? '' ), 'post=500' ) !== false, 'ogni riga porta l\'indirizzo per modificare il prodotto' );
-ok( mee_lang_woo_etichetta_stato( 'ok' ) === 'Tradotta' && mee_lang_woo_etichetta_stato( 'manca' ) === 'Manca', 'gli stati hanno etichette leggibili' );
+ok( mee_lang_woo_etichetta_stato( 'ok' ) === 'Translated' && mee_lang_woo_etichetta_stato( 'manca' ) === 'Missing', 'gli stati hanno etichette leggibili' );
 
 $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'fr' );
 $GLOBALS['__is_admin'] = true;
@@ -610,10 +610,10 @@ $html = ob_get_clean();
 
 ok( strpos( $html, 'WooCommerce Store' ) !== false, 'la vista si disegna' );
 ok( strpos( $html, '&lt;script&gt;' ) !== false && strpos( $html, '<script>' ) === false, 'IL TITOLO COL TAG SI ESCAPA: nella pagina non entra uno script' );
-ok( strpos( $html, 'Traduci il negozio' ) !== false, 'c\'e\' il pulsante «Traduci il negozio»' );
+ok( strpos( $html, 'Translate the WooCommerce store' ) !== false, 'c\'e\' il pulsante «Traduci il negozio»' );
 ok( strpos( $html, 'NONCE-mee_lang_woo_negozio' ) !== false, 'ogni form porta il suo gettone' );
 ok( strpos( $html, 'name="mee_lang_woo_fai"' ) !== false, 'e dice al gestore quale mossa sta facendo' );
-ok( strpos( $html, 'In bozza' ) !== false && strpos( $html, 'Manca' ) !== false, 'la tabella mostra gli stati' );
+ok( strpos( $html, 'Draft' ) !== false && strpos( $html, 'Missing' ) !== false, 'la tabella mostra gli stati' );
 ok( strpos( $html, 'Missing ' ) !== false, 'c\'e\' la riga che dice quante stringhe mancano' );
 
 /* Senza WooCommerce la scheda lo dice, non muore. */
@@ -621,7 +621,7 @@ $GLOBALS['__woo_c_e'] = false;
 ob_start();
 mee_lang_woo_vista_negozio();
 $html2 = ob_get_clean();
-ok( strpos( $html2, 'installato' ) !== false && strpos( $html2, 'Traduci il negozio' ) === false, 'senza WooCommerce la vista lo dice e non disegna i comandi' );
+ok( strpos( $html2, 'not installed' ) !== false && strpos( $html2, 'Translate the WooCommerce store' ) === false, 'senza WooCommerce la vista lo dice e non disegna i comandi' );
 $GLOBALS['__woo_c_e'] = true;
 $GLOBALS['__is_admin'] = false;
 

@@ -574,7 +574,7 @@ ok( mee_lang_tipo_contenuto_valido( 'inventato' ) === 'page', 'un tipo inventato
 /* WooCommerce attivo: i Prodotti compaiono. */
 add_filter( 'mee_lang_woocommerce_attivo', function ( $attivo ) { return true; } );
 $tipi = mee_lang_tipi_contenuto();
-ok( isset( $tipi['product'] ) && $tipi['product']['nome'] === 'Prodotti', 'con WooCommerce attivo compaiono i Prodotti' );
+ok( isset( $tipi['product'] ) && $tipi['product']['nome'] === 'Products', 'con WooCommerce attivo compaiono i Prodotti' );
 ok( mee_lang_tipo_contenuto_valido( 'product' ) === 'product', 'con WooCommerce attivo anche i Prodotti si possono tradurre' );
 $GLOBALS['__filtri']['mee_lang_woocommerce_attivo'] = array();
 
@@ -1366,7 +1366,7 @@ ok( strpos( $html, 'it: ready' ) === false, 'nell\'elenco, con la lingua DE scel
 ok( strpos( $html, 'de: to write' ) !== false, 'nell\'elenco la lingua incompleta ha la pastiglia gialla' );
 ok( strpos( $html, 'name="mee_lang_seo_titolo"' ) !== false && strpos( $html, 'name="mee_lang_seo_descrizione"' ) !== false, 'la riga aperta ha i campi del titolo e della descrizione' );
 ok( strpos( $html, 'Save the texts' ) !== false, 'la riga aperta ha il bottone "Salva i testi"' );
-ok( strpos( $html, 'Ultimo salvataggio: FORMATTATA:2026-10-08 09:30:00' ) !== false, 'accanto al bottone c\'e\' la data dell\'ultimo salvataggio' );
+ok( strpos( $html, 'Last saved: FORMATTATA:2026-10-08 09:30:00' ) !== false, 'accanto al bottone c\'e\' la data dell\'ultimo salvataggio' );
 ok( strpos( $html, 'value="nonce-mee_lang_salva_seo"' ) !== false, 'il salvataggio dei testi porta il suo gettone' );
 ok( strpos( $html, 'name="mee_lang_alt[55][de]"' ) !== false && strpos( $html, 'name="mee_lang_alt[55][it]"' ) !== false, 'ogni foto ha un campo alt per ogni lingua attiva' );
 ok( strpos( $html, 'value="nonce-mee_lang_salva_alt"' ) !== false, 'il salvataggio degli alt porta il suo gettone' );
@@ -2050,7 +2050,7 @@ ok( false !== strpos( $importa, 'Let&#039;s see what would be imported' ), 'c\'e
 ok( false !== strpos( $importa, 'Import now' ), 'e c\'e\' il bottone che importa davvero' );
 ok( false !== strpos( $importa, 'Importing 173 pages into 4 languages.' ), 'il preventivo dice quante pagine porterebbe dentro' );
 ok( false === strpos( $importa, 'only one valid page' ), 'la riga dei gruppi senza traduzione non c\'e\' piu\'' );
-ok( false !== strpos( $importa, '2 lingue non le riconosco: sceglile tu.' ), 'comprese le lingue da scegliere a mano' );
+ok( false !== strpos( $importa, '2 languages I do not recognize: pick them.' ), 'comprese le lingue da scegliere a mano' );
 ok( false !== strpos( $importa, 'At the end of the import the old plugin turns itself off' ), 'e in fondo la riga del dopo: il vecchio plugin si spegne da solo e l\'annulla lo riaccende (31/10)' );
 
 echo "\n--- le lingue non riconosciute hanno il loro select ---\n";
@@ -2072,9 +2072,9 @@ mee_lang_vista_importa();
 $importa_fuori = ob_get_clean();
 
 ok( false !== strpos( $importa_fuori, '5 pages stay out' ), 'sotto i <select> si dice quante pagine restano fuori se non si conferma niente (5)' );
-ok( false !== strpos( $importa_fuori, 'quelle pagine non le porto dentro' ), 'e NON si promette che le pagine arrivino comunque: si dice che restano fuori' );
+ok( false !== strpos( $importa_fuori, 'I will not bring them in' ), 'e NON si promette che le pagine arrivino comunque: si dice che restano fuori' );
 ok( false !== strpos( $importa_fuori, 'mee-lang-importa-ignote-fuori' ), 'la riga nuova ha la sua classe, per il vestito' );
-ok( false !== strpos( $importa_fuori, 'pagine sono in lingue che non riconosco' ), 'e fra i problemi c\'e\' la frase nuova sulle PAGINE, non solo sulle lingue' );
+ok( false !== strpos( $importa_fuori, 'pages are in languages I do not recognize' ), 'e fra i problemi c\'e\' la frase nuova sulle PAGINE, non solo sulle lingue' );
 
 /* Senza pagine dietro le lingue ignote la riga NON c'e', e nemmeno la frase. */
 $GLOBALS['__lettori_finti']['wpml']['ignote_post'] = 0;
@@ -2083,7 +2083,7 @@ mee_lang_vista_importa();
 $importa_zero = ob_get_clean();
 
 ok( false === strpos( $importa_zero, 'restano fuori' ), 'con ignote_post = 0 la riga NON compare' );
-ok( false === strpos( $importa_zero, 'non le porto dentro' ), 'e nemmeno la frase dei problemi sulle pagine ignote' );
+ok( false === strpos( $importa_zero, 'I will not bring' ), 'e nemmeno la frase dei problemi sulle pagine ignote' );
 
 /* Una pagina sola: la frase va al singolare. */
 $GLOBALS['__lettori_finti']['wpml']['ignote_post'] = 1;
@@ -2092,7 +2092,7 @@ mee_lang_vista_importa();
 $importa_una = ob_get_clean();
 
 ok( false !== strpos( $importa_una, '1 page stays out' ), 'con UNA pagina la riga va al singolare' );
-ok( false !== strpos( $importa_una, 'quella pagina non la porto dentro' ), 'e la frase dei problemi pure' );
+ok( false !== strpos( $importa_una, 'I will not bring it in' ), 'e la frase dei problemi pure' );
 
 $GLOBALS['__lettori_finti']['wpml']['ignote_post'] = 0;
 
@@ -2201,7 +2201,7 @@ mee_lang_vista_importa();
 $importa_con_barra = ob_get_clean();
 
 ok( false !== strpos( $importa_con_barra, 'id="mee-lang-importa"' ), 'con un lavoro in corso la barra compare' );
-ok( false !== strpos( $importa_con_barra, 'Importate 25 pagine su 84' ), 'e dice a che punto e\': "Importate 25 pagine su 84"' );
+ok( false !== strpos( $importa_con_barra, 'Imported 25 of 84 pages' ), 'e dice a che punto e\': "Imported 25 of 84 pages"' );
 ok( false !== strpos( $importa_con_barra, 'data-mee-lang-lavoro="imp-1"' ), 'porta l\'id del lavoro, cosi\' il JavaScript lo puo\' richiamare' );
 ok( preg_match( '/id="mee-lang-importa-pieno" style="width:30%"/', $importa_con_barra ) === 1, 'la barra e\' piena al 30 per cento (25 su 84)' );
 ok( false !== strpos( $importa_con_barra, esc_html( "Stop the import" ) ), 'e c\'e\' il bottone per fermare il lavoro' );
