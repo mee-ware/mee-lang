@@ -369,41 +369,41 @@ function mee_lang_e_pagina_pannello() {
 function mee_lang_messaggi_esito() {
 	return array(
 		'aggiunta'     => __( 'Lingua aggiunta.', 'mee-lang' ),
-		'gia_presente' => __( 'Quella lingua c\'era gia\'.', 'mee-lang' ),
-		'non_valida'   => __( 'Questa lingua non e\' disponibile: scegline una dall\'elenco.', 'mee-lang' ),
-		'pieno'        => __( 'Questa versione gestisce la lingua del sito e una lingua di traduzione.', 'mee-lang' ),
-		'tolta'        => __( 'Lingua tolta. Le pagine tradotte restano dove sono.', 'mee-lang' ),
-		'base'         => __( 'La lingua del sito e\' l\'originale: non si aggiunge e non si toglie.', 'mee-lang' ),
-		'tradotta'     => __( 'Copia creata. Ora puoi scrivere la traduzione a mano, oppure collegare un servizio di traduzione automatica.', 'mee-lang' ),
-		'non_tradotta' => __( 'Non e\' stato possibile creare la copia.', 'mee-lang' ),
-		'aggiornata'   => __( 'Foto e impaginazione aggiornate. La traduzione che avevi scritto non e\' stata toccata.', 'mee-lang' ),
-		'rifatta'      => __( 'Pagina rifatta da capo dalla lingua base.', 'mee-lang' ),
-		'niente'       => __( 'Non c\'era niente da aggiornare.', 'mee-lang' ),
-		'salvate'      => __( 'Impostazioni salvate.', 'mee-lang' ),
-		'prova'        => __( 'Non ancora collegato.', 'mee-lang' ),
+		'gia_presente' => __( 'That language was already there.', 'mee-lang' ),
+		'non_valida'   => __( 'This language is not available: pick one from the list.', 'mee-lang' ),
+		'pieno'        => __( 'This version handles the site language and one translation language.', 'mee-lang' ),
+		'tolta'        => __( 'Language removed. Translated pages stay where they are.', 'mee-lang' ),
+		'base'         => __( 'The site language is the original: it cannot be added or removed.', 'mee-lang' ),
+		'tradotta'     => __( 'Copy created. Now you can write the translation by hand, or connect an automatic translation service.', 'mee-lang' ),
+		'non_tradotta' => __( 'Could not create the copy.', 'mee-lang' ),
+		'aggiornata'   => __( 'Photos and layout updated. The translation you had written was not touched.', 'mee-lang' ),
+		'rifatta'      => __( 'Page rebuilt from the base language.', 'mee-lang' ),
+		'niente'       => __( 'There was nothing to update.', 'mee-lang' ),
+		'salvate'      => __( 'Settings saved.', 'mee-lang' ),
+		'prova'        => __( 'Not connected yet.', 'mee-lang' ),
 		/* I messaggi della traduzione automatica: si dice sempre cosa e'
 		   successo e cosa fare adesso, senza parole tecniche. */
-		'coda'         => __( 'Traduzione avviata. Puoi chiudere questa pagina: il lavoro riprende quando torni.', 'mee-lang' ),
-		'copie'        => __( 'Copie create. La traduzione automatica non e\' collegata: le pagine le scrivi tu, oppure collega un fornitore in Impostazioni.', 'mee-lang' ),
-		'coda_ferma'   => __( 'Lavoro fermato. Le pagine gia\' tradotte restano dove sono.', 'mee-lang' ),
-		'coda_pulita'  => __( 'I lavori finiti sono stati tolti dall\'elenco.', 'mee-lang' ),
+		'coda'         => __( 'Translation started. You can close this page: the job resumes when you come back.', 'mee-lang' ),
+		'copie'        => __( 'Copies created. Automatic translation is not connected: write the pages yourself, or connect a provider in Settings.', 'mee-lang' ),
+		'coda_ferma'   => __( 'Job stopped. Pages already translated stay where they are.', 'mee-lang' ),
+		'coda_pulita'  => __( 'Finished jobs have been removed from the list.', 'mee-lang' ),
 		/* I messaggi della scheda SEO: parlano di testi e di foto, non di
 		   "meta" e non di "SEO tecnica", che il cliente non capisce. */
-		'seo_salvato'  => __( 'Testi SEO salvati.', 'mee-lang' ),
-		'alt_salvato'  => __( 'Descrizioni delle foto salvate.', 'mee-lang' ),
-		'seo_niente'   => __( 'Non c\'era niente da salvare.', 'mee-lang' ),
+		'seo_salvato'  => __( 'SEO texts saved.', 'mee-lang' ),
+		'alt_salvato'  => __( 'Photo descriptions saved.', 'mee-lang' ),
+		'seo_niente'   => __( 'There was nothing to save.', 'mee-lang' ),
 		/* I messaggi dell'import. Si dice SEMPRE che le pagine dell'altro
 		   plugin restano dove sono: e' la paura numero uno di chi cambia
 		   plugin multilingue, e va spenta subito. */
-		'import_avviato'    => __( 'Import avviato. Puoi chiudere questa pagina: il lavoro riprende quando torni.', 'mee-lang' ),
-		'import_fermato'    => __( 'Import fermato. Le pagine gia\' importate restano dove sono.', 'mee-lang' ),
-		'import_annullato'  => __( 'Import annullato: ho tolto solo i dati di mee-lang. Le pagine e le traduzioni dell\'altro plugin restano dove sono.', 'mee-lang' ),
+		'import_avviato'    => __( 'Import started. You can close this page: the job resumes when you come back.', 'mee-lang' ),
+		'import_fermato'    => __( 'Import stopped. Pages already imported stay where they are.', 'mee-lang' ),
+		'import_annullato'  => __( 'Import cancelled: I only removed mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ),
 		/* [28/10/2026] Le bozze tradotte: pubblicare in blocco, sempre per scelta dell'utente. */
-		'bozze_pubblicate'  => __( 'Bozze pubblicate.', 'mee-lang' ),
-		'bozze_niente'      => __( 'Non ho pubblicato niente.', 'mee-lang' ),
-		'bozze_cambiate'    => __( 'Le bozze sono cambiate mentre decidevi: non ho pubblicato niente. Ricontrolla i numeri e riprova.', 'mee-lang' ),
-		'bozze_finite'      => __( 'Pagina pubblicata. Non ci sono altre bozze da rivedere in questa lingua.', 'mee-lang' ),
-		'import_niente'     => __( 'Non c\'era niente da importare: le lingue le scegli tu in "Lingue".', 'mee-lang' ),
+		'bozze_pubblicate'  => __( 'Drafts published.', 'mee-lang' ),
+		'bozze_niente'      => __( 'I published nothing.', 'mee-lang' ),
+		'bozze_cambiate'    => __( 'The drafts changed while you were deciding: I published nothing. Check the numbers and try again.', 'mee-lang' ),
+		'bozze_finite'      => __( 'Page published. There are no more drafts to review in this language.', 'mee-lang' ),
+		'import_niente'     => __( 'There was nothing to import: choose your languages in "Languages".', 'mee-lang' ),
 	);
 }
 
@@ -701,21 +701,21 @@ function mee_lang_testata( $scheda = '' ) {
 		echo '<li class="' . esc_attr( $classe ) . '" title="' . esc_attr( mee_lang_nome_tradotto( $codice ) ) . '">';
 		echo esc_html( mee_lang_sigla( $codice ) );
 		if ( $e_base ) {
-			echo '<span class="mee-lang-per-lettori"> ' . esc_html__( 'lingua del sito', 'mee-lang' ) . '</span>';
+			echo '<span class="mee-lang-per-lettori"> ' . esc_html__( 'site language', 'mee-lang' ) . '</span>';
 		}
 		echo '</li>';
 	}
 	echo '</ul>';
 
-	echo '<h1 class="mee-lang-titolo-pagina">' . esc_html__( 'mee-lang: le lingue del sito', 'mee-lang' ) . '</h1>';
+	echo '<h1 class="mee-lang-titolo-pagina">' . esc_html__( 'mee-lang: site languages', 'mee-lang' ) . '</h1>';
 
 	/* [8/11/2026] Ordine del titolare: il link per avere altre lingue deve stare
 	   anche qui, sulla testata, che e' la prima cosa che si vede. Discreto: una
 	   riga piccola sotto il titolo, non un bottone e non un riquadro. */
 	echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue" style="margin:8px 0 12px;opacity:.9;">'
-		. esc_html__( 'Questa versione gestisce la lingua del sito e una lingua di traduzione.', 'mee-lang' )
+		. esc_html__( 'This version handles the site language and one translation language.', 'mee-lang' )
 		. ' <a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">'
-		. esc_html__( 'Altre lingue con l\'add-on mee-lang', 'mee-lang' )
+		. esc_html__( 'More languages with the mee-lang add-on', 'mee-lang' )
 		. '</a>.</p>';
 
 	echo '</header>';
@@ -905,8 +905,8 @@ function mee_lang_vista_lingue() {
 	<p class="mee-lang-spiega">
 		<?php
 		printf(
-			/* translators: %s: il nome della lingua del sito, per esempio Italiano. */
-			esc_html__( 'La lingua del sito e\' %s. Aggiungi qui le lingue in cui vuoi tradurre il sito.', 'mee-lang' ),
+			/* translators: %s: the name of the site language, for example English. */
+			esc_html__( 'The site language is %s. Add the languages you want to translate your site into.', 'mee-lang' ),
 			esc_html( mee_lang_nome_tradotto( mee_lang_sito() ) )
 		);
 		?>
@@ -921,7 +921,7 @@ function mee_lang_vista_lingue() {
 						<span class="mee-lang-codice"><?php echo esc_html( $riga['codice'] ); ?></span>
 					</span>
 					<?php if ( $riga['e_base'] ) : ?>
-						<span class="mee-lang-pill mee-lang-pill-base"><?php esc_html_e( 'lingua del sito', 'mee-lang' ); ?></span>
+						<span class="mee-lang-pill mee-lang-pill-base"><?php esc_html_e( 'site language', 'mee-lang' ); ?></span>
 					<?php else : ?>
 						<span class="mee-lang-pill mee-lang-pill-manca"><?php esc_html_e( 'attiva', 'mee-lang' ); ?></span>
 					<?php endif; ?>

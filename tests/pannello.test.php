@@ -709,9 +709,9 @@ ok( strpos( $html, 'Lingue' ) !== false && strpos( $html, 'Traduci' ) !== false 
 ob_start();
 mee_lang_vista_lingue();
 $html = ob_get_clean();
-ok( strpos( $html, 'La lingua del sito' ) !== false, 'la scheda Lingue dice in chiaro qual e\' la lingua del sito' );
+ok( strpos( $html, 'The site language is' ) !== false, 'la scheda Lingue dice in chiaro qual e\' la lingua del sito' );
 ok( strpos( $html, 'Tedesco' ) !== false, 'la scheda Lingue mostra il nome nativo della lingua aggiunta' );
-ok( strpos( $html, 'lingua del sito' ) !== false, 'la lingua del sito ha la sua etichetta' );
+ok( strpos( $html, 'site language' ) !== false, 'la lingua del sito ha la sua etichetta' );
 ok( strpos( $html, 'Togli' ) !== false, 'sulla lingua aggiunta c\'e\' il pulsante Togli' );
 ok( strpos( $html, 'Aggiungi lingua' ) !== false, 'c\'e\' il pulsante grande per aggiungere una lingua' );
 ok( strpos( $html, 'Italiano' ) !== false, 'la lingua del sito si legge col suo nome (Italiano)' );
@@ -1096,10 +1096,10 @@ ok( 'testo scritto a mano' === (string) $GLOBALS['__testo_copia'][201], 'l\'aggi
 echo "\n--- i messaggi di esito ---\n";
 
 $attesi = array(
-	'tradotta'   => 'Copia creata',
-	'aggiornata' => 'La traduzione che avevi scritto non',
-	'rifatta'    => 'Pagina rifatta da capo dalla lingua base',
-	'niente'     => 'niente da aggiornare',
+	'tradotta'   => 'Copy created',
+	'aggiornata' => 'Photos and layout updated',
+	'rifatta'    => 'Page rebuilt from the base language',
+	'niente'     => 'nothing to update',
 );
 foreach ( $attesi as $codice => $pezzo ) {
 	$_GET = array( 'mee_lang_esito' => $codice );
@@ -1556,9 +1556,9 @@ ok( strpos( $indirizzo, 'mee_lang_esito=alt_salvato' ) !== false, 'dopo il salva
 echo "\n--- i messaggi di esito della scheda SEO ---\n";
 
 $attesi_seo = array(
-	'seo_salvato' => 'Testi SEO salvati.',
-	'alt_salvato' => 'Descrizioni delle foto salvate.',
-	'seo_niente'  => 'niente da salvare.',
+	'seo_salvato' => 'SEO texts saved.',
+	'alt_salvato' => 'Photo descriptions saved.',
+	'seo_niente'  => 'nothing to save.',
 );
 foreach ( $attesi_seo as $codice_seo => $pezzo_seo ) {
 	$_GET = array( 'mee_lang_esito' => $codice_seo );
@@ -1823,8 +1823,8 @@ ok( array() === (array) get_option( 'mee_lang_coda' ), 'CON IL FORNITORE A MANO 
 /* Il messaggio del ripiego e' ESATTAMENTE quello scritto nel compito: e' il
    testo che il cliente legge quando non ha collegato nessun fornitore. */
 $messaggi_pannello = mee_lang_messaggi_esito();
-ok( false !== strpos( (string) $messaggi_pannello['copie'], 'le pagine le scrivi tu' ), 'il messaggio del ripiego e\' quello scritto nel compito' );
-ok( false !== strpos( (string) $messaggi_pannello['copie'], 'La traduzione automatica non e\' collegata' ), 'e dice chiaramente che la traduzione automatica non e\' collegata' );
+ok( false !== strpos( (string) $messaggi_pannello['copie'], 'write the pages yourself' ), 'il messaggio del ripiego e\' quello scritto nel compito' );
+ok( false !== strpos( (string) $messaggi_pannello['copie'], 'Automatic translation is not connected' ), 'e dice chiaramente che la traduzione automatica non e\' collegata' );
 
 echo "\n--- Traduci ora con il fornitore pronto ---\n";
 
