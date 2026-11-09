@@ -2684,17 +2684,16 @@ function mee_lang_vista_importa() {
 			}
 		}
 	}
+	/* Dopo un import il controllo si calcola da solo: e' li' che serve. Prima
+	   dell'import non c'e' niente da guardare e non compare. */
+	if ( $mee_lang_ha_lingue && array() !== (array) $elenco ) {
+		$GLOBALS['mee_lang_controllo_forza'] = true;
+	}
 	if ( $mee_lang_ha_lingue && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
 		$mee_lang_controllo_html = mee_lang_controllo_gruppi_html();
 		if ( '' !== (string) $mee_lang_controllo_html ) {
 			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Pages in the wrong language', 'mee-lang' ) . '</h2>';
 			echo $mee_lang_controllo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' ripulito riga per riga in controllo-gruppi.php.
-		} elseif ( function_exists( 'wp_create_nonce' ) ) {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:12px 0;">';
-			echo '<input type="hidden" name="action" value="mee_lang_controllo_adesso" />';
-			wp_nonce_field( 'mee_lang_controllo_adesso' );
-			echo '<button type="submit" class="button">' . esc_html__( 'Check for pages in the wrong language', 'mee-lang' ) . '</button>';
-			echo '</form>';
 		}
 	}
 	?>
