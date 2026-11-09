@@ -185,6 +185,34 @@ if ( ! function_exists( 'mee_lang_elementor_copia_creata' ) ) {
 	add_action( 'mee_lang_traduzione_creata', 'mee_lang_elementor_copia_creata', 10, 3 );
 }
 
+if ( ! function_exists( 'mee_lang_elementor_ha_dati' ) ) {
+	/**
+	 * Questo post ha il contenuto dentro Elementor?
+	 *
+	 * True quando il meta `_elementor_data` contiene un JSON valido con almeno
+	 * un elemento. Serve alla metabox (editor-metabox.php) per decidere se
+	 * leggere i testi da Elementor invece che dal contenuto del post: senza
+	 * questo controllo la metabox legge il post_content, che su una pagina
+	 * Elementor e' vuoto.
+	 *
+	 * @param int $post_id Il post.
+	 * @return bool
+	 */
+	function mee_lang_elementor_ha_dati( $post_id ) {
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 || ! function_exists( 'get_post_meta' ) ) {
+			return false;
+		}
+		$grezzo = get_post_meta( $post_id, '_elementor_data', true );
+		if ( ! is_string( $grezzo ) || '' === trim( $grezzo ) ) {
+			return false;
+		}
+		$albero = json_decode( $grezzo, true );
+
+		return is_array( $albero ) && array() !== $albero;
+	}
+}
+
 if ( ! function_exists( 'mee_lang_elementor_testi' ) ) {
 	/**
 	 * I testi delle pagine Elementor, con il percorso di ognuno.

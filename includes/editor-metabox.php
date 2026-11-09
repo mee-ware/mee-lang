@@ -156,9 +156,24 @@ if ( ! function_exists( 'mee_lang_metabox_salva' ) ) {
 			return;
 		}
 
-		$inseriti = array();
+		/* Le chiavi `el:percorso` (i testi dentro _elementor_data) non passano
+		   da sanitize_key, che toglierebbe i due punti, gli slash e il cancelletto:
+		   si tengono a parte e si scrivono con mee_lang_elementor_scrivi_testi. */
+		$inseriti  = array();
+		$elementor = array();
 		foreach ( (array) wp_unslash( $_POST['mee_lang_trad'] ) as $chiave => $valore ) {
-			$inseriti[ sanitize_key( $chiave ) ] = sanitize_textarea_field( (string) $valore );
+			$chiave = (string) $chiave;
+			if ( 0 === strpos( $chiave, 'el:' ) ) {
+				$percorso = preg_replace( '/[^0-9a-z\/#]/i', '', substr( $chiave, 3 ) );
+				if ( '' !== $percorso ) {
+					$elementor[ $percorso ] = sanitize_textarea_field( (string) $valore );
+				}
+				continue;
+			}
+			$chiave_pulita = sanitize_key( $chiave );
+			if ( '' !== $chiave_pulita ) {
+				$inseriti[ $chiave_pulita ] = sanitize_textarea_field( (string) $valore );
+			}
 		}
 
 		/* mee_lang_editor_salva vuole i blocchi con il loro "scritto": si
@@ -178,6 +193,12 @@ if ( ! function_exists( 'mee_lang_metabox_salva' ) ) {
 			return;
 		}
 		mee_lang_editor_salva( $post_id, $da, $a, $base_id, $blocchi );
+
+		/* I testi Elementor finiscono dentro _elementor_data della copia, non
+		   nel contenuto del post. */
+		if ( array() !== $elementor && function_exists( 'mee_lang_elementor_scrivi_testi' ) ) {
+			mee_lang_elementor_scrivi_testi( $post_id, $elementor );
+		}
 	}
 }
 add_action( 'save_post', 'mee_lang_metabox_salva', 10, 2 );
