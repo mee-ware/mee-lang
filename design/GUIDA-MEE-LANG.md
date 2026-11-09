@@ -97,6 +97,8 @@ caso). Non cancella l'originale e non pubblica niente.
 
 ## 7. Importare da WPML, Polylang e gli altri
 
+**Prima dell'import il pannello e' vuoto, ed e' giusto cosi'.** Le liste (contenuti, SEO) restano vuote finche' non c'e' una lingua di traduzione, con una riga sola che dice qual e' il primo passo. Non si mostrano pagine che poi non si possono usare: solo confusione.
+
 **Il primo passo e' sempre Importa.** Se non c'e' ancora nessuna lingua di traduzione, ogni scheda lo dice in cima, col bottone che porta qui: prima si importa, poi si traduce e si corregge.
 
 **Il vecchio plugin NON si spegne prima.** WPML (o Polylang...) resta ACCESO,
