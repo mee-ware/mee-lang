@@ -1062,7 +1062,7 @@
 	margin: 0 4px;
 }
 
-.mee-lang-upgrade {
+.mee-lang-testata .mee-lang-nota a.mee-lang-upgrade {
 	background: #ffffff;
 	border-radius: 4px;
 	color: #12529c;
@@ -1073,8 +1073,8 @@
 	text-decoration: none;
 }
 
-.mee-lang-upgrade:hover,
-.mee-lang-upgrade:focus {
+.mee-lang-testata .mee-lang-nota a.mee-lang-upgrade:hover,
+.mee-lang-testata .mee-lang-nota a.mee-lang-upgrade:focus {
 	background: #eff6ff;
 	color: #0d3f78;
 }
