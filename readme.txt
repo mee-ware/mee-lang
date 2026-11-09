@@ -85,14 +85,14 @@ Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forn
 1. Upload the `mee-lang` folder into `wp-content/plugins`.
 2. Activate the plugin from the Plugins menu.
 3. Go to mee-lang, Languages tab, and add the languages you want to translate into.
-4. If you want automatic translation, go to Settings, choose a provider and paste your API key. If you prefer manual entry, choose “Solo a mano (nessuna traduzione automatica)”.
+4. If you want automatic translation, go to Settings, choose a provider and paste your API key. If you prefer manual entry, choose “By hand (no automatic translation)”.
 5. Go to Translate and press the button: the copies are created and the work proceeds automatically.
 
 On activation the plugin does not create pages, does not touch your content and does not call any external server. It writes three options and creates its cache table.
 
 == External services ==
 
-mee-lang translates text only when the site administrator chooses a translation provider and starts a translation. With "Solo a mano (nessuna traduzione automatica)" no external service is ever contacted. When a provider is chosen, the text of the posts, pages, products or strings being translated, the source and target language, and the administrator's own API key are sent directly from the WordPress site to that provider. Nothing passes through our servers.
+mee-lang translates text only when the site administrator chooses a translation provider and starts a translation. With "By hand (no automatic translation)" no external service is ever contacted. When a provider is chosen, the text of the posts, pages, products or strings being translated, the source and target language, and the administrator's own API key are sent directly from the WordPress site to that provider. Nothing passes through our servers.
 
 * **Groq** (`api.groq.com`): [Terms](https://groq.com/terms-of-use/) | [Privacy](https://groq.com/privacy-policy/)
 * **OpenRouter** (`openrouter.ai`): [Terms](https://openrouter.ai/terms) | [Privacy](https://openrouter.ai/privacy)
@@ -105,7 +105,7 @@ mee-lang translates text only when the site administrator chooses a translation 
 
 = Do I need a subscription? =
 
-No. The free version covers a bilingual site: your site language and one translation language, WooCommerce included. More languages are added with a separate add-on from mee-table.com. The translation provider's API key is yours: with “Solo a mano (nessuna traduzione automatica)” you pay no provider.
+No. The free version covers a bilingual site: your site language and one translation language, WooCommerce included. More languages are added with a separate add-on from mee-table.com. The translation provider's API key is yours: with “By hand (no automatic translation)” you pay no provider.
 
 = Do the translations stay with me if I uninstall? =
 
