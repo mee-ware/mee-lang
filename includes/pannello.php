@@ -3568,7 +3568,7 @@ function mee_lang_aiuto( $ancora ) {
 		$url .= '#' . $ancora;
 	}
 	printf(
-		'<a class="mee-lang-aiuto" href="%s" target="_blank" rel="noopener" title="%s" aria-label="%s">?</a>',
+		'<a class="mee-lang-aiuto" href="%s" target="_blank" rel="noopener" data-aiuto="%s" aria-label="%s">?</a>',
 		esc_url( $url ),
 		esc_attr__( 'How this works', 'mee-lang' ),
 		esc_attr__( 'How this works', 'mee-lang' )
