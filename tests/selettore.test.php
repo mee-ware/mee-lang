@@ -176,7 +176,7 @@ $html = mee_lang_selettore( 20 );
 
 ok( false !== strpos( $html, 'mee-lang-selettore' ), 'l\'HTML porta la classe del selettore' );
 ok( false !== strpos( $html, '<nav' ) && false !== strpos( $html, '</nav>' ), 'il selettore e\' un nav (e si chiude)' );
-ok( false !== strpos( $html, 'aria-label="Scegli la lingua"' ), 'il nav ha l\'etichetta per i lettori di schermo, nella formula dei concorrenti' );
+ok( false !== strpos( $html, 'aria-label="Choose language"' ), 'il nav ha l\'etichetta per i lettori di schermo, nella formula dei concorrenti' );
 ok( 1 === substr_count( $html, 'aria-current="true"' ), 'la lingua attiva e\' segnata UNA volta sola' );
 ok( false === strpos( $html, 'href="https://sito.test/chi-siamo/"' ), 'la lingua attiva NON e\' un link: non si clicca la pagina in cui si e\' gia\'' );
 ok( 2 === substr_count( $html, 'hreflang=' ), 'le altre due lingue sono link, ognuna con il suo hreflang' );

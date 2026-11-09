@@ -75,7 +75,7 @@ if ( ! function_exists( 'mee_lang_inline_riquadro' ) ) {
 		$html .= ' data-da="' . esc_attr( $da ) . '" data-a="' . esc_attr( $a ) . '" data-nonce="' . esc_attr( $nonce ) . '">';
 		$html .= '<div class="mee-lang-inline-originale">' . wp_kses_post( $originale ) . '</div>';
 		$html .= '<textarea data-mee-lang-blocco="' . esc_attr( $chiave ) . '" rows="3" placeholder="'
-			. esc_attr__( 'Scrivi qui la traduzione', 'mee-lang' ) . '">' . esc_textarea( $tradotto ) . '</textarea>';
+			. esc_attr__( 'Write the translation here', 'mee-lang' ) . '">' . esc_textarea( $tradotto ) . '</textarea>';
 		$html .= '</div>';
 		return $html;
 	}

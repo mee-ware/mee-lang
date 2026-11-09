@@ -1104,7 +1104,7 @@ if ( ! function_exists( 'mee_lang_chiama_fornitore' ) ) {
 
 		return new WP_Error(
 			'mee_lang_fornitore_ignoto',
-			__( 'Questo fornitore non e\' disponibile.', 'mee-lang' )
+			__( 'This provider is not available.', 'mee-lang' )
 		);
 	}
 }
@@ -1141,13 +1141,13 @@ if ( ! function_exists( 'mee_lang_prova_fornitore' ) ) {
 		if ( 'manuale' === $fornitore ) {
 			return new WP_Error(
 				'mee_lang_manuale',
-				__( 'Non c\'e\' nessun fornitore da provare: hai scelto di scrivere le traduzioni a mano.', 'mee-lang' )
+				__( 'There is no provider to test: you chose to write the translations by hand.', 'mee-lang' )
 			);
 		}
 		if ( ! mee_lang_fornitore_pronto() ) {
 			return new WP_Error(
 				'mee_lang_senza_chiave',
-				__( 'Manca la chiave del fornitore scelto. Incollala e salva, poi riprova.', 'mee-lang' )
+				__( 'The key of the chosen provider is missing. Paste it, save, then try again.', 'mee-lang' )
 			);
 		}
 
@@ -1182,13 +1182,13 @@ if ( ! function_exists( 'mee_lang_prova_fornitore' ) ) {
 		if ( '' === trim( $tradotto ) ) {
 			return new WP_Error(
 				'mee_lang_prova_vuota',
-				__( 'Il fornitore ha risposto, ma senza tradurre niente. Controlla il modello scelto.', 'mee-lang' )
+				__( 'The provider answered, but translated nothing. Check the chosen model.', 'mee-lang' )
 			);
 		}
 		if ( $tradotto === $testo ) {
 			return new WP_Error(
 				'mee_lang_prova_uguale',
-				__( 'Il fornitore ha risposto con la frase di partenza, senza tradurla. Controlla la lingua di arrivo e il modello.', 'mee-lang' )
+				__( 'The provider sent back the starting sentence without translating it. Check the target language and the model.', 'mee-lang' )
 			);
 		}
 

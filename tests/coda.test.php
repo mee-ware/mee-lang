@@ -676,7 +676,7 @@ ok( 3 === (int) $lavoro['totale'], 'tre pagine in coda' );
 $esito = mee_lang_coda_fa_un_pezzo( $lavoro['id'], 3 );
 ok( 2 === (int) $esito['fatti'], 'la pagina che fallisce non si conta fra le riuscite' );
 ok( 'finito' === $esito['stato'], 'il lavoro arriva lo stesso alla fine' );
-ok( false !== strpos( (string) $esito['messaggio'], '1 non riuscite' ), 'il messaggio dice quante sono andate male (' . $esito['messaggio'] . ')' );
+ok( false !== strpos( (string) $esito['messaggio'], '1 failed' ), 'il messaggio dice quante sono andate male (' . $esito['messaggio'] . ')' );
 ok( 2 === quante_salvate(), 'LE ALTRE DUE SI FANNO LO STESSO: un errore non ferma tutto' );
 
 /* Il motivo del fallimento resta scritto sul lavoro, con l'id della pagina:
@@ -856,7 +856,7 @@ try {
 	unset( $e );
 }
 ok( 'errore' === ( $GLOBALS['__json']['esito'] ?? '' ), 'con \'manuale\' la prova dice di no in modo gentile' );
-ok( false !== strpos( (string) ( $GLOBALS['__json']['dati']['messaggio'] ?? '' ), 'mano' ), 'e spiega che hai scelto di scrivere le traduzioni a mano' );
+ok( false !== strpos( (string) ( $GLOBALS['__json']['dati']['messaggio'] ?? '' ), 'hand' ), 'e spiega che hai scelto di scrivere le traduzioni a mano' );
 
 /* ===================================================================== *
  * 10. Il lavoro salvato non contiene il testo delle pagine              *

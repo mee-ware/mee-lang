@@ -177,11 +177,11 @@ $html = mee_lang_contesto_html( 7 );
 ok( false !== strpos( $html, '<aside' ) && false !== strpos( $html, '</aside>' ), 'l\'HTML e\' un aside (e si chiude)' );
 ok( false !== strpos( $html, 'id="mee-lang-contesto"' ), 'l\'aside porta l\'id del contratto' );
 ok( false !== strpos( $html, 'class="mee-lang-contesto"' ), 'l\'aside porta la classe del contratto' );
-ok( false !== strpos( $html, 'Contesto visivo' ), 'l\'aside ha il suo titolo' );
+ok( false !== strpos( $html, 'Visual context' ), 'l\'aside ha il suo titolo' );
 ok( false !== strpos( $html, 'alt="Prima foto"' ), 'l\'alt finisce nell\'attributo alt dell\'immagine' );
 ok( false !== strpos( $html, 'alt="Seconda foto"' ), 'e anche il secondo alt c\'e\'' );
 ok( 2 === substr_count( $html, '<img ' ), 'le due foto sono nell\'HTML' );
-ok( false !== strpos( $html, 'Apri la pagina' ), 'c\'e\' il link per aprire la pagina' );
+ok( false !== strpos( $html, 'Open the page' ), 'c\'e\' il link per aprire la pagina' );
 ok( false !== strpos( $html, 'target="_blank"' ), 'il link apre in una scheda nuova' );
 ok( false !== strpos( $html, 'rel="noopener"' ), 'e non da\' il rimando alla pagina aperta (noopener)' );
 ok( false !== strpos( $html, 'id="mee-lang-foto-nascondi"' ), 'c\'e\' il bottone per nascondere le foto' );
@@ -202,7 +202,7 @@ $GLOBALS['__thumb'] = 0;
 finto_post( '' );
 $GLOBALS['__perm'] = 'https://sito.test/chi-siamo/';
 $html = mee_lang_contesto_html( 7 );
-ok( '' !== $html && false !== strpos( $html, 'Apri la pagina' ), 'senza foto ma con la pagina l\'aside si disegna lo stesso, col solo link' );
+ok( '' !== $html && false !== strpos( $html, 'Open the page' ), 'senza foto ma con la pagina l\'aside si disegna lo stesso, col solo link' );
 ok( false === strpos( $html, '<img ' ), 'e non inventa foto che non ci sono' );
 
 /* ===================================================================== *

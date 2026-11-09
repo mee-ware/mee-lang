@@ -630,13 +630,13 @@ foreach ( array( 401, 403, 429, 500, 503 ) as $codice ) {
 	ok( false === strpos( $messaggio, $chiave_segreta ), "nel messaggio del $codice NON compare la chiave ($messaggio)" );
 
 	if ( 401 === $codice || 403 === $codice ) {
-		ok( false !== stripos( $messaggio, 'rifiutata' ), 'il 401/403 dice che la chiave e\' stata rifiutata' );
+		ok( false !== stripos( $messaggio, 'refused' ), 'il 401/403 dice che la chiave e\' stata rifiutata' );
 	}
 	if ( 429 === $codice ) {
-		ok( false !== stripos( $messaggio, 'troppe richieste' ), 'il 429 dice che ci sono troppe richieste' );
+		ok( false !== stripos( $messaggio, 'too many requests' ), 'il 429 dice che ci sono troppe richieste' );
 	}
 	if ( $codice >= 500 ) {
-		ok( false !== stripos( $messaggio, 'non risponde' ), 'il 5xx dice che il fornitore non risponde' );
+		ok( false !== stripos( $messaggio, 'not answering' ), 'il 5xx dice che il fornitore non risponde' );
 	}
 }
 
@@ -650,7 +650,7 @@ $GLOBALS['__risposte_rete']    = array(
 $esito = mee_lang_traduci_testo( 'Menu', 'it', 'de' );
 ok( is_wp_error( $esito ), 'un timeout diventa un WP_Error' );
 $messaggio = is_wp_error( $esito ) ? $esito->get_error_message() : '';
-ok( false !== stripos( $messaggio, 'troppo' ), 'il timeout dice che il fornitore ci ha messo troppo' );
+ok( false !== stripos( $messaggio, 'too long' ), 'il timeout dice che il fornitore ci ha messo troppo' );
 ok( false === strpos( $messaggio, $chiave_segreta ), 'e anche qui la chiave non compare' );
 
 /* ===================================================================== *
@@ -850,7 +850,7 @@ if ( $GLOBALS['__ripiego'] ) {
 	$esito = mee_lang_traduci_testo( 'Menu', 'it', 'de' );
 	ok( is_wp_error( $esito ), 'senza i moduli di A il traduttore NON parte e NON muore: torna un WP_Error' );
 	$messaggio = is_wp_error( $esito ) ? $esito->get_error_message() : '';
-	ok( false !== strpos( $messaggio, 'manca' ), 'il messaggio dice che manca qualcosa' );
+	ok( false !== strpos( $messaggio, 'missing' ), 'il messaggio dice che manca qualcosa' );
 	ok( false !== strpos( $messaggio, 'mee_lang_memoria_cerca' ), 'e dice QUALE pezzo manca (' . $messaggio . ')' );
 	ok( 0 === quante_chiamate(), 'e non si spende niente: nessuna chiamata parte' );
 

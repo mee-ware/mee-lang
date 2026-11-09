@@ -168,12 +168,12 @@ ok( 'vuoto' === $r['stato'], "campo di soli spazi: stato 'vuoto'" );
 
 $r = mee_lang_sospetto_esito( 'Ciao mondo', '<p>Ciao   mondo</p>', 'it', 'de' );
 ok( 'uguale' === $r['stato'], "testo identico all'originale: stato 'uguale'" );
-ok( '' !== $r['messaggio'] && false !== strpos( $r['messaggio'], 'uguale' ), "il messaggio dice che e' ancora uguale all'originale" );
+ok( '' !== $r['messaggio'] && false !== strpos( $r['messaggio'], 'same' ), "il messaggio dice che e' ancora uguale all'originale" );
 
 $r = mee_lang_sospetto_esito( $frase_it, 'Testo originale diverso', 'it', 'de' );
 ok( 'altra_lingua' === $r['stato'], "italiano in un campo tedesco: stato 'altra_lingua'" );
 ok( 'it' === $r['lingua'], "il verdetto dice quale lingua sembra: it" );
-ok( false !== strpos( $r['messaggio'], 'italiano' ), "il messaggio dice 'italiano'" );
+ok( false !== strpos( $r['messaggio'], 'Italian' ), "il messaggio dice 'Italian'" );
 
 $r = mee_lang_sospetto_esito( $frase_de, 'Testo originale diverso', 'it', 'de' );
 ok( 'ok' === $r['stato'], "tedesco in un campo tedesco: 'ok', nessun avviso" );

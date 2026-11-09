@@ -299,9 +299,9 @@
 				try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e) {}
 			}
 			var campo = !percorso
-				? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'Questo blocco non c\'e\' nella pagina tradotta')
+				? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'This part is missing in the translated page')
 				: (RichText
-					? el(RichText, { tagName: 'div', value: valore, onChange: cambia, placeholder: dati.placeholder || 'Scrivi qui la traduzione', style: stileTesto, identifier: 'mee-lang-traduzione-' + cod })
+					? el(RichText, { tagName: 'div', value: valore, onChange: cambia, placeholder: dati.placeholder || 'Write the translation here', style: stileTesto, identifier: 'mee-lang-traduzione-' + cod })
 					: el('textarea', { value: valore, onChange: function (e) { cambia(e.target.value); }, rows: 3, style: { width: '100%', fontSize: '14px' } }));
 			return el('div', { className: 'mee-lang-inline-editor', style: stileRiquadro },
 				el('div', { style: stileEtichetta }, nomeLingua(cod)),
@@ -353,11 +353,11 @@
 				});
 			})).then(function (fatte) {
 				var n = window.wp.data.dispatch('core/notices');
-				if (n) { n.createSuccessNotice((dati.salvato || 'Traduzione salvata') + ': ' + fatte.map(nomeLingua).join(', '), { type: 'snackbar' }); }
+				if (n) { n.createSuccessNotice((dati.salvato || 'Translation saved') + ': ' + fatte.map(nomeLingua).join(', '), { type: 'snackbar' }); }
 				avvisa();
 			}).catch(function () {
 				var n = window.wp.data.dispatch('core/notices');
-				if (n) { n.createErrorNotice(dati.errore || 'Traduzione NON salvata', { type: 'snackbar' }); }
+				if (n) { n.createErrorNotice(dati.errore || 'Translation NOT saved', { type: 'snackbar' }); }
 			});
 		}
 		var stavaSalvando = false;
@@ -401,7 +401,7 @@
 							})
 						),
 						(!dati.ecopia && altre.length) ? el('select', { onChange: bersaglio, value: stato.bersaglio, style: { width: '100%' } },
-							altre.map(function (l) { return el('option', { value: l.codice, key: l.codice }, (dati.traduciIn || 'Traduzione') + ': ' + l.bandiera + ' ' + l.nome); })
+							altre.map(function (l) { return el('option', { value: l.codice, key: l.codice }, (dati.traduciIn || 'Translation') + ': ' + l.bandiera + ' ' + l.nome); })
 						) : null,
 						/* Le lingue in piu', una sotto l'altra: ognuna si toglie col suo bottone. */
 						!dati.ecopia ? codiciVisibili().slice(1).map(function (c) {
@@ -410,16 +410,16 @@
 								el('button', { type: 'button', className: 'button button-small', onClick: function () {
 									stato.extra = stato.extra.filter(function (x) { return x !== c; });
 									ricordaExtra(); avvisa();
-								} }, dati.togliLingua || 'Togli')
+								} }, dati.togliLingua || 'Remove')
 							);
 						}) : null,
 						(!dati.ecopia && codiciVisibili().length < Math.min(MASSIMO_LINGUE, altre.length)) ? el('button', { type: 'button', className: 'button', style: { marginTop: '8px' }, onClick: function () {
 							var visibili = codiciVisibili();
 							var prossima = altre.filter(function (l) { return visibili.indexOf(l.codice) < 0; })[0];
 							if (prossima) { stato.extra = stato.extra.concat([prossima.codice]); ricordaExtra(); avvisa(); }
-						} }, dati.aggiungiLingua || '+ Aggiungi lingua') : null,
+						} }, dati.aggiungiLingua || '+ Add language') : null,
 						(!dati.ecopia && codTitolo) ? el('div', { style: { marginTop: '12px' } },
-							el('label', { htmlFor: 'mee-lang-titolo-tradotto', style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Titolo'),
+							el('label', { htmlFor: 'mee-lang-titolo-tradotto', style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Title'),
 							el('textarea', { id: 'mee-lang-titolo-tradotto', value: valoreTitolo, onChange: cambiaTitolo, rows: 2, style: { width: '100%' }, placeholder: dati.placeholderTitolo || '' })
 						) : null
 					);

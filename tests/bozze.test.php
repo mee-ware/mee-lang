@@ -120,7 +120,7 @@ ok( false !== strpos( $leggi( 'includes/coda.php' ), 'mee_lang_bozze_dopo_traduz
 ok( false !== strpos( $leggi( 'includes/admin-colonne.php' ), 'mee_lang_bozze_bottone_avanti( $post_id )' ), 'l\'editor ha il tasto «pubblica e passa alla prossima»' );
 ok( false !== strpos( $leggi( 'mee-lang.php' ), "mee_lang_carica( 'bozze.php' )" ), 'il plugin carica bozze.php' );
 $bozze = $leggi( 'includes/bozze.php' );
-foreach ( array( 'Pubblica tutte le bozze pulite (%d)', 'Pubblica tutte le bozze (%d)', 'Fammene vedere 10 a caso', 'Va bene, pubblica e passa alla prossima' ) as $frase ) {
+foreach ( array( 'Publish all the clean drafts (%d)', 'Publish all the drafts (%d)', 'Show me 10 at random', 'OK, publish and go to the next one' ) as $frase ) {
 	ok( false !== strpos( $bozze, $frase ), 'c\'e\' la frase «' . $frase . '»' );
 }
 ok( false !== strpos( $bozze, 'array_slice( $a_caso, 0, 10 )' ), '«a caso» ne mostra 10' );

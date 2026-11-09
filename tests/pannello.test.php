@@ -1767,7 +1767,7 @@ mee_lang_vista_traduci();
 $con_coda = ob_get_clean();
 
 ok( false !== strpos( $con_coda, 'id="mee-lang-coda"' ), 'con un lavoro in corso la barra di avanzamento compare' );
-ok( false !== strpos( $con_coda, 'Tradotte 12 pagine su 50 in Tedesco' ), 'e dice quanti ne ha fatti, quanti sono in tutto e in che lingua' );
+ok( false !== strpos( $con_coda, 'Translated 12 of 50 pages in Tedesco' ), 'e dice quanti ne ha fatti, quanti sono in tutto e in che lingua' );
 ok( false !== strpos( $con_coda, 'data-mee-lang-lavoro="lavoro-1"' ), 'la barra porta l\'id del lavoro' );
 ok( false !== strpos( $con_coda, 'data-mee-lang-fatti="12"' ) && false !== strpos( $con_coda, 'data-mee-lang-totale="50"' ), 'e porta i numeri, cosi\' il JavaScript li puo\' aggiornare' );
 ok( preg_match( '/id="mee-lang-coda-pieno" style="width:24%"/', $con_coda ) === 1, 'la barra e\' piena al 24 per cento (12 su 50)' );
