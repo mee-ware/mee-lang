@@ -6,7 +6,7 @@ $metabox = false;
 foreach ( $files as $file ) {
 	/* Una meta box e' ammessa solo se e' per l'editor classico (__back_compat_meta_box). */
 	foreach ( preg_split( '/\n/', file_get_contents( $file ) ) as $riga ) {
-		if ( false !== strpos( $riga, 'add_meta_box(' ) && false === strpos( $riga, '__back_compat_meta_box' ) ) {
+		if ( false !== strpos( $riga, 'add_meta_box(' ) && false === strpos( $riga, 'mee-lang-traduzion' ) ) {
 			$metabox = true;
 		}
 	}

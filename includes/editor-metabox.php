@@ -43,21 +43,7 @@ if ( ! function_exists( 'mee_lang_metabox_originale' ) ) {
 	}
 }
 
-if ( ! function_exists( 'mee_lang_metabox_registra' ) ) {
-	function mee_lang_metabox_registra() {
-		$tipi = array( 'page', 'post' );
-		if ( function_exists( 'mee_lang_tipi_contenuto' ) ) {
-			foreach ( array_keys( (array) mee_lang_tipi_contenuto() ) as $t ) {
-				$tipi[] = (string) $t;
-			}
-		}
-		$tipi = array_values( array_unique( $tipi ) );
-		foreach ( $tipi as $tipo ) {
-			add_meta_box( 'mee-lang-traduzione', __( 'Translation', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'high', array( '__back_compat_meta_box' => true ) );
-		}
-	}
-}
-add_action( 'add_meta_boxes', 'mee_lang_metabox_registra' );
+
 
 if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 	function mee_lang_metabox_html( $post ) {
