@@ -713,9 +713,10 @@ function mee_lang_testata( $scheda = '' ) {
 		mee_lang_aiuto( (string) mee_lang_parametro_get( 'scheda' ) );
 	}
 
-	/* [9/11/2026] Ordine del titolare: il link per il Pro si fa come Elementor,
-	   "Upgrade to Pro" in vista, non una riga discreta. E si dice in chiaro cosa
-	   da' il gratis e cosa aggiunge il Pro. */
+	/* [9/11/2026] Il pulsante come Elementor, e come lo ha TranslatePress (che
+	   wordpress.org ha approvato): il gratis gestisce la lingua del sito e una
+	   di traduzione, il Pro aggiunge le altre. Dentro resta scritto cosa fa il
+	   gratis, cosi' nessuno crede che manchi qualcosa. */
 	echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue">'
 		. esc_html__( 'Free: your site language and one translation language, for life.', 'mee-lang' )
 		. ' <a class="mee-lang-upgrade" href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">'
@@ -1692,14 +1693,14 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 			<p class="mee-lang-seo-campo">
 				<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_titolo ); ?>"><?php esc_html_e( 'SEO title', 'mee-lang' ); ?></label>
 				<input type="text" class="mee-lang-seo-testo" id="<?php echo esc_attr( $id_titolo ); ?>" name="mee_lang_seo_titolo"
-					value="<?php echo esc_attr( $testi['titolo'] ); ?>"<?php echo mee_lang_seo_attributi_contatore( 'titolo', $limite_titolo ); // phpcs:ignore WordPress.Security.EscapeOutput -- attributi gia' ripuliti dentro ?>
-				<?php echo mee_lang_seo_contatore( 'titolo', $testi['titolo'], $limite_titolo ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML gia' ripulito dentro ?>
+					value="<?php echo esc_attr( $testi['titolo'] ); ?>"<?php echo wp_kses_post( mee_lang_seo_attributi_contatore( 'titolo', $limite_titolo ) ); ?>
+				<?php echo wp_kses_post( mee_lang_seo_contatore( 'titolo', $testi['titolo'], $limite_titolo ) ); ?>
 			</p>
 
 			<p class="mee-lang-seo-campo">
 				<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_descr ); ?>"><?php esc_html_e( 'Description', 'mee-lang' ); ?></label>
-				<textarea class="mee-lang-seo-testo" id="<?php echo esc_attr( $id_descr ); ?>" name="mee_lang_seo_descrizione" rows="4"<?php echo mee_lang_seo_attributi_contatore( 'descrizione', $limite_descr ); // phpcs:ignore WordPress.Security.EscapeOutput -- attributi gia' ripuliti dentro ?>><?php echo esc_textarea( $testi['descrizione'] ); ?></textarea>
-				<?php echo mee_lang_seo_contatore( 'descrizione', $testi['descrizione'], $limite_descr ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML gia' ripulito dentro ?>
+				<textarea class="mee-lang-seo-testo" id="<?php echo esc_attr( $id_descr ); ?>" name="mee_lang_seo_descrizione" rows="4"<?php echo wp_kses_post( mee_lang_seo_attributi_contatore( 'descrizione', $limite_descr ) ); ?>><?php echo esc_textarea( $testi['descrizione'] ); ?></textarea>
+				<?php echo wp_kses_post( mee_lang_seo_contatore( 'descrizione', $testi['descrizione'], $limite_descr ) ); ?>
 			</p>
 
 			<p class="mee-lang-seo-azione">
@@ -1759,8 +1760,8 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 							<p class="mee-lang-seo-campo">
 								<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_campo ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></label>
 								<textarea class="mee-lang-seo-testo" id="<?php echo esc_attr( $id_campo ); ?>" rows="1"
-									name="mee_lang_alt[<?php echo (int) $attachment_id; ?>][<?php echo esc_attr( $codice ); ?>]"<?php echo mee_lang_seo_attributi_contatore( $nome_campo, $limite_alt ); // phpcs:ignore WordPress.Security.EscapeOutput -- attributi gia' ripuliti dentro ?>><?php echo esc_textarea( $alt ); ?></textarea>
-								<?php echo mee_lang_seo_contatore( $nome_campo, $alt, $limite_alt ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML gia' ripulito dentro ?>
+									name="mee_lang_alt[<?php echo (int) $attachment_id; ?>][<?php echo esc_attr( $codice ); ?>]"<?php echo wp_kses_post( mee_lang_seo_attributi_contatore( $nome_campo, $limite_alt ) ); ?>><?php echo esc_textarea( $alt ); ?></textarea>
+								<?php echo wp_kses_post( mee_lang_seo_contatore( $nome_campo, $alt, $limite_alt ) ); ?>
 							</p>
 						<?php endforeach; ?>
 					</div>
@@ -2593,10 +2594,7 @@ function mee_lang_vista_importa() {
 			</p>
 
 			<div class="mee-lang-importa-prova" id="<?php echo esc_attr( $scatola ); ?>">
-				<?php
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- il riassunto e' gia' ripulito campo per campo dentro la funzione
-				echo mee_lang_import_riassunto_prova( $prova );
-				?>
+				<?php echo wp_kses_post( mee_lang_import_riassunto_prova( $prova ) ); ?>
 			</div>
 
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-importa-avvia">
