@@ -523,11 +523,10 @@ function mee_lang_controllo_gruppi() {
 				$ragioni = array();
 			}
 			if ( $sospetto ) {
-				$perche = 'Perché: '
-					. ( empty( $ragioni ) ? 'struttura diversa' : implode( ', ', $ragioni ) )
-					. '; blocchi ' . (int) $st['blocchi'] . ' vs ' . (int) $base_st['blocchi']
-					. ', lunghezza ' . (int) $st['lunghezza'] . ' vs ' . (int) $base_st['lunghezza']
-					. ', shortcodes [' . implode( ', ', (array) $st['shortcodes'] ) . '] vs [' . implode( ', ', (array) $base_st['shortcodes'] ) . '].';
+				/* [9/11/2026] Ordine del titolare: basta numeri e gergo (blocchi,
+				   lunghezza, shortcodes): non si capiva niente e faceva venire
+				   un infarto. Una frase sola, in parole povere. */
+				$perche = __( 'The text of this page is exactly the same as the original. If this word is written the same way in both languages, press "Leave as is".', 'mee-lang' );
 				$sospetti[ $pid ] = array( 'id' => $pid, 'base' => $base_id, 'perche' => $perche );
 			}
 		}
@@ -906,22 +905,19 @@ function mee_lang_controllo_gruppi() {
 					}
 				}
 				$st_ref = 0 === $ref_pc ? $st_pc : mee_lang_controllo_gruppi_struttura( $ref_pc );
-				$perche_righe[] = 'Perché: twin, blocchi ' . (int) $st_pc['blocchi'] . ' vs ' . (int) $st_ref['blocchi']
-					. ', lunghezza ' . (int) $st_pc['lunghezza'] . ' vs ' . (int) $st_ref['lunghezza']
-					. ', shortcodes [' . implode( ', ', (array) $st_pc['shortcodes'] ) . '] vs [' . implode( ', ', (array) $st_ref['shortcodes'] ) . '].';
+				/* [9/11/2026] Niente numeri ne' gergo: la gente non capiva e si
+				   spaventava. Una riga sola, in parole povere. */
+				$perche_righe[] = __( 'These pages have the same shape, but the text is in another language.', 'mee-lang' );
 			}
 			$perche_cluster = trim( implode( '<br>', array_values( array_unique( $perche_righe ) ) ) );
 			if ( '' === $perche_cluster ) {
-				$perche_cluster = 'Perché: struttura compatibile.';
-			}
-			if ( strpos( $perche_cluster, 'Perché:' ) === false ) {
-				$perche_cluster = 'Perché: ' . $perche_cluster;
+				$perche_cluster = __( 'These pages have the same shape, but the text is in another language.', 'mee-lang' );
 			}
 
 			/* [8/11/2026] Messaggio conciso: pagina in una lingua con testo in un'altra. */
 			if ( '' !== $prima_raw ) {
 				/* translators: 1: lingua della pagina, 2: lingua del testo. */
-				$testo = sprintf( __( 'Pagina (%1$s) ha testo (%2$s). Correggo', 'mee-lang' ), $prima_raw, $sito );
+				$testo = sprintf( __( 'This page is in %1$s but the text is still in %2$s. Fix it?', 'mee-lang' ), strtoupper( (string) $prima_raw ), strtoupper( (string) $sito ) );
 			} else {
 				$testo = __( 'A page is in the wrong group. Fix it?', 'mee-lang' );
 			}
@@ -1023,10 +1019,10 @@ function mee_lang_controllo_gruppi() {
 						'proposta_correzione'   => $nome_base . ' ' . $attiva,
 						'fix'                   => $nome_base . ' ' . $attiva,
 						'azioni'                => array(),
-						'perche'                => 'Perché: il gruppo di ' . $nome_base . ' ha ' . count( $lingue_gruppo ) . ' lingue su ' . $quanti_gruppi . ', manca ' . $attiva . ' (presente in ' . $quanti_altri . ' gruppi).',
-						'perché'                => 'Perché: il gruppo di ' . $nome_base . ' ha ' . count( $lingue_gruppo ) . ' lingue su ' . $quanti_gruppi . ', manca ' . $attiva . ' (presente in ' . $quanti_altri . ' gruppi).',
-						'dettaglio'             => 'Perché: il gruppo di ' . $nome_base . ' ha ' . count( $lingue_gruppo ) . ' lingue su ' . $quanti_gruppi . ', manca ' . $attiva . ' (presente in ' . $quanti_altri . ' gruppi).',
-						'motivo'                => 'Perché: il gruppo di ' . $nome_base . ' ha ' . count( $lingue_gruppo ) . ' lingue su ' . $quanti_gruppi . ', manca ' . $attiva . ' (presente in ' . $quanti_altri . ' gruppi).',
+						'perche'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						'perché'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						'dettaglio'             => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						'motivo'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
 					);
 				}
 				break;
@@ -1084,10 +1080,10 @@ function mee_lang_controllo_gruppi() {
 						'proposta_correzione'   => $nome,
 						'fix'                   => $nome,
 						'azioni'                => array(),
-						'perche'                => 'Perché: testo visibile del membro ' . (int) mb_strlen( $altro_testo_visibile, 'UTF-8' ) . ' caratteri vs base ' . (int) mb_strlen( $base_testo_visibile, 'UTF-8' ) . '; blocchi ' . (int) mee_lang_controllo_gruppi_struttura( $pid )['blocchi'] . ' vs ' . (int) mee_lang_controllo_gruppi_struttura( $base_id )['blocchi'] . ', lingue ' . $lingua_altro . ' vs ' . $base_lang . '.',
-						'perché'                => 'Perché: testo visibile del membro ' . (int) mb_strlen( $altro_testo_visibile, 'UTF-8' ) . ' caratteri vs base ' . (int) mb_strlen( $base_testo_visibile, 'UTF-8' ) . '; blocchi ' . (int) mee_lang_controllo_gruppi_struttura( $pid )['blocchi'] . ' vs ' . (int) mee_lang_controllo_gruppi_struttura( $base_id )['blocchi'] . ', lingue ' . $lingua_altro . ' vs ' . $base_lang . '.',
-						'dettaglio'             => 'Perché: testo visibile del membro ' . (int) mb_strlen( $altro_testo_visibile, 'UTF-8' ) . ' caratteri vs base ' . (int) mb_strlen( $base_testo_visibile, 'UTF-8' ) . '; blocchi ' . (int) mee_lang_controllo_gruppi_struttura( $pid )['blocchi'] . ' vs ' . (int) mee_lang_controllo_gruppi_struttura( $base_id )['blocchi'] . ', lingue ' . $lingua_altro . ' vs ' . $base_lang . '.',
-						'motivo'                => 'Perché: testo visibile del membro ' . (int) mb_strlen( $altro_testo_visibile, 'UTF-8' ) . ' caratteri vs base ' . (int) mb_strlen( $base_testo_visibile, 'UTF-8' ) . '; blocchi ' . (int) mee_lang_controllo_gruppi_struttura( $pid )['blocchi'] . ' vs ' . (int) mee_lang_controllo_gruppi_struttura( $base_id )['blocchi'] . ', lingue ' . $lingua_altro . ' vs ' . $base_lang . '.',
+'perche' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
+'perché' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
+'dettaglio' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
+'motivo' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
 					);
 				}
 			}
@@ -1172,6 +1168,17 @@ function mee_lang_controllo_gruppi() {
 			if ( count( $quorum_piu ) < 2 ) {
 				continue;
 			}
+			/* [9/11/2026] Ordine del titolare: il titolo di una mostra in inglese
+			   dentro una pagina olandese non e' un errore, e' un nome proprio. Se le
+			   due lingue sono quasi pari significa che il testo e' mescolato apposta:
+			   non si segnala niente. */
+			if ( 2 === count( $quorum_piu ) ) {
+				$lettere_a = isset( $righe_piu[ $quorum_piu[0] ]['lettere'] ) ? (int) $righe_piu[ $quorum_piu[0] ]['lettere'] : 0;
+				$lettere_b = isset( $righe_piu[ $quorum_piu[1] ]['lettere'] ) ? (int) $righe_piu[ $quorum_piu[1] ]['lettere'] : 0;
+				if ( $totale_lettere_piu > 0 && abs( $lettere_a - $lettere_b ) / $totale_lettere_piu < 0.15 ) {
+					continue;
+				}
+			}
 			usort( $quorum_piu, function( $a, $b ) use ( $righe_piu ) {
 				$la = isset( $righe_piu[ $a ]['lettere'] ) ? (int) $righe_piu[ $a ]['lettere'] : 0;
 				$lb = isset( $righe_piu[ $b ]['lettere'] ) ? (int) $righe_piu[ $b ]['lettere'] : 0;
@@ -1194,7 +1201,7 @@ function mee_lang_controllo_gruppi() {
 				$lettere_q = isset( $righe_piu[ $lingua_q ]['lettere'] ) ? (int) $righe_piu[ $lingua_q ]['lettere'] : 0;
 				$perche_piu_parti[] = $lingua_q . ' ' . (int) round( 100 * $lettere_q / $totale_lettere_piu ) . '%';
 			}
-			$perche_piu = 'Perché: ' . implode( ', ', $perche_piu_parti );
+			$perche_piu = __( 'These pages have the same shape, but the text is in another language.', 'mee-lang' );
 
 			$contenuti_piu = array();
 			foreach ( $quorum_piu as $lingua_q ) {
@@ -1431,10 +1438,10 @@ function mee_lang_controllo_gruppi() {
 				'proposta_correzione'   => $titolo_nascosto,
 				'fix'                   => $titolo_nascosto,
 				'azioni'                => array(),
-				'perche'                => 'Perché: la pagina non compariva in icl_translations con WPML.',
-				'perché'                => 'Perché: la pagina non compariva in icl_translations con WPML.',
-				'dettaglio'             => 'Perché: la pagina non compariva in icl_translations con WPML.',
-				'motivo'                => 'Perché: la pagina non compariva in icl_translations con WPML.',
+				'perche'                => __('The old plugin did not list this page as a translation.', 'mee-lang'),
+				'perché'                => __('The old plugin did not list this page as a translation.', 'mee-lang'),
+				'dettaglio'             => __('The old plugin did not list this page as a translation.', 'mee-lang'),
+				'motivo'                => __('The old plugin did not list this page as a translation.', 'mee-lang'),
 				'link'                  => $link_nascosto,
 				'url'                   => $link_nascosto,
 				'permalink'             => $link_nascosto,
