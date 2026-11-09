@@ -35,6 +35,14 @@ if ( ! function_exists( 'mee_lang_inline_attivo' ) ) {
 		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'edit_posts' ) ) {
 			return false;
 		}
+		/* [9/11/2026] Ordine del titolare, di nuovo e con rabbia: le finestre si
+		   vedono SOLO dentro l'editor (anteprima) o quando si chiede con
+		   ?mee_lang=1. La pagina pubblica mostra UNA lingua sola, sempre. */
+		$in_anteprima = function_exists( 'is_preview' ) && is_preview();
+		$chiesta = isset( $_GET['mee_lang'] ) && '1' === (string) $_GET['mee_lang']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura
+		if ( ! $in_anteprima && ! $chiesta ) {
+			return false;
+		}
 		$post_id = function_exists( 'get_the_ID' ) ? (int) get_the_ID() : 0;
 		if ( $post_id <= 0 ) {
 			return false;
