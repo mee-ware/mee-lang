@@ -4,7 +4,7 @@
  *
  * Chi lo usa: un ristoratore o il titolare di una PMI italiana, spesso non
  * giovane. Non sa cosa sia un hreflang e non deve impararlo qui: una sola
- * schermata, cinque schede (Lingue / Traduci / SEO / Importa / Impostazioni),
+ * schermata, cinque schede (Lingue / Translate / SEO / Importa / Impostazioni),
  * bottoni grandi, italiano di tutti i giorni ("lingua", non "locale";
  * "traduci", non "sincronizza il segmento"). Si deve capire in dieci secondi
  * senza leggere.
@@ -15,7 +15,7 @@
  * prefisso .mee-lang-.
  *
  * Nessuna chiamata di rete. La traduzione automatica arrivera' dopo: quando
- * arrivera' chiamera' mee_lang_crea_traduzione() come fa il pulsante "Traduci"
+ * arrivera' chiamera' mee_lang_crea_traduzione() come fa il pulsante "Translate"
  * di oggi, non ci sara' da rifare il pannello.
  */
 
@@ -30,7 +30,7 @@ if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
 	require_once __DIR__ . '/lingue.php';
 }
 
-/* Le funzioni dei rapporti fra una pagina e le sue traduzioni abitano in
+/* Le funzioni dei rapporti fra una page e le sue traduzioni abitano in
    relazioni.php (mee_lang_gruppo, mee_lang_crea_traduzione...). Se il bootstrap
    non l'ha ancora caricato lo facciamo qui: e' la stessa difesa del require di
    lingue.php qui sopra, cosi' il pannello non muore per un require dimenticato.
@@ -49,15 +49,15 @@ add_action( 'admin_enqueue_scripts', 'mee_lang_asset_pannello' );
 add_action( 'admin_post_mee_lang_salva_lingue', 'mee_lang_salva_lingue' );
 add_action( 'admin_post_mee_lang_salva_impostazioni', 'mee_lang_salva_impostazioni' );
 add_action( 'admin_post_mee_lang_traduci', 'mee_lang_traduci_azione' );
-/* Le tre azioni nuove di questo giro: crea la copia completa ("Traduci"), la
-   aggiorna nel modo sicuro ("Aggiorna foto e impaginazione") o la rifa' da capo
+/* Le tre azioni nuove di questo giro: crea la copia completa ("Translate"), la
+   aggiorna nel modo sicuro ("Update photos and layout") o la rifa' da capo
    distruggendo la traduzione a mano ("Rifai da capo"). Ognuna ha il suo gettone
    e il suo controllo di permesso dentro la funzione che la serve. */
 add_action( 'admin_post_mee_lang_traduci_copia', 'mee_lang_traduci_copia_azione' );
 add_action( 'admin_post_mee_lang_aggiorna', 'mee_lang_aggiorna_azione' );
 add_action( 'admin_post_mee_lang_rifai', 'mee_lang_rifai_azione' );
 
-/* Le due azioni della scheda SEO ("Salva i testi" e "Salva gli alt"). Anche
+/* Le due azioni della scheda SEO ("Save the texts" e "Save the alt texts"). Anche
    loro passano da admin-post.php, ognuna col suo gettone e il suo controllo di
    permesso dentro la funzione che la serve. */
 add_action( 'admin_post_mee_lang_salva_seo', 'mee_lang_salva_seo_azione' );
@@ -79,7 +79,7 @@ add_action( 'wp_ajax_mee_lang_import_prova', 'mee_lang_import_prova_ajax' );
  * ---------------------------------------------------------------------- */
 
 /**
- * La pagina del pannello nel menu di WordPress. E' scritta in un posto solo:
+ * La page del pannello nel menu di WordPress. E' scritta in un posto solo:
  * se un giorno cambia, cambia per tutti.
  */
 function mee_lang_slug_pannello() {
@@ -174,7 +174,7 @@ function mee_lang_elenco_archiviato() {
  *
  * Il numero non era nella richiesta del pannello: l'ho messo perche' la prova
  * chiede il caso "elenco pieno" (senza un tetto quel caso non esiste) e
- * perche' trenta hreflang su ogni pagina sono un danno per Google, non un
+ * perche' trenta hreflang su ogni page sono un danno per Google, non un
  * servizio. Un'agenzia lo alza con un filtro, senza toccare il codice.
  */
 function mee_lang_lingue_secondarie() {
@@ -239,10 +239,10 @@ function mee_lang_aggiungi_lingua( $codice, $lingue = null ) {
 }
 
 /**
- * Toglie una lingua dall'elenco e torna il NUOVO elenco.
+ * Removee una lingua dall'elenco e torna il NUOVO elenco.
  *
  * La lingua del sito non si toglie mai: e' l'originale, senza di lei il sito
- * non avrebbe piu' una lingua di partenza. Togliere una lingua che non c'e'
+ * non avrebbe piu' una lingua di partenza. Removeere una lingua che non c'e'
  * non cambia niente. Anche qui non si scrive sul database.
  *
  * @param string     $codice La lingua da togliere.
@@ -303,7 +303,7 @@ function mee_lang_lingue_da_aggiungere() {
 
 /**
  * Le cinque schede del pannello, nell'ordine in cui si vedono: Lingue,
- * Traduci, SEO, Importa, Impostazioni. La prima e' quella che si apre.
+ * Translate, SEO, Importa, Impostazioni. La prima e' quella che si apre.
  *
  * "Importa" sta QUARTA e prima di "Impostazioni" perche' si usa una volta
  * sola, quando si arriva da un altro plugin: le tre schede del lavoro di tutti
@@ -314,12 +314,12 @@ function mee_lang_schede() {
 		/* [8/11/2026] Ordine del titolare: Importa per primo, perche' e' la prima
 		   cosa che si fa appena si installa. Correggi viene dopo: se non hai
 		   ancora importato niente, non c'e' niente da correggere. */
-		'importa'      => __( 'Importa', 'mee-lang' ),
-		'lingue'       => __( 'Lingue', 'mee-lang' ),
-		'traduci'      => __( 'Traduci', 'mee-lang' ),
-		'negozio'      => __( 'Negozio', 'mee-lang' ),
+		'importa'      => __( 'Import', 'mee-lang' ),
+		'lingue'       => __( 'Languages', 'mee-lang' ),
+		'traduci'      => __( 'Translate', 'mee-lang' ),
+		'negozio'      => __( 'Shop', 'mee-lang' ),
 		'seo'          => __( 'SEO', 'mee-lang' ),
-		'impostazioni' => __( 'Impostazioni', 'mee-lang' ),
+		'impostazioni' => __( 'Settings', 'mee-lang' ),
 	);
 }
 
@@ -349,10 +349,10 @@ function mee_lang_scheda_corrente() {
 }
 
 /**
- * Siamo sulla nostra pagina di amministrazione? Serve a caricare css e js SOLO
- * qui, mai su tutte le pagine di WordPress.
+ * Siamo sulla nostra page di amministrazione? Serve a caricare css e js SOLO
+ * qui, mai su tutte le pages di WordPress.
  */
-function mee_lang_e_pagina_pannello() {
+function mee_lang_e_page_pannello() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- parametro di sola lettura
 	if ( ! isset( $_GET['page'] ) || ! is_scalar( $_GET['page'] ) ) {
 		return false;
@@ -368,7 +368,7 @@ function mee_lang_e_pagina_pannello() {
  */
 function mee_lang_messaggi_esito() {
 	return array(
-		'aggiunta'     => __( 'Lingua aggiunta.', 'mee-lang' ),
+		'aggiunta'     => __( 'Language added.', 'mee-lang' ),
 		'gia_presente' => __( 'That language was already there.', 'mee-lang' ),
 		'non_valida'   => __( 'This language is not available: pick one from the list.', 'mee-lang' ),
 		'pieno'        => __( 'This version handles the site language and one translation language.', 'mee-lang' ),
@@ -392,7 +392,7 @@ function mee_lang_messaggi_esito() {
 		'seo_salvato'  => __( 'SEO texts saved.', 'mee-lang' ),
 		'alt_salvato'  => __( 'Photo descriptions saved.', 'mee-lang' ),
 		'seo_niente'   => __( 'There was nothing to save.', 'mee-lang' ),
-		/* I messaggi dell'import. Si dice SEMPRE che le pagine dell'altro
+		/* I messaggi dell'import. Si dice SEMPRE che le pages dell'altro
 		   plugin restano dove sono: e' la paura numero uno di chi cambia
 		   plugin multilingue, e va spenta subito. */
 		'import_avviato'    => __( 'Import started. You can close this page: the job resumes when you come back.', 'mee-lang' ),
@@ -425,7 +425,7 @@ function mee_lang_quante_creazioni() {
 }
 
 /* -------------------------------------------------------------------------
- * Menu e pagina
+ * Menu e page
  * ---------------------------------------------------------------------- */
 
 /**
@@ -434,7 +434,7 @@ function mee_lang_quante_creazioni() {
  * Sta SOTTO "Impostazioni": la posizione 81 viene subito dopo la voce
  * Impostazioni di WordPress (che e' 80). E' una voce principale con la sua
  * icona, come chiede il progetto, e non si infila in mezzo alle voci dei
- * contenuti (Post, Media, Pagine): il pannello di WordPress e' un posto di
+ * contenuti (Post, Media, Pages): il pannello di WordPress e' un posto di
  * lavoro e un plugin non ci si mette davanti.
  */
 function mee_lang_menu() {
@@ -443,7 +443,7 @@ function mee_lang_menu() {
 		__( 'mee-lang', 'mee-lang' ),
 		'manage_options',
 		mee_lang_slug_pannello(),
-		'mee_lang_pagina_pannello',
+		'mee_lang_page_pannello',
 		'dashicons-translation',
 		81
 	);
@@ -457,26 +457,26 @@ function mee_lang_menu() {
 		__( 'Guida', 'mee-lang' ),
 		'manage_options',
 		'mee-lang-guida',
-		'mee_lang_pagina_guida'
+		'mee_lang_page_guida'
 	);
 }
 
 /**
- * La pagina della voce Guida: un riquadro che manda alla guida completa.
+ * La page della voce Guida: un riquadro che manda alla guida completa.
  *
  * Non si aggiunge una voce due volte: mee_lang_menu gira una volta sola, e
  * l'elenco lo tiene WordPress.
  *
  * @return void
  */
-if ( ! function_exists( 'mee_lang_pagina_guida' ) ) {
-	function mee_lang_pagina_guida() {
+if ( ! function_exists( 'mee_lang_page_guida' ) ) {
+	function mee_lang_page_guida() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Non hai i permessi per aprire questa pagina.', 'mee-lang' ), 403 );
+			wp_die( esc_html__( 'You don\'t have permission to open this page.', 'mee-lang' ), 403 );
 		}
 		$indirizzo = 'https://mee-table.com/mee-lang/guida';
 		echo '<div class="wrap"><h1>' . esc_html__( 'Guida di mee-lang', 'mee-lang' ) . '</h1>';
-		echo '<p>' . esc_html__( 'La guida spiega ogni scheda del plugin: le lingue, la traduzione, il negozio, la SEO, l\'import e le impostazioni.', 'mee-lang' ) . '</p>';
+		echo '<p>' . esc_html__( 'The guide explains each tab of the plugin: languages, translation, shop, SEO, import, and settings.', 'mee-lang' ) . '</p>';
 		echo '<p><a class="button button-primary" href="' . esc_url( $indirizzo ) . '" target="_blank" rel="noopener">' . esc_html__( 'Apri la guida', 'mee-lang' ) . '</a></p>';
 		echo '</div>';
 	}
@@ -484,17 +484,17 @@ if ( ! function_exists( 'mee_lang_pagina_guida' ) ) {
 
 /**
  * Carica il foglio di stile e il JavaScript del pannello, e SOLO qui: su tutte
- * le altre pagine di amministrazione non si carica niente.
+ * le altre pages di amministrazione non si carica niente.
  */
 function mee_lang_asset_pannello( $gancio ) {
-	unset( $gancio ); /* non serve: si guarda la pagina, non il gancio. */
-	if ( ! mee_lang_e_pagina_pannello() ) {
+	unset( $gancio ); /* non serve: si guarda la page, non il gancio. */
+	if ( ! mee_lang_e_page_pannello() ) {
 		return;
 	}
 	wp_enqueue_style( 'mee-lang-pannello', mee_lang_url_asset( 'assets/css/pannello.css' ), array(), mee_lang_versione() );
 	wp_enqueue_script( 'mee-lang-pannello', mee_lang_url_asset( 'assets/js/pannello.js' ), array(), mee_lang_versione(), true );
 
-	/* [9/10/2026] Il contesto visivo della stanza (le foto della pagina accanto
+	/* [9/10/2026] Il contesto visivo della stanza (le foto della page accanto
 	   al testo, col bottone per nasconderle) ha il suo foglio e il suo
 	   JavaScript: sta in file suoi e si carica SOLO qui, come tutto il resto
 	   del pannello. Se i file non ci sono ancora, WordPress non se ne accorge
@@ -520,9 +520,9 @@ function mee_lang_asset_pannello( $gancio ) {
 		'mee-lang-pannello',
 		'meeLangPannello',
 		array(
-			'confermaTogli'   => __( 'Togliere questa lingua? Le pagine tradotte restano, non si cancella niente.', 'mee-lang' ),
-			'confermaRifai'   => __( 'Rifare questa pagina da capo? La traduzione che hai scritto a mano va persa: il titolo e il testo tornano quelli della lingua base.', 'mee-lang' ),
-			'nessunRisultato' => __( 'Nessun contenuto trovato.', 'mee-lang' ),
+			'confermaRemove'   => __( 'Remove this language? The translated pages stay; nothing is deleted.', 'mee-lang' ),
+			'confermaRifai'   => __( 'Redo this page from scratch? The translation you wrote by hand will be lost: the title and text revert to those of the base language.', 'mee-lang' ),
+			'nessunRisultato' => __( 'Nothing found.', 'mee-lang' ),
 			/* [9/10/2026] Le due etichette del bottone affianca/impila della
 			   stanza (editor.php). Stanno qui e non nel .js perche' cosi' si
 			   traducono come tutto il resto: nel JavaScript non c'e' italiano
@@ -543,16 +543,16 @@ function mee_lang_asset_pannello( $gancio ) {
 			'nonce'           => wp_create_nonce( 'mee_lang_coda' ),
 			'ogniQuanto'      => 2000,
 			'quantiPerVolta'  => 3,
-			/* translators: 1: pagine tradotte, 2: pagine totali, 3: nome della lingua. */
-			'avanzamento'     => __( 'Tradotte %1$d pagine su %2$d in %3$s', 'mee-lang' ),
-			/* translators: 1: pagine tradotte, 2: nome della lingua. */
-			'fatto'           => __( 'Fatto: %1$d pagine tradotte in %2$s.', 'mee-lang' ),
-			/* translators: 1: pagine tradotte, 2: nome della lingua, 3: pagine non riuscite. */
-			'fattoMale'       => __( 'Fatto: %1$d pagine tradotte in %2$s, %3$d non riuscite.', 'mee-lang' ),
+			/* translators: 1: pages tradotte, 2: pages totali, 3: nome della lingua. */
+			'avanzamento'     => __( 'Translated %1$d of %2$d pages into %3$s', 'mee-lang' ),
+			/* translators: 1: pages tradotte, 2: nome della lingua. */
+			'fatto'           => __( 'Done: %1$d pages translated into %2$s.', 'mee-lang' ),
+			/* translators: 1: pages tradotte, 2: nome della lingua, 3: pages non riuscite. */
+			'fattoMale'       => __( 'Done: %1$d pages translated into %2$s, %3$d failed.', 'mee-lang' ),
 			'fermato'         => __( 'Lavoro fermato.', 'mee-lang' ),
-			'erroreCoda'      => __( 'La traduzione si e\' fermata: ricarica la pagina e riprova.', 'mee-lang' ),
-			'provaInCorso'    => __( 'Sto provando la connessione...', 'mee-lang' ),
-			'provaOk'         => __( 'La connessione funziona.', 'mee-lang' ),
+			'erroreCoda'      => __( 'Translation has stopped: reload the page and try again.', 'mee-lang' ),
+			'provaInCorso'    => __( 'Testing the connection...', 'mee-lang' ),
+			'provaOk'         => __( 'The connection works.', 'mee-lang' ),
 			'provaNo'         => __( 'Non funziona.', 'mee-lang' ),
 			/* Il gettone, i numeri e le frasi della scheda Importa: le due
 			   rotte AJAX (il preventivo e il pezzo di lavoro) controllano
@@ -560,16 +560,16 @@ function mee_lang_asset_pannello( $gancio ) {
 			'nonceImport'     => wp_create_nonce( 'mee_lang_import' ),
 			'importQuanti'    => 25,
 			'importOgni'      => 2000,
-			'importProvaInCorso' => __( 'Sto guardando cosa si puo\' importare...', 'mee-lang' ),
-			'importErrore'    => __( 'Non sono riuscito a leggere l\'altro plugin. Riprova fra un minuto.', 'mee-lang' ),
-			/* translators: 1: pagine importate, 2: pagine totali. */
-			'importAvanzamento' => __( 'Importate %1$d pagine su %2$d', 'mee-lang' ),
+			'importProvaInCorso' => __( 'I\'m checking what can be imported...', 'mee-lang' ),
+			'importErrore'    => __( 'I couldn\'t read the other plugin. Try again in a minute.', 'mee-lang' ),
+			/* translators: 1: pages importate, 2: pages totali. */
+			'importAvanzamento' => __( 'Imported %1$d of %2$d pages', 'mee-lang' ),
 			/* translators: 1: stringhe importate, 2: stringhe totali. */
-			'importStringhe'  => __( 'Pagine importate. Adesso le stringhe: %1$d su %2$d', 'mee-lang' ),
+			'importStringhe'  => __( 'Pages imported. Now the strings: %1$d of %2$d', 'mee-lang' ),
 			/* translators: 1: gruppi importati, 2: stringhe importate. */
-			'importFatto'     => __( 'Fatto: %1$d gruppi importati, %2$d stringhe. Le tue traduzioni sono di mee-lang.', 'mee-lang' ),
+			'importFatto'     => __( 'Done: %1$d groups imported, %2$d strings. Your translations belong to mee-lang.', 'mee-lang' ),
 			/* translators: 1: gruppi importati, 2: gruppi saltati. */
-			'importFattoMale' => __( 'Fatto: %1$d gruppi importati, %2$d saltati.', 'mee-lang' ),
+			'importFattoMale' => __( 'Done: %1$d groups imported, %2$d skipped.', 'mee-lang' ),
 			'importFermato'   => __( 'Import fermato.', 'mee-lang' ),
 		)
 	);
@@ -578,12 +578,12 @@ function mee_lang_asset_pannello( $gancio ) {
 /**
  * La schermata. Sceglie la scheda e chiama la sua vista.
  */
-function mee_lang_pagina_pannello() {
+function mee_lang_page_pannello() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per aprire questa pagina.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to open this page.', 'mee-lang' ), 403 );
 	}
 
-	/* [8/11/2026] Sulla NOSTRA pagina gli avvisi degli altri plugin non entrano:
+	/* [8/11/2026] Sulla NOSTRA page gli avvisi degli altri plugin non entrano:
 	   erano pubblicita' (per esempio "Google Automated Discounts") disegnate
 	   dentro il nostro riquadro verde, in mezzo ai nostri contenuti. Gli avvisi
 	   di mee-lang restano: li stampa il plugin stesso piu' sotto. */
@@ -616,9 +616,9 @@ function mee_lang_pagina_pannello() {
 		);
 		if ( array() === $altre_ora ) {
 			echo '<div class="notice notice-info inline" style="margin:12px 0;"><p><strong>'
-				. esc_html__( 'Primo passo: importa le lingue.', 'mee-lang' )
+				. esc_html__( 'First step: import the languages.', 'mee-lang' )
 				. '</strong> '
-				. esc_html__( 'Finche\' non importi, non c\'e\' niente da tradurre ne\' da correggere.', 'mee-lang' )
+				. esc_html__( 'Until you import, there is nothing to translate or fix.', 'mee-lang' )
 				. ' <a class="button button-primary" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'importa' ), admin_url( 'admin.php' ) ) ) . '">'
 				. esc_html__( 'Vai a Importa', 'mee-lang' ) . '</a></p></div>';
 		}
@@ -664,7 +664,7 @@ function mee_lang_sigla( $codice ) {
 		return '';
 	}
 	$pezzi = explode( '-', $codice );
-	return strtoupper( (string) $pezzi[0] );
+	return strtolower( (string) $pezzi[0] );
 }
 
 /**
@@ -707,7 +707,7 @@ function mee_lang_testata( $scheda = '' ) {
 	}
 	echo '</ul>';
 
-	echo '<h1 class="mee-lang-titolo-pagina">' . esc_html__( 'mee-lang: site languages', 'mee-lang' ) . '</h1>';
+	echo '<h1 class="mee-lang-titolo-page">' . esc_html__( 'mee-lang: site languages', 'mee-lang' ) . '</h1>';
 
 	/* [8/11/2026] Ordine del titolare: il link per avere altre lingue deve stare
 	   anche qui, sulla testata, che e' la prima cosa che si vede. Discreto: una
@@ -727,10 +727,10 @@ function mee_lang_testata( $scheda = '' ) {
 
 /**
  * La fascia gialla in cima. Dice due cose, se ci sono tutte e due, su due
- * righe: le pagine tradotte rimaste vecchie e i testi SEO che mancano.
+ * righe: le pages tradotte rimaste vecchie e i testi SEO che mancano.
  *
  * Non e' un errore: e' un promemoria. Il problema di WPML che il titolare non
- * ha mai capito e' proprio questo (la pagina tradotta resta vecchia quando
+ * ha mai capito e' proprio questo (la page tradotta resta vecchia quando
  * cambia l'originale), quindi si dice in faccia, con parole povere, su tutte le
  * schede. Se non manca niente la fascia non si vede: niente spam. Mai due
  * fasce separate: una fascia sola, una riga per ogni cosa da fare.
@@ -753,7 +753,7 @@ function mee_lang_avviso_da_aggiornare() {
 					continue;
 				}
 				$pezzi[] = sprintf(
-					/* translators: 1: quante pagine, 2: il nome della lingua (Deutsch). */
+					/* translators: 1: quante pages, 2: il nome della lingua (Deutsch). */
 					_n( '%1$d in %2$s', '%1$d in %2$s', $numero, 'mee-lang' ),
 					$numero,
 					mee_lang_nome_tradotto( $lingua )
@@ -761,12 +761,12 @@ function mee_lang_avviso_da_aggiornare() {
 			}
 
 			if ( ! empty( $pezzi ) ) {
-				/* "Hai 3 pagine da aggiornare in Deutsch, 1 in Francais." - al
-				   singolare diventa "Hai 1 pagina da aggiornare in Deutsch." */
+				/* "Hai 3 pages da aggiornare in Deutsch, 1 in Francais." - al
+				   singolare diventa "Hai 1 page da aggiornare in Deutsch." */
 				$righe[] = array(
 					'testo'  => sprintf(
-						/* translators: %d: quante pagine in tutto. */
-						_n( 'Hai %d pagina da aggiornare', 'Hai %d pagine da aggiornare', array_sum( array_map( 'intval', $quante ) ), 'mee-lang' ),
+						/* translators: %d: quante pages in tutto. */
+						_n( 'You have %d page to update', 'You have %d pages to update', array_sum( array_map( 'intval', $quante ) ), 'mee-lang' ),
 						array_sum( array_map( 'intval', $quante ) )
 					) . ' ' . implode( ', ', $pezzi ) . '.',
 					'scheda' => 'traduci',
@@ -785,17 +785,17 @@ function mee_lang_avviso_da_aggiornare() {
 					continue;
 				}
 				$pezzi[] = sprintf(
-					/* translators: 1: quante pagine, 2: il nome della lingua (Deutsch). */
-					_n( 'in %2$s per %1$d pagina', 'in %2$s per %1$d pagine', $numero, 'mee-lang' ),
+					/* translators: 1: quante pages, 2: il nome della lingua (Deutsch). */
+					_n( 'in %2$s for %1$d page', 'in %2$s per %1$d pages', $numero, 'mee-lang' ),
 					$numero,
 					mee_lang_nome_tradotto( $lingua )
 				);
 			}
 
 			if ( ! empty( $pezzi ) ) {
-				/* "Mancano i testi SEO in Deutsch per 4 pagine." */
+				/* "SEO texts missing in Deutsch per 4 pages." */
 				$righe[] = array(
-					'testo'  => __( 'Mancano i testi SEO', 'mee-lang' ) . ' ' . implode( ', ', $pezzi ) . '.',
+					'testo'  => __( 'SEO texts missing', 'mee-lang' ) . ' ' . implode( ', ', $pezzi ) . '.',
 					'scheda' => 'seo',
 				);
 			}
@@ -813,7 +813,7 @@ function mee_lang_avviso_da_aggiornare() {
 		echo '<p class="mee-lang-avviso-riga">';
 		echo '<span class="mee-lang-avviso-testo">' . esc_html( $riga['testo'] ) . '</span>';
 		echo '<a class="mee-lang-bottone mee-lang-bottone-avviso" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => $riga['scheda'] ), $indirizzo ) ) . '">';
-		echo esc_html__( 'Vedi quali', 'mee-lang' );
+		echo esc_html__( 'See which', 'mee-lang' );
 		echo '</a>';
 		echo '</p>';
 	}
@@ -859,15 +859,15 @@ function mee_lang_stampa_esito() {
 		}
 	}
 
-	/* L'annulla dell'import dice da quante pagine ha tolto i nostri dati: e' il
-	   numero che il cliente vuole vedere, perche' e' la prova che le pagine
+	/* L'annulla dell'import dice da quante pages ha tolto i nostri dati: e' il
+	   numero che il cliente vuole vedere, perche' e' la prova che le pages
 	   ci sono ancora tutte. */
 	if ( 'import_annullato' === $esito ) {
 		$quante = mee_lang_quante_creazioni();
 		if ( $quante > 0 ) {
 			$frase = sprintf(
-				/* translators: %d: da quante pagine sono stati tolti i dati di mee-lang. */
-				_n( 'Dati di mee-lang tolti da %d pagina.', 'Dati di mee-lang tolti da %d pagine.', $quante, 'mee-lang' ),
+				/* translators: %d: da quante pages sono stati tolti i dati di mee-lang. */
+				_n( 'mee-lang data removed from %d page.', 'Dati di mee-lang tolti da %d pages.', $quante, 'mee-lang' ),
 				$quante
 			) . ' ' . $frase;
 		}
@@ -927,7 +927,7 @@ function mee_lang_vista_lingue() {
 					<?php endif; ?>
 				</p>
 				<?php if ( $riga['e_base'] ) : ?>
-					<p class="mee-lang-nota"><?php esc_html_e( 'E\' l\'originale: non si toglie.', 'mee-lang' ); ?></p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'It\'s the original: it cannot be removed.', 'mee-lang' ); ?></p>
 				<?php else : ?>
 					<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
 						<input type="hidden" name="action" value="mee_lang_salva_lingue" />
@@ -936,8 +936,8 @@ function mee_lang_vista_lingue() {
 						<?php wp_nonce_field( 'mee_lang_salva_lingue' ); ?>
 						<button type="submit"
 							class="button mee-lang-bottone"
-							data-mee-lang-conferma="<?php echo esc_attr__( 'Togliere questa lingua? Le pagine tradotte restano, non si cancella niente.', 'mee-lang' ); ?>">
-							<?php esc_html_e( 'Togli', 'mee-lang' ); ?>
+							data-mee-lang-conferma="<?php echo esc_attr__( 'Remove this language? The translated pages stay; nothing is deleted.', 'mee-lang' ); ?>">
+							<?php esc_html_e( 'Remove', 'mee-lang' ); ?>
 						</button>
 					</form>
 				<?php endif; ?>
@@ -945,7 +945,7 @@ function mee_lang_vista_lingue() {
 		<?php endforeach; ?>
 	</ul>
 
-	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Aggiungi una lingua', 'mee-lang' ); ?></h2>
+	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Add a language', 'mee-lang' ); ?></h2>
 
 	<?php if ( empty( $da_aggiungere ) ) : ?>
 		<p class="mee-lang-nota"><?php esc_html_e( 'Le hai gia\' aggiunte tutte.', 'mee-lang' ); ?></p>
@@ -954,14 +954,14 @@ function mee_lang_vista_lingue() {
 			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
 			<input type="hidden" name="mee_lang_azione" value="aggiungi" />
 			<?php wp_nonce_field( 'mee_lang_salva_lingue' ); ?>
-			<label class="mee-lang-per-lettori" for="mee-lang-codice"><?php esc_html_e( 'Lingua da aggiungere', 'mee-lang' ); ?></label>
+			<label class="mee-lang-per-lettori" for="mee-lang-codice"><?php esc_html_e( 'Language to add', 'mee-lang' ); ?></label>
 			<select name="mee_lang_codice" id="mee-lang-codice" class="mee-lang-select">
 				<?php foreach ( $da_aggiungere as $codice => $nome ) : ?>
 					<option value="<?php echo esc_attr( $codice ); ?>"><?php echo esc_html( $nome ); ?></option>
 				<?php endforeach; ?>
 			</select>
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande">
-				<?php esc_html_e( 'Aggiungi lingua', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Add language', 'mee-lang' ); ?>
 			</button>
 		</form>
 	<?php endif; ?>
@@ -969,7 +969,7 @@ function mee_lang_vista_lingue() {
 }
 
 /* -------------------------------------------------------------------------
- * Scheda "Traduci"
+ * Scheda "Translate"
  * ---------------------------------------------------------------------- */
 
 /**
@@ -980,9 +980,9 @@ function mee_lang_vista_lingue() {
 function mee_lang_tipi_contenuto() {
 	$tipi = array(
 		'page' => array(
-			'nome'  => __( 'Pagine', 'mee-lang' ),
-			'uno'   => __( 'pagina', 'mee-lang' ),
-			'molti' => __( 'pagine', 'mee-lang' ),
+			'nome'  => __( 'Pages', 'mee-lang' ),
+			'uno'   => __( 'page', 'mee-lang' ),
+			'molti' => __( 'pages', 'mee-lang' ),
 		),
 		'post' => array(
 			'nome'  => __( 'Articoli', 'mee-lang' ),
@@ -1011,7 +1011,7 @@ function mee_lang_woocommerce_attivo() {
 }
 
 /**
- * Il tipo di contenuto scelto, se e' uno dei nostri; se no, le Pagine.
+ * Il tipo di contenuto scelto, se e' uno dei nostri; se no, le Pages.
  */
 function mee_lang_tipo_contenuto_valido( $tipo ) {
 	$tipo = mee_lang_normalizza_codice( $tipo );
@@ -1035,7 +1035,7 @@ function mee_lang_lingua_valida( $codice, $ripiego = '' ) {
 
 /**
  * Quanti contenuti si elencano in una volta. E' un tetto di sicurezza: senza,
- * un sito con mille pagine disegnerebbe mille righe e la pagina non finirebbe
+ * un sito con mille pages disegnerebbe mille righe e la page non finirebbe
  * piu' di caricare.
  */
 function mee_lang_limite_elenco() {
@@ -1045,7 +1045,7 @@ function mee_lang_limite_elenco() {
 /**
  * I contenuti di un tipo, pubblicati, nella lingua di partenza.
  *
- * Si legge SOLO dentro la scheda "Traduci": e' la richiesta del progetto (il
+ * Si legge SOLO dentro la scheda "Translate": e' la richiesta del progetto (il
  * pannello non deve fare query pesanti a ogni apertura) ed e' anche il motivo
  * per cui questa funzione non viene chiamata da nessun'altra parte.
  *
@@ -1109,9 +1109,9 @@ function mee_lang_gia_tradotto( $post_id, $lingua ) {
 /**
  * L'ID della copia di questo contenuto nella lingua chiesta (0 se non c'e').
  *
- * Gli aggiornamenti ("Aggiorna foto e impaginazione", "Rifai da capo") lavorano
+ * Gli aggiornamenti ("Update photos and layout", "Rifai da capo") lavorano
  * sulla COPIA, non sull'originale: il modulo deve portarsi l'ID giusto, o si
- * rischia di toccare la pagina italiana. Se la funzione del gruppo non c'e'
+ * rischia di toccare la page italiana. Se la funzione del gruppo non c'e'
  * ancora si torna 0 e i bottoni dell'avviso non compaiono.
  */
 function mee_lang_id_copia( $post_id, $lingua ) {
@@ -1130,7 +1130,7 @@ function mee_lang_id_copia( $post_id, $lingua ) {
  * Com'e' messa la copia di questo contenuto nella lingua chiesta.
  *
  * Torna uno dei tre stati, con le stesse parole di mee_lang_stato_gruppo():
- * - 'assente'       - la copia non c'e' ancora (si mostra il bottone "Traduci");
+ * - 'assente'       - la copia non c'e' ancora (si mostra il bottone "Translate");
  * - 'ok'            - c'e' ed e' aggiornata (pastiglia verde "aggiornata");
  * - 'da_aggiornare' - c'e' ma l'originale e' cambiato dopo (pastiglia gialla
  *                     "da aggiornare" e i due bottoni).
@@ -1194,8 +1194,8 @@ function mee_lang_percentuale( $parte, $totale ) {
 }
 
 /**
- * La scheda "Traduci": scelta delle lingue, conteggio con la barra, elenco dei
- * contenuti con la spunta verde o il pulsante "Traduci".
+ * La scheda "Translate": scelta delle lingue, conteggio con la barra, elenco dei
+ * contenuti con la spunta verde o il pulsante "Translate".
  */
 function mee_lang_vista_traduci() {
 	$attive = mee_lang_lingue_attive();
@@ -1224,12 +1224,12 @@ function mee_lang_vista_traduci() {
 	if ( '' === $a ) {
 		?>
 		<p class="mee-lang-spiega">
-			<?php esc_html_e( 'Qui tradurrai i contenuti del sito. Prima pero\' serve una lingua: vai nella scheda Lingue e aggiungine una.', 'mee-lang' ); ?>
+			<?php esc_html_e( 'Here you\'ll translate the site content. But first you need a language: go to the Languages tab and add one.', 'mee-lang' ); ?>
 		</p>
 		<p>
 			<a class="button button-primary mee-lang-bottone mee-lang-bottone-grande"
 				href="<?php echo esc_url( add_query_arg( 'scheda', 'lingue', admin_url( 'admin.php?page=' . mee_lang_slug_pannello() ) ) ); ?>">
-				<?php esc_html_e( 'Aggiungi una lingua', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Add a language', 'mee-lang' ); ?>
 			</a>
 		</p>
 		<?php
@@ -1240,8 +1240,8 @@ function mee_lang_vista_traduci() {
 	$perc      = mee_lang_percentuale( $conteggio['tradotte'], $conteggio['totali'] );
 	$parola    = ( 1 === $conteggio['tradotte'] ) ? $tipi[ $tipo ]['uno'] : $tipi[ $tipo ]['molti'];
 	$frase     = sprintf(
-		/* translators: 1: quante gia' tradotte, 2: la parola (pagine/articoli/prodotti), 3: quante in tutto, 4: il nome della lingua. */
-		__( '%1$d %2$s su %3$d tradotte in %4$s', 'mee-lang' ),
+		/* translators: 1: quante gia' tradotte, 2: la parola (pages/articoli/prodotti), 3: quante in tutto, 4: il nome della lingua. */
+		__( '%1$d %2$s of %3$d translated into %4$s', 'mee-lang' ),
 		$conteggio['tradotte'],
 		$parola,
 		$conteggio['totali'],
@@ -1259,7 +1259,7 @@ function mee_lang_vista_traduci() {
 		<?php
 		/* LA BARRA DELLA CODA: c'e' solo quando c'e' un lavoro in corso, e si
 		   aggiorna da sola ogni pochi secondi chiamando la rotta AJAX. Non
-		   blocca la pagina: la persona puo' chiudere il pannello e il lavoro
+		   blocca la page: la persona puo' chiudere il pannello e il lavoro
 		   resta in coda. */
 		$lavoro_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lavoro['lingua'] ) : strtoupper( (string) $lavoro['lingua'] );
 		$lavoro_perc   = mee_lang_percentuale( (int) $lavoro['fatti'], (int) $lavoro['totale'] );
@@ -1278,13 +1278,13 @@ function mee_lang_vista_traduci() {
 				aria-valuenow="<?php echo (int) $lavoro['fatti']; ?>">
 				<span class="mee-lang-barra-pieno" id="mee-lang-coda-pieno" style="width:<?php echo (int) $lavoro_perc; ?>%"></span>
 			</div>
-			<p class="mee-lang-nota"><?php esc_html_e( 'Il lavoro va avanti da solo. Puoi anche chiudere questa pagina: riprende quando torni.', 'mee-lang' ); ?></p>
+			<p class="mee-lang-nota"><?php esc_html_e( 'The work continues on its own. You can even close this page: it resumes when you come back.', 'mee-lang' ); ?></p>
 			<p class="mee-lang-nota" id="mee-lang-coda-male"<?php echo ( $lavoro_male > 0 ) ? '' : ' style="display:none;"'; ?>>
 				<a href="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>" id="mee-lang-coda-quali">
 					<?php
 					printf(
-						/* translators: %d: quante pagine non sono riuscite. */
-						esc_html__( 'Vedi quali %d pagine non sono riuscite', 'mee-lang' ),
+						/* translators: %d: quante pages non sono riuscite. */
+						esc_html__( 'See which of the %d pages failed', 'mee-lang' ),
 						(int) $lavoro_male
 					);
 					?>
@@ -1317,7 +1317,7 @@ function mee_lang_vista_traduci() {
 		</p>
 
 		<p class="mee-lang-scelta">
-			<label class="mee-lang-etichetta" for="mee-lang-cosa"><?php esc_html_e( 'Cosa', 'mee-lang' ); ?></label>
+			<label class="mee-lang-etichetta" for="mee-lang-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
 			<select name="mee_lang_tipo" id="mee-lang-cosa" class="mee-lang-select">
 				<?php foreach ( $tipi as $chiave => $dati ) : ?>
 					<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
@@ -1328,14 +1328,14 @@ function mee_lang_vista_traduci() {
 		<p class="mee-lang-azione">
 			<label class="mee-lang-azione-automatica" for="mee-lang-automatica">
 				<input type="checkbox" name="mee_lang_automatica" id="mee-lang-automatica" value="1" checked="checked" />
-				<?php esc_html_e( 'Fai tradurre il testo dal fornitore scelto nelle Impostazioni', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Have the text translated by the provider selected in Settings', 'mee-lang' ); ?>
 			</label>
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
-				<?php esc_html_e( 'Traduci ora', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Translate now', 'mee-lang' ); ?>
 			</button>
 		</p>
 	</form>
-	<p class="mee-lang-nota"><?php esc_html_e( 'Crea le copie di tutto quello che non e\' ancora tradotto. Se hai collegato un fornitore, il testo si traduce da solo a blocchi e puoi seguire l\'avanzamento qui sopra; se no, le pagine si creano vuote e le scrivi tu.', 'mee-lang' ); ?></p>
+	<p class="mee-lang-nota"><?php esc_html_e( 'Create copies of everything that isn\'t translated yet. If you\'ve connected a provider, the text is translated automatically in batches and you can follow the progress above; if not, the pages are created empty and you write them yourself.', 'mee-lang' ); ?></p>
 
 	<?php
 	/* [28/10/2026] Le bozze tradotte da rivedere e pubblicare (bozze.php). */
@@ -1347,7 +1347,7 @@ function mee_lang_vista_traduci() {
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'I contenuti', 'mee-lang' ); ?></h2>
 
 	<?php if ( empty( $contenuti ) ) : ?>
-		<p class="mee-lang-nota"><?php esc_html_e( 'Non c\'e\' niente da tradurre qui.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-nota"><?php esc_html_e( 'There\'s nothing to translate here.', 'mee-lang' ); ?></p>
 	<?php else : ?>
 		<p>
 			<label class="mee-lang-per-lettori" for="mee-lang-cerca"><?php esc_html_e( 'Cerca fra i contenuti', 'mee-lang' ); ?></label>
@@ -1363,10 +1363,10 @@ function mee_lang_vista_traduci() {
 				$copia  = mee_lang_id_copia( $id, $a );
 				?>
 				<li class="mee-lang-riga mee-lang-riga-<?php echo esc_attr( $stato ); ?>" data-mee-lang-titolo="<?php echo esc_attr( $titolo ); ?>">
-					<span class="mee-lang-nome"><?php echo esc_html( '' === $titolo ? __( '(senza titolo)', 'mee-lang' ) : $titolo ); ?></span>
+					<span class="mee-lang-nome"><?php echo esc_html( '' === $titolo ? __( '(no title)', 'mee-lang' ) : $titolo ); ?></span>
 					<span class="mee-lang-stato">
 					<?php if ( 'da_aggiornare' === $stato ) : ?>
-						<span class="mee-lang-pill mee-lang-pill-aggiornare">&#8226; <?php esc_html_e( 'da aggiornare', 'mee-lang' ); ?></span>
+						<span class="mee-lang-pill mee-lang-pill-aggiornare">&#8226; <?php esc_html_e( 'to update', 'mee-lang' ); ?></span>
 						<?php if ( $copia > 0 && function_exists( 'mee_lang_aggiorna_struttura' ) ) : ?>
 							<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
 								<input type="hidden" name="action" value="mee_lang_aggiorna" />
@@ -1375,7 +1375,7 @@ function mee_lang_vista_traduci() {
 								<input type="hidden" name="mee_lang_tipo" value="<?php echo esc_attr( $tipo ); ?>" />
 								<input type="hidden" name="mee_lang_da" value="<?php echo esc_attr( $da ); ?>" />
 								<?php wp_nonce_field( 'mee_lang_aggiorna' ); ?>
-								<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Aggiorna foto e impaginazione', 'mee-lang' ); ?></button>
+								<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Update photos and layout', 'mee-lang' ); ?></button>
 							</form>
 						<?php endif; ?>
 						<?php if ( $copia > 0 && function_exists( 'mee_lang_rifai_copia' ) ) : ?>
@@ -1388,13 +1388,13 @@ function mee_lang_vista_traduci() {
 								<?php wp_nonce_field( 'mee_lang_rifai' ); ?>
 								<button type="submit"
 									class="button mee-lang-bottone mee-lang-bottone-rifai"
-									data-mee-lang-conferma="<?php echo esc_attr__( 'Rifare questa pagina da capo? La traduzione che hai scritto a mano va persa: il titolo e il testo tornano quelli della lingua base.', 'mee-lang' ); ?>">
-									<?php esc_html_e( 'Rifai da capo', 'mee-lang' ); ?>
+									data-mee-lang-conferma="<?php echo esc_attr__( 'Redo this page from scratch? The translation you wrote by hand will be lost: the title and text revert to those of the base language.', 'mee-lang' ); ?>">
+									<?php esc_html_e( 'Redo from scratch', 'mee-lang' ); ?>
 								</button>
 							</form>
 						<?php endif; ?>
 					<?php elseif ( 'ok' === $stato ) : ?>
-						<span class="mee-lang-pill mee-lang-pill-ok">&#10003; <?php esc_html_e( 'aggiornata', 'mee-lang' ); ?></span>
+						<span class="mee-lang-pill mee-lang-pill-ok">&#10003; <?php esc_html_e( 'updated', 'mee-lang' ); ?></span>
 						<?php if ( $copia > 0 && function_exists( 'mee_lang_editor_url' ) ) : ?>
 							<a class="button mee-lang-bottone" href="<?php echo esc_url( mee_lang_editor_url( $id, $a, $da ) ); ?>"><?php esc_html_e( 'Scrivi tu', 'mee-lang' ); ?></a>
 						<?php endif; ?>
@@ -1407,16 +1407,16 @@ function mee_lang_vista_traduci() {
 							<input type="hidden" name="mee_lang_tipo" value="<?php echo esc_attr( $tipo ); ?>" />
 							<input type="hidden" name="mee_lang_da" value="<?php echo esc_attr( $da ); ?>" />
 							<?php wp_nonce_field( 'mee_lang_traduci_copia' ); ?>
-							<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Traduci', 'mee-lang' ); ?></button>
+							<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Translate', 'mee-lang' ); ?></button>
 						</form>
 					<?php else : ?>
-						<span class="mee-lang-pill mee-lang-pill-manca"><?php esc_html_e( 'da tradurre', 'mee-lang' ); ?></span>
+						<span class="mee-lang-pill mee-lang-pill-manca"><?php esc_html_e( 'to translate', 'mee-lang' ); ?></span>
 					<?php endif; ?>
 					</span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
-		<p class="mee-lang-nota" id="mee-lang-nessuno" style="display:none;"><?php esc_html_e( 'Nessun contenuto trovato.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-nota" id="mee-lang-nessuno" style="display:none;"><?php esc_html_e( 'Nothing found.', 'mee-lang' ); ?></p>
 		<?php if ( count( $contenuti ) >= mee_lang_limite_elenco() ) : ?>
 			<p class="mee-lang-nota">
 				<?php
@@ -1473,7 +1473,7 @@ function mee_lang_seo_limiti() {
 }
 
 /**
- * Il motore SEO c'e'? Basta la funzione che elenca le pagine: se non c'e',
+ * Il motore SEO c'e'? Basta la funzione che elenca le pages: se non c'e',
  * la scheda mostra i campi vuoti e disabilitati invece di morire.
  */
 function mee_lang_seo_motore_c_e() {
@@ -1482,7 +1482,7 @@ function mee_lang_seo_motore_c_e() {
 
 /**
  * Quanti contenuti si elencano nella scheda SEO in una volta. E' lo stesso
- * tetto di sicurezza della scheda Traduci: senza, un sito con mille pagine
+ * tetto di sicurezza della scheda Translate: senza, un sito con mille pages
  * disegnerebbe mille righe.
  */
 function mee_lang_limite_seo() {
@@ -1562,7 +1562,7 @@ function mee_lang_seo_pastiglie( $lingue ) {
 		$classe   = $completo ? 'mee-lang-pill-ok' : 'mee-lang-pill-aggiornare';
 		/* [8/11/2026] "EN da fare" non diceva niente. Adesso dice cosa manca:
 		   "EN da scrivere" oppure "EN pronto". */
-		$parola   = $completo ? __( 'pronto', 'mee-lang' ) : __( 'da scrivere', 'mee-lang' );
+		$parola   = $completo ? __('ready', 'mee-lang') : __('to write', 'mee-lang');
 		echo '<span class="mee-lang-pill ' . esc_attr( $classe ) . '">';
 		echo esc_html( mee_lang_sigla( $codice ) . ': ' . $parola );
 		echo '</span>';
@@ -1570,7 +1570,7 @@ function mee_lang_seo_pastiglie( $lingue ) {
 }
 
 /**
- * Le immagini attaccate a una pagina: le foto che il cliente vede dentro.
+ * Le immagini attaccate a una page: le foto che il cliente vede dentro.
  *
  * Si usa get_attached_media di WordPress: niente query scritte a mano e niente
  * suppress_filters (e' un errore che il Plugin Check segnala).
@@ -1595,7 +1595,7 @@ function mee_lang_seo_alt_di( $attachment_id, $lingua ) {
 }
 
 /**
- * Quando sono stati salvati i testi SEO di una pagina, gia' scritto in modo
+ * Quando sono stati salvati i testi SEO di una page, gia' scritto in modo
  * leggibile ("08/10/2026 14:30"). Stringa vuota se non c'e' o se il motore non
  * c'e'.
  */
@@ -1622,7 +1622,7 @@ function mee_lang_seo_quando( $post_id ) {
  */
 function mee_lang_seo_ripiego() {
 	echo '<div class="mee-lang-seo-pannello">';
-	echo '<p class="mee-lang-nota mee-lang-seo-manca">' . esc_html__( 'Il motore SEO non e\' ancora installato.', 'mee-lang' ) . '</p>';
+	echo '<p class="mee-lang-nota mee-lang-seo-manca">' . esc_html__( 'The SEO engine is not installed yet.', 'mee-lang' ) . '</p>';
 	echo '<p class="mee-lang-seo-campo">';
 	echo '<label class="mee-lang-etichetta" for="mee-lang-seo-titolo-finto">' . esc_html__( 'Titolo SEO', 'mee-lang' ) . '</label>';
 	echo '<input type="text" class="mee-lang-seo-testo" id="mee-lang-seo-titolo-finto" value="" disabled="disabled" />';
@@ -1632,14 +1632,14 @@ function mee_lang_seo_ripiego() {
 	echo '<textarea class="mee-lang-seo-testo" id="mee-lang-seo-descrizione-finta" rows="4" disabled="disabled"></textarea>';
 	echo '</p>';
 	echo '<p class="mee-lang-seo-azione">';
-	echo '<button type="button" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta" disabled="disabled">' . esc_html__( 'Salva i testi', 'mee-lang' ) . '</button>';
+	echo '<button type="button" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta" disabled="disabled">' . esc_html__( 'Save the texts', 'mee-lang' ) . '</button>';
 	echo '</p>';
 	echo '</div>';
 }
 
 /**
  * Il pannello che si apre sotto la riga: titolo SEO, descrizione e alt delle
- * foto della pagina aperta, nella lingua scelta in cima.
+ * foto della page aperta, nella lingua scelta in cima.
  */
 function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 	$post_id = (int) $post_id;
@@ -1690,7 +1690,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 
 			<p class="mee-lang-seo-azione">
 				<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
-					<?php esc_html_e( 'Salva i testi', 'mee-lang' ); ?>
+					<?php esc_html_e( 'Save the texts', 'mee-lang' ); ?>
 				</button>
 				<?php if ( '' !== $quando ) : ?>
 					<span class="mee-lang-nota">
@@ -1709,9 +1709,9 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 		<?php
 		$immagini = mee_lang_seo_immagini( $post_id );
 		?>
-		<h3 class="mee-lang-titolo mee-lang-seo-sottotitolo"><?php esc_html_e( 'Le foto di questa pagina', 'mee-lang' ); ?></h3>
+		<h3 class="mee-lang-titolo mee-lang-seo-sottotitolo"><?php esc_html_e( 'Photos on this page', 'mee-lang' ); ?></h3>
 		<?php if ( empty( $immagini ) ) : ?>
-			<p class="mee-lang-nota"><?php esc_html_e( 'Questa pagina non ha foto.', 'mee-lang' ); ?></p>
+			<p class="mee-lang-nota"><?php esc_html_e( 'This page has no photos.', 'mee-lang' ); ?></p>
 		<?php else : ?>
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-seo-modulo">
 				<input type="hidden" name="action" value="mee_lang_salva_alt" />
@@ -1754,7 +1754,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 
 				<p class="mee-lang-seo-azione">
 					<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
-						<?php esc_html_e( 'Salva gli alt', 'mee-lang' ); ?>
+						<?php esc_html_e( 'Save the alt texts', 'mee-lang' ); ?>
 					</button>
 				</p>
 			</form>
@@ -1800,14 +1800,14 @@ function mee_lang_vista_seo() {
 	);
 	?>
 	<p class="mee-lang-spiega">
-		<?php esc_html_e( 'Qui scrivi il titolo e la descrizione che Google mostra, e la descrizione delle foto (si chiama "alt"), lingua per lingua. Si scrivono a mano: quello che scrivi tu resta tuo.', 'mee-lang' ); ?>
+		<?php esc_html_e( 'Here you write the title and description that Google shows, and the photo description (it\'s called \\"alt\\"), language by language. They\'re written by hand: what you write stays yours.', 'mee-lang' ); ?>
 	</p>
 
 	<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
 		<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
 		<input type="hidden" name="scheda" value="seo" />
 		<p class="mee-lang-scelta">
-			<label class="mee-lang-etichetta" for="mee-lang-seo-cosa"><?php esc_html_e( 'Cosa', 'mee-lang' ); ?></label>
+			<label class="mee-lang-etichetta" for="mee-lang-seo-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
 			<select name="cosa" id="mee-lang-seo-cosa" class="mee-lang-select">
 				<?php foreach ( $tipi as $chiave => $dati ) : ?>
 					<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
@@ -1815,7 +1815,7 @@ function mee_lang_vista_seo() {
 			</select>
 		</p>
 		<p class="mee-lang-scelta">
-			<label class="mee-lang-etichetta" for="mee-lang-seo-lingua"><?php esc_html_e( 'Lingua', 'mee-lang' ); ?></label>
+			<label class="mee-lang-etichetta" for="mee-lang-seo-lingua"><?php esc_html_e( 'Language', 'mee-lang' ); ?></label>
 			<select name="a" id="mee-lang-seo-lingua" class="mee-lang-select">
 				<?php foreach ( $attive as $codice ) : ?>
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
@@ -1833,7 +1833,7 @@ function mee_lang_vista_seo() {
 	<?php endif; ?>
 
 	<?php if ( empty( $righe ) ) : ?>
-		<p class="mee-lang-nota"><?php esc_html_e( 'Non c\'e\' niente da controllare qui.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-nota"><?php esc_html_e( 'There\'s nothing to check here.', 'mee-lang' ); ?></p>
 		<?php return; ?>
 	<?php endif; ?>
 
@@ -1859,7 +1859,7 @@ function mee_lang_vista_seo() {
 			?>
 			<li class="<?php echo esc_attr( $classe ); ?>" data-mee-lang-post="<?php echo (int) $id; ?>" data-mee-lang-titolo="<?php echo esc_attr( $titolo ); ?>">
 				<a class="mee-lang-seo-apri" href="<?php echo esc_url( $link ); ?>">
-					<span class="mee-lang-nome"><?php echo esc_html( '' === $titolo ? __( '(senza titolo)', 'mee-lang' ) : $titolo ); ?></span>
+					<span class="mee-lang-nome"><?php echo esc_html( '' === $titolo ? __( '(no title)', 'mee-lang' ) : $titolo ); ?></span>
 					<span class="mee-lang-stato">
 						<?php
 						/* [8/11/2026] Ordine del titolare: si sceglie la lingua sopra e
@@ -1881,7 +1881,7 @@ function mee_lang_vista_seo() {
 			</li>
 		<?php endforeach; ?>
 	</ul>
-	<p class="mee-lang-nota" id="mee-lang-seo-nessuno" style="display:none;"><?php esc_html_e( 'Nessun contenuto trovato.', 'mee-lang' ); ?></p>
+	<p class="mee-lang-nota" id="mee-lang-seo-nessuno" style="display:none;"><?php esc_html_e( 'Nothing found.', 'mee-lang' ); ?></p>
 	<?php
 }
 
@@ -1990,7 +1990,7 @@ function mee_lang_chiave_salvata() {
  *
  * REGOLA DURA: **la chiave API non si ristampaa mai in HTML**. Se una chiave
  * c'e', al suo posto si vedono i puntini e la data; il campo vero si apre solo
- * quando si preme "Sostituisci la chiave". Un campo vuoto al salvataggio NON
+ * quando si preme "Replace the key". Un campo vuoto al salvataggio NON
  * cancella la chiave che c'e'.
  */
 function mee_lang_vista_impostazioni() {
@@ -2032,7 +2032,7 @@ function mee_lang_vista_impostazioni() {
 					</select>
 					<p class="mee-lang-nota" id="mee-lang-nota-fornitore" data-mee-lang-nota="<?php echo esc_attr( $nota ); ?>"><?php echo esc_html( $nota ); ?></p>
 					<?php if ( 'manuale' === $servizio ) : ?>
-						<p class="mee-lang-nota mee-lang-nota-manuale"><?php esc_html_e( 'Nessuna traduzione automatica: le pagine si creano vuote e le scrivi tu.', 'mee-lang' ); ?></p>
+						<p class="mee-lang-nota mee-lang-nota-manuale"><?php esc_html_e( 'No automatic translation: the pages are created empty and you write them yourself.', 'mee-lang' ); ?></p>
 					<?php endif; ?>
 				</td>
 			</tr>
@@ -2048,7 +2048,7 @@ function mee_lang_vista_impostazioni() {
 							<?php
 							printf(
 								/* translators: %s: il nome del modello consigliato. */
-								esc_html__( 'Consigliato: %s. Se lo lasci vuoto usiamo questo.', 'mee-lang' ),
+								esc_html__( 'Recommended: %s. If you leave it empty, we\'ll use this.', 'mee-lang' ),
 								esc_html( $consigliato )
 							);
 							?>
@@ -2058,7 +2058,7 @@ function mee_lang_vista_impostazioni() {
 			</tr>
 			<tr id="mee-lang-riga-chiave"<?php echo $vuole_chiave ? '' : ' style="display:none;"'; ?>>
 				<th scope="row">
-					<label for="mee-lang-chiave"><?php esc_html_e( 'La tua chiave API', 'mee-lang' ); ?></label>
+					<label for="mee-lang-chiave"><?php esc_html_e( 'Your API key', 'mee-lang' ); ?></label>
 				</th>
 				<td>
 					<?php if ( $salvata['c_e'] ) : ?>
@@ -2069,37 +2069,37 @@ function mee_lang_vista_impostazioni() {
 								if ( '' !== $salvata['quando'] ) {
 									printf(
 										/* translators: %s: la data in cui la chiave e' stata salvata. */
-										esc_html__( 'Chiave salvata il %s.', 'mee-lang' ),
+										esc_html__( 'Key saved on %s.', 'mee-lang' ),
 										esc_html( $salvata['quando'] )
 									);
 								} else {
-									esc_html_e( 'Chiave salvata.', 'mee-lang' );
+									esc_html_e( 'Key saved.', 'mee-lang' );
 								}
 								?>
 							</span>
 						</p>
 						<p id="mee-lang-riga-sostituisci">
 							<button type="button" class="button mee-lang-bottone" id="mee-lang-sostituisci-chiave">
-								<?php esc_html_e( 'Sostituisci la chiave', 'mee-lang' ); ?>
+								<?php esc_html_e( 'Replace the key', 'mee-lang' ); ?>
 							</button>
 						</p>
 						<p id="mee-lang-campo-chiave" style="display:none;">
 							<input type="password" name="mee_lang_chiave_api" id="mee-lang-chiave" class="regular-text"
 								value="" autocomplete="off" />
-							<span class="mee-lang-nota"><?php esc_html_e( 'Incolla qui la chiave nuova e salva.', 'mee-lang' ); ?></span>
+							<span class="mee-lang-nota"><?php esc_html_e( 'Paste the new key here and save.', 'mee-lang' ); ?></span>
 						</p>
 					<?php else : ?>
 						<input type="password" name="mee_lang_chiave_api" id="mee-lang-chiave" class="regular-text"
 							value="" autocomplete="off" />
 					<?php endif; ?>
-					<p class="mee-lang-nota"><?php esc_html_e( 'La chiave e\' tua e resta sul tuo sito. Non la vediamo e non la usiamo noi.', 'mee-lang' ); ?></p>
-					<p class="mee-lang-nota"><?php esc_html_e( 'Se lasci il campo vuoto la chiave che c\'e\' resta: non si cancella per sbaglio.', 'mee-lang' ); ?></p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'The key is yours and stays on your site. We do not see it and we do not use it.', 'mee-lang' ); ?></p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'If you leave the field empty, the existing key remains: it won\'t be deleted by mistake.', 'mee-lang' ); ?></p>
 					<p id="mee-lang-prova-esito" class="mee-lang-nota" role="status" aria-live="polite"></p>
 				</td>
 			</tr>
 			<tr>
 				<th scope="row">
-					<label for="mee-lang-lingua-chiave"><?php esc_html_e( 'Lingua di questa chiave', 'mee-lang' ); ?></label>
+					<label for="mee-lang-lingua-chiave"><?php esc_html_e( 'Language for this key', 'mee-lang' ); ?></label>
 				</th>
 				<td>
 					<select name="mee_lang_lingua_chiave" id="mee-lang-lingua-chiave" class="mee-lang-select">
@@ -2111,26 +2111,26 @@ function mee_lang_vista_impostazioni() {
 			</tr>
 			<tr>
 				<th scope="row">
-					<label for="mee-lang-glossario"><?php esc_html_e( 'Glossario', 'mee-lang' ); ?></label>
+					<label for="mee-lang-glossario"><?php esc_html_e( 'Glossary', 'mee-lang' ); ?></label>
 				</th>
 				<td>
 					<textarea name="mee_lang_glossario" id="mee-lang-glossario" class="large-text" rows="6"><?php echo esc_textarea( $glossario ); ?></textarea>
-					<p class="mee-lang-nota"><?php esc_html_e( 'Una voce per riga. Serve per i nomi dei piatti, i marchi e le parole che non vanno tradotte.', 'mee-lang' ); ?></p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'One entry per line. For dish names, brands and words that must not be translated.', 'mee-lang' ); ?></p>
 				</td>
 			</tr>
 			<?php if ( $woo ) : ?>
 			<tr>
-				<th scope="row"><?php esc_html_e( 'Negozio', 'mee-lang' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'Shop', 'mee-lang' ); ?></th>
 				<td>
 					<label for="mee-lang-woo">
 						<input type="checkbox" name="mee_lang_woocommerce" id="mee-lang-woo" value="1" <?php checked( $woo_acceso ); ?> />
-						<?php esc_html_e( 'Traduci anche il negozio WooCommerce', 'mee-lang' ); ?>
+						<?php esc_html_e( 'Also translate the WooCommerce shop', 'mee-lang' ); ?>
 					</label>
 				</td>
 			</tr>
 			<?php endif; ?>
 			<tr>
-				<th scope="row"><?php esc_html_e( 'Quando una traduzione e\' pronta', 'mee-lang' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'When a translation is ready', 'mee-lang' ); ?></th>
 				<td>
 					<?php
 					/* [28/10/2026] Di serie la copia resta in bozza. «Subito» e' una scelta SUA: salvata
@@ -2149,24 +2149,24 @@ function mee_lang_vista_impostazioni() {
 							<?php esc_html_e( 'Pubblicala subito', 'mee-lang' ); ?>
 						</label>
 					</p>
-					<p class="mee-lang-nota"><?php esc_html_e( 'Vale per le copie create dalla traduzione automatica. Con «Pubblicala subito» vanno online appena tradotte, senza che tu le legga.', 'mee-lang' ); ?></p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'Applies to copies created by automatic translation. With «Publish immediately», they go online as soon as they\'re translated, without you reading them.', 'mee-lang' ); ?></p>
 				</td>
 			</tr>
 			<tr>
-				<th scope="row"><?php esc_html_e( 'Ascolta questa pagina', 'mee-lang' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'Listen to this page', 'mee-lang' ); ?></th>
 				<td>
 					<label for="mee-lang-ascolto-attivo">
 						<input type="checkbox" name="mee_lang_ascolto_attivo" id="mee-lang-ascolto-attivo" value="1" <?php checked( (bool) get_option( 'mee_lang_ascolto_attivo', 1 ) ); ?> />
-						<?php esc_html_e( 'Mostra il pulsante «Ascolta» accanto al titolo delle pagine', 'mee-lang' ); ?>
+						<?php esc_html_e( 'Show the «Listen» button next to page titles', 'mee-lang' ); ?>
 					</label>
 				</td>
 			</tr>
 			<tr>
-				<th scope="row"><?php esc_html_e( 'Selettore di lingua', 'mee-lang' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'Language selector', 'mee-lang' ); ?></th>
 				<td>
 					<label for="mee-lang-selettore-menu">
 						<input type="checkbox" name="mee_lang_selettore_nel_menu" id="mee-lang-selettore-menu" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_nel_menu', 0 ) ); ?> />
-						<?php esc_html_e( 'Metti il selettore delle lingue in fondo al menu', 'mee-lang' ); ?>
+						<?php esc_html_e( 'Put the language selector at the bottom of the menu', 'mee-lang' ); ?>
 					</label>
 					<p style="margin-top:10px;">
 						<label for="mee-lang-selettore-bandiere">
@@ -2177,20 +2177,20 @@ function mee_lang_vista_impostazioni() {
 					<p>
 						<label for="mee-lang-selettore-nomi">
 							<input type="checkbox" name="mee_lang_selettore_nomi" id="mee-lang-selettore-nomi" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_nomi', 1 ) ); ?> />
-							<?php esc_html_e( 'Mostra il nome della lingua', 'mee-lang' ); ?>
+							<?php esc_html_e( 'Show the language name', 'mee-lang' ); ?>
 						</label>
 					</p>
 					<p>
-						<label for="mee-lang-selettore-nome-in"><?php esc_html_e( 'Nome della lingua', 'mee-lang' ); ?></label>
+						<label for="mee-lang-selettore-nome-in"><?php esc_html_e( 'Language name', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_nome_in" id="mee-lang-selettore-nome-in">
-							<option value="sua" <?php selected( get_option( 'mee_lang_selettore_nome_in', 'sua' ), 'sua' ); ?>><?php esc_html_e( 'Nella sua lingua (Deutsch, Nederlands)', 'mee-lang' ); ?></option>
-							<option value="visitatore" <?php selected( get_option( 'mee_lang_selettore_nome_in', 'sua' ), 'visitatore' ); ?>><?php esc_html_e( 'Nella lingua della pagina che si sta guardando', 'mee-lang' ); ?></option>
+							<option value="sua" <?php selected( get_option( 'mee_lang_selettore_nome_in', 'sua' ), 'sua' ); ?>><?php esc_html_e( 'In its own language (Deutsch, Nederlands)', 'mee-lang' ); ?></option>
+							<option value="visitatore" <?php selected( get_option( 'mee_lang_selettore_nome_in', 'sua' ), 'visitatore' ); ?>><?php esc_html_e( 'In the language of the page being viewed', 'mee-lang' ); ?></option>
 						</select>
 					</p>
 					<p>
-						<label for="mee-lang-selettore-scritta"><?php esc_html_e( 'Scritta della lingua', 'mee-lang' ); ?></label>
+						<label for="mee-lang-selettore-scritta"><?php esc_html_e( 'Language label', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_scritta" id="mee-lang-selettore-scritta">
-							<option value="nome" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'nome' ); ?>><?php esc_html_e( 'Nome intero (Nederlands)', 'mee-lang' ); ?></option>
+							<option value="nome" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'nome' ); ?>><?php esc_html_e( 'Full name (Nederlands)', 'mee-lang' ); ?></option>
 							<option value="sigla" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'sigla' ); ?>><?php esc_html_e( 'Sigla (nl)', 'mee-lang' ); ?></option>
 						</select>
 					</p>
@@ -2202,7 +2202,7 @@ function mee_lang_vista_impostazioni() {
 						</select>
 					</p>
 					<p>
-						<label for="mee-lang-selettore-grandezza"><?php esc_html_e( 'Grandezza del selettore', 'mee-lang' ); ?></label>
+						<label for="mee-lang-selettore-grandezza"><?php esc_html_e( 'Selector size', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_grandezza" id="mee-lang-selettore-grandezza">
 							<option value="normale" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'normale' ); ?>><?php esc_html_e( 'Normale', 'mee-lang' ); ?></option>
 							<option value="grande" <?php selected( get_option( 'mee_lang_selettore_grandezza', 'normale' ), 'grande' ); ?>><?php esc_html_e( 'Grande', 'mee-lang' ); ?></option>
@@ -2211,11 +2211,11 @@ function mee_lang_vista_impostazioni() {
 					<p>
 						<label for="mee-lang-selettore-footer">
 							<input type="checkbox" name="mee_lang_selettore_footer" id="mee-lang-selettore-footer" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_footer', 0 ) ); ?> />
-							<?php esc_html_e( 'Metti il selettore anche in fondo alla pagina, sopra il footer', 'mee-lang' ); ?>
+							<?php esc_html_e( 'Also place the selector at the bottom of the page, above the footer', 'mee-lang' ); ?>
 						</label>
 					</p>
-					<p class="mee-lang-nota"><?php esc_html_e( 'Scegli tu come mostrarlo: solo bandierine, solo nomi, oppure tutti e due. Se togli entrambi restano i nomi, altrimenti non si capirebbe piu\' niente.', 'mee-lang' ); ?></p>
-					<p class="mee-lang-nota"><?php esc_html_e( 'Se preferisci metterlo dove vuoi tu, lascia spento e usa il blocco [mee_lang_lingue]. Con una lingua sola non compare comunque.', 'mee-lang' ); ?></p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'Choose how to display it: flags only, names only, or both. If you disable both, the names remain, otherwise nothing would make sense anymore.', 'mee-lang' ); ?></p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'If you prefer to place it wherever you want, leave it off and use the [mee_lang_lingue] block. With only one language it doesn\'t appear anyway.', 'mee-lang' ); ?></p>
 				</td>
 			</tr>
 			</tbody>
@@ -2223,10 +2223,10 @@ function mee_lang_vista_impostazioni() {
 
 		<p>
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande">
-				<?php esc_html_e( 'Salva impostazioni', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Save settings', 'mee-lang' ); ?>
 			</button>
 			<button type="button" class="button mee-lang-bottone" id="mee-lang-prova-connessione">
-				<?php esc_html_e( 'Prova la connessione', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Test the connection', 'mee-lang' ); ?>
 			</button>
 		</p>
 	</form>
@@ -2235,7 +2235,7 @@ function mee_lang_vista_impostazioni() {
 		<?php
 		printf(
 			/* translators: 1: versione del plugin, 2: numero di lingue attive. */
-			esc_html__( 'mee-lang versione %1$s. Lingue attive: %2$d.', 'mee-lang' ),
+			esc_html__( 'mee-lang version %1$s. Active languages: %2$d.', 'mee-lang' ),
 			esc_html( mee_lang_versione() ),
 			count( $attive )
 		);
@@ -2249,7 +2249,7 @@ function mee_lang_vista_impostazioni() {
  * Scheda "Importa"
  *
  * Chi arriva da WPML o da Polylang non deve rifare niente a mano: mee-lang
- * ADOTTA le pagine che ci sono gia' (vedi includes/import.php) e scrive solo i
+ * ADOTTA le pages che ci sono gia' (vedi includes/import.php) e scrive solo i
  * suoi tre meta. La fonte non si cancella mai.
  *
  * Questa scheda deve capirsi in dieci secondi anche da un anziano: prima cosa
@@ -2263,7 +2263,7 @@ function mee_lang_vista_impostazioni() {
 
 /**
  * La riga che si legge per prima: «Ho trovato WPML su questo sito: 4 lingue,
- * 84 gruppi di pagine, 312 stringhe tradotte.»
+ * 84 gruppi di pages, 312 stringhe tradotte.»
  *
  * @param string $nome  Il nome del plugin (WPML, Polylang).
  * @param array  $dati  I numeri di mee_lang_import_fonti().
@@ -2280,14 +2280,14 @@ function mee_lang_import_frase_fonte( $nome, $dati ) {
 	if ( $lingue > 0 ) {
 		$pezzi[] = sprintf(
 			/* translators: %d: quante lingue. */
-			_n( '%d lingua', '%d lingue', $lingue, 'mee-lang' ),
+			_n( '%d language', '%d languages', $lingue, 'mee-lang' ),
 			$lingue
 		);
 	}
 	if ( $gruppi > 0 ) {
 		$pezzi[] = sprintf(
-			/* translators: %d: quanti gruppi di pagine tradotte. */
-			_n( '%d gruppo di pagine', '%d gruppi di pagine', $gruppi, 'mee-lang' ),
+			/* translators: %d: quanti gruppi di pages tradotte. */
+			_n( '%d page group', '%d page groups', $gruppi, 'mee-lang' ),
 			$gruppi
 		);
 	}
@@ -2302,14 +2302,14 @@ function mee_lang_import_frase_fonte( $nome, $dati ) {
 	if ( array() === $pezzi ) {
 		return sprintf(
 			/* translators: %s: nome dell'altro plugin multilingue. */
-			__( 'Ho trovato %s su questo sito.', 'mee-lang' ),
+			__( 'I found %s on this site.', 'mee-lang' ),
 			$nome
 		);
 	}
 
 	return sprintf(
 		/* translators: 1: nome dell'altro plugin, 2: elenco dei numeri trovati. */
-		__( 'Ho trovato %1$s su questo sito: %2$s.', 'mee-lang' ),
+		__( 'I found %1$s on this site: %2$s.', 'mee-lang' ),
 		$nome,
 		implode( ', ', $pezzi )
 	);
@@ -2317,7 +2317,7 @@ function mee_lang_import_frase_fonte( $nome, $dati ) {
 
 /**
  * Il riassunto del preventivo (dry-run), in italiano semplice, dentro un pezzo
- * di HTML. Lo usa la pagina e lo usa la rotta AJAX del bottone "Vediamo cosa
+ * di HTML. Lo usa la page e lo usa la rotta AJAX del bottone "Vediamo cosa
  * importerebbe": una frase sola, scritta in un posto solo.
  *
  * @param array $prova Il preventivo di mee_lang_import_prova().
@@ -2337,8 +2337,8 @@ function mee_lang_import_riassunto_prova( $prova ) {
 	if ( $post > 0 ) {
 		echo '<p class="mee-lang-importa-riassunto">';
 		printf(
-			/* translators: 1: quante pagine, 2: quante lingue, 3: quanti gruppi. */
-			esc_html( _n( 'Porto dentro %1$d pagina in %2$d lingue (%3$d gruppi).', 'Porto dentro %1$d pagine in %2$d lingue (%3$d gruppi).', $post, 'mee-lang' ) ),
+			/* translators: 1: quante pages, 2: quante lingue, 3: quanti gruppi. */
+			esc_html( _n( 'Importing %1$d pages into %2$d languages (%3$d groups).', 'Importing %1$d pages into %2$d languages (%3$d groups).', $post, 'mee-lang' ) ),
 			(int) $post,
 			(int) $lingue,
 			(int) $gruppi
@@ -2350,7 +2350,7 @@ function mee_lang_import_riassunto_prova( $prova ) {
 		echo '<p class="mee-lang-importa-riassunto">';
 		printf(
 			/* translators: %d: quanti gruppi restano da importare. */
-			esc_html( _n( 'Adesso ci sono %d gruppo da importare.', 'Adesso ci sono %d gruppi da importare.', $da_fare, 'mee-lang' ) ),
+			esc_html( _n( 'Now there are %d page groups to import.', 'Now there are %d page groups to import.', $da_fare, 'mee-lang' ) ),
 			(int) $da_fare
 		);
 		echo '</p>';
@@ -2359,8 +2359,8 @@ function mee_lang_import_riassunto_prova( $prova ) {
 	if ( $orfani > 0 ) {
 		echo '<p class="mee-lang-nota">';
 		printf(
-			/* translators: %d: quanti gruppi hanno una sola pagina valida. */
-			esc_html( _n( '%d gruppo ha una sola pagina valida e lo salto.', '%d gruppi hanno una sola pagina valida e li salto.', $orfani, 'mee-lang' ) ),
+			/* translators: %d: quanti gruppi hanno una sola page valida. */
+			esc_html( _n( '%d group has only one valid page; skipping it.', '%d groups have only one valid page and will be skipped.', $orfani, 'mee-lang' ) ),
 			(int) $orfani
 		);
 		echo '</p>';
@@ -2396,7 +2396,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 	$altri = array();
 	?>
 	<div class="mee-lang-importa-non">
-		<h3 class="mee-lang-titolo-piccolo"><?php esc_html_e( 'Termini e contenuti che restano', 'mee-lang' ); ?></h3>
+		<h3 class="mee-lang-titolo-piccolo"><?php esc_html_e( 'Terms and content that stay', 'mee-lang' ); ?></h3>
 		<ul class="mee-lang-importa-elenco">
 			<li>
 				<?php
@@ -2404,9 +2404,9 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 					/* translators: %d: quanti termini tradotti (categorie, tag). */
 					esc_html( in_array( $fonte, array( 'wpml', 'polylang' ), true )
 						/* translators: %d: quanti termini tradotti (categorie, tag). */
-						? _n( 'Le categorie e i tag tradotti (%d) verranno importati.', 'Le categorie e i tag tradotti (%d) verranno importati.', $termini, 'mee-lang' )
+						? _n( 'Translated categories and tags (%d) will be imported.', 'Translated categories and tags (%d) will be imported.', $termini, 'mee-lang' )
 						/* translators: %d: quanti termini tradotti (categorie, tag). */
-						: _n( 'Le categorie e i tag tradotti (%d) restano nella fonte: questo lettore non li importa ancora.', 'Le categorie e i tag tradotti (%d) restano nella fonte: questo lettore non li importa ancora.', $termini, 'mee-lang' ) ),
+						: _n( 'Translated categories and tags (%d) stay in the source: this reader does not import them yet.', 'Translated categories and tags (%d) stay in the source: this reader does not import them yet.', $termini, 'mee-lang' ) ),
 					(int) $termini
 				);
 				?>
@@ -2415,7 +2415,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 				<?php
 				printf(
 					/* translators: %d: quanti commenti tradotti. */
-					esc_html( _n( 'I commenti tradotti (%d): restano dove sono.', 'I commenti tradotti (%d): restano dove sono.', $commenti, 'mee-lang' ) ),
+					esc_html( _n( 'Translated comments (%d): stay where they are.', 'Translated comments (%d): stay where they are.', $commenti, 'mee-lang' ) ),
 					(int) $commenti
 				);
 				?>
@@ -2425,7 +2425,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 				<?php
 				printf(
 					/* translators: %s: elenco degli altri plugin multilingue. */
-					esc_html__( 'Questi plugin non li so ancora leggere: %s.', 'mee-lang' ),
+					esc_html__( 'I cannot read these plugins yet: %s.', 'mee-lang' ),
 					esc_html( implode( ', ', $altri ) )
 				);
 				?>
@@ -2475,7 +2475,7 @@ function mee_lang_vista_importa() {
 	}
 
 	/* Il preventivo si calcola UNA volta per ogni fonte presente: serve alla
-	   pagina e serve alle lingue da confermare. E' una lettura, non scrive. */
+	   page e serve alle lingue da confermare. E' una lettura, non scrive. */
 	$prove = array();
 	foreach ( $presenti as $codice => $dati ) {
 		$prove[ $codice ] = function_exists( 'mee_lang_import_prova' ) ? mee_lang_import_prova( $codice ) : array();
@@ -2490,12 +2490,12 @@ function mee_lang_vista_importa() {
 	<?php /* [8/11/2026] Il controllo dei collegamenti e la tabella degli indirizzi
 	   NON stanno piu' qui in cima: un traduttore apre Importa, vede l'import,
 	   e basta. Il controllo vive in fondo, dopo l'importazione. */ ?>
-	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Cosa ho trovato', 'mee-lang' ); ?></h2>
+	<h2 class="mee-lang-titolo"><?php esc_html_e( 'What I found', 'mee-lang' ); ?></h2>
 	<?php if ( array() === (array) $fonti ) : ?>
-		<p class="mee-lang-spiega"><?php esc_html_e( 'I lettori non sono ancora installati.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-spiega"><?php esc_html_e( 'The readers are not installed yet.', 'mee-lang' ); ?></p>
 	<?php elseif ( array() === $presenti ) : ?>
 		<p class="mee-lang-spiega">
-			<?php esc_html_e( 'Non ho trovato nessun altro plugin multilingue su questo sito. Non c\'e\' niente da importare: le lingue le scegli tu in "Lingue".', 'mee-lang' ); ?>
+			<?php esc_html_e( 'I didn\'t find any other multilingual plugin on this site. There\'s nothing to import: you choose the languages in \\"Languages\\".', 'mee-lang' ); ?>
 		</p>
 	<?php else : ?>
 		<p class="mee-lang-importa-riassunto">
@@ -2522,7 +2522,7 @@ function mee_lang_vista_importa() {
 		<div class="notice notice-warning inline"><p>
 			<?php
 			/* translators: %s: language codes */
-			printf( esc_html__( 'Il vecchio plugin resta acceso e il sito non cambia: queste lingue non sono in questa versione (si aggiungono con l\'add-on separato di mee-table.com): %s.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
+			printf( esc_html__( 'The old plugin stays on and the site does not change: these languages are not in this version (they are added with the separate mee-table.com add-on): %s.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
 			?>
 		</p></div>
 	<?php endif; ?>
@@ -2532,12 +2532,12 @@ function mee_lang_vista_importa() {
 			<input type="hidden" name="action" value="mee_lang_weglot_carica" />
 			<?php wp_nonce_field( 'mee_lang_weglot_carica' ); ?>
 			<p class="mee-lang-scelta">
-				<label class="mee-lang-etichetta"><?php esc_html_e( 'Carica i file esportati da Weglot', 'mee-lang' ); ?></label>
+				<label class="mee-lang-etichetta"><?php esc_html_e( 'Upload the files exported by Weglot', 'mee-lang' ); ?></label>
 				<input type="file" name="mee_lang_weglot_file[]" multiple accept=".csv,.xliff,.xlf" />
 			</p>
 			<p class="mee-lang-azione">
 				<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
-					<?php esc_html_e( 'Carica', 'mee-lang' ); ?>
+					<?php esc_html_e( 'Upload', 'mee-lang' ); ?>
 				</button>
 			</p>
 		</form>
@@ -2553,13 +2553,13 @@ function mee_lang_vista_importa() {
 			$scatola     = 'mee-lang-importa-prova-' . $codice;
 			$nome_fonte  = isset( $dati['nome'] ) ? (string) $dati['nome'] : strtoupper( $codice );
 			?>
-			<h2 class="mee-lang-titolo"><?php echo esc_html( sprintf( /* translators: %s: nome dell'altro plugin. */ __( 'Cosa importerebbe da %s', 'mee-lang' ), $nome_fonte ) ); ?></h2>
+			<h2 class="mee-lang-titolo"><?php echo esc_html( sprintf( /* translators: %s: nome dell'altro plugin. */ __( 'What importerebbe da %s', 'mee-lang' ), $nome_fonte ) ); ?></h2>
 
 			<p>
 				<button type="button" class="button mee-lang-bottone mee-lang-bottone-prova"
 					data-mee-lang-importa-prova="<?php echo esc_attr( $codice ); ?>"
 					data-mee-lang-scatola="<?php echo esc_attr( $scatola ); ?>">
-					<?php esc_html_e( 'Vediamo cosa importerebbe', 'mee-lang' ); ?>
+					<?php esc_html_e( 'Let\'s see what would be imported', 'mee-lang' ); ?>
 				</button>
 			</p>
 
@@ -2577,8 +2577,8 @@ function mee_lang_vista_importa() {
 
 				<?php if ( ! empty( $ignote ) ) : ?>
 					<fieldset class="mee-lang-importa-lingue">
-						<legend class="mee-lang-etichetta"><?php esc_html_e( 'Le lingue da confermare', 'mee-lang' ); ?></legend>
-						<p class="mee-lang-nota"><?php esc_html_e( 'Queste lingue non le riconosco: dimmi tu che lingua sono, oppure scegli di non importarle. Finche\' non le confermi non parto.', 'mee-lang' ); ?></p>
+						<legend class="mee-lang-etichetta"><?php esc_html_e( 'Languages to confirm', 'mee-lang' ); ?></legend>
+						<p class="mee-lang-nota"><?php esc_html_e( 'I don\'t recognize these languages: tell me what languages they are, or choose not to import them. I won\'t start until you confirm them.', 'mee-lang' ); ?></p>
 						<?php foreach ( $ignote as $codice_ignoto ) : ?>
 							<?php $codice_ignoto = (string) $codice_ignoto; ?>
 							<?php if ( '' === $codice_ignoto ) : ?>
@@ -2587,7 +2587,7 @@ function mee_lang_vista_importa() {
 							<p class="mee-lang-scelta">
 								<label class="mee-lang-etichetta" for="mee-lang-importa-lingua-<?php echo esc_attr( $codice . '-' . $codice_ignoto ); ?>"><?php echo esc_html( $codice_ignoto ); ?></label>
 								<select name="mee_lang_lingua[<?php echo esc_attr( $codice_ignoto ); ?>]" id="mee-lang-importa-lingua-<?php echo esc_attr( $codice . '-' . $codice_ignoto ); ?>" class="mee-lang-select">
-									<option value=""><?php esc_html_e( 'Non importare questa lingua', 'mee-lang' ); ?></option>
+									<option value=""><?php esc_html_e( 'Don\'t import this language', 'mee-lang' ); ?></option>
 									<?php foreach ( mee_lang_lingue_disponibili() as $codice_lingua => $nome_lingua ) : ?>
 										<option value="<?php echo esc_attr( $codice_lingua ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $codice_lingua ) ); ?></option>
 									<?php endforeach; ?>
@@ -2595,12 +2595,12 @@ function mee_lang_vista_importa() {
 							</p>
 						<?php endforeach; ?>
 						<?php if ( $ignote_post > 0 ) : ?>
-							<?php /* Onesta': se non si conferma niente quelle pagine restano fuori. NON si promette che arrivino lo stesso. */ ?>
+							<?php /* Onesta': se non si conferma niente quelle pages restano fuori. NON si promette che arrivino lo stesso. */ ?>
 							<p class="mee-lang-nota mee-lang-importa-ignote-fuori">
 								<?php
 								printf(
-									/* translators: %d: quante pagine restano fuori se non si conferma la lingua. */
-									esc_html( _n( 'Se non confermi niente, %d pagina resta fuori: quella pagina non la porto dentro.', 'Se non confermi niente, %d pagine restano fuori: quelle pagine non le porto dentro.', $ignote_post, 'mee-lang' ) ),
+									/* translators: %d: quante pages restano fuori se non si conferma la lingua. */
+									esc_html( _n( 'If you don\'t confirm anything, %d page stays out: I won\'t bring that page in.', 'If you don\'t confirm anything, %d pages stay out: I won\'t bring those pages in.', $ignote_post, 'mee-lang' ) ),
 									(int) $ignote_post
 								);
 								?>
@@ -2611,7 +2611,7 @@ function mee_lang_vista_importa() {
 
 				<p class="mee-lang-azione">
 					<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
-						<?php esc_html_e( 'Importa adesso', 'mee-lang' ); ?>
+						<?php esc_html_e( 'Import now', 'mee-lang' ); ?>
 					</button>
 				</p>
 			</form>
@@ -2622,7 +2622,7 @@ function mee_lang_vista_importa() {
 	<?php if ( is_array( $lavoro ) && ! empty( $lavoro['id'] ) ) : ?>
 		<?php
 		/* LA BARRA DELL'IMPORT: c'e' solo quando c'e' un lavoro in corso, e si
-		   aggiorna da sola chiamando la rotta AJAX. Non blocca la pagina: la
+		   aggiorna da sola chiamando la rotta AJAX. Non blocca la page: la
 		   persona puo' chiudere il pannello, il lavoro riprende quando torna. */
 		$perc  = mee_lang_percentuale( (int) $lavoro['fatti'], (int) $lavoro['totale'] );
 		$frase = function_exists( 'mee_lang_import_frase_stato' ) ? mee_lang_import_frase_stato( $lavoro ) : '';
@@ -2637,7 +2637,7 @@ function mee_lang_vista_importa() {
 				aria-valuenow="<?php echo (int) $lavoro['fatti']; ?>">
 				<span class="mee-lang-barra-pieno" id="mee-lang-importa-pieno" style="width:<?php echo (int) $perc; ?>%"></span>
 			</div>
-			<p class="mee-lang-nota"><?php esc_html_e( 'L\'import va avanti da solo. Puoi anche chiudere questa pagina: riprende quando torni.', 'mee-lang' ); ?></p>
+			<p class="mee-lang-nota"><?php esc_html_e( 'The import continues on its own. You can even close this page: it resumes when you come back.', 'mee-lang' ); ?></p>
 		</div>
 
 		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
@@ -2658,14 +2658,14 @@ function mee_lang_vista_importa() {
 
 	<?php if ( array() !== (array) $elenco ) : ?>
 		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Annulla l\'import', 'mee-lang' ); ?></h2>
-		<p class="mee-lang-spiega"><?php esc_html_e( 'Toglie solo i dati di mee-lang. Le pagine e le traduzioni dell\'altro plugin restano dove sono.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-spiega"><?php esc_html_e( 'It only removes mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ); ?></p>
 		<?php foreach ( $elenco as $riga ) : ?>
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
 				<input type="hidden" name="action" value="mee_lang_import_annulla" />
 				<input type="hidden" name="mee_lang_lavoro" value="<?php echo esc_attr( $riga['id'] ); ?>" />
 				<?php wp_nonce_field( 'mee_lang_import_annulla' ); ?>
 				<button type="submit" class="button mee-lang-bottone mee-lang-bottone-rifai"
-					data-mee-lang-conferma="<?php echo esc_attr__( 'Annullare l\'import? Toglie solo i dati di mee-lang. Le pagine e le traduzioni dell\'altro plugin restano dove sono.', 'mee-lang' ); ?>">
+					data-mee-lang-conferma="<?php echo esc_attr__( 'Cancel the import? It only removes mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ); ?>">
 					<?php esc_html_e( 'Annulla l\'import', 'mee-lang' ); ?>
 				</button>
 			</form>
@@ -2674,18 +2674,18 @@ function mee_lang_vista_importa() {
 
 	<?php if ( array() !== $presenti ) : ?>
 		<p class="mee-lang-nota mee-lang-importa-dopo">
-			<?php esc_html_e( 'A fine import il vecchio plugin si spegne da solo. «Annulla l\'import» lo riaccende e rimette tutto com\'era.', 'mee-lang' ); ?>
+			<?php esc_html_e( 'At the end of the import the old plugin turns itself off. «Cancel import» turns it back on and puts everything back as it was.', 'mee-lang' ); ?>
 		</p>
 	<?php endif; ?>
 
 	<?php
 	/* [8/11/2026] Il controllo dei collegamenti sta QUI, in fondo, DOPO tutto
 	   l'import: prima si importa, poi si controlla. Non si calcola aprendo la
-	   pagina: se il risultato non c'e' in cache, c'e' solo il bottone. */
+	   page: se il risultato non c'e' in cache, c'e' solo il bottone. */
 	if ( function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
 		$mee_lang_controllo_html = mee_lang_controllo_gruppi_html();
 		if ( '' !== (string) $mee_lang_controllo_html ) {
-			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Collegamenti fra le lingue', 'mee-lang' ) . '</h2>';
+			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Language links', 'mee-lang' ) . '</h2>';
 			echo $mee_lang_controllo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' ripulito riga per riga in controllo-gruppi.php.
 		} elseif ( function_exists( 'wp_create_nonce' ) ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:12px 0;">';
@@ -2705,7 +2705,7 @@ function mee_lang_vista_importa() {
  *
  * Dentro NON c'e' nessuna frase in italiano e nessun indirizzo scritto a mano:
  * tutto arriva da `window.meeLangPannello`. Fa due cose sole:
- *  1. il bottone "Vediamo cosa importerebbe" chiede il preventivo alla rotta
+ *  1. il bottone "Let\'s see what would be imported" chiede il preventivo alla rotta
  *     AJAX e mette la risposta nella sua scatola;
  *  2. la barra di avanzamento chiede un pezzo di lavoro finche' non e' finito.
  */
@@ -2758,7 +2758,7 @@ function mee_lang_js_importa() {
 		} );
 	}
 
-	/* 1. "Vediamo cosa importerebbe" (la prova a vuoto). */
+	/* 1. "Let\'s see what would be imported" (la prova a vuoto). */
 	Array.prototype.forEach.call( document.querySelectorAll( '[data-mee-lang-importa-prova]' ), function ( bottone ) {
 		var scatola = document.getElementById( bottone.getAttribute( 'data-mee-lang-scatola' ) || '' );
 		if ( ! scatola ) {
@@ -2873,7 +2873,7 @@ JS;
  * La rotta AJAX che fa un pezzo di import e risponde con i numeri.
  *
  * Senza permesso si risponde `wp_send_json_error` con codice 403: **mai un
- * errore fatale**, mai una pagina bianca a meta' barra. Il gettone si controlla
+ * errore fatale**, mai una page bianca a meta' barra. Il gettone si controlla
  * per primo: un gettone scaduto e' un `wp_die` di WordPress.
  */
 function mee_lang_import_pezzo_ajax() {
@@ -2881,14 +2881,14 @@ function mee_lang_import_pezzo_ajax() {
 
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_send_json_error(
-			array( 'messaggio' => __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ),
+			array( 'messaggio' => __( 'You don\'t have permission to make this change.', 'mee-lang' ) ),
 			403
 		);
 	}
 
 	if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		wp_send_json_error(
-			array( 'messaggio' => __( 'Il motore dell\'import non e\' ancora caricato.', 'mee-lang' ) ),
+			array( 'messaggio' => __( 'The import engine is not loaded yet.', 'mee-lang' ) ),
 			500
 		);
 	}
@@ -2906,7 +2906,7 @@ function mee_lang_import_pezzo_ajax() {
 }
 
 /**
- * La rotta AJAX del bottone "Vediamo cosa importerebbe": rifa' il preventivo e
+ * La rotta AJAX del bottone "Let\'s see what would be imported": rifa' il preventivo e
  * risponde con il pezzo di HTML da mettere nella scatola.
  */
 function mee_lang_import_prova_ajax() {
@@ -2914,14 +2914,14 @@ function mee_lang_import_prova_ajax() {
 
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_send_json_error(
-			array( 'messaggio' => __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ),
+			array( 'messaggio' => __( 'You don\'t have permission to make this change.', 'mee-lang' ) ),
 			403
 		);
 	}
 
 	if ( ! function_exists( 'mee_lang_import_prova' ) ) {
 		wp_send_json_error(
-			array( 'messaggio' => __( 'Il motore dell\'import non e\' ancora caricato.', 'mee-lang' ) ),
+			array( 'messaggio' => __( 'The import engine is not loaded yet.', 'mee-lang' ) ),
 			500
 		);
 	}
@@ -2933,13 +2933,13 @@ function mee_lang_import_prova_ajax() {
 		array(
 			'html'      => mee_lang_import_riassunto_prova( $prova ),
 			'ignote'    => isset( $prova['ignote'] ) && is_array( $prova['ignote'] ) ? array_values( $prova['ignote'] ) : array(),
-			'messaggio' => __( 'Ecco cosa si puo\' importare.', 'mee-lang' ),
+			'messaggio' => __( 'Here\'s what can be imported.', 'mee-lang' ),
 		)
 	);
 }
 
 /**
- * "Importa adesso": avvia il lavoro a blocchi.
+ * "Import now": avvia il lavoro a blocchi.
  *
  * La mappa delle lingue arriva dal modulo (`mee_lang_lingua[codice]`): l'utente
  * puo' confermare le lingue che non riconosciamo, o dire di non importarle. Una
@@ -2948,7 +2948,7 @@ function mee_lang_import_prova_ajax() {
  */
 function mee_lang_import_avvia_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_import_avvia' );
 
@@ -2984,7 +2984,7 @@ function mee_lang_import_avvia_azione() {
  */
 function mee_lang_weglot_carica_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_weglot_carica' );
 
@@ -3024,11 +3024,11 @@ function mee_lang_weglot_carica_azione() {
 }
 /**
  * "Ferma l'import": da quel momento il pezzo successivo non fa niente. Le
- * pagine gia' importate restano dove sono.
+ * pages gia' importate restano dove sono.
  */
 function mee_lang_import_ferma_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_import_ferma' );
 
@@ -3039,13 +3039,13 @@ function mee_lang_import_ferma_azione() {
 }
 
 /**
- * "Annulla l'import": toglie SOLO i nostri tre meta dalle pagine registrate in
+ * "Annulla l'import": toglie SOLO i nostri tre meta dalle pages registrate in
  * quel lavoro. Non tocca i post, i loro contenuti, ne' i dati dell'altro
  * plugin: la fonte e' la rete di sicurezza, e resta.
  */
 function mee_lang_import_annulla_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_import_annulla' );
 
@@ -3070,7 +3070,7 @@ function mee_lang_import_annulla_azione() {
 function mee_lang_torna_al_pannello( $scheda, $esito, $extra = array() ) {
 	/* [8/11/2026] Ogni azione che cambia qualcosa (import, correzione, collegamento)
 	   passa di qui: si butta via il risultato del controllo gruppi, cosi' la
-	   pagina dopo mostra lo stato nuovo e non quello in cache. */
+	   page dopo mostra lo stato nuovo e non quello in cache. */
 	if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
 		mee_lang_controllo_cache_pulisci();
 	}
@@ -3091,12 +3091,12 @@ function mee_lang_torna_al_pannello( $scheda, $esito, $extra = array() ) {
  * Aggiunge o toglie una lingua dalle attive.
  *
  * Arriva da admin-post.php (non da ajax): non c'e' nessuna chiamata di rete,
- * la pagina si ricarica e basta. Il gettone e il permesso si controllano qui,
+ * la page si ricarica e basta. Il gettone e il permesso si controllano qui,
  * prima di toccare qualunque cosa.
  */
 function mee_lang_salva_lingue() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_salva_lingue' );
 
@@ -3142,7 +3142,7 @@ function mee_lang_salva_lingue() {
  */
 function mee_lang_salva_impostazioni() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_salva_impostazioni' );
 
@@ -3176,7 +3176,7 @@ function mee_lang_salva_impostazioni() {
 	$mee_grandezza = isset( $_POST['mee_lang_selettore_grandezza'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_selettore_grandezza'] ) ) : 'normale';
 	update_option( 'mee_lang_selettore_grandezza', 'grande' === $mee_grandezza ? 'grande' : 'normale' );
 	update_option( 'mee_lang_selettore_footer', empty( $_POST['mee_lang_selettore_footer'] ) ? 0 : 1 );
-	/* [31/10/2026] Tendina o affiancate, nome nella sua lingua o in quella della pagina. */
+	/* [31/10/2026] Tendina o affiancate, nome nella sua lingua o in quella della page. */
 	update_option( 'mee_lang_selettore_forma', ( isset( $_POST['mee_lang_selettore_forma'] ) && 'tendina' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_forma'] ) ) ) ? 'tendina' : 'affiancate' );
 	update_option( 'mee_lang_selettore_nome_in', ( isset( $_POST['mee_lang_selettore_nome_in'] ) && 'visitatore' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_nome_in'] ) ) ) ? 'visitatore' : 'sua' );
 	update_option( 'mee_lang_selettore_scritta', ( isset( $_POST['mee_lang_selettore_scritta'] ) && 'sigla' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_scritta'] ) ) ) ? 'sigla' : 'nome' );
@@ -3201,7 +3201,7 @@ function mee_lang_salva_impostazioni() {
 }
 
 /**
- * Il pulsante "Traduci ora" (tutte le copie mancanti) e il pulsante "Traduci"
+ * Il pulsante "Translate ora" (tutte le copie mancanti) e il pulsante "Translate"
  * di una riga sola.
  *
  * Non chiama nessuna API: crea la copia con mee_lang_crea_traduzione(), che e'
@@ -3209,7 +3209,7 @@ function mee_lang_salva_impostazioni() {
  */
 function mee_lang_traduci_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_traduci' );
 
@@ -3232,8 +3232,8 @@ function mee_lang_traduci_azione() {
 
 	/* LA STRADA NUOVA, e viene PRIMA: se c'e' un fornitore pronto e il cliente
 	   non ha tolto la spunta, il lavoro a blocchi si avvia SUBITO. Non si
-	   aspettano le copie: le fa il lavoro, una pagina per volta, come chiede il
-	   compito ("per ogni pagina: crea la copia, traduce i segmenti, salva"). */
+	   aspettano le copie: le fa il lavoro, una page per volta, come chiede il
+	   compito ("per ogni page: crea la copia, traduce i segmenti, salva"). */
 	$vuole_automatica = ! isset( $_POST['mee_lang_automatica'] ) || ! empty( $_POST['mee_lang_automatica'] );
 	$pronto           = function_exists( 'mee_lang_fornitore_pronto' ) && mee_lang_fornitore_pronto();
 
@@ -3249,7 +3249,7 @@ function mee_lang_traduci_azione() {
 	}
 
 	/* Il fornitore NON c'e' (o il cliente ha tolto la spunta): si creano solo
-	   le copie. E' il ripiego del compito: le pagine si creano vuote e le
+	   le copie. E' il ripiego del compito: le pages si creano vuote e le
 	   scrive il cliente. */
 	if ( ! function_exists( 'mee_lang_crea_traduzione' ) ) {
 		mee_lang_torna_al_pannello( 'traduci', 'non_tradotta', $ritorno );
@@ -3277,7 +3277,7 @@ function mee_lang_traduci_azione() {
 	$ritorno['mee_lang_quante'] = $fatte;
 
 	/* Copie fatte e nessun fornitore collegato: si dice CHIARAMENTE che la
-	   traduzione automatica non c'e' e che le pagine si scrivono a mano. E'
+	   traduzione automatica non c'e' e che le pages si scrivono a mano. E'
 	   una scelta legittima, non un guasto. */
 	if ( $fatte > 0 ) {
 		mee_lang_torna_al_pannello( 'traduci', 'copie', $ritorno );
@@ -3287,7 +3287,7 @@ function mee_lang_traduci_azione() {
 }
 
 /**
- * Il parametro di ritorno della scheda Traduci: cosa si sta traducendo, da dove
+ * Il parametro di ritorno della scheda Translate: cosa si sta traducendo, da dove
  * e verso dove. Serve a tornare sulla stessa schermata dopo un'azione.
  */
 function mee_lang_ritorno_traduci() {
@@ -3303,7 +3303,7 @@ function mee_lang_ritorno_traduci() {
 
 /**
  * L'ID della copia da aggiornare, se arriva dal modulo. 0 se manca o se non e'
- * un numero: un ID storto non deve far toccare la pagina sbagliata.
+ * un numero: un ID storto non deve far toccare la page sbagliata.
  */
 function mee_lang_id_dal_modulo() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce already verified by the calling function
@@ -3311,16 +3311,16 @@ function mee_lang_id_dal_modulo() {
 }
 
 /**
- * Il pulsante "Traduci" di una riga: crea la copia completa (foto e
- * impaginazione comprese) con mee_lang_crea_traduzione().
+ * Il pulsante "Translate" di una riga: crea la copia completa (foto e
+ * impagezione comprese) con mee_lang_crea_traduzione().
  *
- * E' la stessa strada del "Traduci ora", ma su UNA riga sola: dopo il lavoro si
- * torna sulla scheda Traduci con il messaggio, cosi' la persona vede subito la
+ * E' la stessa strada del "Translate ora", ma su UNA riga sola: dopo il lavoro si
+ * torna sulla scheda Translate con il messaggio, cosi' la persona vede subito la
  * pastiglia nuova senza ricaricare a mano.
  */
 function mee_lang_traduci_copia_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_traduci_copia' );
 
@@ -3341,12 +3341,12 @@ function mee_lang_traduci_copia_azione() {
 
 	$ritorno['mee_lang_quante'] = $fatte;
 	/* Ricarica la scheda: la pastiglia nuova si vede subito, senza ricaricare a
-	   mano. Il conteggio si ricalcola da solo perche' la pagina si ridisegna. */
+	   mano. Il conteggio si ricalcola da solo perche' la page si ridisegna. */
 	mee_lang_torna_al_pannello( 'traduci', $fatte > 0 ? 'tradotta' : 'non_tradotta', $ritorno );
 }
 
 /**
- * Il bottone "Aggiorna foto e impaginazione": il modo SICURO.
+ * Il bottone "Update photos and layout": il modo SICURO.
  *
  * Chiama mee_lang_aggiorna_struttura() (relazioni.php), che ricopia foto,
  * template e tassonomie e NON tocca il titolo ne' il testo scritti a mano.
@@ -3358,7 +3358,7 @@ function mee_lang_traduci_copia_azione() {
  */
 function mee_lang_aggiorna_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_aggiorna' );
 
@@ -3386,7 +3386,7 @@ function mee_lang_aggiorna_azione() {
  */
 function mee_lang_rifai_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_rifai' );
 
@@ -3404,8 +3404,8 @@ function mee_lang_rifai_azione() {
 }
 
 /**
- * Il bottone "Salva i testi" della scheda SEO: titolo e descrizione di UNA
- * pagina in UNA lingua.
+ * Il bottone "Save the texts" della scheda SEO: titolo e descrizione di UNA
+ * page in UNA lingua.
  *
  * Arriva da admin-post.php (niente ajax): il gettone e il permesso si
  * controllano qui, prima di toccare qualunque cosa. La chiamata al motore
@@ -3414,7 +3414,7 @@ function mee_lang_rifai_azione() {
  */
 function mee_lang_salva_seo_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_salva_seo' );
 
@@ -3448,7 +3448,7 @@ function mee_lang_salva_seo_azione() {
 }
 
 /**
- * Il bottone "Salva gli alt" della scheda SEO: l'alt delle foto, una riga per
+ * Il bottone "Save the alt texts" della scheda SEO: l'alt delle foto, una riga per
  * lingua.
  *
  * I campi arrivano come mee_lang_alt[ID_foto][lingua]. Ogni valore passa da
@@ -3458,7 +3458,7 @@ function mee_lang_salva_seo_azione() {
  */
 function mee_lang_salva_alt_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_salva_alt' );
 
