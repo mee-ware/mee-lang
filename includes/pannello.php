@@ -1342,14 +1342,14 @@ function mee_lang_vista_traduci() {
 		<p class="mee-lang-azione">
 			<label class="mee-lang-azione-automatica" for="mee-lang-automatica">
 				<input type="checkbox" name="mee_lang_automatica" id="mee-lang-automatica" value="1" checked="checked" />
-				<?php esc_html_e( 'Have the text translated by the provider selected in Settings', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Translate the text automatically', 'mee-lang' ); ?>
 			</label>
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
 				<?php esc_html_e( 'Translate now', 'mee-lang' ); ?>
 			</button>
 		</p>
 	</form>
-	<p class="mee-lang-nota"><?php esc_html_e( 'Create copies of everything that isn\'t translated yet. If you\'ve connected a provider, the text is translated automatically in batches and you can follow the progress above; if not, the pages are created empty and you write them yourself.', 'mee-lang' ); ?></p>
+	<p class="mee-lang-nota"><?php esc_html_e( 'Creates a copy of everything that is not translated yet. With the box ticked the text is translated for you; without it the copies are empty and you write them yourself.', 'mee-lang' ); ?></p>
 
 	<?php
 	/* [28/10/2026] Le bozze tradotte da rivedere e pubblicare (bozze.php). */
