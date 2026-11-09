@@ -1176,9 +1176,17 @@ function mee_lang_conteggio_traduzioni( $tipo, $lingua, $da = '' ) {
 	$tradotte  = 0;
 	foreach ( $contenuti as $contenuto ) {
 		$id = isset( $contenuto->ID ) ? (int) $contenuto->ID : 0;
-		if ( $id > 0 && mee_lang_gia_tradotto( $id, $lingua ) ) {
-			$tradotte++;
+		if ( $id <= 0 || ! mee_lang_gia_tradotto( $id, $lingua ) ) {
+			continue;
 		}
+		/* [9/11/2026] Ordine del titolare: creare la copia non e' tradurre.
+		   Prima, premendo "Translate now", il contatore saltava a "13 di 13"
+		   pur con le copie vuote e sembrava un guasto. */
+		$copia = (int) mee_lang_id_copia( $id, $lingua );
+		if ( $copia > 0 && function_exists( 'mee_lang_admin_mai_tradotta' ) && mee_lang_admin_mai_tradotta( $copia, $id ) ) {
+			continue;
+		}
+		$tradotte++;
 	}
 	return array(
 		'tradotte' => $tradotte,
@@ -1306,7 +1314,7 @@ function mee_lang_vista_traduci() {
 
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-da"><?php esc_html_e( 'Da', 'mee-lang' ); ?></label>
-			<select name="mee_lang_da" id="mee-lang-da" class="mee-lang-select">
+			<select name="mee_lang_da" id="mee-lang-da" class="mee-lang-select" onchange="this.form.submit()">
 				<?php foreach ( $attive as $codice ) : ?>
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $da ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>
@@ -1315,7 +1323,7 @@ function mee_lang_vista_traduci() {
 
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-a"><?php esc_html_e( 'A', 'mee-lang' ); ?></label>
-			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select">
+			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select" onchange="this.form.submit()">
 				<?php foreach ( $destinazioni as $codice ) : ?>
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>
@@ -1324,7 +1332,7 @@ function mee_lang_vista_traduci() {
 
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
-			<select name="mee_lang_tipo" id="mee-lang-cosa" class="mee-lang-select">
+			<select name="mee_lang_tipo" id="mee-lang-cosa" class="mee-lang-select" onchange="this.form.submit()">
 				<?php foreach ( $tipi as $chiave => $dati ) : ?>
 					<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
 				<?php endforeach; ?>
