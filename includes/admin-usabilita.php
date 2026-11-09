@@ -337,7 +337,7 @@ if ( is_readable( $mee_lang_metabox_file ) ) {
    file e' caricato di sicuro nell'editor. */
 add_action( 'add_meta_boxes', function () {
 	foreach ( array( 'page', 'post' ) as $tipo ) {
-		add_meta_box( 'mee-lang-traduzione', __( 'Translation', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'high' );
+		add_meta_box( 'mee-lang-traduzione', __( 'Translations', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'high' );
 	}
 } );
 
