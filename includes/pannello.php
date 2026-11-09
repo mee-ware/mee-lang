@@ -721,7 +721,7 @@ function mee_lang_testata( $scheda = '' ) {
 	   di traduzione, il Pro aggiunge le altre. Dentro resta scritto cosa fa il
 	   gratis, cosi' nessuno crede che manchi qualcosa. */
 	echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue">'
-		. esc_html__( 'Free is complete for two languages: nothing is missing, nothing is locked.', 'mee-lang' )
+		. esc_html__( 'Free is complete for two languages: no limit on words, pages or translations, nothing locked.', 'mee-lang' )
 		. ' <a class="mee-lang-upgrade" href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">'
 		. esc_html__( 'Install Pro', 'mee-lang' )
 		. '</a> '

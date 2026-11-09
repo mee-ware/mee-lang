@@ -46,7 +46,7 @@ These are the complaints we read every week. mee-lang is built around them.
 
 This free version is a complete bilingual plugin: your site language and one translation language, with every feature described above, WooCommerce included.
 
-Nothing is missing and nothing is locked: the free version is complete for two languages, like a bilingual dictionary that has all its letters. There is no trial, no time limit, no licence key and no function waiting to be unlocked.
+Nothing is missing and nothing is locked: the free version is complete for two languages, like a bilingual dictionary that has all its letters. You can translate a whole book with it if you like: there is no limit on words, no limit on pages, no limit on pageviews, and no limit on automatic translations. There is no trial, no time limit, no licence key and no function waiting to be unlocked.
 
 More languages are a different product, the Pro version, sold separately. It is not a patch to this one and it does not unlock anything here: you install it instead of this one, and it is built for sites that need three languages or more.
 
