@@ -66,7 +66,7 @@ function mee_lang_admin_lingua_leggibile( $post_id ) {
 
 	$testo = $nome;
 	if ( '' !== $sito && $codice === $sito ) {
-		$testo .= ' · ' . __( 'lingua del sito', 'mee-lang' );
+		$testo .= ' · ' . __( 'site language', 'mee-lang' );
 	}
 
 	return array( 'codice' => $codice, 'testo' => $testo );
@@ -86,15 +86,15 @@ function mee_lang_admin_colonna( $colonne ) {
 	foreach ( $colonne as $chiave => $etichetta ) {
 		$nuove[ $chiave ] = $etichetta;
 		if ( 'title' === $chiave || 'cb' === $chiave ) {
-			$nuove['mee_lang_lingua'] = __( 'Lingua', 'mee-lang' );
-			$nuove['mee_lang_traduzioni'] = __( 'Traduzioni', 'mee-lang' );
+			$nuove['mee_lang_lingua'] = __( 'Language', 'mee-lang' );
+			$nuove['mee_lang_traduzioni'] = __( 'Translations', 'mee-lang' );
 		}
 	}
 	if ( ! isset( $nuove['mee_lang_lingua'] ) ) {
-		$nuove['mee_lang_lingua'] = __( 'Lingua', 'mee-lang' );
+		$nuove['mee_lang_lingua'] = __( 'Language', 'mee-lang' );
 	}
 	if ( ! isset( $nuove['mee_lang_traduzioni'] ) ) {
-		$nuove['mee_lang_traduzioni'] = __( 'Traduzioni', 'mee-lang' );
+		$nuove['mee_lang_traduzioni'] = __( 'Translations', 'mee-lang' );
 	}
 	return $nuove;
 }
@@ -155,21 +155,21 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 			$link        = '';
 
 			if ( '' !== $sito && $codice === $sito ) {
-				$stato_testo = __( 'Lingua del sito', 'mee-lang' );
+				$stato_testo = __( 'Site language', 'mee-lang' );
 			} elseif ( 'base' === $stato_cod ) {
-				$stato_testo = __( 'Base', 'mee-lang' );
+				$stato_testo = __( 'Original', 'mee-lang' );
 			} elseif ( $esiste && ( 'ok' === $stato_cod || '' === $stato_cod ) ) {
 				/* [9/11/2026] Ordine del titolare: una copia appena creata NON e'
 				   "aggiornata", e' ancora da tradurre. Se il testo della copia e'
 				   identico a quello della lingua base, nessuno ha ancora tradotto
 				   niente: dirlo "updated" era falso. */
 				$stato_testo = mee_lang_admin_mai_tradotta( $id_voce, $base_id )
-					? __( 'Da tradurre', 'mee-lang' )
-					: __( 'Aggiornata', 'mee-lang' );
+					? __( 'To translate', 'mee-lang' )
+					: __( 'Up to date', 'mee-lang' );
 			} elseif ( $esiste && 'da_aggiornare' === $stato_cod ) {
-				$stato_testo = __( 'Da aggiornare', 'mee-lang' );
+				$stato_testo = __( 'Needs update', 'mee-lang' );
 			} else {
-				$stato_testo = __( 'Da tradurre', 'mee-lang' );
+				$stato_testo = __( 'To translate', 'mee-lang' );
 			}
 
 			if ( $esiste && $id_voce > 0 ) {
@@ -209,9 +209,9 @@ function mee_lang_admin_filtro() {
 
 	$scelta = isset( $_GET['mee_lang_filtro'] ) ? sanitize_key( wp_unslash( $_GET['mee_lang_filtro'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter, no state change
 	?>
-	<label for="mee-lang-filtro" class="screen-reader-text"><?php esc_html_e( 'Filtra per lingua', 'mee-lang' ); ?></label>
+	<label for="mee-lang-filtro" class="screen-reader-text"><?php esc_html_e( 'Filter by language', 'mee-lang' ); ?></label>
 	<select name="mee_lang_filtro" id="mee-lang-filtro">
-		<option value=""><?php esc_html_e( 'Tutte le lingue', 'mee-lang' ); ?></option>
+		<option value=""><?php esc_html_e( 'All languages', 'mee-lang' ); ?></option>
 		<?php foreach ( $attive as $codice ) : ?>
 			<?php
 			$codice = strtolower( (string) $codice );
@@ -313,8 +313,8 @@ function mee_lang_admin_avviso_editor() {
 
 	$colore = $base ? '#1d4ed8' : '#7c3aed';
 	$testo  = $base
-		? __( 'Versione originale', 'mee-lang' )
-		: __( 'Copia tradotta', 'mee-lang' );
+		? __( 'Original page', 'mee-lang' )
+		: __( 'Translated copy', 'mee-lang' );
 	$nome   = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $lingua['codice'] ) : '';
 	if ( '' === $nome || $nome === $lingua['codice'] ) {
 		$nome = strtoupper( $lingua['codice'] );
@@ -449,7 +449,7 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 	if ( function_exists( 'mee_lang_bozze_da_rivedere' ) && mee_lang_bozze_da_rivedere( $post_id ) ) {
 		$barra->add_node( array(
 			'id'    => 'mee-lang-avanti',
-			'title' => esc_html__( 'Va bene, pubblica e passa alla prossima', 'mee-lang' ),
+			'title' => esc_html__( 'OK, publish and go to the next one', 'mee-lang' ),
 			'href'  => mee_lang_bozze_indirizzo_avanti( $post_id ),
 		) );
 	}
@@ -584,7 +584,7 @@ function mee_lang_editor_metabox() {
 
 	/* La lingua del sito (l'originale) si scrive normalmente: qui non serve niente. */
 	if ( '' === $sua || $sua === $sito ) {
-		echo '<p>' . esc_html__( 'Questa e\' la versione originale. Le traduzioni si scrivono aprendo la copia della lingua che vuoi.', 'mee-lang' ) . '</p>';
+		echo '<p>' . esc_html__( 'This is the original. Write the translations by opening the copy in the language you want.', 'mee-lang' ) . '</p>';
 		if ( function_exists( 'mee_lang_editor_url' ) ) {
 			$gruppo = function_exists( 'mee_lang_gruppo' ) ? mee_lang_gruppo( $post_id ) : array();
 			foreach ( (array) $gruppo as $codice => $altro ) {
@@ -596,7 +596,7 @@ function mee_lang_editor_metabox() {
 					continue;
 				}
 				echo '<p><a class="button" href="' . esc_url( $link ) . '">'
-					. esc_html( sprintf( /* translators: %s: codice lingua */ __( 'Apri la copia %s', 'mee-lang' ), strtoupper( (string) $codice ) ) )
+					. esc_html( sprintf( /* translators: %s: codice lingua */ __( 'Open the %s copy', 'mee-lang' ), strtoupper( (string) $codice ) ) )
 					. '</a></p>';
 			}
 		}
@@ -610,14 +610,14 @@ function mee_lang_editor_metabox() {
 	}
 	$blocchi = function_exists( 'mee_lang_editor_blocchi' ) ? mee_lang_editor_blocchi( $base_id ) : array();
 	if ( empty( $blocchi ) ) {
-		echo '<p>' . esc_html__( 'Non ci sono blocchi da tradurre in questa pagina.', 'mee-lang' ) . '</p>';
+		echo '<p>' . esc_html__( 'There is nothing to translate on this page.', 'mee-lang' ) . '</p>';
 		return;
 	}
 
 	$altro     = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : $sito;
 	$nonce     = wp_create_nonce( 'mee_lang_editor' );
 	$azione    = admin_url( 'admin-post.php' );
-	$salva_txt = __( 'Salva la traduzione', 'mee-lang' );
+	$salva_txt = __( 'Save the translation', 'mee-lang' );
 	?>
 	<?php
 	/* [26/10/2026] IL SELETTORE DELLA LINGUA, QUI DENTRO. Prima stava in una barra sopra il
@@ -638,7 +638,7 @@ function mee_lang_editor_metabox() {
 	}
 	?>
 	<div style="display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;">
-		<span style="font-size:13px;color:#6b7280;"><?php esc_html_e( 'Stai traducendo in:', 'mee-lang' ); ?></span>
+		<span style="font-size:13px;color:#6b7280;"><?php esc_html_e( 'Translating into:', 'mee-lang' ); ?></span>
 		<select data-mee-lang-cambia-lingua style="font-size:14px;padding:4px 8px;">
 			<?php foreach ( $voci_qui as $cod_q => $voce_q ) : ?>
 				<option value="<?php echo esc_attr( (string) $voce_q['link'] ); ?>" <?php selected( ! empty( $voce_q['nostra'] ) ); ?>>
@@ -670,17 +670,17 @@ function mee_lang_editor_metabox() {
 				   pezzo che distingue mee-lang. Tre stati soli, parole di tutti i giorni:
 				   vuoto (da scrivere), ancora in originale (da tradurre davvero), tradotto. */
 				$stato      = 'vuoto';
-				$stato_txt  = __( 'vuoto', 'mee-lang' );
+				$stato_txt  = __( 'empty', 'mee-lang' );
 				$stato_col  = '#b45309';
 				$stato_fond = '#fef3c7';
 				if ( '' !== trim( $tradotto ) ) {
 					$stato      = 'tradotto';
-					$stato_txt  = __( 'tradotto', 'mee-lang' );
+					$stato_txt  = __( 'translated', 'mee-lang' );
 					$stato_col  = '#047857';
 					$stato_fond = '#d1fae5';
 					if ( trim( $tradotto ) === trim( $sorgente ) ) {
 						$stato      = 'originale';
-						$stato_txt  = __( 'da tradurre', 'mee-lang' );
+						$stato_txt  = __( 'to translate', 'mee-lang' );
 						$stato_col  = '#b91c1c';
 						$stato_fond = '#fee2e2';
 					}
@@ -699,14 +699,14 @@ function mee_lang_editor_metabox() {
 						data-mee-lang-blocco="<?php echo esc_attr( $chiave ); ?>"
 						rows="<?php echo (int) max( 2, min( 10, substr_count( $sorgente, "\n" ) + 2 ) ); ?>"
 						style="width:100%;font-size:14px;"
-						placeholder="<?php echo esc_attr__( 'Scrivi qui la traduzione', 'mee-lang' ); ?>"><?php echo esc_textarea( $tradotto ); ?></textarea>
+						placeholder="<?php echo esc_attr__( 'Write the translation here', 'mee-lang' ); ?>"><?php echo esc_textarea( $tradotto ); ?></textarea>
 				</div>
 			<?php endforeach; ?>
 			<p>
 				<button type="button" class="button button-primary button-large"
 					data-mee-lang-salva
 					data-azione="<?php echo esc_url( $azione ); ?>"
-					data-in-corso="<?php echo esc_attr__( 'Salvo...', 'mee-lang' ); ?>"><?php echo esc_html( $salva_txt ); ?></button>
+					data-in-corso="<?php echo esc_attr__( 'Saving...', 'mee-lang' ); ?>"><?php echo esc_html( $salva_txt ); ?></button>
 			</p>
 		</div>
 
@@ -826,20 +826,20 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		wp_localize_script( 'mee-lang-editor-inline', 'meeLangInline', array(
 			'copie'         => $copie,
 			'segmenti'      => $segmenti,
-			'etichetta'     => __( 'Traduzione', 'mee-lang' ),
-			'etichettaTitolo' => __( 'Titolo', 'mee-lang' ),
-			'placeholderTitolo' => __( 'Scrivi qui il titolo tradotto', 'mee-lang' ),
-			'placeholder'   => __( 'Scrivi qui la traduzione', 'mee-lang' ),
+			'etichetta'     => __( 'Translation', 'mee-lang' ),
+			'etichettaTitolo' => __( 'Title', 'mee-lang' ),
+			'placeholderTitolo' => __( 'Write the translated title here', 'mee-lang' ),
+			'placeholder'   => __( 'Write the translation here', 'mee-lang' ),
 			/* [28/10/2026] Le frasi dell'editor arrivano tradotte da qui: nel JavaScript l'italiano
 			   resta solo come riserva (prova d'uso del 28/10: con l'amministrazione in inglese
 			   uscivano in italiano). */
-			'manca'         => __( "Questo blocco non c'e' nella pagina tradotta", 'mee-lang' ),
-			'salvato'       => __( 'Traduzione salvata', 'mee-lang' ),
-			'errore'        => __( 'Traduzione NON salvata', 'mee-lang' ),
-			'traduciIn'     => __( 'Traduzione', 'mee-lang' ),
-			'aggiungiLingua' => __( '+ Aggiungi lingua', 'mee-lang' ),
-			'togliLingua'   => __( 'Togli', 'mee-lang' ),
-			'bottone'       => __( 'Salva la traduzione', 'mee-lang' ),
+			'manca'         => __( "This part is missing in the translated page", 'mee-lang' ),
+			'salvato'       => __( 'Translation saved', 'mee-lang' ),
+			'errore'        => __( 'Translation NOT saved', 'mee-lang' ),
+			'traduciIn'     => __( 'Translation', 'mee-lang' ),
+			'aggiungiLingua' => __( '+ Add language', 'mee-lang' ),
+			'togliLingua'   => __( 'Remove', 'mee-lang' ),
+			'bottone'       => __( 'Save the translation', 'mee-lang' ),
 			/* [26/10/2026] Dice al JavaScript se siamo su una copia: solo li' si disegnano i campi
 			   sotto i blocchi. Senza questo valore il JavaScript non sa se e' una copia o
 			   l'originale, e non mette mai il campo (controllato: 0 campi anche sulla copia). */

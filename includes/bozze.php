@@ -224,8 +224,8 @@ function mee_lang_bozze_vista() {
 	$indirizzo = admin_url( 'admin-post.php' );
 	$caso      = mee_lang_normalizza_codice( mee_lang_parametro_get( 'mee_lang_caso' ) );
 	?>
-	<h2 class="mee-lang-titolo" id="mee-lang-bozze"><?php esc_html_e( 'Le bozze da rivedere', 'mee-lang' ); ?></h2>
-	<p class="mee-lang-nota"><?php esc_html_e( 'Le traduzioni nascono in bozza: non va online niente finche\' non lo decidi tu. «Pulite» vuol dire che non ho trovato blocchi mancanti o ancora nella lingua di partenza; «da guardare» sono quelle da rileggere.', 'mee-lang' ); ?></p>
+	<h2 class="mee-lang-titolo" id="mee-lang-bozze"><?php esc_html_e( 'Drafts to review', 'mee-lang' ); ?></h2>
+	<p class="mee-lang-nota"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide. Clean means I found nothing missing or still in the source language; the ones to review are for you to read again.', 'mee-lang' ); ?></p>
 	<?php foreach ( $righe as $codice => $elenco ) : ?>
 		<?php
 		$conto  = mee_lang_bozze_conta( $elenco );
@@ -239,21 +239,21 @@ function mee_lang_bozze_vista() {
 				<span data-mee-lang-bozze-totale="<?php echo (int) $tutte; ?>"><?php
 				echo esc_html( sprintf(
 					/* translators: %d: numero di bozze tradotte. */
-					_n( '%d bozza tradotta', '%d bozze tradotte', $tutte, 'mee-lang' ),
+					_n( '%d translated draft', '%d translated drafts', $tutte, 'mee-lang' ),
 					$tutte
 				) );
 				?></span>,
 				<span data-mee-lang-bozze-pulite="<?php echo (int) $pulite; ?>"><?php
 				echo esc_html( sprintf(
 					/* translators: %d: bozze senza problemi trovati. */
-					_n( '%d pulita', '%d pulite', $pulite, 'mee-lang' ),
+					_n( '%d clean', '%d clean', $pulite, 'mee-lang' ),
 					$pulite
 				) );
 				?></span>,
 				<span data-mee-lang-bozze-guardare="<?php echo (int) $conto['da_guardare']; ?>"><?php
 				echo esc_html( sprintf(
 					/* translators: %d: bozze da rileggere. */
-					_n( '%d da guardare', '%d da guardare', $conto['da_guardare'], 'mee-lang' ),
+					_n( '%d to review', '%d to review', $conto['da_guardare'], 'mee-lang' ),
 					$conto['da_guardare']
 				) );
 				?></span>
@@ -266,15 +266,15 @@ function mee_lang_bozze_vista() {
 					}
 					$conferma = sprintf(
 						/* translators: 1: quante pagine, 2: nome della lingua. */
-						_n( 'Stai per pubblicare %1$d bozza in %2$s. Va online subito per tutti. Continuare?', 'Stai per pubblicare %1$d bozze in %2$s. Vanno online subito per tutti. Continuare?', $quante, 'mee-lang' ),
+						_n( 'You are about to publish %1$d draft in %2$s. It goes live for everyone right away. Continue?', 'You are about to publish %1$d drafts in %2$s. They go live for everyone right away. Continue?', $quante, 'mee-lang' ),
 						$quante,
 						$nome
 					);
 					$testo = ( 'pulite' === $quali )
 						/* translators: %d: quante bozze pulite. */
-						? sprintf( __( 'Pubblica tutte le bozze pulite (%d)', 'mee-lang' ), $quante )
+						? sprintf( __( 'Publish all the clean drafts (%d)', 'mee-lang' ), $quante )
 						/* translators: %d: quante bozze in tutto. */
-						: sprintf( __( 'Pubblica tutte le bozze (%d)', 'mee-lang' ), $quante );
+						: sprintf( __( 'Publish all the drafts (%d)', 'mee-lang' ), $quante );
 					?>
 					<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
 						<input type="hidden" name="action" value="mee_lang_bozze_pubblica" />
@@ -288,7 +288,7 @@ function mee_lang_bozze_vista() {
 					</form>
 				<?php endforeach; ?>
 				<a class="button mee-lang-bottone" data-mee-lang-bozze-caso="<?php echo esc_attr( $codice ); ?>"
-					href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'a' => $codice, 'mee_lang_caso' => $codice ), admin_url( 'admin.php' ) ) . '#mee-lang-bozze' ); ?>"><?php esc_html_e( 'Fammene vedere 10 a caso', 'mee-lang' ); ?></a>
+					href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'a' => $codice, 'mee_lang_caso' => $codice ), admin_url( 'admin.php' ) ) . '#mee-lang-bozze' ); ?>"><?php esc_html_e( 'Show me 10 at random', 'mee-lang' ); ?></a>
 			</div>
 			<?php if ( $caso === $codice ) : ?>
 				<?php
@@ -300,8 +300,8 @@ function mee_lang_bozze_vista() {
 					<?php foreach ( $a_caso as $voce ) : ?>
 						<?php $titolo = get_the_title( $voce['id'] ); ?>
 						<li>
-							<a href="<?php echo esc_url( get_edit_post_link( $voce['id'], 'raw' ) ); ?>"><?php echo esc_html( '' === $titolo ? __( '(senza titolo)', 'mee-lang' ) : $titolo ); ?></a>
-							<?php echo ( 'pulita' === $voce['stato'] ) ? '' : '<span class="mee-lang-pill mee-lang-pill-aggiornare">' . esc_html__( 'da guardare', 'mee-lang' ) . '</span>'; ?>
+							<a href="<?php echo esc_url( get_edit_post_link( $voce['id'], 'raw' ) ); ?>"><?php echo esc_html( '' === $titolo ? __( '(no title)', 'mee-lang' ) : $titolo ); ?></a>
+							<?php echo ( 'pulita' === $voce['stato'] ) ? '' : '<span class="mee-lang-pill mee-lang-pill-aggiornare">' . esc_html__( 'to review', 'mee-lang' ) . '</span>'; ?>
 						</li>
 					<?php endforeach; ?>
 				</ol>
@@ -318,7 +318,7 @@ function mee_lang_bozze_vista() {
  */
 function mee_lang_bozze_pubblica_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_bozze_pubblica' );
 
@@ -381,7 +381,7 @@ function mee_lang_bozze_bottone_avanti( $post_id ) {
 	}
 	return '<a class="button button-primary mee-lang-bozze-avanti" data-mee-lang-bozze-avanti="1" href="'
 		. esc_url( mee_lang_bozze_indirizzo_avanti( $post_id ) ) . '">'
-		. esc_html__( 'Va bene, pubblica e passa alla prossima', 'mee-lang' ) . '</a>';
+		. esc_html__( 'OK, publish and go to the next one', 'mee-lang' ) . '</a>';
 }
 
 /**
@@ -394,7 +394,7 @@ function mee_lang_bozze_voce_editor() {
 		return array();
 	}
 	return array(
-		'testo' => __( 'Va bene, pubblica e passa alla prossima', 'mee-lang' ),
+		'testo' => __( 'OK, publish and go to the next one', 'mee-lang' ),
 		/* wp_nonce_url() torna l'indirizzo con &amp;: va bene in un href, NON in window.location.href
 		   del JavaScript (il clic apriva "...&amp;post=11" e non pubblicava niente). */
 		'url'   => wp_specialchars_decode( mee_lang_bozze_indirizzo_avanti( $post_id ), ENT_QUOTES ),
@@ -409,7 +409,7 @@ function mee_lang_bozze_avanti_azione() {
 	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- il gettone si controlla subito sotto
 	check_admin_referer( 'mee_lang_bozze_avanti_' . $post_id );
 	if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 403 );
 	}
 
 	$lingua = mee_lang_lingua_del_post( $post_id );

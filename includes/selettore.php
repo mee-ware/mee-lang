@@ -309,7 +309,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			}
 		}
 		$classe    = 'mee-lang-selettore-elenco' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
-		$html = '<ul class="' . esc_attr( $classe ) . '" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '"' . ( $tendina ? '' : $extra ) . '>';
+		$html = '<ul class="' . esc_attr( $classe ) . '" aria-label="' . esc_attr__( 'Choose language', 'mee-lang' ) . '"' . ( $tendina ? '' : $extra ) . '>';
 
 		foreach ( $voci as $voce ) {
 			$bandiera = '';
@@ -375,7 +375,7 @@ if ( ! function_exists( 'mee_lang_selettore' ) ) {
 			return '';
 		}
 
-		return '<nav class="mee-lang-selettore" aria-label="' . esc_attr__( 'Scegli la lingua', 'mee-lang' ) . '">' . $elenco . '</nav>';
+		return '<nav class="mee-lang-selettore" aria-label="' . esc_attr__( 'Choose language', 'mee-lang' ) . '">' . $elenco . '</nav>';
 	}
 }
 

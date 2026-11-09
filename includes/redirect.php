@@ -386,9 +386,9 @@ if ( ! function_exists( 'mee_lang_redirect_html' ) ) {
 
 		$elenco = mee_lang_redirect_elenco( 100 );
 		$fuori  = '<div class="mee-lang-redirect">';
-		$fuori .= '<h2 class="mee-lang-titolo">' . esc_html( ( 1 === (int) $quanti ? __( 'Un vecchio indirizzo porta al nuovo (301)', 'mee-lang' ) : sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( '%d vecchio indirizzo porta al nuovo (301)', '%d vecchi indirizzi portano al nuovo (301)', $quanti, 'mee-lang' ), $quanti ) ) ) . '</h2>';
-		$fuori .= '<p class="mee-lang-nota">' . esc_html__( 'Chi arriva con un indirizzo di prima non trova un 404: viene portato al nuovo con un redirect permanente. Se un indirizzo non deve piu\' essere portato, si toglie annullando l\'import.', 'mee-lang' ) . '</p>';
-		$fuori .= '<details><summary class="mee-lang-nota">' . esc_html__( 'Vedi gli indirizzi', 'mee-lang' ) . '</summary><ul class="mee-lang-redirect-elenco">';
+		$fuori .= '<h2 class="mee-lang-titolo">' . esc_html( ( 1 === (int) $quanti ? __( 'One old address points to the new one (301)', 'mee-lang' ) : sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( '%d old address points to the new one (301)', '%d old addresses point to the new one (301)', $quanti, 'mee-lang' ), $quanti ) ) ) . '</h2>';
+		$fuori .= '<p class="mee-lang-nota">' . esc_html__( 'Anyone arriving with an old address is sent to the new one with a permanent redirect, not a 404. To stop one, undo the import.', 'mee-lang' ) . '</p>';
+		$fuori .= '<details><summary class="mee-lang-nota">' . esc_html__( 'See the addresses', 'mee-lang' ) . '</summary><ul class="mee-lang-redirect-elenco">';
 		foreach ( $elenco as $vecchio => $nuovo ) {
 			$fuori .= '<li><code>' . esc_html( $vecchio ) . '</code> &#8594; <code>' . esc_html( $nuovo ) . '</code></li>';
 		}
@@ -661,13 +661,13 @@ if ( ! function_exists( 'mee_lang_redirect_tabella_html' ) ) {
         if ( 0 === $quanti ) {
             $fuori .= '<p class="mee-lang-nota">' . esc_html__( 'No old address points to a new one: all good.', 'mee-lang' ) . '</p>';
         } else {
-            $fuori .= '<h2 class="mee-lang-titolo">' . esc_html( ( 1 === (int) $quanti ? __( 'Un vecchio indirizzo porta al nuovo', 'mee-lang' ) : sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( '%d indirizzo vecchio porta al nuovo', '%d indirizzi vecchi portano al nuovo', $quanti, 'mee-lang' ), $quanti ) ) ) . '</h2>';
+            $fuori .= '<h2 class="mee-lang-titolo">' . esc_html( ( 1 === (int) $quanti ? __( 'One old address points to the new one', 'mee-lang' ) : sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( '%d old address points to the new one', '%d old addresses point to the new one', $quanti, 'mee-lang' ), $quanti ) ) ) . '</h2>';
         }
 
         // Tabella dei percorsi esatti.
         $fuori .= '<table><thead><tr>';
-        $fuori .= '<th>' . esc_html__( 'Vecchio', 'mee-lang' ) . '</th>';
-        $fuori .= '<th>' . esc_html__( 'Nuovo', 'mee-lang' ) . '</th>';
+        $fuori .= '<th>' . esc_html__( 'Old', 'mee-lang' ) . '</th>';
+        $fuori .= '<th>' . esc_html__( 'New', 'mee-lang' ) . '</th>';
         $fuori .= '<th></th></tr></thead><tbody>';
         foreach ( $elenco as $vecchio => $nuovo ) {
             $vecchio = (string) $vecchio;
@@ -679,15 +679,15 @@ if ( ! function_exists( 'mee_lang_redirect_tabella_html' ) ) {
             $fuori  .= '<input type="hidden" name="action" value="mee_lang_redirect_togli">';
             $fuori  .= '<input type="hidden" name="vecchio" value="' . esc_attr( $vecchio ) . '">';
             $fuori  .= wp_nonce_field( 'mee_lang_redirect_togli', '_wpnonce', true, false );
-            $fuori  .= '<button type="submit">' . esc_html__( 'Togli', 'mee-lang' ) . '</button>';
+            $fuori  .= '<button type="submit">' . esc_html__( 'Remove', 'mee-lang' ) . '</button>';
             $fuori  .= '</form></td></tr>';
         }
         $fuori .= '</tbody></table>';
 
         // Tabella dei prefissi.
         $fuori .= '<table><thead><tr>';
-        $fuori .= '<th>' . esc_html__( 'Vecchio', 'mee-lang' ) . '</th>';
-        $fuori .= '<th>' . esc_html__( 'Nuovo', 'mee-lang' ) . '</th>';
+        $fuori .= '<th>' . esc_html__( 'Old', 'mee-lang' ) . '</th>';
+        $fuori .= '<th>' . esc_html__( 'New', 'mee-lang' ) . '</th>';
         $fuori .= '<th></th></tr></thead><tbody>';
         foreach ( $prefissi as $vecchio => $nuovo ) {
             $vecchio = (string) $vecchio;
@@ -699,7 +699,7 @@ if ( ! function_exists( 'mee_lang_redirect_tabella_html' ) ) {
             $fuori  .= '<input type="hidden" name="action" value="mee_lang_redirect_togli_prefisso">';
             $fuori  .= '<input type="hidden" name="vecchio" value="' . esc_attr( $vecchio ) . '">';
             $fuori  .= wp_nonce_field( 'mee_lang_redirect_togli_prefisso', '_wpnonce', true, false );
-            $fuori  .= '<button type="submit">' . esc_html__( 'Togli', 'mee-lang' ) . '</button>';
+            $fuori  .= '<button type="submit">' . esc_html__( 'Remove', 'mee-lang' ) . '</button>';
             $fuori  .= '</form></td></tr>';
         }
         $fuori .= '</tbody></table>';
@@ -708,18 +708,18 @@ if ( ! function_exists( 'mee_lang_redirect_tabella_html' ) ) {
         $fuori .= '<form method="post" action="' . $azione . '">';
         $fuori .= '<input type="hidden" name="action" value="mee_lang_redirect_aggiungi">';
         $fuori .= wp_nonce_field( 'mee_lang_redirect_aggiungi', '_wpnonce', true, false );
-        $fuori .= '<input type="text" name="vecchio" placeholder="' . esc_attr__( 'Vecchio indirizzo', 'mee-lang' ) . '">';
-        $fuori .= '<input type="text" name="nuovo" placeholder="' . esc_attr__( 'Nuovo indirizzo', 'mee-lang' ) . '">';
-        $fuori .= '<button type="submit">' . esc_html__( 'Aggiungi', 'mee-lang' ) . '</button>';
+        $fuori .= '<input type="text" name="vecchio" placeholder="' . esc_attr__( 'Old address', 'mee-lang' ) . '">';
+        $fuori .= '<input type="text" name="nuovo" placeholder="' . esc_attr__( 'New address', 'mee-lang' ) . '">';
+        $fuori .= '<button type="submit">' . esc_html__( 'Add', 'mee-lang' ) . '</button>';
         $fuori .= '</form>';
 
         // Form per aggiungere un prefisso.
         $fuori .= '<form method="post" action="' . $azione . '">';
         $fuori .= '<input type="hidden" name="action" value="mee_lang_redirect_aggiungi_prefisso">';
         $fuori .= wp_nonce_field( 'mee_lang_redirect_aggiungi_prefisso', '_wpnonce', true, false );
-        $fuori .= '<input type="text" name="vecchio" placeholder="' . esc_attr__( 'Vecchio prefisso', 'mee-lang' ) . '">';
-        $fuori .= '<input type="text" name="nuovo" placeholder="' . esc_attr__( 'Nuovo prefisso', 'mee-lang' ) . '">';
-        $fuori .= '<button type="submit">' . esc_html__( 'Aggiungi', 'mee-lang' ) . '</button>';
+        $fuori .= '<input type="text" name="vecchio" placeholder="' . esc_attr__( 'Old prefix', 'mee-lang' ) . '">';
+        $fuori .= '<input type="text" name="nuovo" placeholder="' . esc_attr__( 'New prefix', 'mee-lang' ) . '">';
+        $fuori .= '<button type="submit">' . esc_html__( 'Add', 'mee-lang' ) . '</button>';
         $fuori .= '</form>';
 
         return $fuori . '</div>';

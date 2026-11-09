@@ -53,7 +53,7 @@ if ( ! function_exists( 'mee_lang_coda_pezzo_ajax' ) ) {
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
-				array( 'messaggio' => __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ),
+				array( 'messaggio' => __( 'You do not have permission to make this change.', 'mee-lang' ) ),
 				403
 			);
 		}
@@ -85,14 +85,14 @@ if ( ! function_exists( 'mee_lang_prova_fornitore_ajax' ) ) {
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
-				array( 'messaggio' => __( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ) ),
+				array( 'messaggio' => __( 'You do not have permission to make this change.', 'mee-lang' ) ),
 				403
 			);
 		}
 
 		if ( ! function_exists( 'mee_lang_prova_fornitore' ) ) {
 			wp_send_json_error(
-				array( 'messaggio' => __( 'Il motore di traduzione non e\' ancora caricato.', 'mee-lang' ) ),
+				array( 'messaggio' => __( 'The translation engine is not loaded yet.', 'mee-lang' ) ),
 				500
 			);
 		}
@@ -103,7 +103,7 @@ if ( ! function_exists( 'mee_lang_prova_fornitore_ajax' ) ) {
 		}
 
 		wp_send_json_success(
-			array( 'messaggio' => __( 'La connessione funziona: il fornitore ha risposto e ha tradotto la frase di prova.', 'mee-lang' ) )
+			array( 'messaggio' => __( 'The connection works: the provider answered and translated the test phrase.', 'mee-lang' ) )
 		);
 	}
 }
@@ -429,7 +429,7 @@ if ( ! function_exists( 'mee_lang_coda_fa_un_pezzo' ) ) {
 				'fatti'     => 0,
 				'totale'    => 0,
 				'stato'     => 'errore',
-				'messaggio' => __( 'Questo lavoro non esiste piu\'.', 'mee-lang' ),
+				'messaggio' => __( 'This job no longer exists.', 'mee-lang' ),
 			);
 		}
 
@@ -442,7 +442,7 @@ if ( ! function_exists( 'mee_lang_coda_fa_un_pezzo' ) ) {
 		if ( ! mee_lang_coda_motore_pronto() ) {
 			return mee_lang_coda_risposta(
 				$lavoro,
-				__( 'La traduzione automatica non e\' collegata: le pagine le scrivi tu, oppure collega un fornitore in Impostazioni.', 'mee-lang' )
+				__( 'Automatic translation is not connected: write the pages yourself, or connect a provider in Settings.', 'mee-lang' )
 			);
 		}
 
@@ -553,25 +553,25 @@ if ( ! function_exists( 'mee_lang_coda_traduci_pagina' ) ) {
 		$post_id = (int) $post_id;
 		$lingua  = strtolower( trim( (string) $lingua ) );
 		if ( $post_id <= 0 || '' === $lingua ) {
-			return __( 'pagina non valida', 'mee-lang' );
+			return __( 'invalid page', 'mee-lang' );
 		}
 
 		foreach ( array( 'mee_lang_crea_traduzione', 'mee_lang_segmenti_da_tradurre', 'mee_lang_rimonta', 'mee_lang_traduci_testo' ) as $funzione ) {
 			if ( ! function_exists( $funzione ) ) {
 				return sprintf(
 					/* translators: %s: nome della funzione che manca. */
-					__( 'manca %s', 'mee-lang' ),
+					__( 'missing %s', 'mee-lang' ),
 					$funzione
 				);
 			}
 		}
 		if ( ! function_exists( 'get_post' ) || ! function_exists( 'wp_update_post' ) ) {
-			return __( 'WordPress non risponde', 'mee-lang' );
+			return __( 'WordPress is not answering', 'mee-lang' );
 		}
 
 		$originale = get_post( $post_id );
 		if ( ! $originale ) {
-			return __( 'la pagina non esiste piu\'', 'mee-lang' );
+			return __( 'the page no longer exists', 'mee-lang' );
 		}
 
 		$copia_id = mee_lang_crea_traduzione( $post_id, $lingua );
@@ -581,7 +581,7 @@ if ( ! function_exists( 'mee_lang_coda_traduci_pagina' ) ) {
 		}
 		$copia_id = (int) $copia_id;
 		if ( $copia_id <= 0 ) {
-			return __( 'non e\' stato possibile creare la copia', 'mee-lang' );
+			return __( 'could not create the copy', 'mee-lang' );
 		}
 
 		$da = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
@@ -617,7 +617,7 @@ if ( ! function_exists( 'mee_lang_coda_traduci_pagina' ) ) {
 			/* Il corpo della pagina non si e' tradotto: la copia resta com'e'
 			   (col testo originale) e la pagina si conta fra le riuscite
 			   male. Meglio la pagina in italiano che un errore fatale. */
-			return __( 'il testo della pagina non si e\' tradotto', 'mee-lang' );
+			return __( 'the page text did not translate', 'mee-lang' );
 		}
 
 		if ( empty( $nuovi ) || 1 === count( $nuovi ) ) {
@@ -627,7 +627,7 @@ if ( ! function_exists( 'mee_lang_coda_traduci_pagina' ) ) {
 
 		$salvato = wp_update_post( $nuovi, true );
 		if ( is_wp_error( $salvato ) || ! $salvato ) {
-			return __( 'non e\' stato possibile salvare la traduzione', 'mee-lang' );
+			return __( 'could not save the translation', 'mee-lang' );
 		}
 
 		/* [28/10/2026] La copia resta in bozza, a meno che l'utente abbia scelto lui
@@ -800,7 +800,7 @@ if ( ! function_exists( 'mee_lang_coda_frase_stato' ) ) {
 			if ( $male > 0 ) {
 				return sprintf(
 					/* translators: 1: pagine tradotte, 2: pagine non riuscite, 3: nome della lingua. */
-					__( 'Fatto: %1$d pagine tradotte in %3$s, %2$d non riuscite.', 'mee-lang' ),
+					__( 'Done: %1$d pages translated into %3$s, %2$d failed.', 'mee-lang' ),
 					(int) $lavoro['fatti'],
 					$male,
 					$nome
@@ -809,7 +809,7 @@ if ( ! function_exists( 'mee_lang_coda_frase_stato' ) ) {
 
 			return sprintf(
 				/* translators: 1: pagine tradotte, 2: nome della lingua. */
-				__( 'Fatto: %1$d pagine tradotte in %2$s.', 'mee-lang' ),
+				__( 'Done: %1$d pages translated into %2$s.', 'mee-lang' ),
 				(int) $lavoro['fatti'],
 				$nome
 			);
@@ -818,7 +818,7 @@ if ( ! function_exists( 'mee_lang_coda_frase_stato' ) ) {
 		if ( 'fermato' === $lavoro['stato'] ) {
 			return sprintf(
 				/* translators: 1: pagine fatte, 2: pagine in tutto, 3: nome della lingua. */
-				__( 'Fermato a %1$d pagine su %2$d in %3$s.', 'mee-lang' ),
+				__( 'Stopped at %1$d of %2$d pages in %3$s.', 'mee-lang' ),
 				(int) $lavoro['fatti'],
 				(int) $lavoro['totale'],
 				$nome
@@ -827,7 +827,7 @@ if ( ! function_exists( 'mee_lang_coda_frase_stato' ) ) {
 
 		return sprintf(
 			/* translators: 1: pagine fatte, 2: pagine in tutto, 3: nome della lingua. */
-			__( 'Tradotte %1$d pagine su %2$d in %3$s', 'mee-lang' ),
+			__( 'Translated %1$d of %2$d pages in %3$s', 'mee-lang' ),
 			(int) $lavoro['fatti'],
 			(int) $lavoro['totale'],
 			$nome

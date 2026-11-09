@@ -232,10 +232,10 @@ if ( ! function_exists( 'mee_lang_contesto_html' ) ) {
 			return '';
 		}
 
-		$titolo   = __( 'Contesto visivo', 'mee-lang' );
-		$apri     = __( 'Apri la pagina', 'mee-lang' );
-		$nascondi = __( 'Nascondi le foto', 'mee-lang' );
-		$mostra   = __( 'Mostra le foto', 'mee-lang' );
+		$titolo   = __( 'Visual context', 'mee-lang' );
+		$apri     = __( 'Open the page', 'mee-lang' );
+		$nascondi = __( 'Hide the photos', 'mee-lang' );
+		$mostra   = __( 'Show the photos', 'mee-lang' );
 
 		$html  = '<aside class="mee-lang-contesto" id="mee-lang-contesto" aria-label="' . esc_attr( $titolo ) . '">';
 		$html .= '<p class="mee-lang-contesto-titolo">' . esc_html( $titolo ) . '</p>';

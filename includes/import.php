@@ -929,6 +929,12 @@ if ( ! function_exists( 'mee_lang_import_lingue_del_lavoro' ) ) {
  */
 if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 	function mee_lang_import_avvia( $fonte, $quanti = 25, $opzioni = array() ) {
+		/* [9/11/2026] Appena parte un import il controllo dei gruppi deve
+		   ricalcolare: prima teneva i risultati vecchi e mostrava pagine come
+		   "choose language" che avevano gia' la loro lingua. */
+		if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
+			mee_lang_controllo_cache_pulisci();
+		}
 		$fonte  = strtolower( trim( (string) $fonte ) );
 		$quanti = (int) $quanti;
 		if ( $quanti < 1 ) {

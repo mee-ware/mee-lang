@@ -125,20 +125,20 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		wp_localize_script( 'mee-lang-editor-inline', 'meeLangInline', array(
 			'copie'         => $copie,
 			'segmenti'      => $segmenti,
-			'etichetta'     => __( 'Traduzione', 'mee-lang' ),
-			'etichettaTitolo' => __( 'Titolo', 'mee-lang' ),
-			'placeholderTitolo' => __( 'Scrivi qui il titolo tradotto', 'mee-lang' ),
-			'placeholder'   => __( 'Scrivi qui la traduzione', 'mee-lang' ),
+			'etichetta'     => __( 'Translation', 'mee-lang' ),
+			'etichettaTitolo' => __( 'Title', 'mee-lang' ),
+			'placeholderTitolo' => __( 'Write the translated title here', 'mee-lang' ),
+			'placeholder'   => __( 'Write the translation here', 'mee-lang' ),
 			/* [28/10/2026] Le frasi dell'editor arrivano tradotte da qui: nel JavaScript l'italiano
 			   resta solo come riserva (prova d'uso del 28/10: con l'amministrazione in inglese
 			   uscivano in italiano). */
-			'manca'         => __( "Questo blocco non c'e' nella pagina tradotta", 'mee-lang' ),
-			'salvato'       => __( 'Traduzione salvata', 'mee-lang' ),
-			'errore'        => __( 'Traduzione NON salvata', 'mee-lang' ),
-			'traduciIn'     => __( 'Traduzione', 'mee-lang' ),
-			'aggiungiLingua' => __( '+ Aggiungi lingua', 'mee-lang' ),
-			'togliLingua'   => __( 'Togli', 'mee-lang' ),
-			'bottone'       => __( 'Salva la traduzione', 'mee-lang' ),
+			'manca'         => __( "This part is missing in the translated page", 'mee-lang' ),
+			'salvato'       => __( 'Translation saved', 'mee-lang' ),
+			'errore'        => __( 'Translation NOT saved', 'mee-lang' ),
+			'traduciIn'     => __( 'Translation', 'mee-lang' ),
+			'aggiungiLingua' => __( '+ Add language', 'mee-lang' ),
+			'togliLingua'   => __( 'Remove', 'mee-lang' ),
+			'bottone'       => __( 'Save the translation', 'mee-lang' ),
 			/* [26/10/2026] Dice al JavaScript se siamo su una copia: solo li' si disegnano i campi
 			   sotto i blocchi. Senza questo valore il JavaScript non sa se e' una copia o
 			   l'originale, e non mette mai il campo (controllato: 0 campi anche sulla copia). */

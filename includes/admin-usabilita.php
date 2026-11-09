@@ -13,7 +13,7 @@ function mee_lang_admin_usabilita_registra_box() {
 	foreach ( mee_lang_admin_usabilita_tipi() as $tipo ) {
 		/* [28/10/2026] Solo nell'editor classico: in quello a blocchi c'e' gia' il pannello
 		   React «Lingua e traduzioni», e la prova d'uso del 28/10 vedeva due pannelli uguali. */
-		add_meta_box( 'mee-lang-traduzioni-rapide', __( 'Lingua e traduzioni', 'mee-lang' ), 'mee_lang_admin_usabilita_box', $tipo, 'side', 'high', array( '__back_compat_meta_box' => true ) );
+		add_meta_box( 'mee-lang-traduzioni-rapide', __( 'Language and translations', 'mee-lang' ), 'mee_lang_admin_usabilita_box', $tipo, 'side', 'high', array( '__back_compat_meta_box' => true ) );
 	}
 }
 add_action( 'add_meta_boxes', 'mee_lang_admin_usabilita_registra_box' );
@@ -53,7 +53,7 @@ function mee_lang_admin_usabilita_enqueue( $hook ) {
 	$collegata = $post_id && ( (int) get_post_meta( $post_id, 'mee_lang_base', true ) > 0 || ( ! empty( $gruppo_corrente[ $lingua_sito ] ) && (int) $gruppo_corrente[ $lingua_sito ] !== $post_id ) );
 	$nuovo = 'post-new.php' === $hook;
 	$modificabile = $nuovo || ( $post_id && ! $collegata && $lingua_corrente !== $lingua_sito );
-	wp_localize_script( 'mee-lang-editor-lingua', 'meeLangUsabilita', array( 'nuovo' => $nuovo, 'mostra' => $nuovo || ( $modificabile && $lingua_corrente !== $lingua_sito ), 'modificabile' => $modificabile, 'linguaCorrente' => $lingua_corrente, 'lingue' => $lingue, 'fonti' => $fonti, 'linguaSito' => $lingua_sito, 'avanti' => mee_lang_bozze_voce_editor(), 'testi' => array( 'nessuno' => __( 'Nessun collegamento', 'mee-lang' ), 'pannello' => __( 'Lingua e traduzioni', 'mee-lang' ), 'lingua' => __( 'Lingua di questa pagina', 'mee-lang' ), 'collega' => __( 'Collega alla pagina originale', 'mee-lang' ), 'spiega' => __( 'La lingua scelta si salva insieme alla pagina. Se la colleghi a un originale, mee-lang aggiorna il gruppo delle traduzioni.', 'mee-lang' ) ) ) );
+	wp_localize_script( 'mee-lang-editor-lingua', 'meeLangUsabilita', array( 'nuovo' => $nuovo, 'mostra' => $nuovo || ( $modificabile && $lingua_corrente !== $lingua_sito ), 'modificabile' => $modificabile, 'linguaCorrente' => $lingua_corrente, 'lingue' => $lingue, 'fonti' => $fonti, 'linguaSito' => $lingua_sito, 'avanti' => mee_lang_bozze_voce_editor(), 'testi' => array( 'nessuno' => __( 'No link', 'mee-lang' ), 'pannello' => __( 'Language and translations', 'mee-lang' ), 'lingua' => __( 'Language of this page', 'mee-lang' ), 'collega' => __( 'Link to the original page', 'mee-lang' ), 'spiega' => __( 'The language is saved with the page. Link it to an original and mee-lang keeps the translations in sync.', 'mee-lang' ) ) ) );
 }
 add_action( 'admin_enqueue_scripts', 'mee_lang_admin_usabilita_enqueue' );
 
@@ -71,7 +71,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 	wp_nonce_field( 'mee_lang_admin_usabilita', 'mee_lang_admin_usabilita_nonce' );
 
 	if ( $nuovo ) {
-		echo '<p><label for="mee-lang-nuova-lingua"><strong>' . esc_html__( 'Lingua di questa pagina', 'mee-lang' ) . '</strong></label></p>';
+		echo '<p><label for="mee-lang-nuova-lingua"><strong>' . esc_html__( 'Language of this page', 'mee-lang' ) . '</strong></label></p>';
 		echo '<select id="mee-lang-nuova-lingua" name="mee_lang_nuova_lingua" class="widefat">';
 		foreach ( $lingue as $codice ) {
 			$codice = sanitize_key( (string) $codice );
@@ -80,7 +80,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 			echo '<option value="' . esc_attr( $codice ) . '" ' . selected( $lingua_post, $codice, false ) . '>' . esc_html( $nome ) . '</option>';
 		}
 		echo '</select>';
-		echo '<p><label for="mee-lang-nuova-base"><strong>' . esc_html__( 'Collega alla pagina originale (facoltativo)', 'mee-lang' ) . '</strong></label></p>';
+		echo '<p><label for="mee-lang-nuova-base"><strong>' . esc_html__( 'Link to the original page (optional)', 'mee-lang' ) . '</strong></label></p>';
 		mee_lang_admin_usabilita_scelta_base( $post, 0 );
 		return;
 	}
@@ -95,12 +95,12 @@ function mee_lang_admin_usabilita_box( $post ) {
 	$collegata = ( $base_meta > 0 && $base_meta !== (int) $post->ID ) || ( '' !== $sito && ! empty( $gruppo[ $sito ] ) && (int) $gruppo[ $sito ] !== (int) $post->ID );
 	if ( $lingua_post !== $sito && ! $collegata ) {
 		echo '<input type="hidden" name="mee_lang_nuova_lingua" value="' . esc_attr( $lingua_post ) . '">';
-		echo '<p class="notice notice-warning inline"><strong>' . esc_html__( 'Questa pagina non è collegata a una pagina originale.', 'mee-lang' ) . '</strong></p>';
-		echo '<p><label for="mee-lang-collega-base"><strong>' . esc_html__( 'Collega alla pagina originale', 'mee-lang' ) . '</strong></label></p>';
+		echo '<p class="notice notice-warning inline"><strong>' . esc_html__( 'This page is not linked to an original page.', 'mee-lang' ) . '</strong></p>';
+		echo '<p><label for="mee-lang-collega-base"><strong>' . esc_html__( 'Link to the original page', 'mee-lang' ) . '</strong></label></p>';
 		mee_lang_admin_usabilita_scelta_base( $post, 0, 'mee-lang-collega-base' );
 	}
 	/* translators: %s: nome della lingua della pagina. */
-	echo '<p>' . esc_html( sprintf( __( 'Lingua di questa pagina: %s', 'mee-lang' ), function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $lingua_post ) : strtoupper( $lingua_post ) ) ) . '</p><ul class="mee-lang-editor-traduzioni">';
+	echo '<p>' . esc_html( sprintf( __( 'Language of this page: %s', 'mee-lang' ), function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $lingua_post ) : strtoupper( $lingua_post ) ) ) . '</p><ul class="mee-lang-editor-traduzioni">';
 	foreach ( $lingue as $codice ) {
 		$codice = sanitize_key( (string) $codice );
 		if ( '' === $codice ) { continue; }
@@ -109,7 +109,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 		$id = isset( $info['id'] ) ? (int) $info['id'] : ( isset( $gruppo[ $codice ] ) ? (int) $gruppo[ $codice ] : 0 );
 		$stato = isset( $info['stato'] ) ? (string) $info['stato'] : '';
 		$esiste = $id > 0 && get_post( $id ) && 'trash' !== get_post_status( $id );
-		$label = ( $codice === $sito && $esiste ) || ( 'base' === $stato && $esiste ) ? __( 'Lingua del sito', 'mee-lang' ) : ( 'da_aggiornare' === $stato && $esiste ? __( 'Da aggiornare', 'mee-lang' ) : ( $esiste ? __( 'Aggiornata', 'mee-lang' ) : __( 'Da tradurre', 'mee-lang' ) ) );
+		$label = ( $codice === $sito && $esiste ) || ( 'base' === $stato && $esiste ) ? __( 'Site language', 'mee-lang' ) : ( 'da_aggiornare' === $stato && $esiste ? __( 'Needs update', 'mee-lang' ) : ( $esiste ? __( 'Up to date', 'mee-lang' ) : __( 'To translate', 'mee-lang' ) ) );
 			echo '<li><strong>' . esc_html( $nome ) . '</strong>: ';
 			if ( $esiste ) {
 				$link = get_edit_post_link( $id, 'raw' );
@@ -120,7 +120,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 					if ( function_exists( 'wp_nonce_url' ) ) {
 						$u = wp_nonce_url( $u, 'mee_lang_collega' );
 					}
-					echo ' <a href="' . esc_url( $u ) . '">' . esc_html__( 'Scollega', 'mee-lang' ) . '</a>';
+					echo ' <a href="' . esc_url( $u ) . '">' . esc_html__( 'Unlink', 'mee-lang' ) . '</a>';
 				}
 			} else {
 				if ( function_exists( 'mee_lang_editor_url' ) ) {
@@ -154,7 +154,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 					}
 					echo '<input type="hidden" name="mee_lang_collega_base" value="' . esc_attr( (string) $base_id ) . '" />';
 					echo '<input type="hidden" name="mee_lang_collega_lingua" value="' . esc_attr( $codice ) . '" />';
-					echo '<label style="font-size:12px;margin-right:4px;">' . esc_html__( 'Collega una pagina esistente', 'mee-lang' ) . '</label>';
+					echo '<label style="font-size:12px;margin-right:4px;">' . esc_html__( 'Link an existing page', 'mee-lang' ) . '</label>';
 					echo '<select name="mee_lang_collega_post" style="max-width:180px;">';
 					echo '<option value="0">—</option>';
 					foreach ( $candidati as $fid ) {
@@ -166,7 +166,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 						echo '<option value="' . esc_attr( (string) $fid ) . '">' . esc_html( $titolo ) . '</option>';
 					}
 					echo '</select> ';
-					echo '<button type="submit" class="button">' . esc_html__( 'Collega', 'mee-lang' ) . '</button>';
+					echo '<button type="submit" class="button">' . esc_html__( 'Link', 'mee-lang' ) . '</button>';
 					echo '</form>';
 				}
 			}
@@ -179,7 +179,7 @@ function mee_lang_admin_usabilita_scelta_base( $post, $selezionata = 0, $id = 'm
 	$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 	// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- short admin-only list
 	$fonti = get_posts( array( 'post_type' => $post->post_type, 'post_status' => array( 'publish', 'draft', 'private' ), 'numberposts' => 100, 'orderby' => 'title', 'order' => 'ASC', 'exclude' => array( (int) $post->ID ) ) );
-	echo '<select id="' . esc_attr( $id ) . '" name="mee_lang_nuova_base" class="widefat"><option value="0">' . esc_html__( 'Nessun collegamento', 'mee-lang' ) . '</option>';
+	echo '<select id="' . esc_attr( $id ) . '" name="mee_lang_nuova_base" class="widefat"><option value="0">' . esc_html__( 'No link', 'mee-lang' ) . '</option>';
 	foreach ( $fonti as $fonte ) {
 		$fonte_id = (int) $fonte->ID;
 		$fonte_lingua = function_exists( 'mee_lang_lingua_del_post' ) ? mee_lang_lingua_del_post( $fonte_id ) : '';
@@ -257,7 +257,7 @@ if ( ! function_exists( 'mee_lang_collega_azione' ) ) {
 		if ( $scollega > 0 ) {
 			if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_post', $scollega ) ) {
 				if ( function_exists( 'wp_die' ) ) {
-					wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+					wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 403 );
 				}
 				return;
 			}
@@ -297,7 +297,7 @@ if ( ! function_exists( 'mee_lang_collega_azione' ) ) {
 
 		if ( $base <= 0 || $scelta <= 0 ) {
 			if ( function_exists( 'wp_die' ) ) {
-				wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 400 );
+				wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 400 );
 			}
 			return;
 		}
@@ -305,7 +305,7 @@ if ( ! function_exists( 'mee_lang_collega_azione' ) ) {
 		if ( function_exists( 'current_user_can' ) ) {
 			if ( ! current_user_can( 'edit_post', $base ) || ! current_user_can( 'edit_post', $scelta ) ) {
 				if ( function_exists( 'wp_die' ) ) {
-					wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+					wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 403 );
 				}
 				return;
 			}

@@ -322,7 +322,7 @@ if ( ! function_exists( 'mee_lang_sospetto_esito' ) ) {
 			return array(
 				'stato'     => 'uguale',
 				'lingua'    => '',
-				'messaggio' => __( 'Questo blocco e\' ancora uguale all\'originale.', 'mee-lang' ),
+				'messaggio' => __( 'This text is still the same as the original.', 'mee-lang' ),
 			);
 		}
 
@@ -354,20 +354,20 @@ if ( ! function_exists( 'mee_lang_sospetto_esito' ) ) {
 if ( ! function_exists( 'mee_lang_sospetto_frase_lingua' ) ) {
 	function mee_lang_sospetto_frase_lingua( $codice ) {
 		$nomi = array(
-			'it' => 'italiano',
-			'en' => 'inglese',
-			'de' => 'tedesco',
-			'nl' => 'olandese',
-			'fr' => 'francese',
-			'es' => 'spagnolo',
-			'pt' => 'portoghese',
+			'it' => 'Italian',
+			'en' => 'English',
+			'de' => 'German',
+			'nl' => 'Dutch',
+			'fr' => 'French',
+			'es' => 'Spanish',
+			'pt' => 'Portuguese',
 		);
 
 		if ( isset( $nomi[ $codice ] ) ) {
-			/* translators: %s: nome della lingua (italiano, inglese...). */
-			return sprintf( __( 'Sembra ancora in %s.', 'mee-lang' ), $nomi[ $codice ] );
+			/* translators: %s: nome della lingua (Italian, English...). */
+			return sprintf( __( 'It still looks like %s.', 'mee-lang' ), $nomi[ $codice ] );
 		}
 
-		return __( 'Sembra scritto in un\'altra lingua.', 'mee-lang' );
+		return __( 'It looks like it is in another language.', 'mee-lang' );
 	}
 }

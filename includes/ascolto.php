@@ -59,8 +59,8 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 			   script lo sposta accanto al titolo; se un titolo non c'e', resta nascosto (mai dietro un video). */
 			$icona  = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
 			$pezzo  = '<span class="mee-lang-ascolto" data-mee-lingua="' . esc_attr( $lingua ) . '" hidden>';
-			$pezzo .= '<button type="button" class="mee-lang-ascolto-bottone" aria-pressed="false" aria-label="' . esc_attr__( 'Ascolta questa pagina', 'mee-lang' ) . '">';
-			$pezzo .= $icona . '<span class="mee-lang-ascolto-testo">' . esc_html__( 'Ascolta', 'mee-lang' ) . '</span></button>';
+			$pezzo .= '<button type="button" class="mee-lang-ascolto-bottone" aria-pressed="false" aria-label="' . esc_attr__( 'Listen to this page', 'mee-lang' ) . '">';
+			$pezzo .= $icona . '<span class="mee-lang-ascolto-testo">' . esc_html__( 'Listen', 'mee-lang' ) . '</span></button>';
 			$pezzo .= '<span class="mee-lang-ascolto-stato" aria-live="polite"></span>';
 			$pezzo .= '</span>';
 
@@ -206,10 +206,10 @@ JS;
 		return strtr(
 			$js,
 			array(
-				'__ASCOLTA__'  => esc_js( __( 'Ascolta', 'mee-lang' ) ),
-				'__FERMA__'    => esc_js( __( 'Ferma', 'mee-lang' ) ),
-				'__NESSUNO__'  => esc_js( __( "Non c'e' testo da leggere in questa pagina.", 'mee-lang' ) ),
-				'__STO__'      => esc_js( __( 'Sto leggendo. Premi di nuovo per fermarmi.', 'mee-lang' ) ),
+				'__ASCOLTA__'  => esc_js( __( 'Listen', 'mee-lang' ) ),
+				'__FERMA__'    => esc_js( __( 'Stop', 'mee-lang' ) ),
+				'__NESSUNO__'  => esc_js( __( "There is no text to read on this page.", 'mee-lang' ) ),
+				'__STO__'      => esc_js( __( 'Reading now. Press again to stop.', 'mee-lang' ) ),
 			)
 		);
 	}

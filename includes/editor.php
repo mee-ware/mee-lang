@@ -58,7 +58,7 @@ function mee_lang_editor_blocchi( $post_id ) {
 	$blocchi[] = array(
 		'chiave'    => 'titolo',
 		'tipo'      => 'titolo',
-		'etichetta' => __( 'Titolo', 'mee-lang' ),
+		'etichetta' => __( 'Title', 'mee-lang' ),
 		'sorgente'  => (string) $post->post_title,
 	);
 
@@ -66,7 +66,7 @@ function mee_lang_editor_blocchi( $post_id ) {
 		$blocchi[] = array(
 			'chiave'    => 'estratto',
 			'tipo'      => 'estratto',
-			'etichetta' => __( 'Riassunto', 'mee-lang' ),
+			'etichetta' => __( 'Summary', 'mee-lang' ),
 			'sorgente'  => (string) $post->post_excerpt,
 		);
 	}
@@ -82,7 +82,7 @@ function mee_lang_editor_blocchi( $post_id ) {
 				'tipo'      => 'contenuto',
 				'indice'    => $indice,
 				/* translators: %d: numero del paragrafo. */
-				'etichetta' => sprintf( __( 'Testo %d', 'mee-lang' ), $n ),
+				'etichetta' => sprintf( __( 'Text %d', 'mee-lang' ), $n ),
 				'sorgente'  => isset( $pezzo['testo'] ) ? (string) $pezzo['testo'] : '',
 			);
 		}
@@ -304,7 +304,7 @@ function mee_lang_editor_url( $base_id, $a = '', $da = '' ) {
  */
 function mee_lang_editor_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Non hai i permessi per fare questa modifica.', 'mee-lang' ), 403 );
+		wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_editor' );
 
@@ -384,7 +384,7 @@ function mee_lang_vista_editor() {
 	$base = (int) mee_lang_parametro_get( 'modifica' );
 	$post = function_exists( 'get_post' ) ? get_post( $base ) : null;
 	if ( ! is_object( $post ) ) {
-		echo '<p class="mee-lang-nota">' . esc_html__( 'Questo contenuto non esiste piu\'.', 'mee-lang' ) . '</p>';
+		echo '<p class="mee-lang-nota">' . esc_html__( 'This content no longer exists.', 'mee-lang' ) . '</p>';
 		return;
 	}
 
@@ -410,7 +410,7 @@ function mee_lang_vista_editor() {
 	$codici = array_keys( $offerte );
 
 	if ( count( $codici ) < 2 ) {
-		echo '<p class="mee-lang-nota">' . esc_html__( 'Per tradurre a mano serve almeno una seconda lingua: aggiungila nella scheda Lingue.', 'mee-lang' ) . '</p>';
+		echo '<p class="mee-lang-nota">' . esc_html__( 'To translate by hand you need at least a second language: add one in the Languages tab.', 'mee-lang' ) . '</p>';
 		return;
 	}
 
@@ -436,21 +436,21 @@ function mee_lang_vista_editor() {
 
 	$esito = (string) mee_lang_parametro_get( 'esito' );
 	if ( 'scritto' === $esito ) {
-		echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Traduzione salvata. Quelle frasi non verranno piu\' toccate da nessun fornitore.', 'mee-lang' ) . '</p></div>';
+		echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Translation saved. Those sentences will no longer be touched by any provider.', 'mee-lang' ) . '</p></div>';
 	} elseif ( 'niente' === $esito ) {
-		echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Non c\'era niente da salvare: i campi erano vuoti. La traduzione che c\'era non e\' stata toccata.', 'mee-lang' ) . '</p></div>';
+		echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'There was nothing to save: the fields were empty. The translation that was there has not been touched.', 'mee-lang' ) . '</p></div>';
 	}
 	?>
 	<p class="mee-lang-ritorno">
-		<a href="<?php echo esc_url( mee_lang_editor_url_lista( $a, $da ) ); ?>">&larr; <?php esc_html_e( 'Torna all\'elenco', 'mee-lang' ); ?></a>
+		<a href="<?php echo esc_url( mee_lang_editor_url_lista( $a, $da ) ); ?>">&larr; <?php esc_html_e( 'Back to the list', 'mee-lang' ); ?></a>
 	</p>
 
 	<h2 class="mee-lang-titolo">
 		<?php
 		printf(
 			/* translators: %s: il titolo del contenuto che si sta traducendo. */
-			esc_html__( 'Traduci: %s', 'mee-lang' ),
-			esc_html( '' === $titolo ? __( '(senza titolo)', 'mee-lang' ) : $titolo )
+			esc_html__( 'Translate: %s', 'mee-lang' ),
+			esc_html( '' === $titolo ? __( '(no title)', 'mee-lang' ) : $titolo )
 		);
 		?>
 	</h2>
@@ -459,19 +459,19 @@ function mee_lang_vista_editor() {
 		<input type="hidden" name="page" value="<?php echo esc_attr( function_exists( 'mee_lang_slug_pannello' ) ? mee_lang_slug_pannello() : 'mee-lang' ); ?>" />
 		<input type="hidden" name="scheda" value="traduci" />
 		<input type="hidden" name="modifica" value="<?php echo (int) $base; ?>" />
-		<label for="mee-lang-stanza-da"><?php esc_html_e( 'Da', 'mee-lang' ); ?></label>
+		<label for="mee-lang-stanza-da"><?php esc_html_e( 'From', 'mee-lang' ); ?></label>
 		<select name="da" id="mee-lang-stanza-da" class="mee-lang-select">
 			<?php foreach ( $codici as $codice ) : ?>
 				<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $da ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<label for="mee-lang-stanza-a"><?php esc_html_e( 'A', 'mee-lang' ); ?></label>
+		<label for="mee-lang-stanza-a"><?php esc_html_e( 'To', 'mee-lang' ); ?></label>
 		<select name="a" id="mee-lang-stanza-a" class="mee-lang-select">
 			<?php foreach ( $codici as $codice ) : ?>
 				<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Cambia', 'mee-lang' ); ?></button>
+		<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Switch', 'mee-lang' ); ?></button>
 	</form>
 
 	<?php if ( $copia_id <= 0 ) : ?>
@@ -479,7 +479,7 @@ function mee_lang_vista_editor() {
 			<?php
 			printf(
 				/* translators: %s: il nome della lingua di arrivo. */
-				esc_html__( 'In %s questo contenuto non esiste ancora. Creane la copia: poi la scrivi qui dentro.', 'mee-lang' ),
+				esc_html__( 'In %s this content does not exist yet. Create the copy: then write it here.', 'mee-lang' ),
 				esc_html( mee_lang_nome_tradotto( $a ) )
 			);
 			?>
@@ -493,7 +493,7 @@ function mee_lang_vista_editor() {
 			<input type="hidden" name="mee_lang_da" value="<?php echo esc_attr( $da ); ?>" />
 			<?php wp_nonce_field( 'mee_lang_traduci_copia' ); ?>
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande">
-				<?php esc_html_e( 'Crea la copia e scrivila qui', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Create the copy and write it here', 'mee-lang' ); ?>
 			</button>
 		</form>
 		<?php
@@ -502,16 +502,16 @@ function mee_lang_vista_editor() {
 
 	$blocchi = mee_lang_editor_blocchi( $sorgente_id );
 	if ( empty( $blocchi ) ) {
-		echo '<p class="mee-lang-nota">' . esc_html__( 'Questo contenuto non ha testo da tradurre.', 'mee-lang' ) . '</p>';
+		echo '<p class="mee-lang-nota">' . esc_html__( 'This content has no text to translate.', 'mee-lang' ) . '</p>';
 		return;
 	}
 	?>
 
 	<p class="mee-lang-stanza-bottoni">
 		<button type="button" class="button mee-lang-bottone" id="mee-lang-affianca" aria-pressed="false">
-			<?php esc_html_e( 'Affianca le colonne', 'mee-lang' ); ?>
+			<?php esc_html_e( 'Side by side columns', 'mee-lang' ); ?>
 		</button>
-		<span class="mee-lang-nota"><?php esc_html_e( 'Impilate si segue meglio; affiancate si vede tutto insieme. Scegli tu: la scelta resta.', 'mee-lang' ); ?></span>
+		<span class="mee-lang-nota"><?php esc_html_e( 'Stacked is easier to follow; side by side shows everything at once. You choose: the choice stays.', 'mee-lang' ); ?></span>
 	</p>
 
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mee-lang-stanza" id="mee-lang-stanza">
@@ -574,9 +574,9 @@ function mee_lang_vista_editor() {
 
 		<p class="mee-lang-stanza-salva">
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande">
-				<?php esc_html_e( 'Salva la traduzione', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Save the translation', 'mee-lang' ); ?>
 			</button>
-			<span class="mee-lang-nota"><?php esc_html_e( 'Un campo lasciato vuoto non cancella niente: la frase che c\'era resta.', 'mee-lang' ); ?></span>
+			<span class="mee-lang-nota"><?php esc_html_e( 'An empty field does not delete anything: the sentence that was there stays.', 'mee-lang' ); ?></span>
 		</p>
 	</form>
 	<?php

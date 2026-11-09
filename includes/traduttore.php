@@ -55,11 +55,11 @@ if ( ! function_exists( 'mee_lang_fornitori' ) ) {
 	function mee_lang_fornitori() {
 		$fornitori = array(
 			'manuale'    => array(
-				'nome'      => __( 'Solo a mano (nessuna traduzione automatica)', 'mee-lang' ),
+				'nome'      => __( 'By hand only (no automatic translation)', 'mee-lang' ),
 				'chiave'    => false,
 				'modello'   => false,
 				'indirizzo' => '',
-				'nota'      => __( 'Nessuna traduzione automatica: le pagine si creano vuote e le scrivi tu.', 'mee-lang' ),
+				'nota'      => __( 'No automatic translation: the pages are created empty and you write them yourself.', 'mee-lang' ),
 			),
 			'groq'       => array(
 				'nome'      => 'Groq',
@@ -67,7 +67,7 @@ if ( ! function_exists( 'mee_lang_fornitori' ) ) {
 				'modello'   => true,
 				// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- optional translation provider chosen by the site owner, declared in readme
 				'indirizzo' => 'https://api.groq.com/openai/v1/chat/completions',
-				'nota'      => __( 'Veloce ed economico. Modello consigliato: openai/gpt-oss-20b.', 'mee-lang' ),
+				'nota'      => __( 'Fast and cheap. Recommended model: openai/gpt-oss-20b.', 'mee-lang' ),
 			),
 			'openrouter' => array(
 				'nome'      => 'OpenRouter',
@@ -75,7 +75,7 @@ if ( ! function_exists( 'mee_lang_fornitori' ) ) {
 				'modello'   => true,
 				// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- optional translation provider chosen by the site owner, declared in readme
 				'indirizzo' => 'https://openrouter.ai/api/v1/chat/completions',
-				'nota'      => __( 'Una chiave sola per tanti modelli. Modello gratuito consigliato: minimax/minimax-m3.1-flash:free.', 'mee-lang' ),
+				'nota'      => __( 'One key for many models. Recommended free model: minimax/minimax-m3.1-flash:free.', 'mee-lang' ),
 			),
 			'openai'     => array(
 				'nome'      => 'OpenAI',
@@ -83,28 +83,28 @@ if ( ! function_exists( 'mee_lang_fornitori' ) ) {
 				'modello'   => true,
 				// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- optional translation provider chosen by the site owner, declared in readme
 				'indirizzo' => 'https://api.openai.com/v1/chat/completions',
-				'nota'      => __( 'Il piu\' conosciuto. Modello consigliato: gpt-4o-mini.', 'mee-lang' ),
+				'nota'      => __( 'The best known. Recommended model: gpt-4o-mini.', 'mee-lang' ),
 			),
 			'ollama'     => array(
-				'nome'      => __( 'Modello locale (Ollama)', 'mee-lang' ),
+				'nome'      => __( 'Local model (Ollama)', 'mee-lang' ),
 				'chiave'    => false,
 				'modello'   => true,
 				'indirizzo' => 'http://127.0.0.1:11434/api/chat',
-				'nota'      => __( 'Gira sul tuo computer: nessuna chiave, niente esce dal tuo sito. Modello consigliato: llama3.1.', 'mee-lang' ),
+				'nota'      => __( 'Runs on your computer: no key, nothing leaves your site. Recommended model: llama3.1.', 'mee-lang' ),
 			),
 			'deepl'      => array(
 				'nome'      => 'DeepL',
 				'chiave'    => true,
 				'modello'   => false,
 				'indirizzo' => 'https://api-free.deepl.com/v2/translate',
-				'nota'      => __( 'Molto buono sulle lingue europee. Non serve scegliere un modello.', 'mee-lang' ),
+				'nota'      => __( 'Very good with European languages. No model to choose.', 'mee-lang' ),
 			),
 			'google'     => array(
 				'nome'      => 'Google Translate',
 				'chiave'    => true,
 				'modello'   => false,
 				'indirizzo' => 'https://translation.googleapis.com/language/translate/v2',
-				'nota'      => __( 'Copre tantissime lingue. Non serve scegliere un modello.', 'mee-lang' ),
+				'nota'      => __( 'Covers a huge number of languages. No model to choose.', 'mee-lang' ),
 			),
 		);
 
@@ -471,13 +471,13 @@ if ( ! function_exists( 'mee_lang_errore_di_rete' ) ) {
 			if ( 'http_request_failed' === $codice || false !== stripos( $codice, 'timeout' ) ) {
 				return new WP_Error(
 					'mee_lang_timeout',
-					__( 'Il fornitore ci ha messo troppo.', 'mee-lang' )
+					__( 'The provider took too long.', 'mee-lang' )
 				);
 			}
 
 			return new WP_Error(
 				'mee_lang_rete',
-				__( 'Il fornitore non risponde in questo momento.', 'mee-lang' )
+				__( 'The provider is not answering right now.', 'mee-lang' )
 			);
 		}
 
@@ -486,13 +486,13 @@ if ( ! function_exists( 'mee_lang_errore_di_rete' ) ) {
 		if ( 401 === $codice || 403 === $codice ) {
 			return new WP_Error(
 				'mee_lang_chiave',
-				__( 'La chiave e\' stata rifiutata. Controlla di averla copiata tutta.', 'mee-lang' )
+				__( 'The key was refused. Check that you copied all of it.', 'mee-lang' )
 			);
 		}
 		if ( 429 === $codice ) {
 			return new WP_Error(
 				'mee_lang_troppe',
-				__( 'Il fornitore sta ricevendo troppe richieste. Riprovo fra poco.', 'mee-lang' )
+				__( 'The provider is getting too many requests. I will try again soon.', 'mee-lang' )
 			);
 		}
 		if ( '' === (string) $codice ) {
@@ -500,13 +500,13 @@ if ( ! function_exists( 'mee_lang_errore_di_rete' ) ) {
 			   sbagliato, rete chiusa). */
 			return new WP_Error(
 				'mee_lang_rete',
-				__( 'Il fornitore non risponde in questo momento.', 'mee-lang' )
+				__( 'The provider is not answering right now.', 'mee-lang' )
 			);
 		}
 		if ( $codice >= 500 ) {
 			return new WP_Error(
 				'mee_lang_fornitore',
-				__( 'Il fornitore non risponde in questo momento.', 'mee-lang' )
+				__( 'The provider is not answering right now.', 'mee-lang' )
 			);
 		}
 
@@ -514,7 +514,7 @@ if ( ! function_exists( 'mee_lang_errore_di_rete' ) ) {
 		   dice cosi', senza inventare una causa che non conosciamo. */
 		return new WP_Error(
 			'mee_lang_rifiutata',
-			__( 'Il fornitore ha rifiutato la richiesta. Controlla il modello scelto e la chiave.', 'mee-lang' )
+			__( 'The provider refused the request. Check the chosen model and the key.', 'mee-lang' )
 		);
 	}
 }
@@ -646,7 +646,7 @@ if ( ! function_exists( 'mee_lang_traduci_llm' ) ) {
 	function mee_lang_traduci_llm( $testo, $da, $a, $contesto, $codice = 'groq' ) {
 		$dati = mee_lang_fornitore_dati( $codice );
 		if ( empty( $dati['indirizzo'] ) ) {
-			return new WP_Error( 'mee_lang_fornitore', __( 'Questo fornitore non e\' disponibile.', 'mee-lang' ) );
+			return new WP_Error( 'mee_lang_fornitore', __( 'This provider is not available.', 'mee-lang' ) );
 		}
 
 		$chiave  = mee_lang_chiave_scelta();
@@ -695,7 +695,7 @@ if ( ! function_exists( 'mee_lang_traduci_llm' ) ) {
 			return (string) $letto['choices'][0]['message']['content'];
 		}
 
-		return new WP_Error( 'mee_lang_risposta', __( 'Il fornitore ha risposto in un modo che non conosciamo.', 'mee-lang' ) );
+		return new WP_Error( 'mee_lang_risposta', __( 'The provider answered in a way we do not know.', 'mee-lang' ) );
 	}
 }
 
@@ -732,7 +732,7 @@ if ( ! function_exists( 'mee_lang_traduci_ollama' ) ) {
 	function mee_lang_traduci_ollama( $testo, $da, $a, $contesto ) {
 		$dati = mee_lang_fornitore_dati( 'ollama' );
 		if ( empty( $dati['indirizzo'] ) ) {
-			return new WP_Error( 'mee_lang_fornitore', __( 'Questo fornitore non e\' disponibile.', 'mee-lang' ) );
+			return new WP_Error( 'mee_lang_fornitore', __( 'This provider is not available.', 'mee-lang' ) );
 		}
 
 		$modello = mee_lang_modello_scelto();
@@ -770,7 +770,7 @@ if ( ! function_exists( 'mee_lang_traduci_ollama' ) ) {
 			return (string) $letto['message']['content'];
 		}
 
-		return new WP_Error( 'mee_lang_risposta', __( 'Il fornitore ha risposto in un modo che non conosciamo.', 'mee-lang' ) );
+		return new WP_Error( 'mee_lang_risposta', __( 'The provider answered in a way we do not know.', 'mee-lang' ) );
 	}
 }
 
@@ -831,7 +831,7 @@ if ( ! function_exists( 'mee_lang_traduci_deepl' ) ) {
 			return (string) $letto['translations'][0]['text'];
 		}
 
-		return new WP_Error( 'mee_lang_risposta', __( 'Il fornitore ha risposto in un modo che non conosciamo.', 'mee-lang' ) );
+		return new WP_Error( 'mee_lang_risposta', __( 'The provider answered in a way we do not know.', 'mee-lang' ) );
 	}
 }
 
@@ -878,7 +878,7 @@ if ( ! function_exists( 'mee_lang_traduci_google' ) ) {
 			return (string) $letto['data']['translations'][0]['translatedText'];
 		}
 
-		return new WP_Error( 'mee_lang_risposta', __( 'Il fornitore ha risposto in un modo che non conosciamo.', 'mee-lang' ) );
+		return new WP_Error( 'mee_lang_risposta', __( 'The provider answered in a way we do not know.', 'mee-lang' ) );
 	}
 }
 
@@ -965,7 +965,7 @@ if ( ! function_exists( 'mee_lang_traduci_testo' ) ) {
 				'mee_lang_pezzi_mancanti',
 				sprintf(
 					/* translators: %s: elenco dei moduli che non ci sono ancora. */
-					__( 'La traduzione automatica non e\' ancora pronta: manca %s.', 'mee-lang' ),
+					__( 'Automatic translation is not ready yet: missing %s.', 'mee-lang' ),
 					implode( ', ', $mancanti )
 				)
 			);
@@ -994,7 +994,7 @@ if ( ! function_exists( 'mee_lang_traduci_testo' ) ) {
 		if ( ! mee_lang_fornitore_pronto() ) {
 			return new WP_Error(
 				'mee_lang_senza_chiave',
-				__( 'Manca la chiave del fornitore scelto. Incollala in Impostazioni.', 'mee-lang' )
+				__( 'The key of the chosen provider is missing. Paste it in Settings.', 'mee-lang' )
 			);
 		}
 
@@ -1024,7 +1024,7 @@ if ( ! function_exists( 'mee_lang_traduci_testo' ) ) {
 			if ( '' === $pulita ) {
 				$errore = new WP_Error(
 					'mee_lang_risposta_vuota',
-					__( 'Il fornitore non ha tradotto niente.', 'mee-lang' )
+					__( 'The provider translated nothing.', 'mee-lang' )
 				);
 				continue;
 			}
@@ -1035,7 +1035,7 @@ if ( ! function_exists( 'mee_lang_traduci_testo' ) ) {
 			if ( ! mee_lang_segnaposto_ok( $pulita, $posti ) ) {
 				$errore = new WP_Error(
 					'mee_lang_segnaposto',
-					__( 'Nella traduzione si e\' perso un pezzo da non tradurre (un indirizzo o un collegamento).', 'mee-lang' )
+					__( 'A piece that must not be translated got lost in the translation (an address or a link).', 'mee-lang' )
 				);
 				continue;
 			}
@@ -1086,7 +1086,7 @@ if ( ! function_exists( 'mee_lang_chiama_fornitore' ) ) {
 		   prompt (che sta in una funzione sola), dice al modello di stare
 		   attento ai segnaposto. E' l'unica differenza fra i due tentativi. */
 		if ( $tentativo > 1 ) {
-			$contesto = trim( (string) $contesto . ' ' . __( '(secondo tentativo: ricopia i segnaposto {{MEE1}}, {{MEE2}} esattamente come sono)', 'mee-lang' ) );
+			$contesto = trim( (string) $contesto . ' ' . __( '(second try: copy the {{MEE1}}, {{MEE2}} placeholders back exactly as they are)', 'mee-lang' ) );
 		}
 
 		switch ( $fornitore ) {
