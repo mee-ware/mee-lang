@@ -371,9 +371,10 @@ function mee_lang_messaggi_esito() {
 		'aggiunta'     => __( 'Language added.', 'mee-lang' ),
 		'gia_presente' => __( 'That language was already there.', 'mee-lang' ),
 		'non_valida'   => __( 'This language is not available: pick one from the list.', 'mee-lang' ),
-		/* [9/11/2026] Stessa formula di TranslatePress, che wordpress.org ha
-		   approvato: dice cosa permette la versione e dove si va per averne di piu'. */
-		'pieno'        => __( 'Your current version allows the site language and one translation language. Upgrade to Pro to add more.', 'mee-lang' ),
+		/* [9/11/2026] Ordine del titolare: il gratis NON e' un prodotto limitato.
+		   E' un prodotto che lavora con due lingue. Chi ne vuole di piu' installa
+		   un altro prodotto (Pro), non toglie un limite a questo. */
+		'pieno'        => __( 'Free works with two languages: your site language and one translation. More languages are a separate product (Pro), not something to unlock here.', 'mee-lang' ),
 		'tolta'        => __( 'Language removed. Translated pages stay where they are.', 'mee-lang' ),
 		'base'         => __( 'The site language is the original: it cannot be added or removed.', 'mee-lang' ),
 		'tradotta'     => __( 'Copy created. Now you can write the translation by hand, or connect an automatic translation service.', 'mee-lang' ),
@@ -720,7 +721,7 @@ function mee_lang_testata( $scheda = '' ) {
 	   di traduzione, il Pro aggiunge le altre. Dentro resta scritto cosa fa il
 	   gratis, cosi' nessuno crede che manchi qualcosa. */
 	echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue">'
-		. esc_html__( 'Free: your site language and one translation language, for life.', 'mee-lang' )
+		. esc_html__( 'Free works with two languages: your site language and one translation.', 'mee-lang' )
 		. ' <a class="mee-lang-upgrade" href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">'
 		. esc_html__( 'Upgrade to Pro', 'mee-lang' )
 		. '</a> '
