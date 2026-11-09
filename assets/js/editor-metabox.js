@@ -159,8 +159,12 @@
 	function rinominaLinguetta() {
 		document.querySelectorAll('button, [role="button"], .edit-post-meta-boxes-area__toggle, .edit-post-layout__metaboxes button').forEach(function (b) {
 			var t = (b.textContent || '').trim();
-			if (/^meta ?boxes$/i.test(t)) {
+			if (/^meta ?boxes$/i.test(t) || /^translations$/i.test(t)) {
 				b.textContent = 'TRANSLATIONS';
+				/* e lo apre subito: niente linguetta da cliccare */
+				if (document.getElementById('mee-lang-traduzione') && !document.getElementById('mee-lang-traduzione').offsetParent) {
+					b.click();
+				}
 			}
 		});
 	}
