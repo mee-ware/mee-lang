@@ -67,7 +67,25 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			echo '<p>' . esc_html__( 'This page is the original: there is nothing to translate here.', 'mee-lang' ) . '</p>';
 			return;
 		}
-		$blocchi = mee_lang_editor_blocchi( $base_id );
+		/* [9/11/2026] Pagine Elementor: il testo sta dentro _elementor_data, non
+		   nel contenuto del post. Si legge da li', con il percorso di ogni campo. */
+		$blocchi = array();
+		if ( function_exists( 'mee_lang_elementor_testi' ) && function_exists( 'mee_lang_elementor_ha_dati' ) && mee_lang_elementor_ha_dati( $base_id ) ) {
+			$testi_el = (array) mee_lang_elementor_testi( $base_id );
+			$n_el     = 0;
+			foreach ( $testi_el as $percorso_el => $testo_el ) {
+				$n_el++;
+				$blocchi[] = array(
+					'chiave'    => 'el:' . $percorso_el,
+					'tipo'      => 'contenuto',
+					'etichetta' => sprintf( /* translators: %d: numero del testo. */ __( 'Testo %d', 'mee-lang' ), $n_el ),
+					'sorgente'  => (string) $testo_el,
+				);
+			}
+		}
+		if ( array() === $blocchi ) {
+			$blocchi = mee_lang_editor_blocchi( $base_id );
+		}
 		if ( array() === $blocchi ) {
 			echo '<p>' . esc_html__( 'Nothing to translate on this page.', 'mee-lang' ) . '</p>';
 			return;

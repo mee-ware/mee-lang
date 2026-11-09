@@ -184,3 +184,124 @@ if ( ! function_exists( 'mee_lang_elementor_copia_creata' ) ) {
 	}
 	add_action( 'mee_lang_traduzione_creata', 'mee_lang_elementor_copia_creata', 10, 3 );
 }
+
+if ( ! function_exists( 'mee_lang_elementor_testi' ) ) {
+	/**
+	 * I testi delle pagine Elementor, con il percorso di ognuno.
+	 *
+	 * [9/11/2026] Ripreso da includes/elementor.php di mee-lang (3/11): si
+	 * attraversa il JSON dei widget e si prendono SOLO i campi di testo.
+	 *
+	 * @param int $post_id Il post.
+	 * @return array percorso => testo.
+	 */
+	function mee_lang_elementor_testi( $post_id ) {
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 || ! function_exists( 'get_post_meta' ) ) {
+			return array();
+		}
+		$grezzo = get_post_meta( $post_id, '_elementor_data', true );
+		$albero = is_string( $grezzo ) ? json_decode( $grezzo, true ) : $grezzo;
+		if ( ! is_array( $albero ) ) {
+			return array();
+		}
+		$fuori = array();
+		mee_lang_elementor_raccogli( $albero, '', $fuori );
+		return $fuori;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_elementor_raccogli' ) ) {
+	/**
+	 * Scorre l'albero di Elementor e raccoglie i testi.
+	 *
+	 * @param array  $nodi    Nodi.
+	 * @param string $percorso Percorso fin qui.
+	 * @param array  $fuori   Accumulatore.
+	 * @return void
+	 */
+	function mee_lang_elementor_raccogli( $nodi, $percorso, &$fuori ) {
+		if ( ! is_array( $nodi ) ) {
+			return;
+		}
+		$campi = array( 'title', 'text', 'editor', 'description', 'heading', 'caption', 'label' );
+		foreach ( $nodi as $indice => $nodo ) {
+			if ( ! is_array( $nodo ) ) {
+				continue;
+			}
+			$qui = '' === $percorso ? (string) $indice : $percorso . '/' . $indice;
+			if ( isset( $nodo['settings'] ) && is_array( $nodo['settings'] ) ) {
+				foreach ( $campi as $campo ) {
+					if ( ! isset( $nodo['settings'][ $campo ] ) || ! is_string( $nodo['settings'][ $campo ] ) ) {
+						continue;
+					}
+					$valore = trim( $nodo['settings'][ $campo ] );
+					if ( '' === $valore ) {
+						continue;
+					}
+					$fuori[ $qui . '#' . $campo ] = $nodo['settings'][ $campo ];
+				}
+			}
+			if ( isset( $nodo['elements'] ) && is_array( $nodo['elements'] ) ) {
+				mee_lang_elementor_raccogli( $nodo['elements'], $qui . '/elements', $fuori );
+			}
+		}
+	}
+}
+
+if ( ! function_exists( 'mee_lang_elementor_scrivi_testi' ) ) {
+	/**
+	 * Riscrive i testi di una pagina Elementor, uno per uno.
+	 *
+	 * @param int   $post_id Il post.
+	 * @param array $mappa   percorso => nuovo testo.
+	 * @return int Quanti testi sono cambiati.
+	 */
+	function mee_lang_elementor_scrivi_testi( $post_id, $mappa ) {
+		$post_id = (int) $post_id;
+		$mappa   = (array) $mappa;
+		if ( $post_id <= 0 || array() === $mappa ) {
+			return 0;
+		}
+		$grezzo = get_post_meta( $post_id, '_elementor_data', true );
+		$albero = is_string( $grezzo ) ? json_decode( $grezzo, true ) : $grezzo;
+		if ( ! is_array( $albero ) ) {
+			return 0;
+		}
+		$fatti = 0;
+		foreach ( $mappa as $percorso => $nuovo ) {
+			$nuovo = (string) $nuovo;
+			if ( '' === $nuovo ) {
+				continue;
+			}
+			list( $cammino, $campo ) = array_pad( explode( '#', (string) $percorso, 2 ), 2, '' );
+			if ( '' === $campo || '' === $cammino ) {
+				continue;
+			}
+			$riferimento = &$albero;
+			$ok = true;
+			foreach ( explode( '/', $cammino ) as $pezzo ) {
+				if ( '' === $pezzo ) {
+					continue;
+				}
+				if ( ! is_array( $riferimento ) || ! array_key_exists( $pezzo, $riferimento ) ) {
+					$ok = false;
+					break;
+				}
+				$riferimento = &$riferimento[ $pezzo ];
+			}
+			if ( $ok && is_array( $riferimento ) && isset( $riferimento['settings'] ) && is_array( $riferimento['settings'] ) && array_key_exists( $campo, $riferimento['settings'] ) ) {
+				if ( (string) $riferimento['settings'][ $campo ] !== $nuovo ) {
+					$riferimento['settings'][ $campo ] = $nuovo;
+					++$fatti;
+				}
+			}
+			unset( $riferimento );
+		}
+		if ( $fatti > 0 ) {
+			update_post_meta( $post_id, '_elementor_data', wp_slash( wp_json_encode( $albero ) ) );
+			delete_post_meta( $post_id, '_elementor_css' );
+		}
+		return $fatti;
+	}
+}
