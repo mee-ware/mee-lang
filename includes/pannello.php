@@ -1806,7 +1806,8 @@ function mee_lang_vista_seo() {
 	);
 	?>
 	<p class="mee-lang-spiega">
-		<?php esc_html_e( 'Here you write the title and description that Google shows, and the photo description (it\'s called \\"alt\\"), language by language. They\'re written by hand: what you write stays yours.', 'mee-lang' ); ?>
+		<?php esc_html_e( 'Here you write the title and description that Google shows, and the alt text of the photos, language by language. The alt text is the description of an image for people who cannot see it: screen readers read it aloud, and it shows up if the image fails to load. They\'re written by hand: what you write stays yours.', 'mee-lang' ); ?>
+		<?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'seo' ); } ?>
 	</p>
 
 	<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
@@ -1827,9 +1828,6 @@ function mee_lang_vista_seo() {
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>
 			</select>
-		</p>
-		<p class="mee-lang-scelta mee-lang-azione">
-			<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Show', 'mee-lang' ); ?></button>
 		</p>
 	</form>
 
@@ -2017,6 +2015,7 @@ function mee_lang_vista_impostazioni() {
 	$indirizzo   = admin_url( 'admin-post.php' );
 	$nome_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lingua_tast ) : strtoupper( $lingua_tast );
 	?>
+	<?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni' ); } ?>
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 		<input type="hidden" name="action" value="mee_lang_salva_impostazioni" />
 		<?php wp_nonce_field( 'mee_lang_salva_impostazioni' ); ?>
