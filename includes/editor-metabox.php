@@ -1,0 +1,149 @@
+<?php
+/**
+ * La traduzione DENTRO l'editor di WordPress, non in una pagina a parte.
+ *
+ * [9/11/2026] Ordine del titolare, ripetuto: «voglio vedere nella pagina
+ * Elementor #8 il testo inglese e sotto, nella stessa schermata, la finestra
+ * con l'italiano da tradurre». Quindi: un riquadro nell'editor normale, con
+ * l'originale in sola lettura e sotto il campo dove scrivere la traduzione.
+ *
+ * Non reinventa niente: legge i blocchi con mee_lang_editor_blocchi() e salva
+ * con mee_lang_editor_salva(), le stesse funzioni della stanza.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! function_exists( 'mee_lang_metabox_originale' ) ) {
+	/**
+	 * La copia in cui sto lavorando ha un originale da mostrare sopra?
+	 *
+	 * @param int $post_id Il post aperto nell'editor.
+	 * @return int 0 se questo post e' l'originale.
+	 */
+	function mee_lang_metabox_originale( $post_id ) {
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 ) {
+			return 0;
+		}
+		$base = function_exists( 'get_post_meta' ) ? (int) get_post_meta( $post_id, 'mee_lang_base', true ) : 0;
+		if ( $base > 0 && $base !== $post_id ) {
+			return $base;
+		}
+		/* Ripiego: la lingua del sito nel gruppo, se il meta base non c'e'. */
+		if ( ! function_exists( 'mee_lang_gruppo' ) || ! function_exists( 'mee_lang_lingua_del_sito' ) ) {
+			return 0;
+		}
+		$sito = (string) mee_lang_lingua_del_sito();
+		$g    = (array) mee_lang_gruppo( $post_id );
+		if ( '' !== $sito && isset( $g[ $sito ] ) && (int) $g[ $sito ] !== $post_id ) {
+			return (int) $g[ $sito ];
+		}
+		return 0;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_metabox_registra' ) ) {
+	function mee_lang_metabox_registra() {
+		$tipi = function_exists( 'mee_lang_admin_usabilita_tipi' ) ? (array) mee_lang_admin_usabilita_tipi() : array( 'page', 'post' );
+		foreach ( $tipi as $tipo ) {
+			add_meta_box( 'mee-lang-traduzione', __( 'Translation', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'high', array( '__back_compat_meta_box' => true ) );
+		}
+	}
+}
+add_action( 'add_meta_boxes', 'mee_lang_metabox_registra' );
+
+if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
+	function mee_lang_metabox_html( $post ) {
+		$post_id = is_object( $post ) && isset( $post->ID ) ? (int) $post->ID : 0;
+		$base_id = mee_lang_metabox_originale( $post_id );
+		if ( $base_id <= 0 || ! function_exists( 'mee_lang_editor_blocchi' ) ) {
+			echo '<p>' . esc_html__( 'This page is the original: there is nothing to translate here.', 'mee-lang' ) . '</p>';
+			return;
+		}
+		$blocchi = mee_lang_editor_blocchi( $base_id );
+		if ( array() === $blocchi ) {
+			echo '<p>' . esc_html__( 'Nothing to translate on this page.', 'mee-lang' ) . '</p>';
+			return;
+		}
+
+		wp_nonce_field( 'mee_lang_metabox_salva', 'mee_lang_metabox_nonce' );
+		echo '<p class="description">' . esc_html__( 'The original is on top of each block. Write the translation underneath.', 'mee-lang' ) . '</p>';
+
+		foreach ( $blocchi as $blocco ) {
+			$chiave  = isset( $blocco['chiave'] ) ? (string) $blocco['chiave'] : '';
+			$etichet  = isset( $blocco['etichetta'] ) ? (string) $blocco['etichetta'] : '';
+			$sorgente = isset( $blocco['sorgente'] ) ? (string) $blocco['sorgente'] : '';
+			if ( '' === $chiave ) {
+				continue;
+			}
+			$tradotto = function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $blocco ) : '';
+			echo '<div style="margin:0 0 18px;">';
+			echo '<p style="margin:0 0 4px;"><strong>' . esc_html( $etichet ) . '</strong></p>';
+			echo '<div style="background:#f6f7f7;border:1px solid #dcdcde;padding:8px;margin:0 0 6px;">' . esc_html( $sorgente ) . '</div>';
+			if ( 'titolo' === (string) $blocco['tipo'] ) {
+				echo '<input type="text" class="widefat" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" value="' . esc_attr( $tradotto ) . '" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '" />';
+			} else {
+				echo '<textarea class="widefat" rows="4" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '">' . esc_textarea( $tradotto ) . '</textarea>';
+			}
+			echo '</div>';
+		}
+	}
+}
+
+if ( ! function_exists( 'mee_lang_metabox_salva' ) ) {
+	function mee_lang_metabox_salva( $post_id, $post ) {
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 || ! is_object( $post ) ) {
+			return;
+		}
+		if ( function_exists( 'wp_is_post_revision' ) && wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+		if ( ! isset( $_POST['mee_lang_metabox_nonce'] ) ) {
+			return;
+		}
+		$nonce = sanitize_text_field( wp_unslash( $_POST['mee_lang_metabox_nonce'] ) );
+		if ( ! function_exists( 'wp_verify_nonce' ) || ! wp_verify_nonce( $nonce, 'mee_lang_metabox_salva' ) ) {
+			return;
+		}
+		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		if ( ! isset( $_POST['mee_lang_trad'] ) || ! is_array( $_POST['mee_lang_trad'] ) ) {
+			return;
+		}
+		if ( ! function_exists( 'mee_lang_editor_salva' ) || ! function_exists( 'mee_lang_editor_blocchi' ) ) {
+			return;
+		}
+
+		$base_id = mee_lang_metabox_originale( $post_id );
+		if ( $base_id <= 0 ) {
+			return;
+		}
+
+		$inseriti = array();
+		foreach ( (array) wp_unslash( $_POST['mee_lang_trad'] ) as $chiave => $valore ) {
+			$inseriti[ sanitize_key( $chiave ) ] = sanitize_textarea_field( (string) $valore );
+		}
+
+		/* mee_lang_editor_salva vuole i blocchi con il loro "scritto": si
+		   riempie la stessa struttura che legge la stanza. */
+		$blocchi = mee_lang_editor_blocchi( $base_id );
+		foreach ( $blocchi as $i => $blocco ) {
+			$chiave = isset( $blocco['chiave'] ) ? (string) $blocco['chiave'] : '';
+			if ( '' === $chiave || ! isset( $inseriti[ $chiave ] ) ) {
+				continue;
+			}
+			$blocchi[ $i ]['scritto'] = $inseriti[ $chiave ];
+		}
+
+		$da = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : '';
+		$a  = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
+		if ( '' === $a ) {
+			return;
+		}
+		mee_lang_editor_salva( $post_id, $da, $a, $base_id, $blocchi );
+	}
+}
+add_action( 'save_post', 'mee_lang_metabox_salva', 10, 2 );

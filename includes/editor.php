@@ -549,7 +549,7 @@ function mee_lang_vista_editor() {
 							<div class="mee-lang-blocco-testo"><?php echo esc_html( $sorgente ); ?></div>
 						</div>
 						<div class="mee-lang-blocco-copia">
-							<label class="mee-lang-per-lettori" for="mee-lang-blocco-<?php echo esc_attr( $chiave ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $a ) ); ?></label>
+							<label class="mee-lang-blocco-lingua" for="mee-lang-blocco-<?php echo esc_attr( $chiave ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $a ) ); ?></label>
 							<textarea id="mee-lang-blocco-<?php echo esc_attr( $chiave ); ?>" name="mee_lang_blocco[<?php echo esc_attr( $chiave ); ?>]" rows="4" class="mee-lang-blocco-campo"><?php echo esc_textarea( $tradotto ); ?></textarea>
 							<?php if ( 'ok' !== $avviso['stato'] && '' !== (string) $avviso['messaggio'] ) : ?>
 								<p class="mee-lang-avviso-blocco mee-lang-avviso-<?php echo esc_attr( (string) $avviso['stato'] ); ?>">

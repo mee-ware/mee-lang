@@ -154,6 +154,7 @@ mee_lang_carica( 'pannello.php' );
    quelle chiamate stanno dentro le funzioni, quindi l'ordine non e'
    obbligatorio, ma cosi' si legge nell'ordine giusto. */
 mee_lang_carica( 'editor.php' );
+mee_lang_carica( 'editor-metabox.php' );
 /* [9/10/2026] Il CONTESTO VISIVO della stanza (le foto della pagina accanto al
    testo, col bottone per nasconderle) e il MOTORE DELLA LINGUA SOSPETTA (dice
    se un blocco e' ancora nella lingua di partenza). Nascono dalla prova del
