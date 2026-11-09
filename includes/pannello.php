@@ -951,7 +951,7 @@ function mee_lang_vista_lingue() {
 		<?php endforeach; ?>
 	</ul>
 
-	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Add a language', 'mee-lang' ); ?></h2>
+	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Add a language', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'lingue' ); } ?></h2>
 
 	<?php if ( empty( $da_aggiungere ) ) : ?>
 		<p class="mee-lang-nota"><?php esc_html_e( 'You have already added them all.', 'mee-lang' ); ?></p>
@@ -1350,7 +1350,7 @@ function mee_lang_vista_traduci() {
 	}
 	?>
 
-	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Your content', 'mee-lang' ); ?></h2>
+	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Your content', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'traduci' ); } ?></h2>
 
 	<?php if ( empty( $contenuti ) ) : ?>
 		<p class="mee-lang-nota"><?php esc_html_e( 'There\'s nothing to translate here.', 'mee-lang' ); ?></p>
@@ -2486,7 +2486,7 @@ function mee_lang_vista_importa() {
 	<?php /* [8/11/2026] Il controllo dei collegamenti e la tabella degli indirizzi
 	   NON stanno piu' qui in cima: un traduttore apre Importa, vede l'import,
 	   e basta. Il controllo vive in fondo, dopo l'importazione. */ ?>
-	<h2 class="mee-lang-titolo"><?php esc_html_e( 'What I found', 'mee-lang' ); ?></h2>
+	<h2 class="mee-lang-titolo"><?php esc_html_e( 'What I found', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'importa' ); } ?></h2>
 	<?php if ( array() === (array) $fonti ) : ?>
 		<p class="mee-lang-spiega"><?php esc_html_e( 'The readers are not installed yet.', 'mee-lang' ); ?></p>
 	<?php elseif ( array() === $presenti ) : ?>
@@ -2653,7 +2653,7 @@ function mee_lang_vista_importa() {
 	?>
 
 	<?php if ( array() !== (array) $elenco ) : ?>
-		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Undo the import', 'mee-lang' ); ?></h2>
+		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Undo the import', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'importa' ); } ?></h2>
 		<p class="mee-lang-spiega"><?php esc_html_e( 'It only removes mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ); ?></p>
 		<?php foreach ( $elenco as $riga ) : ?>
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
