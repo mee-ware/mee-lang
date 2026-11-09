@@ -56,8 +56,11 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 		/* [9/11/2026] Pagine Elementor: il testo sta dentro _elementor_data, non
 		   nel contenuto del post. Si legge da li', con il percorso di ogni campo. */
 		$blocchi = array();
-		if ( function_exists( 'mee_lang_elementor_testi' ) && function_exists( 'mee_lang_elementor_ha_dati' ) && mee_lang_elementor_ha_dati( $base_id ) ) {
-			$testi_el = (array) mee_lang_elementor_testi( $base_id );
+		/* La copia appena creata e' identica all'originale: se i testi Elementor
+		   non si trovano sulla base, si leggono dalla copia stessa. */
+		$fonte_el = mee_lang_elementor_ha_dati( $base_id ) ? $base_id : ( mee_lang_elementor_ha_dati( $post_id ) ? $post_id : 0 );
+		if ( function_exists( 'mee_lang_elementor_testi' ) && function_exists( 'mee_lang_elementor_ha_dati' ) && $fonte_el > 0 ) {
+			$testi_el = (array) mee_lang_elementor_testi( $fonte_el );
 			$n_el     = 0;
 			foreach ( $testi_el as $percorso_el => $testo_el ) {
 				$n_el++;
