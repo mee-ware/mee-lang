@@ -620,7 +620,7 @@ function mee_lang_page_pannello() {
 				. '</strong> '
 				. esc_html__( 'Until you import, there is nothing to translate or fix.', 'mee-lang' )
 				. ' <a class="button button-primary" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'importa' ), admin_url( 'admin.php' ) ) ) . '">'
-				. esc_html__( 'Vai a Importa', 'mee-lang' ) . '</a></p></div>';
+				. esc_html__( 'Go to Import', 'mee-lang' ) . '</a></p></div>';
 		}
 	}
 	mee_lang_avviso_da_aggiornare();
