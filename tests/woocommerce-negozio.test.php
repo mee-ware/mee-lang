@@ -614,7 +614,7 @@ ok( strpos( $html, 'Traduci il negozio' ) !== false, 'c\'e\' il pulsante «Tradu
 ok( strpos( $html, 'NONCE-mee_lang_woo_negozio' ) !== false, 'ogni form porta il suo gettone' );
 ok( strpos( $html, 'name="mee_lang_woo_fai"' ) !== false, 'e dice al gestore quale mossa sta facendo' );
 ok( strpos( $html, 'In bozza' ) !== false && strpos( $html, 'Manca' ) !== false, 'la tabella mostra gli stati' );
-ok( strpos( $html, 'Mancano ' ) !== false, 'c\'e\' la riga che dice quante stringhe mancano' );
+ok( strpos( $html, 'Missing ' ) !== false, 'c\'e\' la riga che dice quante stringhe mancano' );
 
 /* Senza WooCommerce la scheda lo dice, non muore. */
 $GLOBALS['__woo_c_e'] = false;
@@ -688,7 +688,7 @@ $GLOBALS['__is_admin'] = true;
 ob_start();
 mee_lang_woo_vista_negozio();
 $html3 = ob_get_clean();
-ok( strpos( $html3, 'Le frasi del negozio' ) !== false, 'la scheda ha la sezione delle frasi da tradurre' );
+ok( strpos( $html3, 'Store phrases' ) !== false, 'la scheda ha la sezione delle frasi da tradurre' );
 ok( substr_count( $html3, 'widefat striped mee-lang-tabella-negozio' ) >= 2, 'la tabella delle frasi usa le stesse classi di quella dei prodotti (nessuno stile nuovo)' );
 ok( strpos( $html3, 'Aggiungi al carrello' ) !== false, 'ci sono le frasi di WooCommerce dell\'elenco' );
 ok( strpos( $html3, 'Leggi tutto' ) !== false, 'ci sono anche le frasi raccolte dal sito (opzione mee_lang_stringhe_da_tradurre)' );

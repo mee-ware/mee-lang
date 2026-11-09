@@ -1248,7 +1248,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 				</label>
 			</p>
 			<p>
-				<button type="submit" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Salva', 'mee-lang' ); ?></button>
+				<button type="submit" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Save', 'mee-lang' ); ?></button>
 			</p>
 		</form>
 
@@ -1302,14 +1302,14 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 
 		<?php if ( empty( $lingue ) ) : ?>
 			<p class="mee-lang-nota">
-				<?php esc_html_e( 'C\'e\' una sola lingua: aggiungine una in Lingue e il negozio si potra\' tradurre.', 'mee-lang' ); ?>
+				<?php esc_html_e( 'There is only one language: add one in Languages and the store can be translated.', 'mee-lang' ); ?>
 			</p>
 		<?php else : ?>
 			<p class="mee-lang-nota mee-lang-negozio-stringhe">
 				<?php
 				printf(
 					/* translators: 1: traduzioni di frasi che mancano, 2: frasi in tutto, 3: elenco delle lingue. */
-					esc_html__( 'Mancano %1$d traduzioni di frasi WooCommerce su %2$d (%3$s).', 'mee-lang' ),
+					esc_html__( 'Missing %1$d WooCommerce phrase translations out of %2$d (%3$s).', 'mee-lang' ),
 					(int) $mancanti,
 					(int) $totali,
 					esc_html( implode( ', ', $lingue ) )
@@ -1317,7 +1317,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 				?>
 			</p>
 
-			<h3 class="mee-lang-sottotitolo"><?php esc_html_e( 'Le frasi del negozio', 'mee-lang' ); ?></h3>
+			<h3 class="mee-lang-sottotitolo"><?php esc_html_e( 'Store phrases', 'mee-lang' ); ?></h3>
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-form-negozio-frasi">
 				<input type="hidden" name="action" value="mee_lang_woo_negozio" />
 				<input type="hidden" name="mee_lang_woo_fai" value="frasi" />
@@ -1345,7 +1345,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 					</tbody>
 				</table>
 				<p>
-					<button type="submit" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Salva', 'mee-lang' ); ?></button>
+					<button type="submit" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Save', 'mee-lang' ); ?></button>
 				</p>
 			</form>
 
@@ -1355,7 +1355,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 				<?php wp_nonce_field( 'mee_lang_woo_negozio' ); ?>
 				<p>
 					<button type="submit" class="button mee-lang-bottone mee-lang-bottone-grande">
-						<?php esc_html_e( 'Traduci il negozio', 'mee-lang' ); ?>
+						<?php esc_html_e( 'Translate the store', 'mee-lang' ); ?>
 					</button>
 				</p>
 				<p class="mee-lang-nota">
