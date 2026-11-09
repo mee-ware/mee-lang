@@ -1342,7 +1342,7 @@ function mee_lang_vista_traduci() {
 		<p class="mee-lang-azione">
 			<label class="mee-lang-azione-automatica" for="mee-lang-automatica">
 				<input type="checkbox" name="mee_lang_automatica" id="mee-lang-automatica" value="1" checked="checked" />
-				<?php esc_html_e( 'Translate the text automatically', 'mee-lang' ); ?>
+				<?php esc_html_e( 'Translate text automatically (provider in Settings)', 'mee-lang' ); ?>
 			</label>
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
 				<?php esc_html_e( 'Translate now', 'mee-lang' ); ?>
