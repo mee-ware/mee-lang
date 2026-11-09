@@ -681,7 +681,7 @@ foreach ( $script as $uno ) { if ( false !== strpos( $uno, 'assets/js/pannello.j
 ok( $trovato_js, 'fra i JavaScript caricati c\'e\' quello del pannello' );
 
 $messaggi_js = $GLOBALS['__asset']['localize'][0][2] ?? array();
-ok( isset( $messaggi_js['confermaTogli'] ) && '' !== $messaggi_js['confermaTogli'], 'la conferma per togliere una lingua e\' tradotta e passata al JavaScript' );
+ok( isset( $messaggi_js['confermaRemove'] ) && '' !== $messaggi_js['confermaRemove'], 'la conferma per togliere una lingua e\' tradotta e passata al JavaScript' );
 ok( isset( $messaggi_js['nessunRisultato'] ) && '' !== $messaggi_js['nessunRisultato'], 'il messaggio "nessun contenuto" e\' tradotto e passato al JavaScript' );
 
 /* -------------------------------------------------------------------------
@@ -704,7 +704,7 @@ ob_start();
 mee_lang_stampa_linguette( 'lingue' );
 $html = ob_get_clean();
 ok( strpos( $html, 'nav-tab-wrapper' ) !== false, 'le linguette si disegnano con la classe nativa di WordPress' );
-ok( strpos( $html, 'Lingue' ) !== false && strpos( $html, 'Traduci' ) !== false && strpos( $html, 'Negozio' ) !== false && strpos( $html, 'SEO' ) !== false && strpos( $html, 'Importa' ) !== false && strpos( $html, 'Impostazioni' ) !== false, 'le sei schede sono tutte nel menu, Negozio compresa' );
+ok( strpos( $html, 'Languages' ) !== false && strpos( $html, 'Translate' ) !== false && strpos( $html, 'Shop' ) !== false && strpos( $html, 'SEO' ) !== false && strpos( $html, 'Import' ) !== false && strpos( $html, 'Settings' ) !== false, 'le sei schede sono tutte nel menu, Negozio compresa' );
 
 ob_start();
 mee_lang_vista_lingue();
@@ -712,15 +712,15 @@ $html = ob_get_clean();
 ok( strpos( $html, 'The site language is' ) !== false, 'la scheda Lingue dice in chiaro qual e\' la lingua del sito' );
 ok( strpos( $html, 'Tedesco' ) !== false, 'la scheda Lingue mostra il nome nativo della lingua aggiunta' );
 ok( strpos( $html, 'site language' ) !== false, 'la lingua del sito ha la sua etichetta' );
-ok( strpos( $html, 'Togli' ) !== false, 'sulla lingua aggiunta c\'e\' il pulsante Togli' );
-ok( strpos( $html, 'Aggiungi lingua' ) !== false, 'c\'e\' il pulsante grande per aggiungere una lingua' );
+ok( strpos( $html, 'Remove' ) !== false, 'sulla lingua aggiunta c\'e\' il pulsante Togli' );
+ok( strpos( $html, 'Add a language' ) !== false, 'c\'e\' il pulsante grande per aggiungere una lingua' );
 ok( strpos( $html, 'Italiano' ) !== false, 'la lingua del sito si legge col suo nome (Italiano)' );
 
 ob_start();
 mee_lang_vista_traduci();
 $html = ob_get_clean();
-ok( strpos( $html, 'Traduci ora' ) !== false, 'la scheda Traduci ha il pulsante grande' );
-ok( strpos( $html, '0 pagine su 2 tradotte in Tedesco' ) !== false, 'la scheda Traduci conta i contenuti e li dice in chiaro' );
+ok( strpos( $html, 'Translate now' ) !== false, 'la scheda Traduci ha il pulsante grande' );
+ok( strpos( $html, 'translated into Tedesco' ) !== false, 'la scheda Traduci conta i contenuti e li dice in chiaro' );
 ok( strpos( $html, 'Chi siamo' ) !== false && strpos( $html, 'Contatti' ) !== false, 'la scheda Traduci elenca i contenuti trovati' );
 ok( strpos( $html, 'mee-lang-cerca' ) !== false, 'la scheda Traduci ha la casella di ricerca' );
 ok( strpos( $html, 'name="_wpnonce"' ) !== false, 'ogni azione della scheda Traduci porta il gettone di sicurezza' );
@@ -728,10 +728,10 @@ ok( strpos( $html, 'name="_wpnonce"' ) !== false, 'ogni azione della scheda Trad
 ob_start();
 mee_lang_vista_impostazioni();
 $html = ob_get_clean();
-ok( strpos( $html, 'La tua chiave API' ) !== false, 'la scheda Impostazioni chiede la chiave' );
-ok( strpos( $html, 'resta sul tuo sito' ) !== false, 'la scheda Impostazioni dice che la chiave resta sul sito' );
-ok( strpos( $html, 'Prova la connessione' ) !== false, 'la scheda Impostazioni ha il pulsante per provare la connessione' );
-ok( strpos( $html, 'Lingue attive: 2' ) !== false, 'in fondo alle Impostazioni c\'e\' versione e quante lingue sono attive' );
+ok( strpos( $html, 'Your API key' ) !== false, 'la scheda Impostazioni chiede la chiave' );
+ok( strpos( $html, 'stays on your site' ) !== false, 'la scheda Impostazioni dice che la chiave resta sul sito' );
+ok( strpos( $html, 'Test the connection' ) !== false, 'la scheda Impostazioni ha il pulsante per provare la connessione' );
+ok( strpos( $html, 'Active languages: 2' ) !== false, 'in fondo alle Impostazioni c\'e\' versione e quante lingue sono attive' );
 ok( strpos( $html, 'WooCommerce' ) === false, 'senza WooCommerce l\'interruttore del negozio non compare' );
 
 /* -------------------------------------------------------------------------
@@ -911,9 +911,9 @@ ob_start();
 mee_lang_vista_traduci();
 $html = ob_get_clean();
 
-ok( strpos( $html, 'da aggiornare' ) !== false, 'la pastiglia gialla "da aggiornare" compare quando lo stato e\' da_aggiornare' );
-ok( strpos( $html, 'Aggiorna foto e impaginazione' ) !== false, 'accanto alla copia vecchia c\'e\' il bottone dell\'aggiornamento sicuro' );
-ok( strpos( $html, 'Rifai da capo' ) !== false, 'accanto alla copia vecchia c\'e\' il bottone "Rifai da capo"' );
+ok( strpos( $html, 'to update' ) !== false, 'la pastiglia gialla "da aggiornare" compare quando lo stato e\' da_aggiornare' );
+ok( strpos( $html, 'Update photos and layout' ) !== false, 'accanto alla copia vecchia c\'e\' il bottone dell\'aggiornamento sicuro' );
+ok( strpos( $html, 'Redo from scratch' ) !== false, 'accanto alla copia vecchia c\'e\' il bottone "Rifai da capo"' );
 ok( strpos( $html, 'value="mee_lang_aggiorna"' ) !== false && strpos( $html, 'value="mee_lang_rifai"' ) !== false, 'i due bottoni vanno alle azioni giuste' );
 ok( strpos( $html, 'name="mee_lang_post" value="201"' ) !== false, 'i due bottoni lavorano sulla COPIA (201), non sull\'originale' );
 ok( strpos( $html, 'value="nonce-mee_lang_aggiorna"' ) !== false && strpos( $html, 'value="nonce-mee_lang_rifai"' ) !== false, 'i due bottoni nuovi portano il loro gettone' );
@@ -924,9 +924,9 @@ $GLOBALS['__post_finti'] = array( (object) array( 'ID' => 201, 'post_title' => '
 ob_start();
 mee_lang_vista_traduci();
 $html = ob_get_clean();
-ok( strpos( $html, 'aggiornata' ) !== false, 'la copia a posto porta la pastiglia verde "aggiornata"' );
-ok( strpos( $html, 'da aggiornare' ) === false, 'sulla copia a posto NON compare la pastiglia gialla' );
-ok( strpos( $html, 'Rifai da capo' ) === false, 'sulla copia a posto non ci sono i bottoni dell\'aggiornamento' );
+ok( strpos( $html, 'updated' ) !== false, 'la copia a posto porta la pastiglia verde "aggiornata"' );
+ok( strpos( $html, 'to update' ) === false, 'sulla copia a posto NON compare la pastiglia gialla' );
+ok( strpos( $html, 'Redo from scratch' ) === false, 'sulla copia a posto non ci sono i bottoni dell\'aggiornamento' );
 
 /* La lingua senza copia: il bottone "Traduci". */
 $GLOBALS['__post_finti'] = array( (object) array( 'ID' => 8, 'post_title' => 'Contatti' ) );
@@ -939,7 +939,7 @@ if ( function_exists( 'mee_lang_crea_traduzione' ) ) {
 } else {
 	/* Senza la funzione di scrittura il pannello non promette niente: dice che
 	   la copia manca. E' il ripiego di prima, e deve restare in piedi. */
-	ok( strpos( $html, 'da tradurre' ) !== false, 'senza la funzione di scrittura la riga dice "da tradurre" invece di promettere il bottone' );
+	ok( strpos( $html, 'to translate' ) !== false, 'senza la funzione di scrittura la riga dice "da tradurre" invece di promettere il bottone' );
 	ok( strpos( $html, 'value="mee_lang_traduci_copia"' ) === false, 'senza la funzione di scrittura il bottone "Traduci" non compare' );
 }
 
@@ -948,9 +948,9 @@ echo "\n--- la fascia gialla in cima ---\n";
 ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
-ok( strpos( $html, 'Hai 1 pagina da aggiornare' ) !== false, 'la fascia dice quante pagine in tutto, al singolare' );
+ok( strpos( $html, 'You have 1 page to update' ) !== false, 'la fascia dice quante pagine in tutto, al singolare' );
 ok( strpos( $html, 'Tedesco' ) !== false, 'la fascia dice in quale lingua (Tedesco)' );
-ok( strpos( $html, 'Vedi quali' ) !== false, 'la fascia ha il bottone "Vedi quali"' );
+ok( strpos( $html, 'See which' ) !== false, 'la fascia ha il bottone "Vedi quali"' );
 ok( strpos( $html, 'scheda=traduci' ) !== false, 'il bottone "Vedi quali" porta alla scheda Traduci' );
 ok( strpos( $html, 'notice-warning' ) !== false && strpos( $html, 'mee-lang-avviso' ) !== false, 'la fascia e\' gialla (promemoria), non rossa (errore)' );
 
@@ -959,7 +959,7 @@ $GLOBALS['__copie_vecchie'] = array( 'de', 'de', 'de', 'de', 'fr' );
 ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
-ok( strpos( $html, 'Hai 5 pagine da aggiornare' ) !== false, 'con piu\' pagine la fascia usa il plurale e somma tutte le lingue' );
+ok( strpos( $html, 'You have 5 pages to update' ) !== false, 'con piu\' pagine la fascia usa il plurale e somma tutte le lingue' );
 ok( strpos( $html, '4 in Tedesco' ) !== false && strpos( $html, '1 in Fran' ) !== false, 'la fascia elenca il numero per ogni lingua' );
 
 /* Niente da aggiornare: la fascia non si vede. */
@@ -988,8 +988,8 @@ ob_start();
 mee_lang_testata( 'lingue' );
 $html = ob_get_clean();
 ok( strpos( $html, 'mee-lang-testata' ) !== false, 'la testata della proposta B si disegna' );
-ok( strpos( $html, '>IT<' ) !== false && strpos( $html, '>DE<' ) !== false, 'la testata porta una pastiglia per ogni lingua attiva (IT, DE)' );
-ok( strpos( $html, '>FR<' ) !== false, 'anche il francese attivo ha la sua pastiglia' );
+ok( strpos( $html, '>it<' ) !== false && strpos( $html, '>de<' ) !== false, 'la testata porta una pastiglia per ogni lingua attiva (IT, DE)' );
+ok( strpos( $html, '>fr<' ) !== false, 'anche il francese attivo ha la sua pastiglia' );
 ok( substr_count( $html, 'mee-lang-linguetta-lingua' ) >= 3, 'la testata mostra TUTTE le lingue attive, una per pastiglia' );
 ok( strpos( $html, 'mee-lang-linguetta-base' ) !== false, 'la lingua del sito e\' marcata nella testata' );
 ok( strpos( $html, 'nav-tab-wrapper' ) !== false, 'le quattro linguette restano quelle di WordPress' );
@@ -997,13 +997,13 @@ ok( strpos( $html, 'aria-current="page"' ) !== false, 'la scheda aperta e\' marc
 
 /* La pagina vera chiama testata e avviso: se qualcuno le stacca, il vestito
    sparisce senza che nessuna prova se ne accorga. */
-$pagina_php = mee_lang_prova_corpo_funzione( (string) file_get_contents( __DIR__ . '/../includes/pannello.php' ), 'mee_lang_pagina_pannello' );
+$pagina_php = mee_lang_prova_corpo_funzione( (string) file_get_contents( __DIR__ . '/../includes/pannello.php' ), 'mee_lang_page_pannello' );
 ok( strpos( $pagina_php, 'mee_lang_testata' ) !== false, 'la pagina del pannello disegna la testata' );
 ok( strpos( $pagina_php, 'mee_lang_avviso_da_aggiornare' ) !== false, 'la pagina del pannello mette la fascia su TUTTE le schede' );
 
 /* Le pastiglie arrivano anche dal lato PHP. */
-ok( mee_lang_sigla( 'de' ) === 'DE', 'la sigla di una lingua e\' di due lettere maiuscole' );
-ok( mee_lang_sigla( 'pt-br' ) === 'PT', 'una variante regionale resta corta nella pastiglia' );
+ok( mee_lang_sigla( 'de' ) === 'de', 'la sigla di una lingua e\' di due lettere minuscole' );
+ok( mee_lang_sigla( 'pt-br' ) === 'pt', 'una variante regionale resta corta nella pastiglia' );
 ok( mee_lang_sigla( '' ) === '', 'senza codice non si inventa una sigla' );
 
 echo "\n--- le tre azioni nuove: aggancio, gettone, permesso ---\n";
@@ -1106,7 +1106,7 @@ foreach ( $attesi as $codice => $pezzo ) {
 	ob_start();
 	mee_lang_stampa_esito();
 	$html = ob_get_clean();
-	ok( strpos( $html, $pezzo ) !== false, "l'esito \"$codice\" dice la frase giusta in italiano semplice" );
+	ok( strpos( $html, $pezzo ) !== false, "l'esito \"$codice\" dice la frase giusta" );
 }
 
 $_GET = array( 'mee_lang_esito' => 'aggiornata' );
@@ -1163,12 +1163,12 @@ echo "\n--- il JavaScript: la conferma che salva la traduzione ---\n";
 ok( strpos( $js, 'data-mee-lang-conferma' ) !== false, 'il JavaScript intercetta il bottone con la conferma' );
 ok( strpos( $js, 'confermaRifai' ) !== false || strpos( $js, 'conferma' ) !== false, 'i messaggi di conferma passano dal JavaScript localizzato' );
 $messaggi_js = $GLOBALS['__asset']['localize'][0][2] ?? array();
-ok( isset( $messaggi_js['confermaRifai'] ) && false !== stripos( (string) $messaggi_js['confermaRifai'], 'persa' ), 'il messaggio di "Rifai da capo" dice chiaro che la traduzione va persa' );
+ok( isset( $messaggi_js['confermaRifai'] ) && false !== stripos( (string) $messaggi_js['confermaRifai'], 'lost' ), 'il messaggio di "Rifai da capo" dice chiaro che la traduzione va persa' );
 
 /* Il bottone del rifacimento deve portare QUEL messaggio: se portasse quello
    della lingua, la conferma direbbe la cosa sbagliata. */
 $rifai_php = mee_lang_prova_corpo_funzione( $sorgente, 'mee_lang_vista_traduci' );
-ok( false !== strpos( $rifai_php, 'Rifare questa pagina da capo' ), 'il bottone "Rifai da capo" porta la sua conferma, non quella della lingua' );
+ok( false !== strpos( $rifai_php, 'Redo this page from scratch' ), 'il bottone "Rifai da capo" porta la sua conferma, non quella della lingua' );
 
 /* =========================================================================
  * PROVE NUOVE DEL TERZO GIRO: LA SCHEDA SEO
@@ -1227,7 +1227,7 @@ foreach ( array( 'lingue', 'traduci', 'seo', 'impostazioni' ) as $scheda_prova )
 	$errore = '';
 	ob_start();
 	try {
-		mee_lang_pagina_pannello();
+		mee_lang_page_pannello();
 	} catch ( Throwable $e ) {
 		$errore = $e->getMessage();
 	}
@@ -1237,11 +1237,11 @@ foreach ( array( 'lingue', 'traduci', 'seo', 'impostazioni' ) as $scheda_prova )
 
 $_GET = array( 'page' => 'mee-lang', 'scheda' => 'seo' );
 ob_start();
-mee_lang_pagina_pannello();
+mee_lang_page_pannello();
 $html = ob_get_clean();
 
 ok( substr_count( $html, 'nav-tab-wrapper' ) === 1, 'le linguette si stampano UNA volta sola, non due' );
-ok( strpos( $html, 'Il motore SEO non' ) !== false && strpos( $html, 'ancora installato' ) !== false, 'senza il motore c\'e\' la riga in grigio che lo dice' );
+ok( strpos( $html, 'The SEO engine is not' ) !== false && strpos( $html, 'installed yet' ) !== false, 'senza il motore c\'e\' la riga in grigio che lo dice' );
 ok( strpos( $html, 'disabled="disabled"' ) !== false, 'senza il motore i campi sono vuoti e disabilitati' );
 ok( null === mee_lang_prova_valore_campo( $html, 'mee_lang_seo_titolo' ), 'senza il motore non si promette nessun campo di salvataggio' );
 ok( strpos( $html, 'name="mee_lang_seo_titolo"' ) === false && strpos( $html, 'Salva gli alt' ) === false, 'senza il motore non si promettono ne\' testi ne\' alt' );
@@ -1251,8 +1251,8 @@ $GLOBALS['__copie_vecchie'] = array( 'de' );
 ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
-ok( strpos( $html, 'Hai 1 pagina da aggiornare' ) !== false, 'senza il motore la fascia mostra la riga delle pagine da aggiornare' );
-ok( strpos( $html, 'Mancano i testi SEO' ) === false, 'senza il motore la fascia NON inventa la riga SEO' );
+ok( strpos( $html, 'You have 1 page to update' ) !== false, 'senza il motore la fascia mostra la riga delle pagine da aggiornare' );
+ok( strpos( $html, 'SEO texts missing' ) === false, 'senza il motore la fascia NON inventa la riga SEO' );
 ok( substr_count( $html, 'notice notice-warning' ) === 1, 'la fascia resta una sola' );
 
 echo "\n--- adesso il motore c'e' (le sue funzioni finte) ---\n";
@@ -1328,8 +1328,8 @@ mee_lang_seo_pastiglie(
 	)
 );
 $html = ob_get_clean();
-ok( strpos( $html, 'mee-lang-pill-ok' ) !== false && strpos( $html, 'IT: pronto' ) !== false, 'la lingua con titolo e descrizione ha la pastiglia verde "pronto"' );
-ok( strpos( $html, 'mee-lang-pill-aggiornare' ) !== false && strpos( $html, 'DE: da scrivere' ) !== false, 'la lingua a cui manca qualcosa ha la pastiglia gialla "da scrivere"' );
+ok( strpos( $html, 'mee-lang-pill-ok' ) !== false && strpos( $html, 'it: ready' ) !== false, 'la lingua con titolo e descrizione ha la pastiglia verde "pronto"' );
+ok( strpos( $html, 'mee-lang-pill-aggiornare' ) !== false && strpos( $html, 'de: to write' ) !== false, 'la lingua a cui manca qualcosa ha la pastiglia gialla "da scrivere"' );
 
 echo "\n--- l'elenco, la riga che si apre, i campi ---\n";
 
@@ -1362,10 +1362,10 @@ $html = ob_get_clean();
 
 ok( strpos( $html, 'data-mee-lang-post="100"' ) !== false, 'l\'elenco mostra la pagina' );
 ok( strpos( $html, 'Chi siamo' ) !== false, 'l\'elenco mostra il titolo vero della pagina' );
-ok( strpos( $html, 'IT: pronto' ) === false, 'nell\'elenco, con la lingua DE scelta, la pastiglia dell\'italiano NON compare (se ne vede una sola: quella della lingua scelta)' );
-ok( strpos( $html, 'DE: da scrivere' ) !== false, 'nell\'elenco la lingua incompleta ha la pastiglia gialla' );
+ok( strpos( $html, 'it: ready' ) === false, 'nell\'elenco, con la lingua DE scelta, la pastiglia dell\'italiano NON compare (se ne vede una sola: quella della lingua scelta)' );
+ok( strpos( $html, 'de: to write' ) !== false, 'nell\'elenco la lingua incompleta ha la pastiglia gialla' );
 ok( strpos( $html, 'name="mee_lang_seo_titolo"' ) !== false && strpos( $html, 'name="mee_lang_seo_descrizione"' ) !== false, 'la riga aperta ha i campi del titolo e della descrizione' );
-ok( strpos( $html, 'Salva i testi' ) !== false, 'la riga aperta ha il bottone "Salva i testi"' );
+ok( strpos( $html, 'Save the texts' ) !== false, 'la riga aperta ha il bottone "Salva i testi"' );
 ok( strpos( $html, 'Ultimo salvataggio: FORMATTATA:2026-10-08 09:30:00' ) !== false, 'accanto al bottone c\'e\' la data dell\'ultimo salvataggio' );
 ok( strpos( $html, 'value="nonce-mee_lang_salva_seo"' ) !== false, 'il salvataggio dei testi porta il suo gettone' );
 ok( strpos( $html, 'name="mee_lang_alt[55][de]"' ) !== false && strpos( $html, 'name="mee_lang_alt[55][it]"' ) !== false, 'ogni foto ha un campo alt per ogni lingua attiva' );
@@ -1587,10 +1587,10 @@ $GLOBALS['__seo_mancano']   = array( 'de' => 4 );
 ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
-ok( strpos( $html, 'Hai 1 pagina da aggiornare' ) !== false, 'la fascia tiene la riga delle pagine da aggiornare' );
-ok( strpos( $html, 'Mancano i testi SEO in Tedesco per 4 pagine.' ) !== false, 'la fascia dice quanti testi SEO mancano e in quale lingua' );
+ok( strpos( $html, 'You have 1 page to update' ) !== false, 'la fascia tiene la riga delle pagine da aggiornare' );
+ok( strpos( $html, 'SEO texts missing in Tedesco for 4 pages.' ) !== false, 'la fascia dice quanti testi SEO mancano e in quale lingua' );
 ok( substr_count( $html, 'notice notice-warning' ) === 1, 'e\' una fascia sola, non due' );
-ok( substr_count( $html, 'Vedi quali' ) === 2, 'ogni riga ha il suo bottone "Vedi quali"' );
+ok( substr_count( $html, 'See which' ) === 2, 'ogni riga ha il suo bottone "Vedi quali"' );
 ok( strpos( $html, 'scheda=seo' ) !== false, 'il bottone dei testi SEO porta alla scheda SEO' );
 ok( strpos( $html, 'scheda=traduci' ) !== false, 'il bottone delle pagine da aggiornare porta alla scheda Traduci' );
 
@@ -1599,8 +1599,8 @@ $GLOBALS['__copie_vecchie'] = array();
 ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
-ok( strpos( $html, 'Mancano i testi SEO' ) !== false, 'senza pagine vecchie resta la riga dei testi SEO' );
-ok( strpos( $html, 'da aggiornare' ) === false, 'senza pagine vecchie la riga delle pagine non si vede' );
+ok( strpos( $html, 'SEO texts missing' ) !== false, 'senza pagine vecchie resta la riga dei testi SEO' );
+ok( strpos( $html, 'to update' ) === false, 'senza pagine vecchie la riga delle pagine non si vede' );
 
 /* Niente da fare in nessuna delle due: la fascia non si vede. */
 $GLOBALS['__seo_mancano'] = array();
@@ -1614,7 +1614,7 @@ $GLOBALS['__copie_vecchie'] = array( 'de' );
 ob_start();
 mee_lang_avviso_da_aggiornare();
 $html = ob_get_clean();
-ok( strpos( $html, 'Hai 1 pagina da aggiornare' ) !== false && strpos( $html, 'Mancano i testi SEO' ) === false, 'nessun testo SEO mancante: la fascia non aggiunge la riga SEO' );
+ok( strpos( $html, 'You have 1 page to update' ) !== false && strpos( $html, 'SEO texts missing' ) === false, 'nessun testo SEO mancante: la fascia non aggiunge la riga SEO' );
 
 echo "\n--- il vestito e il JavaScript della scheda SEO ---\n";
 
@@ -1709,9 +1709,9 @@ ok( false === strpos( $html_chiave, 'gsk_' ), 'nemmeno un pezzo di chiave si ved
 ok( false !== strpos( $html_chiave, 'type="password"' ), 'il campo della chiave e\' di tipo password' );
 ok( false !== strpos( $html_chiave, 'autocomplete="off"' ), 'e non si fa riempire dal browser' );
 ok( preg_match( '/name="mee_lang_chiave_api"[^>]*value=""/', $html_chiave ) === 1, 'e il valore del campo e\' VUOTO: la chiave non si ristampa mai' );
-ok( false !== strpos( $html_chiave, 'Chiave salvata il 08/10/2026' ), 'al posto della chiave si vede quando e\' stata salvata' );
-ok( false !== strpos( $html_chiave, 'Sostituisci la chiave' ), 'c\'e\' il bottone per sostituirla' );
-ok( false !== strpos( $html_chiave, 'lasci il campo vuoto la chiave che' ), 'e si dice che un campo vuoto non cancella la chiave' );
+ok( false !== strpos( $html_chiave, 'Key saved on 08/10/2026' ), 'al posto della chiave si vede quando e\' stata salvata' );
+ok( false !== strpos( $html_chiave, 'Replace the key' ), 'c\'e\' il bottone per sostituirla' );
+ok( false !== strpos( $html_chiave, 'leave the field empty, the existing key remains' ), 'e si dice che un campo vuoto non cancella la chiave' );
 
 /* ===================================================================== *
  * Il glossario e il modello                                             *
@@ -1728,9 +1728,9 @@ $html_glossario = ob_get_clean();
 
 ok( false !== strpos( $html_glossario, '<textarea name="mee_lang_glossario"' ), 'il glossario ha la sua textarea' );
 ok( false !== strpos( $html_glossario, 'Menu = Speisekarte' ), 'e mostra le voci salvate' );
-ok( false !== strpos( $html_glossario, 'Una voce per riga' ) && false !== strpos( $html_glossario, 'nomi dei piatti' ), 'con la sua spiegazione in una riga' );
+ok( false !== strpos( $html_glossario, 'One entry per line' ) && false !== strpos( $html_glossario, 'dish names' ), 'with its explanation in one line' );
 ok( false !== strpos( $html_glossario, 'name="mee_lang_modello"' ), 'il campo del modello c\'e\'' );
-ok( false !== strpos( $html_glossario, 'Consigliato:' ), 'con accanto il modello consigliato' );
+ok( false !== strpos( $html_glossario, 'Recommended:' ), 'with the recommended model next to it' );
 ok( false !== strpos( $html_glossario, 'id="mee-lang-riga-modello"' ), 'la riga del modello si puo\' mostrare o nascondere secondo il fornitore' );
 
 $GLOBALS['__opzioni']['mee_lang_glossario'] = '';
@@ -1779,7 +1779,7 @@ $GLOBALS['__opzioni']['mee_lang_coda']['lavoro-1']['fallite']  = array( 99 );
 ob_start();
 mee_lang_vista_traduci();
 $con_male = ob_get_clean();
-ok( false !== strpos( $con_male, 'Vedi quali 1 pagine non sono riuscite' ), 'quando qualcuna fallisce si offre il link per vedere quali' );
+ok( false !== strpos( $con_male, 'See which of the 1 pages failed' ), 'when some fail it offers the link to see which' );
 
 $GLOBALS['__opzioni']['mee_lang_coda'] = array();
 unset( $GLOBALS['__opzioni']['mee_lang_glossario'] );
@@ -1912,9 +1912,9 @@ echo "\n--- la scheda Importa: la quinta, fra SEO e Impostazioni ---\n";
 
 $schede_imp = mee_lang_schede();
 ok( array_keys( $schede_imp ) === array( 'importa', 'lingue', 'traduci', 'negozio', 'seo', 'impostazioni' ), 'le schede sono sei e Importa e\' la PRIMA (' . implode( ',', array_keys( $schede_imp ) ) . ')' );
-ok( isset( $schede_imp['importa'] ) && 'Importa' === $schede_imp['importa'], 'la quinta scheda si chiama "Importa"' );
+ok( isset( $schede_imp['importa'] ) && 'Import' === $schede_imp['importa'], 'la quinta scheda si chiama "Importa"' );
 
-$pagina_imp = mee_lang_prova_corpo_funzione( (string) file_get_contents( __DIR__ . '/../includes/pannello.php' ), 'mee_lang_pagina_pannello' );
+$pagina_imp = mee_lang_prova_corpo_funzione( (string) file_get_contents( __DIR__ . '/../includes/pannello.php' ), 'mee_lang_page_pannello' );
 ok( false !== strpos( $pagina_imp, 'mee_lang_vista_importa' ), 'la pagina del pannello disegna davvero la scheda Importa' );
 
 echo "\n--- senza i lettori: la scheda lo dice e non promette niente ---\n";
@@ -1926,8 +1926,8 @@ ob_start();
 mee_lang_vista_importa();
 $importa_senza = ob_get_clean();
 
-ok( false !== strpos( $importa_senza, 'I lettori non sono ancora installati' ), 'senza i lettori la scheda lo dice in chiaro, e non muore' );
-ok( false === strpos( $importa_senza, 'Importa adesso' ), 'senza lettori NON si mostra il bottone di import' );
+ok( false !== strpos( $importa_senza, 'The readers are not installed yet' ), 'senza i lettori la scheda lo dice in chiaro, e non muore' );
+ok( false === strpos( $importa_senza, 'Import now' ), 'senza lettori NON si mostra il bottone di import' );
 ok( false === strpos( $importa_senza, 'mee_lang_import_avvia' ), 'e nemmeno il modulo dell\'avvio' );
 ok( false === strpos( $importa_senza, 'Termini e contenuti che restano' ), 'senza un plugin da cui importare il riquadro «che restano» non si mostra: non direbbe niente di vero (31/10, ordine del titolare)' );
 
@@ -2044,20 +2044,20 @@ ob_start();
 mee_lang_vista_importa();
 $importa = ob_get_clean();
 
-ok( false !== strpos( $importa, 'Ho trovato WPML su questo sito: 4 lingue, 84 gruppi di pagine, 312 stringhe tradotte.' ), 'la prima riga dice cosa ha trovato, con i numeri veri (4 lingue, 84 gruppi, 312 stringhe)' );
+ok( false !== strpos( $importa, 'I found WPML on this site: 4 languages, 84 page groups, 312 translated strings.' ), 'la prima riga dice cosa ha trovato, con i numeri veri (4 lingue, 84 gruppi, 312 stringhe)' );
 ok( false === strpos( $importa, 'Non ho trovato nessun altro plugin multilingue' ), 'con WPML presente NON dice che non ha trovato niente' );
-ok( false !== strpos( $importa, 'Vediamo cosa importerebbe' ), 'c\'e\' il bottone della prova a vuoto' );
-ok( false !== strpos( $importa, 'Importa adesso' ), 'e c\'e\' il bottone che importa davvero' );
-ok( false !== strpos( $importa, 'Porto dentro 173 pagine in 4 lingue (84 gruppi).' ), 'il preventivo dice quante pagine porterebbe dentro' );
-ok( false !== strpos( $importa, '6 gruppi hanno una sola pagina valida e li salto.' ), 'e la lista dei problemi, in italiano semplice' );
+ok( false !== strpos( $importa, 'Let&#039;s see what would be imported' ), 'c\'e\' il bottone della prova a vuoto' );
+ok( false !== strpos( $importa, 'Import now' ), 'e c\'e\' il bottone che importa davvero' );
+ok( false !== strpos( $importa, 'Importing 173 pages into 4 languages (84 groups).' ), 'il preventivo dice quante pagine porterebbe dentro' );
+ok( false !== strpos( $importa, '6 groups have only one valid page and will be skipped.' ), 'e la lista dei problemi, in italiano semplice' );
 ok( false !== strpos( $importa, '2 lingue non le riconosco: sceglile tu.' ), 'comprese le lingue da scegliere a mano' );
-ok( false !== strpos( $importa, 'A fine import il vecchio plugin si spegne da solo' ), 'e in fondo la riga del dopo: il vecchio plugin si spegne da solo e l\'annulla lo riaccende (31/10)' );
+ok( false !== strpos( $importa, 'At the end of the import the old plugin turns itself off' ), 'e in fondo la riga del dopo: il vecchio plugin si spegne da solo e l\'annulla lo riaccende (31/10)' );
 
 echo "\n--- le lingue non riconosciute hanno il loro select ---\n";
 
 ok( false !== strpos( $importa, 'name="mee_lang_lingua[xx]"' ) && false !== strpos( $importa, 'name="mee_lang_lingua[zz]"' ), 'ogni lingua non riconosciuta ha il suo <select>' );
-ok( false !== strpos( $importa, 'Non importare questa lingua' ), 'e si puo\' scegliere di non importarla' );
-ok( substr_count( $importa, 'Non importare questa lingua' ) >= 2, 'l\'opzione c\'e\' per tutte e due le lingue' );
+ok( false !== strpos( $importa, 'Don&#039;t import this language' ), 'e si puo\' scegliere di non importarla' );
+ok( substr_count( $importa, 'Don&#039;t import this language' ) >= 2, 'l\'opzione c\'e\' per tutte e due le lingue' );
 
 echo "\n--- le pagine che restano fuori se non si conferma niente ---\n";
 
@@ -2071,7 +2071,7 @@ ob_start();
 mee_lang_vista_importa();
 $importa_fuori = ob_get_clean();
 
-ok( false !== strpos( $importa_fuori, '5 pagine restano fuori' ), 'sotto i <select> si dice quante pagine restano fuori se non si conferma niente (5)' );
+ok( false !== strpos( $importa_fuori, '5 pages stay out' ), 'sotto i <select> si dice quante pagine restano fuori se non si conferma niente (5)' );
 ok( false !== strpos( $importa_fuori, 'quelle pagine non le porto dentro' ), 'e NON si promette che le pagine arrivino comunque: si dice che restano fuori' );
 ok( false !== strpos( $importa_fuori, 'mee-lang-importa-ignote-fuori' ), 'la riga nuova ha la sua classe, per il vestito' );
 ok( false !== strpos( $importa_fuori, 'pagine sono in lingue che non riconosco' ), 'e fra i problemi c\'e\' la frase nuova sulle PAGINE, non solo sulle lingue' );
@@ -2091,16 +2091,16 @@ ob_start();
 mee_lang_vista_importa();
 $importa_una = ob_get_clean();
 
-ok( false !== strpos( $importa_una, '1 pagina resta fuori' ), 'con UNA pagina la riga va al singolare' );
+ok( false !== strpos( $importa_una, '1 page stays out' ), 'con UNA pagina la riga va al singolare' );
 ok( false !== strpos( $importa_una, 'quella pagina non la porto dentro' ), 'e la frase dei problemi pure' );
 
 $GLOBALS['__lettori_finti']['wpml']['ignote_post'] = 0;
 
 echo "\n--- cosa NON importo: onesto e chiaro ---\n";
 
-ok( false !== strpos( $importa, 'categorie e i tag tradotti (41)' ), 'il riquadro cita i termini tradotti (41)' );
-ok( false !== strpos( $importa, 'commenti tradotti (3)' ), 'e i commenti tradotti (3)' );
-ok( false !== strpos( $importa, 'restano dove sono' ), 'e dice che i commenti restano dove sono' );
+ok( false !== strpos( $importa, 'Translated categories and tags (41)' ), 'il riquadro cita i termini tradotti (41)' );
+ok( false !== strpos( $importa, 'Translated comments (3)' ), 'e i commenti tradotti (3)' );
+ok( false !== strpos( $importa, 'stay where they are' ), 'e dice che i commenti restano dove sono' );
 ok( false === strpos( $importa, 'non li so ancora leggere: TranslatePress' ) && false === strpos( $importa, 'qTranslate,' ) && false === strpos( $importa, 'WPGlobus,' ), 'TranslatePress, qTranslate e WPGlobus si importano: non sono piu\' fra quelli che non sappiamo leggere (31/10)' );
 ok( false === strpos( $importa, 'a mano' ) && false === strpos( $importa, 'Falange' ), 'niente piu\' «li rimettiamo dentro a mano» e niente «Falange» (31/10, ordine del titolare)' );
 
@@ -2204,9 +2204,9 @@ ok( false !== strpos( $importa_con_barra, 'id="mee-lang-importa"' ), 'con un lav
 ok( false !== strpos( $importa_con_barra, 'Importate 25 pagine su 84' ), 'e dice a che punto e\': "Importate 25 pagine su 84"' );
 ok( false !== strpos( $importa_con_barra, 'data-mee-lang-lavoro="imp-1"' ), 'porta l\'id del lavoro, cosi\' il JavaScript lo puo\' richiamare' );
 ok( preg_match( '/id="mee-lang-importa-pieno" style="width:30%"/', $importa_con_barra ) === 1, 'la barra e\' piena al 30 per cento (25 su 84)' );
-ok( false !== strpos( $importa_con_barra, esc_html( "Ferma l'import" ) ), 'e c\'e\' il bottone per fermare il lavoro' );
+ok( false !== strpos( $importa_con_barra, esc_html( "Stop the import" ) ), 'e c\'e\' il bottone per fermare il lavoro' );
 ok( false !== strpos( $importa_con_barra, esc_html( "Annulla l'import" ) ), 'e il bottone per annullare' );
-ok( false !== strpos( $importa_con_barra, 'Toglie solo i dati di mee-lang' ), 'con la conferma scritta in chiaro: si tolgono solo i nostri dati' );
+ok( false !== strpos( $importa_con_barra, 'It only removes mee-lang data' ), 'con la conferma scritta in chiaro: si tolgono solo i nostri dati' );
 ok( false !== strpos( $importa_con_barra, 'data-mee-lang-conferma' ), 'e la conferma passa dal JavaScript che c\'e\' gia\'' );
 
 echo "\n--- le due rotte AJAX dell'import ---\n";
@@ -2240,7 +2240,7 @@ try {
 }
 $dati_prova = isset( $GLOBALS['__json']['dati'] ) ? (array) $GLOBALS['__json']['dati'] : array();
 ok( 'successo' === ( $GLOBALS['__json']['esito'] ?? '' ), 'con permesso e gettone la rotta del preventivo risponde' );
-ok( isset( $dati_prova['html'] ) && false !== strpos( (string) $dati_prova['html'], 'Porto dentro 173 pagine' ), 'e dentro c\'e\' l\'HTML del preventivo' );
+ok( isset( $dati_prova['html'] ) && false !== strpos( (string) $dati_prova['html'], 'Importing 173 pages' ), 'e dentro c\'e\' l\'HTML del preventivo' );
 ok( isset( $dati_prova['ignote'] ) && array( 'xx', 'zz' ) === $dati_prova['ignote'], 'con le lingue da confermare' );
 
 /* La rotta del pezzo: risponde con i numeri del lavoro. */

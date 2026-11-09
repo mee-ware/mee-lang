@@ -527,8 +527,8 @@ function mee_lang_asset_pannello( $gancio ) {
 			   stanza (editor.php). Stanno qui e non nel .js perche' cosi' si
 			   traducono come tutto il resto: nel JavaScript non c'e' italiano
 			   scritto a mano (regola di casa). */
-			'affiancaColonne' => __( 'Affianca le colonne', 'mee-lang' ),
-			'impilaColonne'   => __( 'Impila le colonne', 'mee-lang' ),
+			'affiancaColonne' => __( 'Side by side', 'mee-lang' ),
+			'impilaColonne'   => __( 'Stacked', 'mee-lang' ),
 			/* I tre messaggi del contatore dei caratteri: li mette il
 			   JavaScript accanto al numerino, cosi' non c'e' nessuna frase
 			   italiana scritta dentro il file .js. */
@@ -549,7 +549,7 @@ function mee_lang_asset_pannello( $gancio ) {
 			'fatto'           => __( 'Done: %1$d pages translated into %2$s.', 'mee-lang' ),
 			/* translators: 1: pages tradotte, 2: nome della lingua, 3: pages non riuscite. */
 			'fattoMale'       => __( 'Done: %1$d pages translated into %2$s, %3$d failed.', 'mee-lang' ),
-			'fermato'         => __( 'Lavoro fermato.', 'mee-lang' ),
+			'fermato'         => __( 'Job stopped.', 'mee-lang' ),
 			'erroreCoda'      => __( 'Translation has stopped: reload the page and try again.', 'mee-lang' ),
 			'provaInCorso'    => __( 'Testing the connection...', 'mee-lang' ),
 			'provaOk'         => __( 'The connection works.', 'mee-lang' ),
@@ -570,7 +570,7 @@ function mee_lang_asset_pannello( $gancio ) {
 			'importFatto'     => __( 'Done: %1$d groups imported, %2$d strings. Your translations belong to mee-lang.', 'mee-lang' ),
 			/* translators: 1: gruppi importati, 2: gruppi saltati. */
 			'importFattoMale' => __( 'Done: %1$d groups imported, %2$d skipped.', 'mee-lang' ),
-			'importFermato'   => __( 'Import fermato.', 'mee-lang' ),
+			'importFermato'   => __( 'Import stopped.', 'mee-lang' ),
 		)
 	);
 }
@@ -713,9 +713,9 @@ function mee_lang_testata( $scheda = '' ) {
 	   anche qui, sulla testata, che e' la prima cosa che si vede. Discreto: una
 	   riga piccola sotto il titolo, non un bottone e non un riquadro. */
 	echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue" style="margin:8px 0 12px;opacity:.9;">'
-		. esc_html__( 'This version handles the site language and one translation language.', 'mee-lang' )
-		. ' <a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">'
 		. esc_html__( 'More languages with the mee-lang add-on', 'mee-lang' )
+		. ' <a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">'
+		. esc_html__( 'mee-lang add-on', 'mee-lang' )
 		. '</a>.</p>';
 
 	echo '</header>';
@@ -786,7 +786,7 @@ function mee_lang_avviso_da_aggiornare() {
 				}
 				$pezzi[] = sprintf(
 					/* translators: 1: quante pages, 2: il nome della lingua (Deutsch). */
-					_n( 'in %2$s for %1$d page', 'in %2$s per %1$d pages', $numero, 'mee-lang' ),
+					_n( 'in %2$s for %1$d page', 'in %2$s for %1$d pages', $numero, 'mee-lang' ),
 					$numero,
 					mee_lang_nome_tradotto( $lingua )
 				);
@@ -878,7 +878,7 @@ function mee_lang_stampa_esito() {
 		if ( $quante > 0 ) {
 			$frase = sprintf(
 				/* translators: %d: quante bozze sono state pubblicate. */
-				_n( '%d bozza pubblicata.', '%d bozze pubblicate.', $quante, 'mee-lang' ),
+				_n( '%d draft published.', '%d bozze pubblicate.', $quante, 'mee-lang' ),
 				$quante
 			);
 		}
@@ -948,7 +948,7 @@ function mee_lang_vista_lingue() {
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Add a language', 'mee-lang' ); ?></h2>
 
 	<?php if ( empty( $da_aggiungere ) ) : ?>
-		<p class="mee-lang-nota"><?php esc_html_e( 'Le hai gia\' aggiunte tutte.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-nota"><?php esc_html_e( 'You have already added them all.', 'mee-lang' ); ?></p>
 	<?php else : ?>
 		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-aggiungi">
 			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
@@ -1350,9 +1350,9 @@ function mee_lang_vista_traduci() {
 		<p class="mee-lang-nota"><?php esc_html_e( 'There\'s nothing to translate here.', 'mee-lang' ); ?></p>
 	<?php else : ?>
 		<p>
-			<label class="mee-lang-per-lettori" for="mee-lang-cerca"><?php esc_html_e( 'Cerca fra i contenuti', 'mee-lang' ); ?></label>
+			<label class="mee-lang-per-lettori" for="mee-lang-cerca"><?php esc_html_e( 'Search your content', 'mee-lang' ); ?></label>
 			<input type="search" id="mee-lang-cerca" class="mee-lang-cerca"
-				placeholder="<?php echo esc_attr__( 'Cerca per titolo...', 'mee-lang' ); ?>" />
+				placeholder="<?php echo esc_attr__( 'Search by title...', 'mee-lang' ); ?>" />
 		</p>
 		<ul class="mee-lang-contenuti" id="mee-lang-contenuti">
 			<?php foreach ( $contenuti as $contenuto ) : ?>
@@ -1422,7 +1422,7 @@ function mee_lang_vista_traduci() {
 				<?php
 				printf(
 					/* translators: %d: quanti contenuti si mostrano in una volta. */
-					esc_html__( 'Ne mostriamo %d per volta: gli altri li trovi traducendo questi.', 'mee-lang' ),
+					esc_html__( 'We show %d at a time: translate these to see the rest.', 'mee-lang' ),
 					(int) mee_lang_limite_elenco()
 				);
 				?>
@@ -1624,7 +1624,7 @@ function mee_lang_seo_ripiego() {
 	echo '<div class="mee-lang-seo-pannello">';
 	echo '<p class="mee-lang-nota mee-lang-seo-manca">' . esc_html__( 'The SEO engine is not installed yet.', 'mee-lang' ) . '</p>';
 	echo '<p class="mee-lang-seo-campo">';
-	echo '<label class="mee-lang-etichetta" for="mee-lang-seo-titolo-finto">' . esc_html__( 'Titolo SEO', 'mee-lang' ) . '</label>';
+	echo '<label class="mee-lang-etichetta" for="mee-lang-seo-titolo-finto">' . esc_html__( 'SEO title', 'mee-lang' ) . '</label>';
 	echo '<input type="text" class="mee-lang-seo-testo" id="mee-lang-seo-titolo-finto" value="" disabled="disabled" />';
 	echo '</p>';
 	echo '<p class="mee-lang-seo-campo">';
@@ -1676,7 +1676,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 			<input type="hidden" name="mee_lang_a" value="<?php echo esc_attr( $lingua ); ?>" />
 
 			<p class="mee-lang-seo-campo">
-				<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_titolo ); ?>"><?php esc_html_e( 'Titolo SEO', 'mee-lang' ); ?></label>
+				<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_titolo ); ?>"><?php esc_html_e( 'SEO title', 'mee-lang' ); ?></label>
 				<input type="text" class="mee-lang-seo-testo" id="<?php echo esc_attr( $id_titolo ); ?>" name="mee_lang_seo_titolo"
 					value="<?php echo esc_attr( $testi['titolo'] ); ?>"<?php echo mee_lang_seo_attributi_contatore( 'titolo', $limite_titolo ); // phpcs:ignore WordPress.Security.EscapeOutput -- attributi gia' ripuliti dentro ?>
 				<?php echo mee_lang_seo_contatore( 'titolo', $testi['titolo'], $limite_titolo ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML gia' ripulito dentro ?>
@@ -1823,7 +1823,7 @@ function mee_lang_vista_seo() {
 			</select>
 		</p>
 		<p class="mee-lang-scelta mee-lang-azione">
-			<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Mostra', 'mee-lang' ); ?></button>
+			<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Show', 'mee-lang' ); ?></button>
 		</p>
 	</form>
 
@@ -1838,10 +1838,10 @@ function mee_lang_vista_seo() {
 	<?php endif; ?>
 
 	<p>
-		<label class="mee-lang-per-lettori" for="mee-lang-cerca-seo"><?php esc_html_e( 'Cerca fra i contenuti', 'mee-lang' ); ?></label>
+		<label class="mee-lang-per-lettori" for="mee-lang-cerca-seo"><?php esc_html_e( 'Search your content', 'mee-lang' ); ?></label>
 		<input type="search" id="mee-lang-cerca-seo" class="mee-lang-cerca"
 			data-mee-lang-filtro="mee-lang-seo-elenco" data-mee-lang-vuoto="mee-lang-seo-nessuno"
-			placeholder="<?php echo esc_attr__( 'Cerca per titolo...', 'mee-lang' ); ?>" />
+			placeholder="<?php echo esc_attr__( 'Search by title...', 'mee-lang' ); ?>" />
 	</p>
 
 	<ul class="mee-lang-contenuti mee-lang-seo-elenco" id="mee-lang-seo-elenco">
@@ -2038,7 +2038,7 @@ function mee_lang_vista_impostazioni() {
 			</tr>
 			<tr id="mee-lang-riga-modello"<?php echo $vuole_modello ? '' : ' style="display:none;"'; ?>>
 				<th scope="row">
-					<label for="mee-lang-modello"><?php esc_html_e( 'Modello', 'mee-lang' ); ?></label>
+					<label for="mee-lang-modello"><?php esc_html_e( 'Model', 'mee-lang' ); ?></label>
 				</th>
 				<td>
 					<input type="text" name="mee_lang_modello" id="mee-lang-modello" class="regular-text"
@@ -2140,13 +2140,13 @@ function mee_lang_vista_impostazioni() {
 					<p>
 						<label for="mee-lang-quando-bozza">
 							<input type="radio" name="mee_lang_quando_pronta" id="mee-lang-quando-bozza" value="bozza" <?php checked( 'bozza', $quando_pronta ); ?> />
-							<?php esc_html_e( 'Lasciala in bozza, la rivedo io', 'mee-lang' ); ?>
+							<?php esc_html_e( 'Keep it as a draft, I will review it', 'mee-lang' ); ?>
 						</label>
 					</p>
 					<p>
 						<label for="mee-lang-quando-subito">
 							<input type="radio" name="mee_lang_quando_pronta" id="mee-lang-quando-subito" value="subito" <?php checked( 'subito', $quando_pronta ); ?> />
-							<?php esc_html_e( 'Pubblicala subito', 'mee-lang' ); ?>
+							<?php esc_html_e( 'Publish it right away', 'mee-lang' ); ?>
 						</label>
 					</p>
 					<p class="mee-lang-nota"><?php esc_html_e( 'Applies to copies created by automatic translation. With «Publish immediately», they go online as soon as they\'re translated, without you reading them.', 'mee-lang' ); ?></p>
@@ -2171,7 +2171,7 @@ function mee_lang_vista_impostazioni() {
 					<p style="margin-top:10px;">
 						<label for="mee-lang-selettore-bandiere">
 							<input type="checkbox" name="mee_lang_selettore_bandiere" id="mee-lang-selettore-bandiere" value="1" <?php checked( (bool) get_option( 'mee_lang_selettore_bandiere', 1 ) ); ?> />
-							<?php esc_html_e( 'Mostra le bandierine', 'mee-lang' ); ?>
+							<?php esc_html_e( 'Show the flags', 'mee-lang' ); ?>
 						</label>
 					</p>
 					<p>
@@ -2294,7 +2294,7 @@ function mee_lang_import_frase_fonte( $nome, $dati ) {
 	if ( $stringhe > 0 ) {
 		$pezzi[] = sprintf(
 			/* translators: %d: quante stringhe tradotte. */
-			_n( '%d stringa tradotta', '%d stringhe tradotte', $stringhe, 'mee-lang' ),
+			_n( '%d translated string', '%d translated strings', $stringhe, 'mee-lang' ),
 			$stringhe
 		);
 	}
@@ -2644,7 +2644,7 @@ function mee_lang_vista_importa() {
 			<input type="hidden" name="action" value="mee_lang_import_ferma" />
 			<input type="hidden" name="mee_lang_lavoro" value="<?php echo esc_attr( $lavoro['id'] ); ?>" />
 			<?php wp_nonce_field( 'mee_lang_import_ferma' ); ?>
-			<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Ferma l\'import', 'mee-lang' ); ?></button>
+			<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Stop the import', 'mee-lang' ); ?></button>
 		</form>
 	<?php endif; ?>
 

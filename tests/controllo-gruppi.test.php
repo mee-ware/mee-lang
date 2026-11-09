@@ -381,7 +381,7 @@ foreach ( $problemi_piu as $p ) {
 }
 ok( $trovato_piu_tipo, 'pagina con blocchi in 3 lingue: problema piu_lingue_pagina' );
 ok( 1 === $quante_piu, 'pagina in 3 lingue: un solo avviso piu_lingue_pagina, mai doppio' );
-ok( false !== strpos( $trovato_piu_testo, 'pi' . chr(195) . chr(185) . ' lingue' ), 'pagina con blocchi in 3 lingue: il testo dice piu lingue' );
+ok( false !== strpos( $trovato_piu_testo, 'several languages' ), 'pagina con blocchi in 3 lingue: il testo dice piu lingue' );
 
 /* Una sola lingua piu' una frase inglese corta: nessun problema. */
 ml_reset_scenario();

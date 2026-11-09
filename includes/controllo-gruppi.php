@@ -923,7 +923,7 @@ function mee_lang_controllo_gruppi() {
 				/* translators: 1: lingua della pagina, 2: lingua del testo. */
 				$testo = sprintf( __( 'Pagina (%1$s) ha testo (%2$s). Correggo', 'mee-lang' ), $prima_raw, $sito );
 			} else {
-				$testo = __( 'C\'è una pagina nel gruppo sbagliato. Correggo?', 'mee-lang' );
+				$testo = __( 'A page is in the wrong group. Fix it?', 'mee-lang' );
 			}
 			$chiave = md5( $proposta );
 
@@ -1007,7 +1007,7 @@ function mee_lang_controllo_gruppi() {
 					$nome_base = (string) $base_id;
 				}
 				/* translators: %s: page title. */
-				$testo = sprintf( __( 'Nel gruppo di %s manca una lingua che gli altri gruppi hanno. Vuoi che corregga?', 'mee-lang' ), $nome_base );
+				$testo = sprintf( __( 'The group of %s is missing a language the other groups have. Fix it?', 'mee-lang' ), $nome_base );
 				$chiave = md5( 'missing_' . $base_id . '_' . $attiva );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
 					$problemi[] = array(
@@ -1068,7 +1068,7 @@ function mee_lang_controllo_gruppi() {
 				}
 				$nome = $titolo_nome . ' (' . $lingua_nome . ')';
 				/* translators: %s: page title and language. */
-				$testo = sprintf( __( 'La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che corregga?', 'mee-lang' ), $nome );
+				$testo = sprintf( __( 'The page %s looks untranslated: it shows the wrong language. Fix it?', 'mee-lang' ), $nome );
 				$chiave = md5( 'doppia_' . $pid );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
 					$problemi[] = array(
@@ -1187,7 +1187,7 @@ function mee_lang_controllo_gruppi() {
 			}
 			$lista_piu = implode( ', ', $quorum_piu );
 			/* translators: 1: page title, 2: comma-separated language codes. */
-			$testo_piu_msg = sprintf( __( 'La pagina %1$s contiene più lingue (%2$s): Google chiede una sola lingua per pagina. Conviene separarla in una pagina per lingua.', 'mee-lang' ), $nome_piu, $lista_piu );
+			$testo_piu_msg = sprintf( __( 'The page %1$s contains several languages (%2$s): Google wants one language per page. Split it into one page per language.', 'mee-lang' ), $nome_piu, $lista_piu );
 
 			$perche_piu_parti = array();
 			foreach ( $quorum_piu as $lingua_q ) {
@@ -1483,7 +1483,7 @@ function mee_lang_controllo_gruppi_html() {
 	ob_start();
 	echo '<div class="mee-lang-controllo-gruppi-tutti" style="margin:0 0 12px;">';
 	/* translators: Button that applies every suggested fix at once, except "one page per language". */
-	echo '<button type="button" class="button button-primary" onclick="if(!confirm(\'' . esc_js( __( 'Correggi tutti i problemi elencati?', 'mee-lang' ) ) . '\')){return false;} if(typeof mee_lang_correggi_tutti===\'function\'){mee_lang_correggi_tutti();}" title="' . esc_attr( __( 'Correggi tutti', 'mee-lang' ) ) . '">' . esc_html( __( 'Correggi tutti', 'mee-lang' ) ) . '</button>';
+	echo '<button type="button" class="button button-primary" onclick="if(!confirm(\'' . esc_js( __( 'Fix all the listed problems?', 'mee-lang' ) ) . '\')){return false;} if(typeof mee_lang_correggi_tutti===\'function\'){mee_lang_correggi_tutti();}" title="' . esc_attr( __( 'Fix all', 'mee-lang' ) ) . '">' . esc_html( __( 'Fix all', 'mee-lang' ) ) . '</button>';
 	echo '</div>';
 	$gia_mostrati = array();
 	foreach ( $problemi as $problema ) {
@@ -1622,7 +1622,7 @@ function mee_lang_controllo_gruppi_html() {
 				$indice_vuoto++;
 			}
 
-			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Crea una pagina per lingua', 'mee-lang' ) : (isset($problema['tipo']) && 'nascosta_prima' === (string)$problema['tipo'] ? __( 'Nascondila', 'mee-lang' ) : __( 'Correggi', 'mee-lang' ));
+			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Create one page per language', 'mee-lang' ) : (isset($problema['tipo']) && 'nascosta_prima' === (string)$problema['tipo'] ? __( 'Nascondila', 'mee-lang' ) : __( 'Fix', 'mee-lang' ));
 			echo '<button type="submit" class="button button-primary">' . esc_html( $etichetta_bottone ) . '</button>';
 			echo '</form>';
 
@@ -1632,7 +1632,7 @@ function mee_lang_controllo_gruppi_html() {
 				wp_nonce_field( 'mee_lang_controllo_gruppi' );
 			}
 			echo '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
-			echo '<button type="submit" class="button">' . esc_html( __( 'Lascia com\'è', 'mee-lang' ) ) . '</button>';
+			echo '<button type="submit" class="button">' . esc_html( __( 'Leave as is', 'mee-lang' ) ) . '</button>';
 			echo '</form>';
 		}
 		echo '</div>';

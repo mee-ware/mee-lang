@@ -113,7 +113,7 @@ ok( false !== strpos( mee_lang_bozze_bottone_avanti( 10 ), 'action=mee_lang_bozz
 $radice  = dirname( __DIR__ );
 $leggi   = function ( $f ) use ( $radice ) { return (string) file_get_contents( $radice . '/' . $f ); };
 $pannello = $leggi( 'includes/pannello.php' );
-ok( false !== strpos( $pannello, 'name="mee_lang_quando_pronta"' ) && false !== strpos( $pannello, 'Lasciala in bozza, la rivedo io' ) && false !== strpos( $pannello, 'Pubblicala subito' ), 'le Impostazioni hanno la scelta «Quando una traduzione e\' pronta»' );
+ok( false !== strpos( $pannello, 'name="mee_lang_quando_pronta"' ) && false !== strpos( $pannello, 'Keep it as a draft, I will review it' ) && false !== strpos( $pannello, 'Publish it right away' ), 'le Impostazioni hanno la scelta «Quando una traduzione e\' pronta»' );
 ok( false !== strpos( $pannello, "update_option( 'mee_lang_quando_pronta'" ) && false !== strpos( $pannello, "'subito' === sanitize_key( wp_unslash( \$_POST['mee_lang_quando_pronta'] )" ), 'il salvataggio scrive «subito» solo se arriva «subito»' );
 ok( false !== strpos( $pannello, 'mee_lang_bozze_vista()' ), 'la scheda Traduci mostra le bozze' );
 ok( false !== strpos( $leggi( 'includes/coda.php' ), 'mee_lang_bozze_dopo_traduzione( $copia_id )' ), 'la coda chiede a bozze.php cosa fare dopo aver tradotto' );
