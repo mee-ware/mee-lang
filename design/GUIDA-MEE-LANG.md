@@ -148,3 +148,10 @@ sono coperti solo per WooCommerce, e alcuni contenuti di page builder molto
 particolari possono richiedere di essere tradotti a mano. Se una pagina si apre
 nella lingua sbagliata, il punto 6 la segnala invece di lasciarla passare.
 
+
+
+## Le foto
+
+Le foto sono una copia sola per tutte le lingue: la libreria media e' una, e ogni lingua punta alla stessa immagine.
+
+Se una foto contiene del testo, per esempio una locandina o un volantino, carica la versione nella lingua giusta dentro la pagina di quella lingua: Google legge il testo dentro le immagini e chi legge lo vede. Se la foto non ha testo, la stessa va bene per tutte le lingue.
