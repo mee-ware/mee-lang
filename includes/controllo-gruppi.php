@@ -1019,9 +1019,13 @@ function mee_lang_controllo_gruppi() {
 						'proposta_correzione'   => $nome_base . ' ' . $attiva,
 						'fix'                   => $nome_base . ' ' . $attiva,
 						'azioni'                => array(),
+						/* translators: %s: language code, e.g. NL. */
 						'perche'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						/* translators: %s: language code, e.g. NL. */
 						'perché'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						/* translators: %s: language code, e.g. NL. */
 						'dettaglio'             => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						/* translators: %s: language code, e.g. NL. */
 						'motivo'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
 					);
 				}
