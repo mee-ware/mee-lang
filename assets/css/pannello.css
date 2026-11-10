@@ -1150,3 +1150,10 @@
 	opacity: 1;
 	visibility: visible;
 }
+
+/* [9/11/2026] La voce «Install Pro» nel menu laterale, come Elementor Pro:
+   si vede che e' un'altra cosa, senza urlare. */
+#adminmenu .mee-lang-voce-pro {
+	color: #7dd3a0;
+	font-weight: 600;
+}

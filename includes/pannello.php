@@ -462,6 +462,43 @@ function mee_lang_menu() {
 		'mee-lang-guida',
 		'mee_lang_page_guida'
 	);
+
+	/* [9/11/2026] Ordine del titolare: la voce «Install Pro» deve stare NEL
+	   menu, come fa Elementor Pro. Un'icona, una riga, porta al prodotto. */
+	add_submenu_page(
+		mee_lang_slug_pannello(),
+		__( 'mee-lang Pro', 'mee-lang' ),
+		'<span class="mee-lang-voce-pro">' . esc_html__( 'Install Pro', 'mee-lang' ) . '</span>',
+		'manage_options',
+		'mee-lang-pro',
+		'mee_lang_page_pro'
+	);
+
+	/* WordPress mette una voce uguale al genitore: la togliamo, il menu ha
+	   gia' il nome giusto nella voce principale. */
+	global $submenu;
+	$slug = mee_lang_slug_pannello();
+	if ( isset( $submenu[ $slug ][0] ) && isset( $submenu[ $slug ][0][2] ) && $slug === $submenu[ $slug ][0][2] ) {
+		unset( $submenu[ $slug ][0] );
+	}
+}
+
+if ( ! function_exists( 'mee_lang_page_pro' ) ) {
+	/**
+	 * La pagina che si apre dalla voce Install Pro.
+	 *
+	 * @return void
+	 */
+	function mee_lang_page_pro() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You don\'t have permission to open this page.', 'mee-lang' ), 403 );
+		}
+		echo '<div class="wrap">';
+		echo '<h1>' . esc_html__( 'mee-lang Pro', 'mee-lang' ) . '</h1>';
+		echo '<p>' . esc_html__( 'mee-lang Pro is the version for sites that need more than two languages: three, four, or as many as you like. Everything else is already in the free version.', 'mee-lang' ) . '</p>';
+		echo '<p><a class="button button-primary" href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Go to mee-lang Pro', 'mee-lang' ) . '</a></p>';
+		echo '</div>';
+	}
 }
 
 /**
