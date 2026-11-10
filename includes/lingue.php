@@ -212,7 +212,23 @@ function mee_lang_lingue_attive() {
 	 * Filtro: chi vuole puo' aggiungere o togliere lingue a runtime (per
 	 * esempio un sito che le tiene in una tassonomia propria).
 	 */
-	return array_values( array_unique( apply_filters( 'mee_lang_lingue_attive', $attive ) ) );
+	$attive = array_values( array_unique( apply_filters( 'mee_lang_lingue_attive', $attive ) ) );
+
+	/* [10/11/2026] Ordine del titolare: senza licenza il sito torna a DUE lingue,
+	   non solo non se ne aggiungono altre. Se la licenza scade, il selettore,
+	   gli hreflang e la sitemap mostrano solo la lingua del sito e una: e' lo
+	   stesso schema di mee-class con i locali, e la pagina tradotta resta al suo
+	   indirizzo ma non viene piu' annunciata a Google. */
+	if ( function_exists( 'mee_lang_licenza_max_lingue' ) ) {
+		/* Il numero del listino e' il TOTALE di lingue (2 gratis, 5 e 20 a
+		   pagamento), e la lingua del sito e' la prima: si taglia a quello. */
+		$tetto = max( 2, (int) mee_lang_licenza_max_lingue() );
+		if ( count( $attive ) > $tetto ) {
+			$attive = array_slice( $attive, 0, $tetto );
+		}
+	}
+
+	return $attive;
 }
 
 /**

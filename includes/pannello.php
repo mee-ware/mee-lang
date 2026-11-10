@@ -186,7 +186,8 @@ function mee_lang_lingue_secondarie() {
 	   locali: senza licenza e' una lingua di traduzione, con la licenza e' quella
 	   che ha comprato (cinque o venti, lo dice il server). Il filtro resta per
 	   chi vuole alzarlo. */
-	$licenza = function_exists( 'mee_lang_licenza_max_lingue' ) ? (int) mee_lang_licenza_max_lingue() : 1;
+	/* Il server dice il totale (2 / 5 / 20); le lingue secondarie sono il resto. */
+	$licenza = function_exists( 'mee_lang_licenza_max_lingue' ) ? max( 1, (int) mee_lang_licenza_max_lingue() - 1 ) : 1;
 	return max( 1, (int) apply_filters( 'mee_lang_secondary_languages', $licenza ) );
 }
 
