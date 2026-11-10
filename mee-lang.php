@@ -147,6 +147,8 @@ mee_lang_carica( 'woocommerce-negozio.php' );
 
 mee_lang_carica( 'attivazione.php' );
 mee_lang_carica( 'pannello.php' );
+/* [10/11/2026] La licenza: quante lingue permette il piano comprato. */
+mee_lang_carica( 'licenza.php' );
 /* [9/10/2026] La stanza per tradurre a mano: la scrive il lead dopo la
    rabbia giusta del titolare (il pulsante "Traduci" creava la copia vuota e
    non c'era NESSUN posto dove scrivere la traduzione). Sta dopo pannello.php

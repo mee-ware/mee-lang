@@ -182,7 +182,12 @@ function mee_lang_lingue_secondarie() {
 	   il gratuito gestisce la lingua del sito e una lingua di traduzione, e il
 	   valore si alza con un filtro. Nel pacchetto di wordpress.org non c'e'
 	   nessun add_filter: il numero lo alza l'add-on separato, ospitato fuori. */
-	return max( 1, (int) apply_filters( 'mee_lang_secondary_languages', 1 ) );
+	/* [10/11/2026] Il numero viene dalla licenza, come in mee-class il numero di
+	   locali: senza licenza e' una lingua di traduzione, con la licenza e' quella
+	   che ha comprato (cinque o venti, lo dice il server). Il filtro resta per
+	   chi vuole alzarlo. */
+	$licenza = function_exists( 'mee_lang_licenza_max_lingue' ) ? (int) mee_lang_licenza_max_lingue() : 1;
+	return max( 1, (int) apply_filters( 'mee_lang_secondary_languages', $licenza ) );
 }
 
 /**
@@ -2068,6 +2073,7 @@ function mee_lang_vista_impostazioni() {
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 		<input type="hidden" name="action" value="mee_lang_salva_impostazioni" />
 		<?php wp_nonce_field( 'mee_lang_salva_impostazioni' ); ?>
+		<?php if ( function_exists( 'mee_lang_licenza_campo_html' ) ) { mee_lang_licenza_campo_html(); } ?>
 
 		<table class="form-table" role="presentation">
 			<tbody>
@@ -3214,6 +3220,15 @@ function mee_lang_salva_impostazioni() {
 	$chiave = isset( $_POST['mee_lang_chiave_api'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_chiave_api'] ) ) : '';
 	$modello = isset( $_POST['mee_lang_modello'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_modello'] ) ) : '';
 	$glossario = isset( $_POST['mee_lang_glossario'] ) ? sanitize_textarea_field( wp_unslash( $_POST['mee_lang_glossario'] ) ) : '';
+
+	/* [10/11/2026] La chiave di licenza si salva dallo stesso form delle
+	   impostazioni: se c'e', si valida subito col server (come mee-class). */
+	if ( isset( $_POST['mee_lang_licence_key'] ) && function_exists( 'mee_lang_licenza_valida_chiave' ) ) {
+		$chiave_licenza = sanitize_text_field( wp_unslash( $_POST['mee_lang_licence_key'] ) );
+		if ( '' !== $chiave_licenza ) {
+			mee_lang_licenza_valida_chiave( $chiave_licenza );
+		}
+	}
 
 	$lingua_chiave = mee_lang_lingua_valida(
 		isset( $_POST['mee_lang_lingua_chiave'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_lingua_chiave'] ) ) : '',
