@@ -50,12 +50,6 @@ Nothing is missing and nothing is locked: the free version is complete for two l
 
 More languages are a different product, the Pro version, sold separately. It is not a patch to this one and it does not unlock anything here: you install it instead of this one, and it is built for sites that need three languages or more.
 
-= Photos and images =
-
-Photos are shared between languages: there is one file in your media library and every language points to it. Nothing is copied and your site does not grow with the number of languages.
-
-One exception, and it is worth doing: if a photo contains text, like a poster or a flyer, upload the version in the right language on the page of that language. Google reads the text inside images, and your visitor reads it too. If the photo has no text, the same one is fine for every language.
-
 = How it works inside (for developers) =
 
 mee-lang uses native WordPress posts and their meta. None of your content lives in a custom table.
