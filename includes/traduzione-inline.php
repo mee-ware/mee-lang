@@ -39,7 +39,8 @@ if ( ! function_exists( 'mee_lang_inline_attivo' ) ) {
 		   vedono SOLO dentro l'editor (anteprima) o quando si chiede con
 		   ?mee_lang=1. La pagina pubblica mostra UNA lingua sola, sempre. */
 		$in_anteprima = function_exists( 'is_preview' ) && is_preview();
-		$chiesta = isset( $_GET['mee_lang'] ) && '1' === (string) $_GET['mee_lang']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, non cambia niente
+		$chiesta = isset( $_GET['mee_lang'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['mee_lang'] ) );
 		if ( ! $in_anteprima && ! $chiesta ) {
 			return false;
 		}
