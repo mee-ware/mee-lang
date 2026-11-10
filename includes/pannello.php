@@ -2483,21 +2483,16 @@ function mee_lang_vista_importa() {
 
 	/* Il preventivo si calcola UNA volta per ogni fonte presente: serve alla
 	   page e serve alle lingue da confermare. E' una lettura, non scrive. */
+	/* [9/11/2026] ORDINE DEL TITOLARE: la scheda si apre SUBITO. Il preventivo
+	   legge tutte le traduzioni del vecchio plugin e sul sito vero ci metteva
+	   quasi un minuto: nessuno aspetta un minuto per cambiare scheda. Quindi
+	   qui non si calcola niente; il preventivo lo chiede il bottone, che ha
+	   gia' la sua chiamata (mee_lang_import_prova_ajax). */
 	$prove = array();
-	foreach ( $presenti as $codice => $dati ) {
-		/* [9/11/2026] Il preventivo legge tutte le traduzioni del vecchio plugin:
-		   sul sito vero ci metteva quasi un minuto a ogni apertura della scheda.
-		   Ora resta buono dieci minuti, e l'import lo butta via appena parte. */
-		$chiave_prova = 'mee_lang_prova_' . md5( (string) $codice );
-		$in_cache     = function_exists( 'get_transient' ) ? get_transient( $chiave_prova ) : false;
-		if ( is_array( $in_cache ) ) {
-			$prove[ $codice ] = $in_cache;
-			continue;
-		}
-		$prove[ $codice ] = function_exists( 'mee_lang_import_prova' ) ? mee_lang_import_prova( $codice ) : array();
-		if ( function_exists( 'set_transient' ) && is_array( $prove[ $codice ] ) ) {
-			set_transient( $chiave_prova, $prove[ $codice ], 10 * MINUTE_IN_SECONDS );
-		}
+	/* Le prove possono passare il preventivo gia' calcolato (in produzione e'
+	   sempre vuoto): cosi' loro controllano il disegno senza aspettare i dati. */
+	if ( isset( $GLOBALS['mee_lang_prova_precalcolata'] ) && is_array( $GLOBALS['mee_lang_prova_precalcolata'] ) ) {
+		$prove = $GLOBALS['mee_lang_prova_precalcolata'];
 	}
 
 	$lavoro    = function_exists( 'mee_lang_import_in_corso' ) ? mee_lang_import_in_corso() : false;

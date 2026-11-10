@@ -2046,6 +2046,10 @@ $GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'de' ) );
 $GLOBALS['__opzioni']['mee_lang_import'] = array();
 $_GET = array( 'scheda' => 'importa' );
 
+/* [9/11/2026] La scheda non calcola piu' il preventivo da sola (ci metteva un
+   minuto): qui glielo passiamo noi, come fa il bottone quando lo si preme. */
+$GLOBALS['mee_lang_prova_precalcolata'] = array( 'wpml' => mee_lang_import_prova( 'wpml' ) );
+
 ob_start();
 mee_lang_vista_importa();
 $importa = ob_get_clean();
@@ -2054,7 +2058,9 @@ ok( false !== strpos( $importa, 'I found WPML on this site: 4 languages, 84 page
 ok( false === strpos( $importa, 'Non ho trovato nessun altro plugin multilingue' ), 'con WPML presente NON dice che non ha trovato niente' );
 ok( false !== strpos( $importa, 'Let&#039;s see what would be imported' ), 'c\'e\' il bottone della prova a vuoto' );
 ok( false !== strpos( $importa, 'Import now' ), 'e c\'e\' il bottone che importa davvero' );
-ok( false !== strpos( $importa, 'Importing 173 pages into 4 languages.' ), 'il preventivo dice quante pagine porterebbe dentro' );
+/* [9/11/2026] Il preventivo NON si calcola aprendo la scheda (ci metteva un
+   minuto): lo chiede il bottone, con la sua chiamata. La pagina si apre subito. */
+ok( false !== strpos( $importa, 'Importing 173 pages into 4 languages.' ), 'col preventivo passato, la scheda lo mostra' );
 ok( false === strpos( $importa, 'only one valid page' ), 'la riga dei gruppi senza traduzione non c\'e\' piu\'' );
 ok( false !== strpos( $importa, '2 languages I do not recognize: pick them.' ), 'comprese le lingue da scegliere a mano' );
 ok( false !== strpos( $importa, 'At the end of the import the old plugin turns itself off' ), 'e in fondo la riga del dopo: il vecchio plugin si spegne da solo e l\'annulla lo riaccende (31/10)' );
@@ -2073,6 +2079,8 @@ $GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'de' ), 'mee_lang_imp
 $_GET                 = array( 'scheda' => 'importa' );
 $GLOBALS['__lettori_finti']['wpml']['ignote_post'] = 5;
 
+$GLOBALS['mee_lang_prova_precalcolata'] = array( 'wpml' => mee_lang_import_prova( 'wpml' ) );
+
 ob_start();
 mee_lang_vista_importa();
 $importa_fuori = ob_get_clean();
@@ -2084,6 +2092,7 @@ ok( false !== strpos( $importa_fuori, 'pages are in languages I do not recognize
 
 /* Senza pagine dietro le lingue ignote la riga NON c'e', e nemmeno la frase. */
 $GLOBALS['__lettori_finti']['wpml']['ignote_post'] = 0;
+$GLOBALS['mee_lang_prova_precalcolata'] = array( 'wpml' => mee_lang_import_prova( 'wpml' ) );
 ob_start();
 mee_lang_vista_importa();
 $importa_zero = ob_get_clean();
@@ -2093,6 +2102,7 @@ ok( false === strpos( $importa_zero, 'I will not bring' ), 'e nemmeno la frase d
 
 /* Una pagina sola: la frase va al singolare. */
 $GLOBALS['__lettori_finti']['wpml']['ignote_post'] = 1;
+$GLOBALS['mee_lang_prova_precalcolata'] = array( 'wpml' => mee_lang_import_prova( 'wpml' ) );
 ob_start();
 mee_lang_vista_importa();
 $importa_una = ob_get_clean();
