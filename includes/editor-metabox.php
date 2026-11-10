@@ -172,7 +172,9 @@ if ( ! function_exists( 'mee_lang_metabox_salva' ) ) {
 		   si tengono a parte e si scrivono con mee_lang_elementor_scrivi_testi. */
 		$inseriti  = array();
 		$elementor = array();
-		foreach ( (array) wp_unslash( $_POST['mee_lang_trad'] ) as $chiave => $valore ) {
+		/* phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- il testo si sanifica sotto, campo per campo (sanitize_textarea_field), perche' le chiavi el: e i blocchi vogliono cure diverse */
+		$trad_inviate = (array) wp_unslash( $_POST['mee_lang_trad'] );
+		foreach ( $trad_inviate as $chiave => $valore ) {
 			$chiave = (string) $chiave;
 			if ( 0 === strpos( $chiave, 'el:' ) ) {
 				$percorso = preg_replace( '/[^0-9a-z\/#]/i', '', substr( $chiave, 3 ) );
