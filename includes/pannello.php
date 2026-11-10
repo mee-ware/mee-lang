@@ -2527,32 +2527,6 @@ function mee_lang_vista_importa() {
 			<?php foreach ( $presenti as $codice => $dati ) : ?>
 				<li class="mee-lang-importa-trovato">
 					<?php echo esc_html( mee_lang_import_frase_fonte( isset( $dati['nome'] ) ? $dati['nome'] : $codice, $dati ) ); ?>
-					<?php
-					/* [9/11/2026] Ordine del titolare: prima di importare si deve
-					   poter VEDERE che lingue ha l'altro plugin. Si leggono, non si
-					   importa niente. */
-					if ( function_exists( 'mee_lang_lettore_lingue' ) && function_exists( 'mee_lang_nome_tradotto' ) ) {
-						$mee_lingue_trovate = (array) mee_lang_lettore_lingue( $codice );
-						if ( array() !== $mee_lingue_trovate ) {
-							$mee_nomi = array();
-							foreach ( $mee_lingue_trovate as $mee_cod => $mee_dato ) {
-								/* La forma cambia da plugin a plugin: codice => nome. */
-								if ( is_string( $mee_dato ) && '' !== $mee_dato && ! is_numeric( $mee_cod ) ) {
-									$mee_nomi[] = $mee_dato;
-								} else {
-									$mee_codice = is_string( $mee_cod ) ? $mee_cod : (string) $mee_dato;
-									$mee_nomi[] = mee_lang_nome_tradotto( $mee_codice );
-								}
-							}
-							echo '<br /><span class="mee-lang-nota">' . esc_html( sprintf(
-								/* translators: 1: number of languages, 2: list of languages. */
-								__( 'The languages it has, right now: %1$d (%2$s).', 'mee-lang' ),
-								count( $mee_nomi ),
-								implode( ', ', $mee_nomi )
-							) ) . '</span>';
-						}
-					}
-					?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
