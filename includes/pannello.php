@@ -2485,7 +2485,19 @@ function mee_lang_vista_importa() {
 	   page e serve alle lingue da confermare. E' una lettura, non scrive. */
 	$prove = array();
 	foreach ( $presenti as $codice => $dati ) {
+		/* [9/11/2026] Il preventivo legge tutte le traduzioni del vecchio plugin:
+		   sul sito vero ci metteva quasi un minuto a ogni apertura della scheda.
+		   Ora resta buono dieci minuti, e l'import lo butta via appena parte. */
+		$chiave_prova = 'mee_lang_prova_' . md5( (string) $codice );
+		$in_cache     = function_exists( 'get_transient' ) ? get_transient( $chiave_prova ) : false;
+		if ( is_array( $in_cache ) ) {
+			$prove[ $codice ] = $in_cache;
+			continue;
+		}
 		$prove[ $codice ] = function_exists( 'mee_lang_import_prova' ) ? mee_lang_import_prova( $codice ) : array();
+		if ( function_exists( 'set_transient' ) && is_array( $prove[ $codice ] ) ) {
+			set_transient( $chiave_prova, $prove[ $codice ], 10 * MINUTE_IN_SECONDS );
+		}
 	}
 
 	$lavoro    = function_exists( 'mee_lang_import_in_corso' ) ? mee_lang_import_in_corso() : false;

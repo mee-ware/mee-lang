@@ -935,6 +935,10 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 		if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
 			mee_lang_controllo_cache_pulisci();
 		}
+		/* e il preventivo del vecchio plugin, che ora sta in cache. */
+		foreach ( (array) mee_lang_import_fonti() as $codice_fonte => $dati_fonte ) {
+			delete_transient( 'mee_lang_prova_' . md5( (string) $codice_fonte ) );
+		}
 		$fonte  = strtolower( trim( (string) $fonte ) );
 		$quanti = (int) $quanti;
 		if ( $quanti < 1 ) {
