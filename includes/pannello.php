@@ -2221,18 +2221,6 @@ function mee_lang_vista_impostazioni() {
 			</tr>
 			<tr>
 				<th scope="row">
-					<label for="mee-lang-lingua-chiave"><?php esc_html_e( 'Language for this key', 'mee-lang' ); ?></label>
-				</th>
-				<td>
-					<select name="mee_lang_lingua_chiave" id="mee-lang-lingua-chiave" class="mee-lang-select">
-						<?php foreach ( $attive as $codice ) : ?>
-							<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $lingua_tast ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</td>
-			</tr>
-			<tr>
-				<th scope="row">
 					<label for="mee-lang-glossario"><?php esc_html_e( 'Glossary', 'mee-lang' ); ?></label>
 				</th>
 				<td>
@@ -3314,10 +3302,9 @@ function mee_lang_salva_impostazioni() {
 		}
 	}
 
-	$lingua_chiave = mee_lang_lingua_valida(
-		isset( $_POST['mee_lang_lingua_chiave'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_lingua_chiave'] ) ) : '',
-		mee_lang_sito()
-	);
+	/* [11/11/2026] «Language for this key» tolto: la chiave traduce tutte le
+	   lingue, e quel campo faceva credere il contrario. */
+	$lingua_chiave = mee_lang_lingua_valida( '', mee_lang_sito() );
 
 	update_option( 'mee_lang_fornitore', $servizio );
 	update_option( 'mee_lang_modello', $modello );
