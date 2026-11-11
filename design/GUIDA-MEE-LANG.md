@@ -155,3 +155,37 @@ nella lingua sbagliata, il punto 6 la segnala invece di lasciarla passare.
 Le foto sono una copia sola per tutte le lingue: la libreria media e' una, e ogni lingua punta alla stessa immagine.
 
 Se una foto contiene del testo, per esempio una locandina o un volantino, carica la versione nella lingua giusta dentro la pagina di quella lingua: Google legge il testo dentro le immagini e chi legge lo vede. Se la foto non ha testo, la stessa va bene per tutte le lingue.
+
+## Chi traduce e chi rivede: due modelli diversi
+
+La traduzione automatica si fa in due tempi, con due modelli diversi. Costa
+meno ed e' piu' sicura di un modello solo che fa tutto.
+
+**1. La bozza la fa il modello economico.** Un modello piccolo traduce bene la
+maggior parte dei testi, e costa una frazione. Va bene per la prima stesura di
+tutte le pagine.
+
+**2. La revisione la fa un modello migliore, o uno di un'altra famiglia.** Il
+revisore non riscrive tutto: corregge solo dove serve. Se riscrive tutta la
+frase, costa quanto tradurre e il risparmio sparisce.
+
+**Perche' di un'altra famiglia.** Due modelli dello stesso produttore hanno
+imparato dagli stessi testi, quindi sbagliano le stesse cose: sul nome di un
+piatto o su un falso amico, la revisione conferma l'errore invece di
+correggerlo. Un revisore di un'altra famiglia, o un modello locale (che non
+costa niente), vede l'errore con occhi diversi.
+
+**Il glossario e' la parte che rende tutto questo utile.** Nomi dei piatti,
+marchi, parole che non vanno tradotte: se sono nel glossario, nessuno dei due
+modelli li tocca.
+
+**Quello che il modello non puo' garantire.** I numeri, i prezzi, gli orari, i
+link e i nomi delle persone si controllano a parte, con un confronto
+automatico tra originale e traduzione. Quello e' l'unico controllo oggettivo, e
+vale anche per le lingue che il titolare non conosce.
+
+**Le lingue che conosci le rivedi tu.** Nella scheda Languages, ogni lingua ha
+la casella "rivedi prima di pubblicare": spuntala per le lingue che sai
+leggere (l'italiano, l'olandese) e lasciala vuota per quelle che non sai (il
+tedesco). Le prime restano in bozza finche' non le approvi, le altre vanno
+online appena tradotte e revisionate.
