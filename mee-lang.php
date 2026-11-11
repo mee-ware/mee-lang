@@ -137,6 +137,8 @@ mee_lang_carica( 'lettori-bogo.php' );
 mee_lang_carica( 'lettori-falang.php' );
 mee_lang_carica( 'lettori.php' );
 mee_lang_carica( 'import.php' );
+/* [11/11/2026] L'import continua da solo con il cron, anche a browser chiuso. */
+mee_lang_carica( 'import-background.php' );
 
 /* WooCommerce: prima i prodotti (che si appoggiano a relazioni, lingue,
    memoria e traduttore, gia' caricati), poi la vetrina, che usa anche i

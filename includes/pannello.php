@@ -1388,6 +1388,22 @@ function mee_lang_vista_traduci() {
 			}
 		}
 	}
+	/* [11/11/2026] Un import lasciato a meta' non e' un import fatto. Serve lo
+	   stato vero: «in corso» se c'e' un lavoro non finito, «finito» solo se il
+	   lavoro c'e' ed e' finito, «mai» se non e' mai stato avviato. */
+	$stato_import = 'mai';
+	if ( function_exists( 'mee_lang_import_leggi' ) ) {
+		foreach ( (array) mee_lang_import_leggi() as $lavoro_prova ) {
+			$stato_lavoro = isset( $lavoro_prova['stato'] ) ? (string) $lavoro_prova['stato'] : 'in_corso';
+			if ( 'finito' === $stato_lavoro ) {
+				$stato_import = 'finito';
+			} elseif ( 'in_corso' === $stato_lavoro ) {
+				$stato_import = 'in_corso';
+				break;
+			}
+		}
+	}
+	$import_finito   = ( 'finito' === $stato_import );
 	$si_puo_tradurre = empty( $altri_plugin ) || $import_finito;
 	?>
 	<?php if ( ! empty( $si_puo_tradurre ) ) : ?>
@@ -1465,8 +1481,14 @@ function mee_lang_vista_traduci() {
 	?>
 	<?php if ( ! empty( $altri_plugin ) && ! $import_finito ) : ?>
 		<div class="mee-lang-avviso-import">
-			<p><strong><?php echo esc_html( sprintf( /* translators: %s: nome del plugin (es. WPML). */ __( '%s is still active on this site.', 'mee-lang' ), implode( ', ', $altri_plugin ) ) ); ?></strong></p>
-			<p><?php esc_html_e( 'Import first: mee-lang brings in the translations you already have. Then translate what is missing.', 'mee-lang' ); ?></p>
+			<?php if ( 'in_corso' === $stato_import ) : ?>
+				<p><strong><?php esc_html_e( 'The import did not finish.', 'mee-lang' ); ?></strong></p>
+				<p><?php esc_html_e( 'Finish it before translating: until it is done some pages are in and others are not, and the screens cannot be trusted.', 'mee-lang' ); ?></p>
+				<p><a class="button button-primary" href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'importa' ), admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Finish the import', 'mee-lang' ); ?></a></p>
+			<?php else : ?>
+				<p><strong><?php echo esc_html( sprintf( /* translators: %s: nome del plugin (es. WPML). */ __( '%s is still active on this site.', 'mee-lang' ), implode( ', ', $altri_plugin ) ) ); ?></strong></p>
+				<p><?php esc_html_e( 'Import first: mee-lang brings in the translations you already have. Then translate what is missing.', 'mee-lang' ); ?></p>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
 	<p class="mee-lang-nota"><?php esc_html_e( 'Creates a copy of everything that is not translated yet. With the box ticked the text is translated for you; without it the copies are empty and you write them yourself.', 'mee-lang' ); ?></p>
@@ -1533,7 +1555,7 @@ function mee_lang_vista_traduci() {
 	   compare solo DOPO l'import: prima non si sa cosa c'e' dentro mee-lang.
 	   Su un sito senza altri plugin si vede subito, che non c'e' niente da
 	   importare. */
-	if ( $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
+	if ( ( $import_finito || empty( $altri_plugin ) ) && $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 		$pagine_base  = get_posts(
 			array(
