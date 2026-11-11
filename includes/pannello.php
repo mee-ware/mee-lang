@@ -1361,6 +1361,20 @@ function mee_lang_vista_traduci() {
 		</div>
 	<?php endif; ?>
 
+	<?php
+	/* [11/11/2026] Se un altro plugin multilingua e' ancora acceso e l'import non
+	   e' stato fatto, tradurre da zero butterebbe via il lavoro pubblicato. */
+	$altri_plugin = function_exists( 'mee_lang_lettori_presenti' ) ? mee_lang_lettori_presenti() : array();
+	$import_finito = false;
+	if ( function_exists( 'mee_lang_import_leggi' ) ) {
+		foreach ( (array) mee_lang_import_leggi() as $lavoro ) {
+			if ( isset( $lavoro['stato'] ) && 'finito' === $lavoro['stato'] ) {
+				$import_finito = true;
+				break;
+			}
+		}
+	}
+	?>
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-scelte">
 		<input type="hidden" name="action" value="mee_lang_traduci" />
 		<input type="hidden" name="mee_lang_azione" value="tutti" />
@@ -1403,6 +1417,28 @@ function mee_lang_vista_traduci() {
 			</button>
 		</p>
 	</form>
+	<?php
+	/* [11/11/2026] IL RISCHIO VERO: un sito gia' tradotto e pubblicato, con WPML
+	   o Polylang ancora acceso. Premere "Translate now" creerebbe copie nuove da
+	   zero e riscriverebbe quello che c'e' gia'. Finche' l'import non e' fatto,
+	   il bottone non c'e': prima si importa, poi si traduce. */
+	$altri_plugin = function_exists( 'mee_lang_lettori_presenti' ) ? mee_lang_lettori_presenti() : array();
+	$import_finito = false;
+	if ( function_exists( 'mee_lang_import_leggi' ) ) {
+		foreach ( (array) mee_lang_import_leggi() as $lavoro ) {
+			if ( isset( $lavoro['stato'] ) && 'finito' === $lavoro['stato'] ) {
+				$import_finito = true;
+				break;
+			}
+		}
+	}
+	?>
+	<?php if ( ! empty( $altri_plugin ) && ! $import_finito ) : ?>
+		<div class="mee-lang-avviso-import">
+			<p><strong><?php echo esc_html( sprintf( /* translators: %s: nome del plugin (es. WPML). */ __( '%s is still active on this site.', 'mee-lang' ), implode( ', ', $altri_plugin ) ) ); ?></strong></p>
+			<p><?php esc_html_e( 'Translate now is hidden on purpose: it would build new pages from scratch and overwrite translations you already published. Go to Import first: it brings the translations you already have into mee-lang, and only after that you translate what is missing.', 'mee-lang' ); ?></p>
+		</div>
+	<?php endif; ?>
 	<p class="mee-lang-nota"><?php esc_html_e( 'Creates a copy of everything that is not translated yet. With the box ticked the text is translated for you; without it the copies are empty and you write them yourself.', 'mee-lang' ); ?></p>
 	<?php /* [11/11/2026] «Controlla le pagine, una per una»: si apre dal pulsante
 	   qui sopra, sceglie la lingua e mette in bozza le pagine spuntate. */ ?>
