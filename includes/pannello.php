@@ -1002,6 +1002,35 @@ function mee_lang_vista_lingue() {
 		<?php endforeach; ?>
 	</ul>
 
+	<?php /* [11/11/2026] Ordine del titolare: scegliere PER LINGUA quali traduzioni
+	   rivedere prima di andare online. */ ?>
+	<?php
+	$attive_ora  = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
+	$sito_ora    = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+	$da_rivedere = function_exists( 'mee_lang_lingue_da_rivedere' ) ? mee_lang_lingue_da_rivedere() : array();
+	$traduzioni  = array_diff( $attive_ora, array( $sito_ora ) );
+	?>
+	<?php if ( ! empty( $traduzioni ) ) : ?>
+		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Which languages do you want to review?', 'mee-lang' ); ?></h2>
+		<p class="mee-lang-nota"><?php esc_html_e( 'Tick the languages you can read: their translations stay as a draft until you approve them. Leave the others empty: they go online as soon as they are translated and checked.', 'mee-lang' ); ?></p>
+		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
+			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
+			<input type="hidden" name="mee_lang_azione" value="rivedere" />
+			<?php wp_nonce_field( 'mee_lang_salva_lingue' ); ?>
+			<?php foreach ( $traduzioni as $codice_lingua ) : ?>
+				<p>
+					<label>
+						<input type="checkbox" name="mee_lang_da_rivedere[]" value="<?php echo esc_attr( $codice_lingua ); ?>" <?php checked( in_array( strtolower( $codice_lingua ), $da_rivedere, true ) ); ?> />
+						<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $codice_lingua ) : strtoupper( $codice_lingua ) ); ?>
+					</label>
+				</p>
+			<?php endforeach; ?>
+			<button type="submit" class="button button-primary mee-lang-bottone">
+				<?php esc_html_e( 'Save', 'mee-lang' ); ?>
+			</button>
+		</form>
+	<?php endif; ?>
+
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Add a language', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'lingue' ); } ?></h2>
 
 	<?php if ( empty( $da_aggiungere ) ) : ?>
@@ -3178,6 +3207,21 @@ function mee_lang_salva_lingue() {
 	check_admin_referer( 'mee_lang_salva_lingue' );
 
 	$azione = mee_lang_normalizza_codice( isset( $_POST['mee_lang_azione'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_azione'] ) ) : '' );
+
+	/* [11/11/2026] Quali lingue rivedere prima di pubblicare. */
+	if ( 'rivedere' === $azione ) {
+		$scelte = isset( $_POST['mee_lang_da_rivedere'] ) ? (array) wp_unslash( $_POST['mee_lang_da_rivedere'] ) : array();
+		$buone  = array();
+		foreach ( $scelte as $scelta ) {
+			$codice_scelto = mee_lang_normalizza_codice( sanitize_key( (string) $scelta ) );
+			if ( '' !== $codice_scelto ) {
+				$buone[] = $codice_scelto;
+			}
+		}
+		update_option( 'mee_lang_lingue_da_rivedere', array_values( array_unique( $buone ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'lingue', 'fatto' => 'rivedere' ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
 	$codice = mee_lang_normalizza_codice( isset( $_POST['mee_lang_codice'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_codice'] ) ) : '' );
 	$prima  = mee_lang_elenco_archiviato();
 	$esito  = 'non_valida';
@@ -3300,6 +3344,21 @@ function mee_lang_traduci_azione() {
 	check_admin_referer( 'mee_lang_traduci' );
 
 	$azione = mee_lang_normalizza_codice( isset( $_POST['mee_lang_azione'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_azione'] ) ) : '' );
+
+	/* [11/11/2026] Quali lingue rivedere prima di pubblicare. */
+	if ( 'rivedere' === $azione ) {
+		$scelte = isset( $_POST['mee_lang_da_rivedere'] ) ? (array) wp_unslash( $_POST['mee_lang_da_rivedere'] ) : array();
+		$buone  = array();
+		foreach ( $scelte as $scelta ) {
+			$codice_scelto = mee_lang_normalizza_codice( sanitize_key( (string) $scelta ) );
+			if ( '' !== $codice_scelto ) {
+				$buone[] = $codice_scelto;
+			}
+		}
+		update_option( 'mee_lang_lingue_da_rivedere', array_values( array_unique( $buone ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'lingue', 'fatto' => 'rivedere' ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
 	$tipo   = mee_lang_tipo_contenuto_valido( isset( $_POST['mee_lang_tipo'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_tipo'] ) ) : '' );
 	$da     = mee_lang_lingua_valida( isset( $_POST['mee_lang_da'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_da'] ) ) : '', mee_lang_sito() );
 	$lingua = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_lingua'] ) ) : '' );

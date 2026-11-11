@@ -33,6 +33,41 @@ function mee_lang_quando_pronta() {
 }
 
 /**
+ * [11/11/2026] LE LINGUE CHE SI VOGLIONO RIVEDERE PRIMA DI PUBBLICARE.
+ *
+ * Ordine del titolare: «uno che non conosce la lingua non puo' giudicarla: metto
+ * in revisione l'italiano e l'olandese, che so leggere, e lascio andare il
+ * tedesco». Le lingue in questo elenco restano in bozza anche quando la scelta
+ * generale e' «pubblica subito».
+ *
+ * @return string[] Codici delle lingue da rivedere (vuoto = nessuna).
+ */
+function mee_lang_lingue_da_rivedere() {
+	$salvate = get_option( 'mee_lang_lingue_da_rivedere', array() );
+	if ( ! is_array( $salvate ) ) {
+		return array();
+	}
+	$pulite = array();
+	foreach ( $salvate as $codice ) {
+		$codice = strtolower( trim( (string) $codice ) );
+		if ( '' !== $codice ) {
+			$pulite[] = $codice;
+		}
+	}
+	return array_values( array_unique( $pulite ) );
+}
+
+/**
+ * Questa lingua va rivista prima di andare online?
+ *
+ * @param string $lingua Codice della lingua della copia.
+ * @return bool
+ */
+function mee_lang_lingua_da_rivedere( $lingua ) {
+	return in_array( strtolower( trim( (string) $lingua ) ), mee_lang_lingue_da_rivedere(), true );
+}
+
+/**
  * I tipi di contenuto in cui cercare le bozze tradotte.
  */
 function mee_lang_bozze_tipi() {
@@ -81,6 +116,13 @@ function mee_lang_bozze_pubblica( $post_id ) {
  * nell'opzione. Di serie la copia resta in bozza.
  */
 function mee_lang_bozze_dopo_traduzione( $copia_id ) {
+	/* [11/11/2026] La lingua di questa copia puo' essere nell'elenco di quelle
+	   da rivedere: in quel caso resta in bozza anche se la scelta generale e'
+	   «pubblica subito». */
+	$lingua = function_exists( 'get_post_meta' ) ? (string) get_post_meta( (int) $copia_id, 'mee_lang', true ) : '';
+	if ( '' !== $lingua && function_exists( 'mee_lang_lingua_da_rivedere' ) && mee_lang_lingua_da_rivedere( $lingua ) ) {
+		return false;
+	}
 	if ( 'subito' !== mee_lang_quando_pronta() ) {
 		return false;
 	}
