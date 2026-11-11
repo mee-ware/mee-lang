@@ -18,6 +18,16 @@ Translation plugin for WordPress and WooCommerce. Site language and one translat
 
 mee-lang goes further: every translation is a real page that Google indexes, AI assistants understand, and your visitors can buy from.
 
+= Two models: one writes, one checks =
+
+The translation runs in two steps, with two different models. It costs less and it is safer than one model doing everything.
+
+* **The draft comes from the cheap model.** A small model translates most texts well, for a fraction of the price.
+* **The check comes from a better model, or one from another family.** The reviewer writes only the corrections: if it rewrites the whole text it costs as much as translating.
+* **Why another family.** Two models from the same maker learned from the same texts, so they get the same things wrong: on a dish name or a false friend the check confirms the mistake instead of fixing it. A model from another family, or a local one, sees the error with different eyes.
+* **The glossary makes it work.** Dish names, brands, words that must not be translated: if they are in the glossary, neither model touches them.
+* **What no model can promise.** Numbers, prices, times, links and people's names are compared automatically between original and translation, and that check works for the languages you do not speak too.
+
 = The problems it solves =
 
 These are the complaints we read every week. mee-lang is built around them.
