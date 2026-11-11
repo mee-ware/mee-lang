@@ -351,7 +351,10 @@ function mee_lang_parametro_get( $nome ) {
 function mee_lang_scheda_corrente() {
 	$scheda = mee_lang_normalizza_codice( mee_lang_parametro_get( 'scheda' ) );
 	$schede = mee_lang_schede();
-	return isset( $schede[ $scheda ] ) ? $scheda : 'lingue';
+	/* [11/11/2026] Ordine del titolare: il plugin si apre su IMPORT. Prima si
+	   importa quello che c'e' (e cosi' si vedono le lingue che c'erano), poi si
+	   scelgono le lingue da aggiungere. Era il contrario. */
+	return isset( $schede[ $scheda ] ) ? $scheda : 'importa';
 }
 
 /**
@@ -1411,7 +1414,7 @@ function mee_lang_vista_traduci() {
 	?>
 	<?php if ( ! empty( $traduzioni ) ) : ?>
 		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Which languages do you want to review?', 'mee-lang' ); ?></h2>
-		<p class="mee-lang-nota"><?php esc_html_e( 'Tick the languages you can read: their translations stay as a draft until you approve them. Leave the others empty: they go online as soon as they are translated and checked.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-nota"><?php esc_html_e( 'This applies to the text the automatic translation writes, not to the whole language: the pages you write by hand are not touched. Tick the languages you can read, and their translated text stays as a draft until you approve it. Leave the others empty: the translated text goes online as soon as it is written and checked.', 'mee-lang' ); ?></p>
 		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
 			<input type="hidden" name="mee_lang_azione" value="rivedere" />

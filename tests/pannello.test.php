@@ -538,16 +538,16 @@ $schede = mee_lang_schede();
 ok( array_keys( $schede ) === array( 'importa', 'lingue', 'traduci', 'negozio', 'seo', 'impostazioni' ), 'le schede sono sei e nell\'ordine giusto (Importa prima, come ordine del titolare dell\'8/11)' );
 
 $_GET = array();
-ok( mee_lang_scheda_corrente() === 'lingue', 'senza niente nell\'indirizzo si apre la scheda Lingue' );
+ok( mee_lang_scheda_corrente() === 'importa', 'senza niente nell\'indirizzo si apre la scheda Import' );
 
 $_GET = array( 'scheda' => 'impostazioni' );
 ok( mee_lang_scheda_corrente() === 'impostazioni', 'la scheda chiesta si apre' );
 
 $_GET = array( 'scheda' => 'inventata' );
-ok( mee_lang_scheda_corrente() === 'lingue', 'una scheda inventata riporta a Lingue' );
+ok( mee_lang_scheda_corrente() === 'importa', 'una scheda inventata riporta a Import' );
 
 $_GET = array( 'scheda' => '<script>alert(1)</script>' );
-ok( mee_lang_scheda_corrente() === 'lingue', 'una scheda sporca riporta a Lingue' );
+ok( mee_lang_scheda_corrente() === 'importa', 'una scheda sporca riporta a Import' );
 
 $_GET = array( 'mee_lang_esito' => 'aggiunta' );
 ok( mee_lang_esito_corrente() === 'aggiunta', 'un esito nostro si mostra' );
