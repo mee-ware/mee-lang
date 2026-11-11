@@ -189,3 +189,8 @@ la casella "rivedi prima di pubblicare": spuntala per le lingue che sai
 leggere (l'italiano, l'olandese) e lasciala vuota per quelle che non sai (il
 tedesco). Le prime restano in bozza finche' non le approvi, le altre vanno
 online appena tradotte e revisionate.
+
+> **Nota.** Si consiglia di far rivedere il testo da un modello di famiglia
+> diversa da quella che ha fatto la traduzione, e di chiedergli di scrivere
+> SOLO le correzioni: cosi' vede gli errori con occhi diversi e non riscrive
+> quello che andava gia' bene.
