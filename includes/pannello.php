@@ -2346,7 +2346,7 @@ function mee_lang_vista_impostazioni() {
 			</tr>
 			<?php endif; ?>
 			<tr>
-				<th scope="row"><?php esc_html_e( 'When a translation is ready', 'mee-lang' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'When the AI translation is ready', 'mee-lang' ); ?></th>
 				<td>
 					<?php
 					/* [28/10/2026] Di serie la copia resta in bozza. «Subito» e' una scelta SUA: salvata
@@ -2356,16 +2356,16 @@ function mee_lang_vista_impostazioni() {
 					<p>
 						<label for="mee-lang-quando-bozza">
 							<input type="radio" name="mee_lang_quando_pronta" id="mee-lang-quando-bozza" value="bozza" <?php checked( 'bozza', $quando_pronta ); ?> />
-							<?php esc_html_e( 'Keep it as a draft, I will review it', 'mee-lang' ); ?>
+							<?php esc_html_e( 'Keep the page as a draft: I will review it', 'mee-lang' ); ?>
 						</label>
 					</p>
 					<p>
 						<label for="mee-lang-quando-subito">
 							<input type="radio" name="mee_lang_quando_pronta" id="mee-lang-quando-subito" value="subito" <?php checked( 'subito', $quando_pronta ); ?> />
-							<?php esc_html_e( 'Publish it right away', 'mee-lang' ); ?>
+							<?php esc_html_e( 'Publish the page right away', 'mee-lang' ); ?>
 						</label>
 					</p>
-					<p class="mee-lang-nota"><?php esc_html_e( 'Applies to copies created by automatic translation. With «Publish immediately», they go online as soon as they\'re translated, without you reading them.', 'mee-lang' ); ?></p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'Applies only to the text the AI writes. What you write yourself is yours to publish.', 'mee-lang' ); ?></p>
 				</td>
 			</tr>
 			<tr>

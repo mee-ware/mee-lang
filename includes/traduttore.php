@@ -708,7 +708,7 @@ if ( ! function_exists( 'mee_lang_traduci_llm' ) ) {
 if ( ! function_exists( 'mee_lang_modello_consigliato' ) ) {
 	function mee_lang_modello_consigliato( $codice ) {
 		$consigliati = array(
-			'groq'       => 'openai/gpt-oss-20b',
+			'groq'       => 'openai/gpt-oss-120b',
 			'openrouter' => 'minimax/minimax-m3.1-flash:free',
 			'openai'     => 'gpt-4o-mini',
 			'ollama'     => 'llama3.1',

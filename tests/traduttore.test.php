@@ -498,7 +498,7 @@ ok( false === strpos( (string) $tradotto, 'think' ), 'della parola think non res
 
 /* Il corpo della richiesta: modello, temperatura, i due messaggi. */
 $corpo = ultimo_corpo();
-ok( isset( $corpo['model'] ) && 'openai/gpt-oss-20b' === $corpo['model'], 'senza modello scelto si usa quello consigliato per Groq' );
+ok( isset( $corpo['model'] ) && 'openai/gpt-oss-120b' === $corpo['model'], 'senza modello scelto si usa quello consigliato per Groq' );
 ok( isset( $corpo['temperature'] ) && 0.2 === (float) $corpo['temperature'], 'la temperatura e\' 0.2: si traduce, non si inventa' );
 ok( isset( $corpo['messages'][0]['role'] ) && 'system' === $corpo['messages'][0]['role'], 'il prompt viaggia come messaggio di sistema' );
 ok( isset( $corpo['messages'][1]['content'] ) && 'Menu di pesce' === $corpo['messages'][1]['content'], 'il testo da tradurre viaggia come messaggio dell\'utente' );
