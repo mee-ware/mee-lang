@@ -1466,7 +1466,7 @@ function mee_lang_vista_traduci() {
 	<?php if ( ! empty( $altri_plugin ) && ! $import_finito ) : ?>
 		<div class="mee-lang-avviso-import">
 			<p><strong><?php echo esc_html( sprintf( /* translators: %s: nome del plugin (es. WPML). */ __( '%s is still active on this site.', 'mee-lang' ), implode( ', ', $altri_plugin ) ) ); ?></strong></p>
-			<p><?php esc_html_e( 'Translate now is hidden on purpose: it would build new pages from scratch and overwrite translations you already published. Go to Import first: it brings the translations you already have into mee-lang, and only after that you translate what is missing.', 'mee-lang' ); ?></p>
+			<p><?php esc_html_e( 'Import first: mee-lang brings in the translations you already have. Then translate what is missing.', 'mee-lang' ); ?></p>
 		</div>
 	<?php endif; ?>
 	<p class="mee-lang-nota"><?php esc_html_e( 'Creates a copy of everything that is not translated yet. With the box ticked the text is translated for you; without it the copies are empty and you write them yourself.', 'mee-lang' ); ?></p>
@@ -1533,7 +1533,7 @@ function mee_lang_vista_traduci() {
 	   compare solo DOPO l'import: prima non si sa cosa c'e' dentro mee-lang.
 	   Su un sito senza altri plugin si vede subito, che non c'e' niente da
 	   importare. */
-	if ( ( $import_finito || empty( $altri_plugin ) ) && $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
+	if ( $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 		$pagine_base  = get_posts(
 			array(
