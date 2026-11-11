@@ -305,6 +305,40 @@
 		var prova = document.getElementById( 'mee-lang-prova-connessione' );
 		var esito = document.getElementById( 'mee-lang-prova-esito' );
 
+
+		/* [11/11/2026] «Carica i modelli dal fornitore»: le API normali hanno
+		   l'endpoint che elenca i modelli; il pannello lo chiede e riempie la lista. */
+		var caricaModelli = document.getElementById( 'mee-lang-carica-modelli' );
+		var elenco = document.getElementById( 'mee-lang-modello' );
+		var esitoModelli = document.getElementById( 'mee-lang-modelli-esito' );
+		if ( caricaModelli && elenco && esitoModelli ) {
+			caricaModelli.addEventListener( 'click', function () {
+				esitoModelli.textContent = messaggi.provaInCorso || '';
+				caricaModelli.disabled = true;
+				chiama( 'mee_lang_elenco_modelli', {} )
+					.then( function ( risposta ) {
+						var dati = risposta && risposta.data ? risposta.data : risposta;
+						if ( dati && dati.modelli && dati.modelli.length ) {
+							dati.modelli.forEach( function ( nome ) {
+								var opzione = document.createElement( 'option' );
+								opzione.value = nome;
+								opzione.textContent = nome;
+								elenco.appendChild( opzione );
+							} );
+							esitoModelli.className = 'mee-lang-nota';
+							esitoModelli.textContent = ( messaggi.modelliCaricati || 'Models loaded:' ) + ' ' + dati.modelli.length;
+						} else {
+							esitoModelli.textContent = ( risposta && ( risposta.messaggio || risposta.data && risposta.data.messaggio ) ) || ( messaggi.modelliNo || 'The provider did not send the list.' );
+						}
+						caricaModelli.disabled = false;
+					} )
+					.catch( function () {
+						esitoModelli.textContent = messaggi.modelliNo || 'The provider did not send the list.';
+						caricaModelli.disabled = false;
+					} );
+			} );
+		}
+
 		if ( prova && esito ) {
 			prova.addEventListener( 'click', function () {
 				/* [11/11/2026] La prova usa la chiave SALVATA, non quella appena

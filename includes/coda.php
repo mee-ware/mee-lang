@@ -38,6 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'wp_ajax_mee_lang_coda_pezzo', 'mee_lang_coda_pezzo_ajax' );
 add_action( 'wp_ajax_mee_lang_prova_fornitore', 'mee_lang_prova_fornitore_ajax' );
+add_action( 'wp_ajax_mee_lang_elenco_modelli', 'mee_lang_elenco_modelli_ajax' );
 
 /**
  * La rotta che fa un pezzo di lavoro e risponde con i numeri.
@@ -845,4 +846,98 @@ if ( ! function_exists( 'mee_lang_coda_dice_male' ) ) {
 
 		return count( $lavoro['fallite'] );
 	}
+}
+
+/* -------------------------------------------------------------------------
+ * LA LISTA DEI MODELLI, CHIESTA AL FORNITORE
+ * ---------------------------------------------------------------------- */
+
+/**
+ * [11/11/2026] Ordine del titolare: «non e' possibile che l'API non tiri fuori
+ * la lista dei modelli, come tutte le API normali». Infatti ce l'ha: l'endpoint
+ * /models, che Groq, OpenRouter, OpenAI e Ollama espongono tutti allo stesso
+ * modo (e' il formato OpenAI). Qui si chiede la lista e si mostra nel pannello.
+ *
+ * @return string[] Nomi dei modelli, vuoto se il fornitore non risponde.
+ */
+function mee_lang_elenco_modelli_fornitore() {
+	$fornitore = function_exists( 'mee_lang_fornitore_scelto' ) ? mee_lang_fornitore_scelto() : '';
+	if ( '' === $fornitore || 'manuale' === $fornitore ) {
+		return array();
+	}
+
+	$indirizzi = array(
+		'groq'       => 'https://api.groq.com/openai/v1/models',
+		'openrouter' => 'https://openrouter.ai/api/v1/models',
+		'openai'     => 'https://api.openai.com/v1/models',
+		'ollama'     => 'http://127.0.0.1:11434/api/tags',
+	);
+	if ( ! isset( $indirizzi[ $fornitore ] ) ) {
+		return array();
+	}
+
+	$chiave = (string) get_option( 'mee_lang_chiave_api', '' );
+	$teste  = array();
+	if ( '' !== $chiave && 'ollama' !== $fornitore ) {
+		$teste['Authorization'] = 'Bearer ' . $chiave;
+	}
+
+	$risposta = wp_remote_get(
+		$indirizzi[ $fornitore ],
+		array(
+			'timeout'   => 15,
+			'sslverify' => true,
+			'headers'   => $teste,
+		)
+	);
+	if ( is_wp_error( $risposta ) || 200 !== (int) wp_remote_retrieve_response_code( $risposta ) ) {
+		return array();
+	}
+
+	$corpo = json_decode( wp_remote_retrieve_body( $risposta ), true );
+	if ( ! is_array( $corpo ) ) {
+		return array();
+	}
+
+	$nomi = array();
+	if ( isset( $corpo['data'] ) && is_array( $corpo['data'] ) ) {
+		foreach ( $corpo['data'] as $voce ) {
+			if ( isset( $voce['id'] ) ) {
+				$nomi[] = (string) $voce['id'];
+			}
+		}
+	}
+	if ( isset( $corpo['models'] ) && is_array( $corpo['models'] ) ) {
+		foreach ( $corpo['models'] as $voce ) {
+			if ( isset( $voce['name'] ) ) {
+				$nomi[] = (string) $voce['name'];
+			}
+		}
+	}
+
+	$nomi = array_values( array_unique( array_filter( $nomi ) ) );
+	sort( $nomi );
+	return $nomi;
+}
+
+/**
+ * La rotta AJAX che il pannello chiama per riempire la lista.
+ */
+function mee_lang_elenco_modelli_ajax() {
+	check_ajax_referer( 'mee_lang_coda', 'nonce' );
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'messaggio' => __( 'You do not have permission.', 'mee-lang' ) ), 403 );
+	}
+
+	$modelli = mee_lang_elenco_modelli_fornitore();
+	if ( empty( $modelli ) ) {
+		wp_send_json_error(
+			array(
+				'messaggio' => __( 'The provider did not send the list. Save the key first, then try again.', 'mee-lang' ),
+			)
+		);
+	}
+
+	wp_send_json_success( array( 'modelli' => $modelli ) );
 }

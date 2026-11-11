@@ -2110,7 +2110,8 @@ function mee_lang_vista_impostazioni() {
 	$vuole_modello = ! empty( $dati['modello'] );
 	$vuole_chiave  = ! empty( $dati['chiave'] );
 	$nota       = isset( $dati['nota'] ) ? (string) $dati['nota'] : '';
-	$modello    = (string) get_option( 'mee_lang_modello', '' );
+	$modello         = (string) get_option( 'mee_lang_modello', '' );
+	$modello_salvato = $modello;
 	$consigliato = mee_lang_modello_consigliato_pannello( $servizio );
 	$salvata    = mee_lang_chiave_salvata();
 	$glossario  = (string) get_option( 'mee_lang_glossario', '' );
@@ -2155,6 +2156,24 @@ function mee_lang_vista_impostazioni() {
 					</span>
 					<?php if ( 'manuale' === $servizio ) : ?>
 						<p class="mee-lang-nota mee-lang-nota-manuale"><?php esc_html_e( 'No automatic translation: the pages are created empty and you write them yourself.', 'mee-lang' ); ?></p>
+					<?php endif; ?>
+				</td>
+			</tr>
+			<tr id="mee-lang-riga-modello"<?php echo $vuole_modello ? '' : ' style="display:none;"'; ?>>
+				<th scope="row">
+					<label for="mee-lang-modello"><?php esc_html_e( 'Model', 'mee-lang' ); ?></label><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni-modello' ); } ?>
+				</th>
+				<td>
+					<select name="mee_lang_modello" id="mee-lang-modello" class="mee-lang-select">
+						<option value=""><?php echo esc_html( '' === $consigliato ? __( 'Let the plugin choose', 'mee-lang' ) : sprintf( /* translators: %s: nome del modello. */ __( 'Let the plugin choose (%s)', 'mee-lang' ), $consigliato ) ); ?></option>
+						<?php if ( '' !== $modello_salvato ) : ?>
+							<option value="<?php echo esc_attr( $modello_salvato ); ?>" selected><?php echo esc_html( $modello_salvato ); ?></option>
+						<?php endif; ?>
+					</select>
+					<button type="button" class="button" id="mee-lang-carica-modelli"><?php esc_html_e( 'Load the models from the provider', 'mee-lang' ); ?></button>
+					<p class="mee-lang-nota" id="mee-lang-modelli-esito"></p>
+					<?php if ( '' !== $consigliato ) : ?>
+						<p class="mee-lang-nota"><?php printf( /* translators: %s: nome del modello consigliato. */ esc_html__( 'Recommended: %s. It is used if you leave this empty.', 'mee-lang' ), esc_html( $consigliato ) ); ?></p>
 					<?php endif; ?>
 				</td>
 			</tr>
