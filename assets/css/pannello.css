@@ -1183,3 +1183,9 @@
 	background: #f6f7f7;
 	color: #50575e;
 }
+
+/* [10/11/2026] La voce doppia sotto il menu resta (serve a WordPress per il
+   link giusto) ma non si vede: il menu ha gia' il nome nella voce principale. */
+#adminmenu .wp-submenu a .mee-lang-voce-principale {
+	display: none;
+}

@@ -480,12 +480,16 @@ function mee_lang_menu() {
 		'mee_lang_page_pro'
 	);
 
-	/* WordPress mette una voce uguale al genitore: la togliamo, il menu ha
-	   gia' il nome giusto nella voce principale. */
+	/* [10/11/2026] LA VOCE PRINCIPALE DEVE PORTARE AL PANNELLO.
+	   Prima qui si toglieva la prima voce del sotto-menu (quella che WordPress
+	   aggiunge da solo, con lo stesso nome del plugin). Tolta quella, WordPress
+	   faceva puntare la VOCE PRINCIPALE alla prima voce rimasta, cioe' la Guida:
+	   cliccando «mee-lang» si apriva la guida e non il pannello. La voce tenuta
+	   si nasconde con il CSS, cosi' il menu resta corto e il link e' giusto. */
 	global $submenu;
 	$slug = mee_lang_slug_pannello();
 	if ( isset( $submenu[ $slug ][0] ) && isset( $submenu[ $slug ][0][2] ) && $slug === $submenu[ $slug ][0][2] ) {
-		unset( $submenu[ $slug ][0] );
+		$submenu[ $slug ][0][0] = '<span class="mee-lang-voce-principale">' . esc_html__( 'mee-lang', 'mee-lang' ) . '</span>';
 	}
 }
 
