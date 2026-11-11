@@ -307,6 +307,15 @@
 
 		if ( prova && esito ) {
 			prova.addEventListener( 'click', function () {
+				/* [11/11/2026] La prova usa la chiave SALVATA, non quella appena
+				   incollata: se il campo e' pieno e non e' stato salvato, si dice
+				   di salvare prima. Il titolare ci ha sbattuto la testa. */
+				var campoChiave = document.getElementById( 'mee-lang-chiave' );
+				if ( campoChiave && '' !== campoChiave.value.trim() ) {
+					esito.className = 'mee-lang-nota';
+					esito.textContent = messaggi.provaPrimaSalva || 'Salva la chiave, poi prova la connessione.';
+					return;
+				}
 				esito.className = 'mee-lang-nota';
 				esito.textContent = messaggi.provaInCorso || '';
 				prova.disabled = true;

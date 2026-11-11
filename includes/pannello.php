@@ -2112,26 +2112,6 @@ function mee_lang_vista_impostazioni() {
 					<?php endif; ?>
 				</td>
 			</tr>
-			<tr id="mee-lang-riga-modello"<?php echo $vuole_modello ? '' : ' style="display:none;"'; ?>>
-				<th scope="row">
-					<label for="mee-lang-modello"><?php esc_html_e( 'Model', 'mee-lang' ); ?></label>
-				</th>
-				<td>
-					<input type="text" name="mee_lang_modello" id="mee-lang-modello" class="regular-text"
-						value="<?php echo esc_attr( $modello ); ?>" autocomplete="off" />
-					<?php if ( '' !== $consigliato ) : ?>
-						<p class="mee-lang-nota" id="mee-lang-modello-consigliato">
-							<?php
-							printf(
-								/* translators: %s: il nome del modello consigliato. */
-								esc_html__( 'Recommended: %s. If you leave it empty, we\'ll use this.', 'mee-lang' ),
-								esc_html( $consigliato )
-							);
-							?>
-						</p>
-					<?php endif; ?>
-				</td>
-			</tr>
 			<tr id="mee-lang-riga-chiave"<?php echo $vuole_chiave ? '' : ' style="display:none;"'; ?>>
 				<th scope="row">
 					<label for="mee-lang-chiave"><?php esc_html_e( 'Your API key', 'mee-lang' ); ?></label>
@@ -2171,6 +2151,26 @@ function mee_lang_vista_impostazioni() {
 					<p class="mee-lang-nota"><?php esc_html_e( 'The key is yours and stays on your site. We do not see it and we do not use it.', 'mee-lang' ); ?></p>
 					<p class="mee-lang-nota"><?php esc_html_e( 'If you leave the field empty, the existing key remains: it won\'t be deleted by mistake.', 'mee-lang' ); ?></p>
 					<p id="mee-lang-prova-esito" class="mee-lang-nota" role="status" aria-live="polite"></p>
+				</td>
+			</tr>
+			<tr id="mee-lang-riga-modello"<?php echo $vuole_modello ? '' : ' style="display:none;"'; ?>>
+				<th scope="row">
+					<label for="mee-lang-modello"><?php esc_html_e( 'Model', 'mee-lang' ); ?></label>
+				</th>
+				<td>
+					<input type="text" name="mee_lang_modello" id="mee-lang-modello" class="regular-text"
+						value="<?php echo esc_attr( $modello ); ?>" autocomplete="off" />
+					<?php if ( '' !== $consigliato ) : ?>
+						<p class="mee-lang-nota" id="mee-lang-modello-consigliato">
+							<?php
+							printf(
+								/* translators: %s: il nome del modello consigliato. */
+								esc_html__( 'Recommended: %s. If you leave it empty, we\'ll use this.', 'mee-lang' ),
+								esc_html( $consigliato )
+							);
+							?>
+						</p>
+					<?php endif; ?>
 				</td>
 			</tr>
 			<tr>
