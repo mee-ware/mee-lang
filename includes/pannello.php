@@ -1412,9 +1412,14 @@ function mee_lang_vista_traduci() {
 				<input type="checkbox" name="mee_lang_automatica" id="mee-lang-automatica" value="1" checked="checked" />
 				<?php esc_html_e( 'Translate text automatically (provider in Settings)', 'mee-lang' ); ?>
 			</label>
-			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
-				<?php esc_html_e( 'Translate now', 'mee-lang' ); ?>
-			</button>
+			<?php /* [11/11/2026] Il bottone NON c'e' finche' un altro plugin
+			   multilingua e' acceso e l'import non e' stato fatto: creerebbe copie
+			   da zero sopra un sito gia' tradotto. Ordine del titolare. */
+			if ( empty( $altri_plugin ) || $import_finito ) : ?>
+				<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
+					<?php esc_html_e( 'Translate now', 'mee-lang' ); ?>
+				</button>
+			<?php endif; ?>
 		</p>
 	</form>
 	<?php
