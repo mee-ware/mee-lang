@@ -23,6 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'admin_post_mee_lang_bozze_pubblica', 'mee_lang_bozze_pubblica_azione' );
 add_action( 'admin_post_mee_lang_bozze_avanti', 'mee_lang_bozze_avanti_azione' );
+add_action( 'admin_post_mee_lang_rivedi_pagine', 'mee_lang_rivedi_pagine_azione' );
 
 /**
  * Cosa succede quando una traduzione e' pronta: 'bozza' (di serie) o 'subito'.
@@ -499,4 +500,140 @@ function mee_lang_bozze_avanti_azione() {
 		exit;
 	}
 	mee_lang_torna_al_pannello( 'traduci', 'bozze_finite', array( 'a' => $lingua ) );
+}
+
+/**
+ * [11/11/2026] SCEGLIERE LE PAGINE UNA PER UNA.
+ *
+ * Ordine del titolare: «controlla le pagine, una per una». Si apre dalla scheda
+ * Translate col pulsante «Check pages, one by one»: prima si sceglie la lingua,
+ * poi si spuntano le pagine che si vogliono rivedere, e quelle tornano in bozza.
+ */
+function mee_lang_pagine_da_rivedere_vista() {
+	$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+	$attive = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
+	$lingua = isset( $_GET['lingua'] ) ? mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_GET['lingua'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura
+	$indirizzo = admin_url( 'admin-post.php' );
+
+	echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Check pages, one by one', 'mee-lang' ) . '</h2>';
+
+	/* Nessuna lingua scelta: si sceglie quale. */
+	if ( '' === $lingua || ! in_array( $lingua, $attive, true ) ) {
+		$altre = array_diff( $attive, array( $sito ) );
+		if ( empty( $altre ) ) {
+			echo '<p class="mee-lang-nota">' . esc_html__( 'There is only one language: there is nothing to review.', 'mee-lang' ) . '</p>';
+			return;
+		}
+		echo '<p class="mee-lang-nota">' . esc_html__( 'Pick a language, then tick the pages you want to read again.', 'mee-lang' ) . '</p><ul>';
+		foreach ( $altre as $codice ) {
+			$nome = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $codice ) : strtoupper( $codice );
+			$link = add_query_arg(
+				array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'controlla' => 1, 'lingua' => $codice ),
+				admin_url( 'admin.php' )
+			);
+			echo '<li><a href="' . esc_url( $link ) . '">' . esc_html( $nome ) . '</a></li>';
+		}
+		echo '</ul>';
+		return;
+	}
+
+	$nome_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lingua ) : strtoupper( $lingua );
+	$pagine = get_posts(
+		array(
+			'post_type'             => mee_lang_bozze_tipi(),
+			'post_status'           => array( 'publish', 'draft', 'private', 'pending', 'future' ),
+			'posts_per_page'        => 200,
+			'orderby'               => 'title',
+			'order'                 => 'ASC',
+			'no_found_rows'         => true,
+			'mee_lang_senza_filtro' => true,
+			'fields'                => 'ids',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- meta_query is the feature itself
+			'meta_query'            => array(
+				array(
+					'key'   => 'mee_lang',
+					'value' => $lingua,
+				),
+			),
+		)
+	);
+
+	printf(
+		/* translators: %s: nome della lingua. */
+		'<p class="mee-lang-nota">' . esc_html__( 'Pages in %s. Tick the ones you want to read again: they go back to draft until you publish them.', 'mee-lang' ) . '</p>',
+		esc_html( $nome_lingua )
+	);
+
+	if ( empty( $pagine ) ) {
+		echo '<p class="mee-lang-nota">' . esc_html__( 'There are no pages in this language.', 'mee-lang' ) . '</p>';
+		return;
+	}
+
+	echo '<form method="post" action="' . esc_url( $indirizzo ) . '">';
+	echo '<input type="hidden" name="action" value="mee_lang_rivedi_pagine" />';
+	echo '<input type="hidden" name="mee_lang_lingua" value="' . esc_attr( $lingua ) . '" />';
+	wp_nonce_field( 'mee_lang_rivedi_pagine' );
+
+	echo '<ul class="mee-lang-elenco-pagine">';
+	foreach ( $pagine as $id ) {
+		$id_post = (int) $id;
+		$stato   = get_post_status( $id_post );
+		$titolo  = get_the_title( $id_post );
+		if ( '' === trim( (string) $titolo ) ) {
+			$titolo = '#' . $id_post;
+		}
+		$etichetta = ( 'publish' === $stato ) ? __( 'published', 'mee-lang' ) : __( 'draft', 'mee-lang' );
+		echo '<li><label><input type="checkbox" name="mee_lang_pagine[]" value="' . esc_attr( (string) $id_post ) . '" /> '
+			. esc_html( $titolo ) . ' <span class="mee-lang-nota">(' . esc_html( $etichetta ) . ')</span></label></li>';
+	}
+	echo '</ul>';
+
+	submit_button( __( 'Mark the chosen pages as drafts to review', 'mee-lang' ), 'primary', 'submit', false );
+	echo '</form>';
+}
+
+/**
+ * Le pagine scelte tornano in bozza (e restano li' finche' non si pubblicano).
+ */
+function mee_lang_rivedi_pagine_azione() {
+	check_admin_referer( 'mee_lang_rivedi_pagine' );
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
+	}
+
+	$scelte = isset( $_POST['mee_lang_pagine'] ) ? (array) wp_unslash( $_POST['mee_lang_pagine'] ) : array();
+	$fatte  = 0;
+	foreach ( $scelte as $id ) {
+		$id_post = (int) $id;
+		if ( $id_post <= 0 ) {
+			continue;
+		}
+		$stato = get_post_status( $id_post );
+		if ( 'draft' === $stato ) {
+			continue;
+		}
+		$esito = wp_update_post(
+			array(
+				'ID'          => $id_post,
+				'post_status' => 'draft',
+			),
+			true
+		);
+		if ( ! is_wp_error( $esito ) ) {
+			$fatte++;
+		}
+	}
+
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'page'   => mee_lang_slug_pannello(),
+				'scheda' => 'traduci',
+				'fatte'  => $fatte,
+			),
+			admin_url( 'admin.php' )
+		)
+	);
+	exit;
 }

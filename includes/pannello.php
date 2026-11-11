@@ -1404,6 +1404,13 @@ function mee_lang_vista_traduci() {
 		</p>
 	</form>
 	<p class="mee-lang-nota"><?php esc_html_e( 'Creates a copy of everything that is not translated yet. With the box ticked the text is translated for you; without it the copies are empty and you write them yourself.', 'mee-lang' ); ?></p>
+	<?php /* [11/11/2026] «Controlla le pagine, una per una»: si apre dal pulsante
+	   qui sopra, sceglie la lingua e mette in bozza le pagine spuntate. */ ?>
+	<?php if ( isset( $_GET['controlla'] ) && function_exists( 'mee_lang_pagine_da_rivedere_vista' ) ) : ?>
+		<div class="mee-lang-cornice-controlla">
+			<?php mee_lang_pagine_da_rivedere_vista(); ?>
+		</div>
+	<?php endif; ?>
 	<?php /* [11/11/2026] Ordine del titolare: scegliere PER LINGUA quali traduzioni
 	   rivedere prima di andare online. */ ?>
 	<?php
