@@ -2140,12 +2140,12 @@ function mee_lang_vista_impostazioni() {
 							</button>
 						</p>
 						<p id="mee-lang-campo-chiave" style="display:none;">
-							<input type="password" name="mee_lang_chiave_api" id="mee-lang-chiave" class="regular-text"
+							<input type="password" name="mee_lang_chiave_api" id="mee-lang-chiave" class="regular-text mee-lang-chiave-api" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true"
 								value="" autocomplete="off" />
 							<span class="mee-lang-nota"><?php esc_html_e( 'Paste the new key here and save.', 'mee-lang' ); ?></span>
 						</p>
 					<?php else : ?>
-						<input type="password" name="mee_lang_chiave_api" id="mee-lang-chiave" class="regular-text"
+						<input type="password" name="mee_lang_chiave_api" id="mee-lang-chiave" class="regular-text mee-lang-chiave-api" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true"
 							value="" autocomplete="off" />
 					<?php endif; ?>
 					<p class="mee-lang-nota"><?php esc_html_e( 'The key is yours and stays on your site. We do not see it and we do not use it.', 'mee-lang' ); ?></p>
