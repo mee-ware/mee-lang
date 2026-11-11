@@ -248,3 +248,17 @@ lingue. Vale anche per il nome del ristorante, i marchi e i nomi delle persone.
 
 Se il glossario e' vuoto non succede niente di male: il modello traduce tutto
 come meglio crede. Serve solo per le parole che vuoi tenere identiche.
+
+## Le tre regole di questo plugin
+
+1. **Semplice.** Una cosa alla volta, con il nome che dice cosa fa. Niente
+   opzioni che servono solo a chi ha scritto il codice.
+2. **Stabile.** Il plugin non tocca mai quello che hai scritto tu. Se una
+   funzione automatica puo' sovrascrivere il lavoro di una persona, quella
+   funzione non si pubblica.
+3. **Non crea problemi, li risolve.** Prima di ogni modifica si guarda cosa
+   c'era prima e si verifica che funzioni ancora. Se qualcosa si rompe, si
+   aggiusta la causa, non si aggiunge un altro passaggio.
+
+E in ogni punto dove l'AI puo' cambiare un testo: **il blocco** sui testi
+scritti a mano, e **l'annulla** sempre disponibile.
