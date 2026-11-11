@@ -1002,35 +1002,6 @@ function mee_lang_vista_lingue() {
 		<?php endforeach; ?>
 	</ul>
 
-	<?php /* [11/11/2026] Ordine del titolare: scegliere PER LINGUA quali traduzioni
-	   rivedere prima di andare online. */ ?>
-	<?php
-	$attive_ora  = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
-	$sito_ora    = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
-	$da_rivedere = function_exists( 'mee_lang_lingue_da_rivedere' ) ? mee_lang_lingue_da_rivedere() : array();
-	$traduzioni  = array_diff( $attive_ora, array( $sito_ora ) );
-	?>
-	<?php if ( ! empty( $traduzioni ) ) : ?>
-		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Which languages do you want to review?', 'mee-lang' ); ?></h2>
-		<p class="mee-lang-nota"><?php esc_html_e( 'Tick the languages you can read: their translations stay as a draft until you approve them. Leave the others empty: they go online as soon as they are translated and checked.', 'mee-lang' ); ?></p>
-		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
-			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
-			<input type="hidden" name="mee_lang_azione" value="rivedere" />
-			<?php wp_nonce_field( 'mee_lang_salva_lingue' ); ?>
-			<?php foreach ( $traduzioni as $codice_lingua ) : ?>
-				<p>
-					<label>
-						<input type="checkbox" name="mee_lang_da_rivedere[]" value="<?php echo esc_attr( $codice_lingua ); ?>" <?php checked( in_array( strtolower( $codice_lingua ), $da_rivedere, true ) ); ?> />
-						<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $codice_lingua ) : strtoupper( $codice_lingua ) ); ?>
-					</label>
-				</p>
-			<?php endforeach; ?>
-			<button type="submit" class="button button-primary mee-lang-bottone">
-				<?php esc_html_e( 'Save', 'mee-lang' ); ?>
-			</button>
-		</form>
-	<?php endif; ?>
-
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Add a language', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'lingue' ); } ?></h2>
 
 	<?php if ( empty( $da_aggiungere ) ) : ?>
@@ -1430,6 +1401,36 @@ function mee_lang_vista_traduci() {
 		</p>
 	</form>
 	<p class="mee-lang-nota"><?php esc_html_e( 'Creates a copy of everything that is not translated yet. With the box ticked the text is translated for you; without it the copies are empty and you write them yourself.', 'mee-lang' ); ?></p>
+	<?php /* [11/11/2026] Ordine del titolare: scegliere PER LINGUA quali traduzioni
+	   rivedere prima di andare online. */ ?>
+	<?php
+	$attive_ora  = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
+	$sito_ora    = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+	$da_rivedere = function_exists( 'mee_lang_lingue_da_rivedere' ) ? mee_lang_lingue_da_rivedere() : array();
+	$traduzioni  = array_diff( $attive_ora, array( $sito_ora ) );
+	?>
+	<?php if ( ! empty( $traduzioni ) ) : ?>
+		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Which languages do you want to review?', 'mee-lang' ); ?></h2>
+		<p class="mee-lang-nota"><?php esc_html_e( 'Tick the languages you can read: their translations stay as a draft until you approve them. Leave the others empty: they go online as soon as they are translated and checked.', 'mee-lang' ); ?></p>
+		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
+			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
+			<input type="hidden" name="mee_lang_azione" value="rivedere" />
+			<?php wp_nonce_field( 'mee_lang_salva_lingue' ); ?>
+			<?php foreach ( $traduzioni as $codice_lingua ) : ?>
+				<p>
+					<label>
+						<input type="checkbox" name="mee_lang_da_rivedere[]" value="<?php echo esc_attr( $codice_lingua ); ?>" <?php checked( in_array( strtolower( $codice_lingua ), $da_rivedere, true ) ); ?> />
+						<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $codice_lingua ) : strtoupper( $codice_lingua ) ); ?>
+					</label>
+				</p>
+			<?php endforeach; ?>
+			<button type="submit" class="button button-primary mee-lang-bottone">
+				<?php esc_html_e( 'Save', 'mee-lang' ); ?>
+			</button>
+		</form>
+	<?php endif; ?>
+
+
 
 	<?php
 	/* [28/10/2026] Le bozze tradotte da rivedere e pubblicare (bozze.php). */
