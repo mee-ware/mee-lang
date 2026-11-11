@@ -1197,3 +1197,14 @@
 	-webkit-text-security: disc;
 	font-family: monospace;
 }
+
+/* [11/11/2026] La tabella delle lingue: un pallino verde se la pagina e'
+   tradotta, un trattino se manca, e l'asterisco sulla lingua originaria. */
+.mee-lang-tabella-lingue .mee-lang-punto {
+	text-decoration: none;
+	font-size: 16px;
+	line-height: 1;
+}
+.mee-lang-tabella-lingue .mee-lang-punto-ok { color: #00a32a; }
+.mee-lang-tabella-lingue .mee-lang-punto-manca { color: #b32d2e; }
+.mee-lang-originale { color: #b32d2e; font-weight: 700; }

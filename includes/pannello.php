@@ -1392,7 +1392,15 @@ function mee_lang_vista_traduci() {
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-a"><?php esc_html_e( 'To', 'mee-lang' ); ?></label>
 			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select" onchange="this.form.submit()">
-				<?php foreach ( $destinazioni as $codice ) : ?>
+				<?php
+				/* [11/11/2026] Ordine del titolare: «from English to English» deve
+				   essere impossibile. La lingua di arrivo non puo' essere quella di
+				   partenza, quindi qui l'opzione non c'e' proprio. */
+				foreach ( $destinazioni as $codice ) :
+					if ( $codice === $da ) {
+						continue;
+					}
+					?>
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>
 			</select>
@@ -1496,6 +1504,64 @@ function mee_lang_vista_traduci() {
 		mee_lang_bozze_vista();
 	}
 	?>
+
+	<?php
+	/* [11/11/2026] Ordine del titolare: la tabella come WPML. Le lingue in
+	   colonna, l'asterisco sulla lingua ORIGINARIA, e per ogni pagina la spunta
+	   se e' tradotta o il collegamento per tradurla. */
+	if ( ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
+		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+		$pagine_base  = get_posts(
+			array(
+				'post_type'      => mee_lang_tipi_contenuto(),
+				'post_status'    => array( 'publish', 'draft', 'private' ),
+				'posts_per_page' => 100,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+				'no_found_rows'  => true,
+			)
+		);
+		?>
+		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Your pages in every language', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'tabella-lingue' ); } ?></h2>
+		<table class="widefat striped mee-lang-tabella-lingue">
+			<thead>
+				<tr>
+					<th><?php esc_html_e( 'Page', 'mee-lang' ); ?></th>
+					<?php foreach ( $attive as $colonna ) : ?>
+						<th>
+							<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $colonna ) : strtoupper( $colonna ) ); ?>
+							<?php echo ( $colonna === $sito_tabella ) ? '<span class="mee-lang-originale">*</span>' : ''; ?>
+						</th>
+					<?php endforeach; ?>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $pagine_base as $pagina ) : ?>
+					<tr>
+						<td><strong><?php echo esc_html( $pagina->post_title ); ?></strong></td>
+						<?php foreach ( $attive as $colonna ) : ?>
+							<td>
+								<?php
+								if ( $colonna === $sito_tabella ) {
+									echo '<span class="mee-lang-punto mee-lang-punto-ok" title="' . esc_attr__( 'original', 'mee-lang' ) . '">&#9679;</span>';
+									continue;
+								}
+								$id_copia = (int) mee_lang_id_copia( (int) $pagina->ID, $colonna );
+								if ( $id_copia > 0 ) {
+									$link_copia = function_exists( 'get_edit_post_link' ) ? get_edit_post_link( $id_copia ) : '';
+									echo '<a class="mee-lang-punto mee-lang-punto-ok" href="' . esc_url( (string) $link_copia ) . '" title="' . esc_attr__( 'translated: open it', 'mee-lang' ) . '">&#10003;</a>';
+								} else {
+									echo '<span class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated', 'mee-lang' ) . '">&mdash;</span>';
+								}
+								?>
+							</td>
+						<?php endforeach; ?>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<p class="mee-lang-nota"><?php esc_html_e( '* original', 'mee-lang' ); ?></p>
+	<?php endif; ?>
 
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Your content', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'traduci' ); } ?></h2>
 
@@ -3424,9 +3490,10 @@ function mee_lang_traduci_azione() {
 		'a'    => $lingua,
 	);
 
-	/* La lingua del sito non si traduce in se stessa: si torna indietro col
-	   messaggio, senza fare danni. */
-	if ( '' === $lingua || $lingua === mee_lang_sito() ) {
+	/* [11/11/2026] Ordine del titolare: «from English to English» deve essere
+	   impossibile. Non si traduce una lingua in se stessa, nemmeno partendo da
+	   una traduzione: si torna indietro senza fare danni. */
+	if ( '' === $lingua || $lingua === mee_lang_sito() || $lingua === $da ) {
 		mee_lang_torna_al_pannello( 'traduci', 'non_tradotta', $ritorno );
 	}
 
