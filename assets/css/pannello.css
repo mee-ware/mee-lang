@@ -1157,3 +1157,29 @@
 	color: #7dd3a0;
 	font-weight: 600;
 }
+
+/* [10/11/2026] Lo stato della licenza si vede a colpo d'occhio: verde attiva,
+   rosso non valida, grigio assente. Prima era una riga di testo uguale in tutti e tre i casi. */
+.mee-lang-licenza {
+	display: inline-block;
+	padding: 8px 14px;
+	border-radius: 6px;
+	border-left: 4px solid #a7aaad;
+	background: #f6f7f7;
+	font-weight: 600;
+}
+.mee-lang-licenza-ok {
+	border-left-color: #00a32a;
+	background: #edfaef;
+	color: #0a5c1e;
+}
+.mee-lang-licenza-no {
+	border-left-color: #d63638;
+	background: #fdf0f0;
+	color: #8a1f1f;
+}
+.mee-lang-licenza-vuota {
+	border-left-color: #a7aaad;
+	background: #f6f7f7;
+	color: #50575e;
+}

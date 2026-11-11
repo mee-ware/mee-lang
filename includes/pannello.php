@@ -2074,7 +2074,6 @@ function mee_lang_vista_impostazioni() {
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 		<input type="hidden" name="action" value="mee_lang_salva_impostazioni" />
 		<?php wp_nonce_field( 'mee_lang_salva_impostazioni' ); ?>
-		<?php if ( function_exists( 'mee_lang_licenza_campo_html' ) ) { mee_lang_licenza_campo_html(); } ?>
 
 		<table class="form-table" role="presentation">
 			<tbody>
@@ -2290,6 +2289,7 @@ function mee_lang_vista_impostazioni() {
 				<?php esc_html_e( 'Test the connection', 'mee-lang' ); ?>
 			</button>
 		</p>
+	<?php if ( function_exists( 'mee_lang_licenza_campo_html' ) ) { mee_lang_licenza_campo_html(); } ?>
 	</form>
 
 	<p class="mee-lang-pie">

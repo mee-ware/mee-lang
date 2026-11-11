@@ -181,13 +181,19 @@ function mee_lang_licenza_campo_html() {
 	$attiva = mee_lang_licenza_attiva();
 	$negata = get_option( 'mee_lang_license_denied_at' );
 
+	/* [10/11/2026] Ordine del titolare: lo stato si deve VEDERE, non leggere:
+	   verde quando la licenza e' attiva, rosso quando non vale, grigio quando
+	   non c'e'. Come nel pannello di mee-table. */
 	if ( $attiva ) {
 		$max_lingue = mee_lang_licenza_max_lingue();
-		$stato = sprintf( 'Licence active: up to %d languages.', $max_lingue );
+		$stato  = sprintf( 'Licence active: up to %d languages.', $max_lingue );
+		$classe = 'mee-lang-licenza mee-lang-licenza-ok';
 	} elseif ( $negata ) {
-		$stato = 'Licence not valid.';
+		$stato  = 'Licence not valid.';
+		$classe = 'mee-lang-licenza mee-lang-licenza-no';
 	} else {
-		$stato = 'No licence: one translation language.';
+		$stato  = 'No licence: one translation language.';
+		$classe = 'mee-lang-licenza mee-lang-licenza-vuota';
 	}
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -198,7 +204,7 @@ function mee_lang_licenza_campo_html() {
 			<input type="text" id="mee_lang_licence_key" name="mee_lang_licence_key" value="<?php echo esc_attr( $chiave ); ?>" class="regular-text" placeholder="MELG-XXXX-XXXX-XXXX">
 			<?php submit_button( 'Save Licence', 'secondary', 'submit', false ); ?>
 		</p>
-		<p class="description"><?php echo esc_html( $stato ); ?></p>
+		<p class="<?php echo esc_attr( $classe ); ?>"><?php echo esc_html( $stato ); ?></p>
 	</form>
 	<?php
 }
