@@ -24,6 +24,11 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+/* Free and Pro share the same settings: while the other one is still installed, removing this one must not delete them. */
+if ( is_dir( dirname( __DIR__ ) . '/' . ( 'mee-lang-pro' === basename( __DIR__ ) ? 'mee-lang' : 'mee-lang-pro' ) ) ) {
+	return;
+}
+
 /**
  * L'elenco delle opzioni nostre NON si ricopia qui.
  *

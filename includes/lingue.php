@@ -214,6 +214,7 @@ function mee_lang_lingue_attive() {
 	 */
 	$attive = array_values( array_unique( apply_filters( 'mee_lang_lingue_attive', $attive ) ) );
 
+	/* SOLO-PRO */
 	/* [10/11/2026] Ordine del titolare: senza licenza il sito torna a DUE lingue,
 	   non solo non se ne aggiungono altre. Se la licenza scade, il selettore,
 	   gli hreflang e la sitemap mostrano solo la lingua del sito e una: e' lo
@@ -227,6 +228,7 @@ function mee_lang_lingue_attive() {
 			$attive = array_slice( $attive, 0, $tetto );
 		}
 	}
+	/* FINE-SOLO-PRO */
 
 	return $attive;
 }

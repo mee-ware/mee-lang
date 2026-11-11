@@ -507,12 +507,14 @@ function mee_lang_vista_editor() {
 	}
 	?>
 
+	<?php /* SOLO-PRO */ ?>
 	<p class="mee-lang-stanza-bottoni">
 		<button type="button" class="button mee-lang-bottone" id="mee-lang-affianca" aria-pressed="false">
 			<?php esc_html_e( 'Side by side columns', 'mee-lang' ); ?>
 		</button>
 		<span class="mee-lang-nota"><?php esc_html_e( 'Stacked is easier to follow; side by side shows everything at once. You choose: the choice stays.', 'mee-lang' ); ?></span>
 	</p>
+	<?php /* FINE-SOLO-PRO */ ?>
 
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mee-lang-stanza" id="mee-lang-stanza">
 		<input type="hidden" name="action" value="mee_lang_editor_salva" />

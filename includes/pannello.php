@@ -187,8 +187,13 @@ function mee_lang_lingue_secondarie() {
 	   che ha comprato (cinque o venti, lo dice il server). Il filtro resta per
 	   chi vuole alzarlo. */
 	/* Il server dice il totale (2 / 5 / 20); le lingue secondarie sono il resto. */
-	$licenza = function_exists( 'mee_lang_licenza_max_lingue' ) ? max( 1, (int) mee_lang_licenza_max_lingue() - 1 ) : 1;
-	return max( 1, (int) apply_filters( 'mee_lang_secondary_languages', $licenza ) );
+	/* SOLO-PRO */
+	if ( function_exists( 'mee_lang_licenza_max_lingue' ) ) {
+		return max( 1, (int) mee_lang_licenza_max_lingue() - 1 );
+	}
+	/* FINE-SOLO-PRO */
+	/* Free: one translation language, fixed. fai-gli-zip.sh removes the block above from the Free package. */
+	return 1;
 }
 
 /**
@@ -324,7 +329,9 @@ function mee_lang_schede() {
 		'lingue'       => __( 'Languages', 'mee-lang' ),
 		'traduci'      => __( 'Translate', 'mee-lang' ),
 		'negozio'      => __( 'Shop', 'mee-lang' ),
+		/* SOLO-PRO */
 		'seo'          => __( 'SEO', 'mee-lang' ),
+		/* FINE-SOLO-PRO */
 		'impostazioni' => __( 'Settings', 'mee-lang' ),
 	);
 }
@@ -2291,7 +2298,7 @@ function mee_lang_vista_impostazioni() {
 	<?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni' ); } ?>
 	<?php /* [11/11/2026] La licenza e' la PRIMA cosa della scheda, ordine del titolare:
 	   e' quella che si guarda per prima, non una riga in fondo. */ ?>
-	<?php if ( function_exists( 'mee_lang_licenza_campo_html' ) ) { mee_lang_licenza_campo_html(); } ?>
+	<?php /* SOLO-PRO */ if ( function_exists( 'mee_lang_licenza_campo_html' ) ) { mee_lang_licenza_campo_html(); } /* FINE-SOLO-PRO */ ?>
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 		<input type="hidden" name="action" value="mee_lang_salva_impostazioni" />
 		<?php wp_nonce_field( 'mee_lang_salva_impostazioni' ); ?>
@@ -3460,12 +3467,14 @@ function mee_lang_salva_impostazioni() {
 
 	/* [10/11/2026] La chiave di licenza si salva dallo stesso form delle
 	   impostazioni: se c'e', si valida subito col server (come mee-class). */
+	/* SOLO-PRO */
 	if ( isset( $_POST['mee_lang_licence_key'] ) && function_exists( 'mee_lang_licenza_valida_chiave' ) ) {
 		$chiave_licenza = sanitize_text_field( wp_unslash( $_POST['mee_lang_licence_key'] ) );
 		if ( '' !== $chiave_licenza ) {
 			mee_lang_licenza_valida_chiave( $chiave_licenza );
 		}
 	}
+	/* FINE-SOLO-PRO */
 
 	/* [11/11/2026] «Language for this key» tolto: la chiave traduce tutte le
 	   lingue, e quel campo faceva credere il contrario. */

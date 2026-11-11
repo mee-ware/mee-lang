@@ -21,6 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/* Free and Pro are the same code: if both are active, only the first one loaded runs. */
+if ( defined( 'MEE_LANG_VERSION' ) ) {
+	return;
+}
+
 define( 'MEE_LANG_VERSION', '1.0.0' );
 define( 'MEE_LANG_PLUGIN_FILE', __FILE__ );
 define( 'MEE_LANG_PLUGIN_DIR', __DIR__ );
@@ -33,6 +38,7 @@ define( 'MEE_LANG_PLUGIN_DIR', __DIR__ );
  * morire con un errore bianco sul sito del cliente. Quando tutti i moduli
  * esistono, questa guardia non serve piu' a niente e resta come rete.
  */
+if ( ! function_exists( 'mee_lang_carica' ) ) {
 function mee_lang_carica( $file ) {
 	$percorso = MEE_LANG_PLUGIN_DIR . '/includes/' . $file;
 	if ( is_readable( $percorso ) ) {
@@ -40,6 +46,7 @@ function mee_lang_carica( $file ) {
 		return true;
 	}
 	return false;
+}
 }
 
 /* L'ordine conta: prima le lingue (tutti le chiamano), poi le relazioni fra i
@@ -95,7 +102,7 @@ mee_lang_carica( 'hreflang-gancio.php' );
 /* [17/10/2026] I DATI STRUTTURATI per i motori di risposta (GEO): ogni pagina tradotta
    dichiara in JSON-LD la sua lingua e le sue alternative. */
 mee_lang_carica( 'json-ld.php' );
-mee_lang_carica( 'seo.php' );
+/* SOLO-PRO */ mee_lang_carica( 'seo.php' ); /* FINE-SOLO-PRO */
 
 /* La lingua si vede anche nel pannello: colonna «Lingua» negli elenchi di
    pagine e articoli e tendina per vedere una lingua sola (26/10/2026). */
@@ -150,7 +157,7 @@ mee_lang_carica( 'woocommerce-negozio.php' );
 mee_lang_carica( 'attivazione.php' );
 mee_lang_carica( 'pannello.php' );
 /* [10/11/2026] La licenza: quante lingue permette il piano comprato. */
-mee_lang_carica( 'licenza.php' );
+/* SOLO-PRO */ mee_lang_carica( 'licenza.php' ); /* FINE-SOLO-PRO */
 /* [9/10/2026] La stanza per tradurre a mano: la scrive il lead dopo la
    rabbia giusta del titolare (il pulsante "Traduci" creava la copia vuota e
    non c'era NESSUN posto dove scrivere la traduzione). Sta dopo pannello.php
@@ -176,6 +183,8 @@ mee_lang_carica( 'bozze.php' );
 /**
  * L'indirizzo della cartella del plugin, per CSS e JavaScript.
  */
+if ( ! function_exists( 'mee_lang_url' ) ) {
 function mee_lang_url() {
 	return plugin_dir_url( MEE_LANG_PLUGIN_FILE );
+}
 }
