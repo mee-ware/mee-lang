@@ -1375,6 +1375,22 @@ function mee_lang_vista_traduci() {
 		}
 	}
 	?>
+	<?php
+	/* [11/11/2026] Se un altro plugin multilingua e' ancora acceso e l'import non
+	   e' stato fatto, tradurre da zero butterebbe via il lavoro pubblicato. */
+	$altri_plugin = function_exists( 'mee_lang_lettori_presenti' ) ? mee_lang_lettori_presenti() : array();
+	$import_finito = false;
+	if ( function_exists( 'mee_lang_import_leggi' ) ) {
+		foreach ( (array) mee_lang_import_leggi() as $lavoro ) {
+			if ( isset( $lavoro['stato'] ) && 'finito' === $lavoro['stato'] ) {
+				$import_finito = true;
+				break;
+			}
+		}
+	}
+	$si_puo_tradurre = empty( $altri_plugin ) || $import_finito;
+	?>
+	<?php if ( ! empty( $si_puo_tradurre ) ) : ?>
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-scelte">
 		<input type="hidden" name="action" value="mee_lang_traduci" />
 		<input type="hidden" name="mee_lang_azione" value="tutti" />
@@ -1430,6 +1446,7 @@ function mee_lang_vista_traduci() {
 			<?php endif; ?>
 		</p>
 	</form>
+	<?php endif; ?>
 	<?php
 	/* [11/11/2026] IL RISCHIO VERO: un sito gia' tradotto e pubblicato, con WPML
 	   o Polylang ancora acceso. Premere "Translate now" creerebbe copie nuove da
@@ -1481,7 +1498,38 @@ function mee_lang_vista_traduci() {
 	/* [11/11/2026] Ordine del titolare: la tabella come WPML. Le lingue in
 	   colonna, l'asterisco sulla lingua ORIGINARIA, e per ogni pagina la spunta
 	   se e' tradotta o il collegamento per tradurla. */
-	if ( ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
+	/* [11/11/2026] Non basta il timbro dell'import: un vecchio lavoro "finito"
+	   faceva comparire la tabella su un sito senza nessuna traduzione. La verita'
+	   e' se ci sono davvero delle copie: se non ce ne sono, la tabella non serve. */
+	$ci_sono_copie = false;
+	if ( function_exists( 'get_posts' ) && function_exists( 'mee_lang_lingua_del_sito' ) && ! empty( $attive ) ) {
+		foreach ( $attive as $lingua_prova ) {
+			if ( $lingua_prova === mee_lang_lingua_del_sito() ) {
+				continue;
+			}
+			$trova = get_posts(
+				array(
+					'post_type'             => function_exists( 'mee_lang_bozze_tipi' ) ? mee_lang_bozze_tipi() : array( 'page', 'post' ),
+					'post_status'           => array( 'publish', 'draft', 'private' ),
+					'posts_per_page'        => 1,
+					'fields'                => 'ids',
+					'no_found_rows'         => true,
+					'mee_lang_senza_filtro' => true,
+					'meta_query'            => array(
+						array(
+							'key'   => 'mee_lang',
+							'value' => $lingua_prova,
+						),
+					),
+				)
+			);
+			if ( ! empty( $trova ) ) {
+				$ci_sono_copie = true;
+				break;
+			}
+		}
+	}
+	if ( $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 		$pagine_base  = get_posts(
 			array(
