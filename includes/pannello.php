@@ -2852,6 +2852,9 @@ function mee_lang_vista_importa() {
 				<?php echo wp_kses_post( mee_lang_import_riassunto_prova( $prova ) ); ?>
 			</div>
 
+			<?php /* [11/11/2026] Ordine del titolare: dire che ci vuole qualche
+			   minuto e che si puo' chiudere la pagina. */ ?>
+			<p class="mee-lang-nota mee-lang-nota-import-lento"><?php esc_html_e( 'The import takes a few minutes. It keeps going on its own, so you can close this page and come back later: when it is done the old plugin turns itself off.', 'mee-lang' ); ?></p>
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-importa-avvia">
 				<input type="hidden" name="action" value="mee_lang_import_avvia" />
 				<input type="hidden" name="mee_lang_fonte" value="<?php echo esc_attr( $codice ); ?>" />

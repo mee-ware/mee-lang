@@ -444,6 +444,18 @@ if ( ! function_exists( 'mee_lang_import_gruppi_gia_fatti' ) ) {
 if ( ! function_exists( 'mee_lang_import_prova' ) ) {
 	function mee_lang_import_prova( $fonte ) {
 		$fonte = strtolower( trim( (string) $fonte ) );
+
+		/* [11/11/2026] IL CONTO SI FA UNA VOLTA SOLA. Contare 275 pagine dentro
+		   WPML porta via piu' del tempo massimo del server: premendo «Import now»
+		   il modulo ricalcolava tutto e andava in timeout, e non importava niente
+		   (successo davvero su Breed, 155 pagine). Il risultato resta in memoria
+		   dieci minuti: chi preme «vediamo cosa importerebbe» lo scalda, e
+		   l'avvio lo ritrova gia' pronto. */
+		$chiave_cache = 'mee_lang_prova_' . md5( $fonte );
+		$in_cache     = function_exists( 'get_transient' ) ? get_transient( $chiave_cache ) : false;
+		if ( is_array( $in_cache ) ) {
+			return $in_cache;
+		}
 		$fuori = array(
 			'fonte'       => $fonte,
 			'lingue'      => array(),
@@ -504,6 +516,11 @@ if ( ! function_exists( 'mee_lang_import_prova' ) ) {
 
 		$fuori['problemi'] = mee_lang_import_problemi( $fuori );
 
+		/* [11/11/2026] Il conto resta in memoria dieci minuti: cosi'
+		   l'avvio dell'import non lo ricalcola e non va in timeout. */
+		if ( function_exists( 'set_transient' ) ) {
+			set_transient( $chiave_cache, $fuori, 10 * MINUTE_IN_SECONDS );
+		}
 		return $fuori;
 	}
 }
