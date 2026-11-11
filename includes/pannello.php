@@ -1413,24 +1413,30 @@ function mee_lang_vista_traduci() {
 	$traduzioni  = array_diff( $attive_ora, array( $sito_ora ) );
 	?>
 	<?php if ( ! empty( $traduzioni ) ) : ?>
-		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Which languages do you want to review?', 'mee-lang' ); ?></h2>
-		<p class="mee-lang-nota"><?php esc_html_e( 'This applies to the text the automatic translation writes, not to the whole language: the pages you write by hand are not touched. Tick the languages you can read, and their translated text stays as a draft until you approve it. Leave the others empty: the translated text goes online as soon as it is written and checked.', 'mee-lang' ); ?></p>
+		<h2 class="mee-lang-titolo"><?php esc_html_e( 'What do you want to review?', 'mee-lang' ); ?></h2>
+		<p class="mee-lang-nota"><?php esc_html_e( 'For each language, choose whether the new translated text waits for you before going online.', 'mee-lang' ); ?></p>
 		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
 			<input type="hidden" name="mee_lang_azione" value="rivedere" />
 			<?php wp_nonce_field( 'mee_lang_salva_lingue' ); ?>
-			<?php foreach ( $traduzioni as $codice_lingua ) : ?>
+			<?php
+			$tutto_ora = function_exists( 'mee_lang_lingue_rivedi_tutto' ) ? mee_lang_lingue_rivedi_tutto() : array();
+			foreach ( $traduzioni as $codice_lingua ) :
+				$nome_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $codice_lingua ) : strtoupper( $codice_lingua );
+				$scelto      = in_array( strtolower( $codice_lingua ), $tutto_ora, true ) ? 'tutto' : ( in_array( strtolower( $codice_lingua ), $da_rivedere, true ) ? 'automatiche' : 'niente' );
+				?>
+				<p><strong><?php echo esc_html( $nome_lingua ); ?></strong></p>
 				<p>
-					<label>
-						<input type="checkbox" name="mee_lang_da_rivedere[]" value="<?php echo esc_attr( $codice_lingua ); ?>" <?php checked( in_array( strtolower( $codice_lingua ), $da_rivedere, true ) ); ?> />
-						<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $codice_lingua ) : strtoupper( $codice_lingua ) ); ?>
-					</label>
+					<label><input type="radio" name="mee_lang_rivedi[<?php echo esc_attr( $codice_lingua ); ?>]" value="niente" <?php checked( 'niente', $scelto ); ?> /> <?php esc_html_e( 'Nothing: publish it right away', 'mee-lang' ); ?></label><br>
+					<label><input type="radio" name="mee_lang_rivedi[<?php echo esc_attr( $codice_lingua ); ?>]" value="automatiche" <?php checked( 'automatiche', $scelto ); ?> /> <?php esc_html_e( 'Only the automatic translation', 'mee-lang' ); ?></label><br>
+					<label><input type="radio" name="mee_lang_rivedi[<?php echo esc_attr( $codice_lingua ); ?>]" value="tutto" <?php checked( 'tutto', $scelto ); ?> /> <?php esc_html_e( 'Everything in this language', 'mee-lang' ); ?></label>
 				</p>
 			<?php endforeach; ?>
-			<button type="submit" class="button button-primary mee-lang-bottone">
-				<?php esc_html_e( 'Save', 'mee-lang' ); ?>
-			</button>
+			<button type="submit" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Save', 'mee-lang' ); ?></button>
 		</form>
+		<p>
+			<a class="button" href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'controlla' => 1 ), admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Check pages, one by one', 'mee-lang' ); ?></a>
+		</p>
 	<?php endif; ?>
 
 
@@ -3214,16 +3220,26 @@ function mee_lang_salva_lingue() {
 
 	/* [11/11/2026] Quali lingue rivedere prima di pubblicare. */
 	if ( 'rivedere' === $azione ) {
-		$scelte = isset( $_POST['mee_lang_da_rivedere'] ) ? (array) wp_unslash( $_POST['mee_lang_da_rivedere'] ) : array();
-		$buone  = array();
-		foreach ( $scelte as $scelta ) {
-			$codice_scelto = mee_lang_normalizza_codice( sanitize_key( (string) $scelta ) );
-			if ( '' !== $codice_scelto ) {
-				$buone[] = $codice_scelto;
+		/* [11/11/2026] Per ogni lingua: niente da rivedere, solo le traduzioni
+		   automatiche, oppure tutto quello scritto in quella lingua. */
+		$scelte = isset( $_POST['mee_lang_rivedi'] ) ? (array) wp_unslash( $_POST['mee_lang_rivedi'] ) : array();
+		$solo_auto = array();
+		$tutto     = array();
+		foreach ( $scelte as $codice_lingua => $scelta ) {
+			$codice_lingua = mee_lang_normalizza_codice( sanitize_key( (string) $codice_lingua ) );
+			$scelta        = sanitize_key( (string) $scelta );
+			if ( '' === $codice_lingua ) {
+				continue;
+			}
+			if ( 'automatiche' === $scelta ) {
+				$solo_auto[] = $codice_lingua;
+			} elseif ( 'tutto' === $scelta ) {
+				$tutto[] = $codice_lingua;
 			}
 		}
-		update_option( 'mee_lang_lingue_da_rivedere', array_values( array_unique( $buone ) ) );
-		wp_safe_redirect( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'lingue', 'fatto' => 'rivedere' ), admin_url( 'admin.php' ) ) );
+		update_option( 'mee_lang_lingue_da_rivedere', array_values( array_unique( $solo_auto ) ) );
+		update_option( 'mee_lang_lingue_rivedi_tutto', array_values( array_unique( $tutto ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'fatto' => 'rivedere' ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 	$codice = mee_lang_normalizza_codice( isset( $_POST['mee_lang_codice'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_codice'] ) ) : '' );

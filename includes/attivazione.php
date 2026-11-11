@@ -165,6 +165,7 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_quando_pronta',
 			/* [11/11/2026] Le lingue da rivedere prima di pubblicare. */
 			'mee_lang_lingue_da_rivedere',
+			'mee_lang_lingue_rivedi_tutto',
 			'mee_lang_coda',
 			'mee_lang_db_version',
 			'mee_lang_import',

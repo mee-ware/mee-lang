@@ -58,6 +58,28 @@ function mee_lang_lingue_da_rivedere() {
 }
 
 /**
+ * [11/11/2026] Le lingue in cui si vuole rivedere TUTTO, anche quello che e'
+ * stato scritto a mano: le traduzioni automatiche di quelle lingue restano in
+ * bozza come le altre.
+ *
+ * @return string[]
+ */
+function mee_lang_lingue_rivedi_tutto() {
+	$salvate = get_option( 'mee_lang_lingue_rivedi_tutto', array() );
+	if ( ! is_array( $salvate ) ) {
+		return array();
+	}
+	$pulite = array();
+	foreach ( $salvate as $codice ) {
+		$codice = strtolower( trim( (string) $codice ) );
+		if ( '' !== $codice ) {
+			$pulite[] = $codice;
+		}
+	}
+	return array_values( array_unique( $pulite ) );
+}
+
+/**
  * Questa lingua va rivista prima di andare online?
  *
  * @param string $lingua Codice della lingua della copia.
