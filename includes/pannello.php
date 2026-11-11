@@ -1529,7 +1529,11 @@ function mee_lang_vista_traduci() {
 			}
 		}
 	}
-	if ( $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
+	/* [11/11/2026] Con un altro plugin multilingua ancora acceso, la tabella
+	   compare solo DOPO l'import: prima non si sa cosa c'e' dentro mee-lang.
+	   Su un sito senza altri plugin si vede subito, che non c'e' niente da
+	   importare. */
+	if ( ( $import_finito || empty( $altri_plugin ) ) && $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 		$pagine_base  = get_posts(
 			array(
