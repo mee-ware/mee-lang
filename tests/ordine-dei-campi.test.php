@@ -14,13 +14,15 @@ $sorgente = file_get_contents( __DIR__ . '/../includes/pannello.php' );
 
 $errori = array();
 
+/* [11/11/2026] Il campo modello e' stato tolto: adesso conta solo che la chiave
+   ci sia, prima del glossario. */
 $chiave = strpos( $sorgente, 'id="mee-lang-riga-chiave"' );
-$modello = strpos( $sorgente, 'id="mee-lang-riga-modello"' );
+$glossario = strpos( $sorgente, 'id="mee-lang-glossario"' );
 
-if ( false === $chiave || false === $modello ) {
-	$errori[] = 'manca la riga della chiave o quella del modello';
-} elseif ( $chiave > $modello ) {
-	$errori[] = 'il campo Model viene prima della chiave API: senza chiave i modelli non si possono sapere';
+if ( false === $chiave ) {
+	$errori[] = 'manca la riga della chiave API';
+} elseif ( false !== $glossario && $chiave > $glossario ) {
+	$errori[] = 'il glossario viene prima della chiave API';
 }
 
 /* La prova non deve fidarsi del campo appena digitato. */

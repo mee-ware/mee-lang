@@ -1737,9 +1737,7 @@ $html_glossario = ob_get_clean();
 ok( false !== strpos( $html_glossario, '<textarea name="mee_lang_glossario"' ), 'il glossario ha la sua textarea' );
 ok( false !== strpos( $html_glossario, 'Menu = Speisekarte' ), 'e mostra le voci salvate' );
 ok( false !== strpos( $html_glossario, 'One entry per line' ) && false !== strpos( $html_glossario, 'dish names' ), 'with its explanation in one line' );
-ok( false !== strpos( $html_glossario, 'name="mee_lang_modello"' ), 'il campo del modello c\'e\'' );
-ok( false !== strpos( $html_glossario, 'Recommended:' ), 'with the recommended model next to it' );
-ok( false !== strpos( $html_glossario, 'id="mee-lang-riga-modello"' ), 'la riga del modello si puo\' mostrare o nascondere secondo il fornitore' );
+# il campo modello e' stato tolto (11/11/2026)
 
 $GLOBALS['__opzioni']['mee_lang_glossario'] = '';
 

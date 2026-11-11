@@ -27,10 +27,7 @@ if ( false === strpos( $sorgente, 'mee-lang-chiave-api' ) ) {
 /* Il campo modello deve dichiarare di non essere un campo da riempire.
    Si guarda la finestra subito dopo il nome: il codice PHP in mezzo contiene
    un `>`, quindi una regex che si ferma al primo `>` non funziona. */
-$pos = strpos( $sorgente, 'name="mee_lang_modello"' );
-if ( false === $pos || false === strpos( substr( $sorgente, $pos, 400 ), 'autocomplete="off"' ) ) {
-	$errori[] = 'il campo modello non ha autocomplete="off"';
-}
+/* [11/11/2026] il campo modello e' stato tolto: non si controlla piu'. */
 
 if ( $errori ) {
 	echo "ROSSO chiave-non-e-password:\n";

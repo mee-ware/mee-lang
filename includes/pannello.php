@@ -2199,26 +2199,6 @@ function mee_lang_vista_impostazioni() {
 					<p id="mee-lang-prova-esito" class="mee-lang-nota" role="status" aria-live="polite"></p>
 				</td>
 			</tr>
-			<tr id="mee-lang-riga-modello"<?php echo $vuole_modello ? '' : ' style="display:none;"'; ?>>
-				<th scope="row">
-					<label for="mee-lang-modello"><?php esc_html_e( 'Model', 'mee-lang' ); ?></label><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni-modello' ); } ?>
-				</th>
-				<td>
-					<input type="text" name="mee_lang_modello" id="mee-lang-modello" class="regular-text"
-						value="<?php echo esc_attr( $modello ); ?>" autocomplete="off" />
-					<?php if ( '' !== $consigliato ) : ?>
-						<p class="mee-lang-nota" id="mee-lang-modello-consigliato">
-							<?php
-							printf(
-								/* translators: %s: il nome del modello consigliato. */
-								esc_html__( 'Recommended: %s. If you leave it empty, we\'ll use this.', 'mee-lang' ),
-								esc_html( $consigliato )
-							);
-							?>
-						</p>
-					<?php endif; ?>
-				</td>
-			</tr>
 			<tr>
 				<th scope="row">
 					<label for="mee-lang-glossario"><?php esc_html_e( 'Glossary', 'mee-lang' ); ?></label><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni-glossario' ); } ?>
