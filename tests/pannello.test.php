@@ -1712,7 +1712,9 @@ $html_chiave = ob_get_clean();
 
 ok( false === strpos( $html_chiave, $chiave_prova ), 'LA CHIAVE SALVATA NON COMPARE DA NESSUNA PARTE NELL\'HTML' );
 ok( false === strpos( $html_chiave, 'gsk_' ), 'nemmeno un pezzo di chiave si vede nel sorgente della pagina' );
-ok( false !== strpos( $html_chiave, 'type="password"' ), 'il campo della chiave e\' di tipo password' );
+/* [11/11/2026] NON deve essere una password: Chrome, davanti a una password,
+   propone di salvarla e riempie anche il campo accanto (il modello). */
+ok( false === strpos( $html_chiave, 'type="password"' ), 'il campo della chiave NON e\' di tipo password (Chrome non deve proporre di salvarla)' );
 ok( false !== strpos( $html_chiave, 'autocomplete="off"' ), 'e non si fa riempire dal browser' );
 ok( preg_match( '/name="mee_lang_chiave_api"[^>]*value=""/', $html_chiave ) === 1, 'e il valore del campo e\' VUOTO: la chiave non si ristampa mai' );
 ok( false !== strpos( $html_chiave, 'Key saved on 08/10/2026' ), 'al posto della chiave si vede quando e\' stata salvata' );

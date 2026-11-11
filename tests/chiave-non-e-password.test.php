@@ -16,8 +16,8 @@ $errori = array();
 /* La chiave resta mascherata (non si mostra in chiaro), ma dichiarata come
    password NUOVA: cosi' Chrome non la tratta come un accesso e non riempie il
    campo modello con il nome utente salvato. */
-if ( false === strpos( $sorgente, 'autocomplete="new-password"' ) ) {
-	$errori[] = 'il campo della chiave non dichiara new-password: Chrome riempira\' anche il campo modello';
+if ( false !== strpos( $sorgente, 'type="password" name="mee_lang_chiave_api"' ) ) {
+	$errori[] = 'il campo della chiave e\' dichiarato password: Chrome propone di salvarla e riempie il campo accanto';
 }
 
 if ( false === strpos( $sorgente, 'mee-lang-chiave-api' ) ) {
