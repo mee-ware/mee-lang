@@ -1420,7 +1420,7 @@ function mee_lang_vista_traduci() {
 	$traduzioni  = array_diff( $attive_ora, array( $sito_ora ) );
 	?>
 	<?php if ( ! empty( $traduzioni ) ) : ?>
-		<h2 class="mee-lang-titolo"><?php esc_html_e( 'What do you want to review?', 'mee-lang' ); ?></h2>
+		<h2 class="mee-lang-titolo"><?php esc_html_e( 'What do you want to review?', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'revisione' ); } ?></h2>
 		<p class="mee-lang-nota"><?php esc_html_e( 'For each language, choose whether the new translated text waits for you before going online.', 'mee-lang' ); ?></p>
 		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
@@ -1442,6 +1442,7 @@ function mee_lang_vista_traduci() {
 			<button type="submit" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Save', 'mee-lang' ); ?></button>
 		</form>
 		<p>
+			<?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'pagine' ); } ?>
 			<a class="button" href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'controlla' => 1 ), admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Check pages, one by one', 'mee-lang' ); ?></a>
 		</p>
 	<?php endif; ?>

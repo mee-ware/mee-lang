@@ -156,6 +156,29 @@ Le foto sono una copia sola per tutte le lingue: la libreria media e' una, e ogn
 
 Se una foto contiene del testo, per esempio una locandina o un volantino, carica la versione nella lingua giusta dentro la pagina di quella lingua: Google legge il testo dentro le immagini e chi legge lo vede. Se la foto non ha testo, la stessa va bene per tutte le lingue.
 
+## Revisione: cosa vuoi rivedere, lingua per lingua <a id="revisione"></a>
+
+Nella scheda Translate, sotto la traduzione automatica, ogni lingua ha tre
+scelte.
+
+* **Niente**: il testo tradotto va online appena e' pronto.
+* **Solo la traduzione automatica**: va in bozza il testo che scrive il modello.
+  Le pagine che scrivi tu non vengono toccate.
+* **Tutto quello che e' scritto in quella lingua**: anche quello che hai scritto
+  a mano anni fa torna in bozza.
+
+Serve a questo: le lingue che sai leggere le rivedi, quelle che non sai leggere
+vanno avanti da sole.
+
+## Controlla le pagine, una per una <a id="pagine"></a>
+
+Il pulsante "Check pages, one by one" apre l'elenco delle pagine di una lingua,
+con la casella accanto a ognuna.
+
+Spunti quelle che vuoi rileggere, premi il pulsante, e tornano in bozza finche'
+non le pubblichi. Serve per le pagine tradotte tanto tempo fa, quando non c'era
+nessuna revisione.
+
 ## Chi traduce e chi rivede: due modelli diversi
 
 La traduzione automatica si fa in due tempi, con due modelli diversi. Costa
