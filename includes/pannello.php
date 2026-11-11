@@ -2075,6 +2075,9 @@ function mee_lang_vista_impostazioni() {
 	$nome_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lingua_tast ) : strtoupper( $lingua_tast );
 	?>
 	<?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni' ); } ?>
+	<?php /* [11/11/2026] La licenza e' la PRIMA cosa della scheda, ordine del titolare:
+	   e' quella che si guarda per prima, non una riga in fondo. */ ?>
+	<?php if ( function_exists( 'mee_lang_licenza_campo_html' ) ) { mee_lang_licenza_campo_html(); } ?>
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 		<input type="hidden" name="action" value="mee_lang_salva_impostazioni" />
 		<?php wp_nonce_field( 'mee_lang_salva_impostazioni' ); ?>
@@ -2293,7 +2296,6 @@ function mee_lang_vista_impostazioni() {
 				<?php esc_html_e( 'Test the connection', 'mee-lang' ); ?>
 			</button>
 		</p>
-	<?php if ( function_exists( 'mee_lang_licenza_campo_html' ) ) { mee_lang_licenza_campo_html(); } ?>
 	</form>
 
 	<p class="mee-lang-pie">
