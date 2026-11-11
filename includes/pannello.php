@@ -1460,41 +1460,13 @@ function mee_lang_vista_traduci() {
 			<?php mee_lang_pagine_da_rivedere_vista(); ?>
 		</div>
 	<?php endif; ?>
-	<?php /* [11/11/2026] Ordine del titolare: scegliere PER LINGUA quali traduzioni
-	   rivedere prima di andare online. */ ?>
-	<?php
-	$attive_ora  = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
-	$sito_ora    = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
-	$da_rivedere = function_exists( 'mee_lang_lingue_da_rivedere' ) ? mee_lang_lingue_da_rivedere() : array();
-	$traduzioni  = array_diff( $attive_ora, array( $sito_ora ) );
-	?>
-	<?php if ( ! empty( $traduzioni ) ) : ?>
-		<h2 class="mee-lang-titolo"><?php esc_html_e( 'What do you want to review?', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'revisione' ); } ?></h2>
-		<p class="mee-lang-nota"><?php esc_html_e( 'For each language, choose whether the new translated text waits for you before going online.', 'mee-lang' ); ?></p>
-		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
-			<input type="hidden" name="action" value="mee_lang_salva_lingue" />
-			<input type="hidden" name="mee_lang_azione" value="rivedere" />
-			<?php wp_nonce_field( 'mee_lang_salva_lingue' ); ?>
-			<?php
-			$tutto_ora = function_exists( 'mee_lang_lingue_rivedi_tutto' ) ? mee_lang_lingue_rivedi_tutto() : array();
-			foreach ( $traduzioni as $codice_lingua ) :
-				$nome_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $codice_lingua ) : strtoupper( $codice_lingua );
-				$scelto      = in_array( strtolower( $codice_lingua ), $tutto_ora, true ) ? 'tutto' : ( in_array( strtolower( $codice_lingua ), $da_rivedere, true ) ? 'automatiche' : 'niente' );
-				?>
-				<p><strong><?php echo esc_html( $nome_lingua ); ?></strong></p>
-				<p>
-					<label><input type="radio" name="mee_lang_rivedi[<?php echo esc_attr( $codice_lingua ); ?>]" value="niente" <?php checked( 'niente', $scelto ); ?> /> <?php esc_html_e( 'Nothing: publish it right away', 'mee-lang' ); ?></label><br>
-					<label><input type="radio" name="mee_lang_rivedi[<?php echo esc_attr( $codice_lingua ); ?>]" value="automatiche" <?php checked( 'automatiche', $scelto ); ?> /> <?php esc_html_e( 'Only the automatic translation', 'mee-lang' ); ?></label><br>
-					<label><input type="radio" name="mee_lang_rivedi[<?php echo esc_attr( $codice_lingua ); ?>]" value="tutto" <?php checked( 'tutto', $scelto ); ?> /> <?php esc_html_e( 'Everything in this language', 'mee-lang' ); ?></label>
-				</p>
-			<?php endforeach; ?>
-			<button type="submit" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Save', 'mee-lang' ); ?></button>
-		</form>
+	<?php /* [11/11/2026] La scelta «quando la traduzione e' pronta» sta nelle
+	   Impostazioni: qui non si ripete. Resta il pulsante per controllare le
+	   pagine una per una. */ ?>
 		<p>
 			<?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'pagine' ); } ?>
 			<a class="button" href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'controlla' => 1 ), admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Check pages, one by one', 'mee-lang' ); ?></a>
 		</p>
-	<?php endif; ?>
 
 
 
@@ -1519,6 +1491,19 @@ function mee_lang_vista_traduci() {
 				'orderby'        => 'title',
 				'order'          => 'ASC',
 				'no_found_rows'  => true,
+				/* [11/11/2026] Solo le pagine ORIGINALI, non le copie. */
+				'meta_query'     => array(
+					'relation' => 'OR',
+					array(
+						'key'     => 'mee_lang',
+						'compare' => 'NOT EXISTS',
+					),
+					array(
+						'key'     => 'mee_lang',
+						'value'   => $sito_tabella,
+						'compare' => '=',
+					),
+				),
 			)
 		);
 		?>
