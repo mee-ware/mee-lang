@@ -1189,3 +1189,11 @@
 #adminmenu .wp-submenu a .mee-lang-voce-principale {
 	display: none;
 }
+
+/* [11/11/2026] La chiave API si vede mascherata come una password, ma il campo
+   NON e' type="password": cosi' Chrome non propone di salvarla e non riempie il
+   campo accanto col nome utente. Trovato nella revisione di DeepSeek V4 Pro. */
+.mee-lang-chiave-api {
+	-webkit-text-security: disc;
+	font-family: monospace;
+}

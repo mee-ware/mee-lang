@@ -2105,7 +2105,6 @@ function mee_lang_vista_impostazioni() {
 						<button type="button" class="button" id="mee-lang-prova-connessione">
 							<?php esc_html_e( 'Test the connection', 'mee-lang' ); ?>
 						</button>
-						<span class="mee-lang-nota" id="mee-lang-prova-esito"></span>
 					</span>
 					<?php if ( 'manuale' === $servizio ) : ?>
 						<p class="mee-lang-nota mee-lang-nota-manuale"><?php esc_html_e( 'No automatic translation: the pages are created empty and you write them yourself.', 'mee-lang' ); ?></p>
