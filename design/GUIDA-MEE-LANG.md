@@ -217,3 +217,34 @@ online appena tradotte e revisionate.
 > diversa da quella che ha fatto la traduzione, e di chiedergli di scrivere
 > SOLO le correzioni: cosi' vede gli errori con occhi diversi e non riscrive
 > quello che andava gia' bene.
+
+## Impostazioni: traduttore, chiave, modello, glossario <a id="impostazioni-traduttore"></a>
+
+**How to translate: chi traduce.** E' il "cervello" che scrive le traduzioni.
+Groq e OpenRouter sono i piu' economici; DeepL e Google Translate sono servizi
+classici; Ollama e' un modello che gira sul tuo computer, gratis. "By hand"
+vuol dire che traduci tu e il plugin non manda niente a nessuno.
+
+## La chiave API <a id="impostazioni-chiave"></a>
+
+E' la password che ti da' il servizio scelto, e serve a farlo funzionare e a
+mandargli il conto. Resta nel tuo sito, non passa da noi. Se la cambi, la
+vecchia smette di funzionare: incolli la nuova e premi Salva.
+
+## Il modello <a id="impostazioni-modello"></a>
+
+Ogni servizio ha piu' modelli: quello piccolo costa poco ed e' veloce, quello
+grande costa di piu' e scrive meglio. Il campo dice quale usare. Se lo lasci
+vuoto, il plugin usa quello consigliato, che leggi sotto al campo.
+
+## Il glossario <a id="impostazioni-glossario"></a>
+
+E' la lista delle parole che NON vanno tradotte, una per riga.
+
+Esempio: nel tuo menu hai "Tagliatelle al ragù". In tedesco il modello potrebbe
+scrivere "Nudeln mit Fleischsauce", che non e' il tuo piatto. Se scrivi
+"Tagliatelle al ragù" nel glossario, quella parola resta identica in tutte le
+lingue. Vale anche per il nome del ristorante, i marchi e i nomi delle persone.
+
+Se il glossario e' vuoto non succede niente di male: il modello traduce tutto
+come meglio crede. Serve solo per le parole che vuoi tenere identiche.

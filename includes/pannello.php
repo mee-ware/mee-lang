@@ -2133,7 +2133,7 @@ function mee_lang_vista_impostazioni() {
 			<tbody>
 			<tr>
 				<th scope="row">
-					<label for="mee-lang-servizio"><?php esc_html_e( 'How to translate', 'mee-lang' ); ?></label>
+					<label for="mee-lang-servizio"><?php esc_html_e( 'How to translate', 'mee-lang' ); ?></label><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni-traduttore' ); } ?>
 				</th>
 				<td>
 					<select name="mee_lang_fornitore" id="mee-lang-servizio" class="mee-lang-select" data-mee-lang-modello-c-e="1">
@@ -2160,7 +2160,7 @@ function mee_lang_vista_impostazioni() {
 			</tr>
 			<tr id="mee-lang-riga-chiave"<?php echo $vuole_chiave ? '' : ' style="display:none;"'; ?>>
 				<th scope="row">
-					<label for="mee-lang-chiave"><?php esc_html_e( 'Your API key', 'mee-lang' ); ?></label>
+					<label for="mee-lang-chiave"><?php esc_html_e( 'Your API key', 'mee-lang' ); ?></label><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni-chiave' ); } ?>
 				</th>
 				<td>
 					<?php if ( $salvata['c_e'] ) : ?>
@@ -2201,7 +2201,7 @@ function mee_lang_vista_impostazioni() {
 			</tr>
 			<tr id="mee-lang-riga-modello"<?php echo $vuole_modello ? '' : ' style="display:none;"'; ?>>
 				<th scope="row">
-					<label for="mee-lang-modello"><?php esc_html_e( 'Model', 'mee-lang' ); ?></label>
+					<label for="mee-lang-modello"><?php esc_html_e( 'Model', 'mee-lang' ); ?></label><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni-modello' ); } ?>
 				</th>
 				<td>
 					<input type="text" name="mee_lang_modello" id="mee-lang-modello" class="regular-text"
@@ -2221,7 +2221,7 @@ function mee_lang_vista_impostazioni() {
 			</tr>
 			<tr>
 				<th scope="row">
-					<label for="mee-lang-glossario"><?php esc_html_e( 'Glossary', 'mee-lang' ); ?></label>
+					<label for="mee-lang-glossario"><?php esc_html_e( 'Glossary', 'mee-lang' ); ?></label><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni-glossario' ); } ?>
 				</th>
 				<td>
 					<textarea name="mee_lang_glossario" id="mee-lang-glossario" class="large-text" rows="6"><?php echo esc_textarea( $glossario ); ?></textarea>
