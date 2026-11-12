@@ -33,6 +33,10 @@ register_deactivation_hook( $mee_lang_file_plugin, 'mee_lang_disattiva' );
    option, niente di piu'. Nessuna migrazione distruttiva. */
 add_action( 'admin_init', 'mee_lang_aggiorna_se_serve' );
 add_action( 'admin_init', 'mee_lang_import_automatico_se_serve' );
+/* [12/11/2026] Se Free e Pro sono attivi insieme, il Free si spegne da solo e
+   resta il Pro; l'avviso che lo dice compare una volta sola. */
+add_action( 'admin_init', 'mee_lang_spegni_free_se_entrambi' );
+add_action( 'admin_notices', 'mee_lang_avviso_free_spento' );
 
 /**
  * La versione del plugin che sta girando adesso.
@@ -63,6 +67,10 @@ function mee_lang_attiva() {
 	update_option( 'mee_lang_import_automatico', 1 );
 
 	mee_lang_crea_le_tabelle();
+
+	/* [12/11/2026] Attivando uno dei due, l'altro si spegne da solo. Non si
+	   fa fallire l'attivazione se la disattivazione non riesce. */
+	mee_lang_disattiva_l_altro();
 }
 
 /**
@@ -117,6 +125,115 @@ function mee_lang_crea_le_tabelle() {
  */
 function mee_lang_disattiva() {
 	return;
+}
+
+/* -------------------------------------------------------------------------
+ * [12/11/2026] Free e Pro sono lo stesso codice in due plugin separati. Se
+ * restano attivi tutti e due, WordPress ne carica uno solo e l'utente non
+ * capisce quale sta usando. Qui: attivando uno, l'altro si spegne da solo; e
+ * se sono gia' attivi tutti e due, alla prima pagina di admin il Free si
+ * spegne e resta il Pro.
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Il basename dell'ALTRO dei due plugin: se qui gira il Free torna il Pro, se
+ * qui gira il Pro torna il Free. Vuoto se non si capisce chi siamo.
+ *
+ * @return string Basename (es. 'mee-lang/mee-lang.php') oppure stringa vuota.
+ */
+function mee_lang_basename_altro() {
+	$file = defined( 'MEE_LANG_PLUGIN_FILE' ) ? MEE_LANG_PLUGIN_FILE : dirname( __DIR__ ) . '/mee-lang.php';
+	$dir  = basename( dirname( $file ) );
+	if ( 'mee-lang-pro' === $dir ) {
+		return 'mee-lang/mee-lang.php';
+	}
+	if ( 'mee-lang' === $dir ) {
+		return 'mee-lang-pro/mee-lang-pro.php';
+	}
+	return '';
+}
+
+/**
+ * Disattiva l'altro dei due plugin, se e' attivo. Non fa fallire niente: se
+ * le funzioni di WordPress mancano o la disattivazione non riesce, torna false.
+ *
+ * @return bool True se l'altro plugin e' stato disattivato, false altrimenti.
+ */
+function mee_lang_disattiva_l_altro() {
+	$altro = mee_lang_basename_altro();
+	if ( '' === $altro ) {
+		return false;
+	}
+
+	/* is_plugin_active() e deactivate_plugins() stanno entrambe in
+	   wp-admin/includes/plugin.php: la si carica una volta, come fa gia'
+	   mee_lang_import_spegni_fonte() in import.php. */
+	if ( ! function_exists( 'is_plugin_active' ) || ! function_exists( 'deactivate_plugins' ) ) {
+		if ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+	}
+	if ( ! function_exists( 'is_plugin_active' ) || ! function_exists( 'deactivate_plugins' ) ) {
+		return false;
+	}
+	if ( ! is_plugin_active( $altro ) ) {
+		return false;
+	}
+	deactivate_plugins( $altro, true );
+	return true;
+}
+
+/**
+ * Se Free e Pro sono attivi tutti e due, spegne il Free e lascia il Pro; poi
+ * mette un transient per l'avviso "una volta sola". Gira su admin_init.
+ */
+function mee_lang_spegni_free_se_entrambi() {
+	if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+		return false;
+	}
+	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+		return false;
+	}
+	if ( function_exists( 'current_user_can' ) && ! current_user_can( 'activate_plugins' ) ) {
+		return false;
+	}
+	if ( ! function_exists( 'is_plugin_active' ) || ! function_exists( 'deactivate_plugins' ) ) {
+		if ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+	}
+	if ( ! function_exists( 'is_plugin_active' ) || ! function_exists( 'deactivate_plugins' ) ) {
+		return false;
+	}
+
+	/* Solo quando ci sono tutti e due: il Free si spegne, il Pro resta. */
+	if ( ! is_plugin_active( 'mee-lang/mee-lang.php' ) || ! is_plugin_active( 'mee-lang-pro/mee-lang-pro.php' ) ) {
+		return false;
+	}
+
+	deactivate_plugins( 'mee-lang/mee-lang.php', true );
+
+	if ( function_exists( 'set_transient' ) ) {
+		set_transient( 'mee_lang_free_spento', 1, 60 );
+	}
+	return true;
+}
+
+/**
+ * L'avviso "Il mee-lang free e' stato disattivato da solo": si mostra solo se
+ * il transient c'e', e appena mostrato il transient si cancella. Una volta.
+ */
+function mee_lang_avviso_free_spento() {
+	if ( ! function_exists( 'get_transient' ) || ! get_transient( 'mee_lang_free_spento' ) ) {
+		return;
+	}
+	if ( function_exists( 'current_user_can' ) && ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+	echo '<div class="notice notice-info"><p>' . esc_html__( 'The free mee-lang was switched off by itself: the Pro version does everything.', 'mee-lang' ) . '</p></div>';
+	if ( function_exists( 'delete_transient' ) ) {
+		delete_transient( 'mee_lang_free_spento' );
+	}
 }
 
 /**
