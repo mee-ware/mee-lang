@@ -9,7 +9,7 @@ QUI="$(cd "$(dirname "$0")" && pwd)"
 FUORI="$HOME/Sviluppo_Locale"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-SOLO_PRO=(includes/licenza.php includes/seo.php)
+SOLO_PRO=(includes/licenza.php)
 
 for SLUG in mee-lang mee-lang-pro; do
 	mkdir -p "$TMP/$SLUG"

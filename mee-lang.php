@@ -102,7 +102,7 @@ mee_lang_carica( 'hreflang-gancio.php' );
 /* [17/10/2026] I DATI STRUTTURATI per i motori di risposta (GEO): ogni pagina tradotta
    dichiara in JSON-LD la sua lingua e le sue alternative. */
 mee_lang_carica( 'json-ld.php' );
-/* SOLO-PRO */ mee_lang_carica( 'seo.php' ); /* FINE-SOLO-PRO */
+mee_lang_carica( 'seo.php' );
 
 /* La lingua si vede anche nel pannello: colonna «Lingua» negli elenchi di
    pagine e articoli e tendina per vedere una lingua sola (26/10/2026). */

@@ -329,9 +329,7 @@ function mee_lang_schede() {
 		'lingue'       => __( 'Languages', 'mee-lang' ),
 		'traduci'      => __( 'Translate', 'mee-lang' ),
 		'negozio'      => __( 'Shop', 'mee-lang' ),
-		/* SOLO-PRO */
 		'seo'          => __( 'SEO', 'mee-lang' ),
-		/* FINE-SOLO-PRO */
 		'impostazioni' => __( 'Settings', 'mee-lang' ),
 	);
 }
@@ -482,7 +480,9 @@ function mee_lang_menu() {
 	/* [9/11/2026] Ordine del titolare: la voce «Install Pro» deve stare NEL
 	   menu, come fa Elementor Pro. Un'icona, una riga, porta al prodotto.
 	   [11/11/2026] Con la licenza attiva non compare: il Pro ce l'hai gia'. */
-	if ( ! ( function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva() ) ) {
+	$mee_lang_mostra_pro = true;
+	/* SOLO-PRO */ $mee_lang_mostra_pro = ! ( function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva() ); /* FINE-SOLO-PRO */
+	if ( $mee_lang_mostra_pro ) {
 	add_submenu_page(
 		mee_lang_slug_pannello(),
 		__( 'mee-lang Pro', 'mee-lang' ),
@@ -783,7 +783,8 @@ function mee_lang_testata( $scheda = '' ) {
 	/* [11/11/2026] Ordine del titolare: «quando hai il Pro, questo "install pro
 	   for more" deve andare via». Chi ha la licenza attiva non deve leggere
 	   l'invito a comprare quello che ha gia'. */
-	$abbiamo_il_pro = function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva();
+	$abbiamo_il_pro = false;
+	/* SOLO-PRO */ $abbiamo_il_pro = function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva(); /* FINE-SOLO-PRO */
 	if ( ! $abbiamo_il_pro ) {
 		echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue">'
 			. esc_html__( 'Two languages, complete and without limits.', 'mee-lang' )

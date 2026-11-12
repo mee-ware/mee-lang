@@ -41,7 +41,7 @@ These are the complaints we read every week. mee-lang is built around them.
 = Why mee-lang =
 
 * **Nothing to look at before the import.** Until a translation language exists, the content lists stay empty and one line tells you the first step. A list full of pages you cannot use yet is confusion, not feature.
-* **Built for SEO in every language.** Each language gets its own address (`/de/page`). hreflang tags and `x-default` are added for you, only for languages that really exist: no phantom tags, no SEO plugin to configure.
+* **Built for SEO in every language.** Each language gets its own address (`/de/page`), its own title, meta description and image alt text, with character counters. If a page already has a title and a description written with an SEO plugin (Yoast), mee-lang shows them for the matching language instead of asking you to write them again; it never overwrites them. hreflang tags and `x-default` are added for you, only for languages that really exist: no phantom tags, no SEO plugin to configure.
 * **It audits the translations after an import.** A built-in check reads the translation groups of your site and finds the language errors that cost you rankings: a "Reservieren" page hanging off the Home instead of the "Book now" page, a group where one language is missing, an English copy that still carries Italian text. Every finding comes with one sentence explaining why, and two choices, **"Fix it this way"** and **"Leave it"**. Nothing changes until you choose, and a page it creates is always a draft, never published.
 * **Ready for AI search (GEO).** mee-lang adds structured data (JSON-LD) that tells search engines and AI answer engines which page is the translation of which, and in what language. Your pages are understood, not just indexed.
 * **Translate paragraph by paragraph.** The editor shows the original above and the translation below, paragraph by paragraph.
@@ -58,7 +58,7 @@ This free version is a complete bilingual plugin: your site language and one tra
 
 Nothing is missing and nothing is locked: the free version is complete for two languages, like a bilingual dictionary that has all its letters. You can translate a whole book with it if you like: there is no limit on words, no limit on pages, no limit on pageviews, and no limit on automatic translations. There is no trial, no time limit, no licence key and no function waiting to be unlocked.
 
-More languages are a different product, the Pro version, sold separately. It is not a patch to this one and it does not unlock anything here: you install it instead of this one, and it is built for sites that need three languages or more. The Pro version also has a title, a meta description and an image alt text for each language, and a side-by-side view in the editor.
+More languages are a different product, the Pro version, sold separately. It is not a patch to this one and it does not unlock anything here: you install it instead of this one, and it is built for sites that need three languages or more. The Pro version also has a side-by-side view in the editor.
 
 = How it works inside (for developers) =
 
@@ -145,4 +145,4 @@ It compares the translation links it found (WPML groups, Polylang translations a
 
 = 1.0.0 =
 
-First release. hreflang engine, linked copies, five‑tab panel (Import, Languages, Translate, Shop, Settings), JSON-LD for AI search, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and pages that mix two languages, with "Fix it" and "Leave it".
+First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and pages that mix two languages, with "Fix it" and "Leave it".
