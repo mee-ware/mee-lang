@@ -28,7 +28,7 @@ fi
 
 # Pro: its own folder and its own name, so an update of the Free never overwrites it.
 mv "$TMP/mee-lang-pro/mee-lang.php" "$TMP/mee-lang-pro/mee-lang-pro.php"
-perl -pi -e 's{^ \* Plugin Name: mee-lang$}{ * Plugin Name: mee-lang Pro}' "$TMP/mee-lang-pro/mee-lang-pro.php"
+perl -pi -e 's{^ \* Plugin Name: .*$}{ * Plugin Name: mee-lang Pro}' "$TMP/mee-lang-pro/mee-lang-pro.php"
 if ! grep -q '^ \* Plugin Name: mee-lang Pro$' "$TMP/mee-lang-pro/mee-lang-pro.php"; then
 	echo "ERRORE: il nome del plugin Pro non e' stato scritto"
 	exit 1

@@ -2804,6 +2804,28 @@ function mee_lang_vista_importa() {
 		</ul>
 	<?php endif; ?>
 
+	<?php
+	/* [12/11/2026] Ordine del titolare: dopo l'import deve restare scritto
+	   «Import complete», non sparire appena finisce. Un lavoro finito resta
+	   nell'elenco per un giorno (mee_lang_import_pulisci), quindi qui si mostra
+	   l'ultimo: la persona che riapre la scheda sa che e' finito davvero. */
+	$mee_lang_ultimo_finito = false;
+	if ( false === $lavoro ) {
+		foreach ( (array) $elenco as $mee_lang_lavoro_elenco ) {
+			if ( isset( $mee_lang_lavoro_elenco['stato'] ) && 'finito' === $mee_lang_lavoro_elenco['stato'] ) {
+				$mee_lang_ultimo_finito = $mee_lang_lavoro_elenco;
+				break;
+			}
+		}
+	}
+	?>
+	<?php if ( $mee_lang_ultimo_finito ) : ?>
+		<div class="notice notice-success inline mee-lang-import-finito">
+			<p><strong><?php esc_html_e( 'Import complete', 'mee-lang' ); ?></strong></p>
+			<p><?php echo esc_html( mee_lang_import_frase_stato( $mee_lang_ultimo_finito ) ); ?></p>
+		</div>
+	<?php endif; ?>
+
 	<?php if ( function_exists( 'mee_lang_import_lingue_escluse' ) && array() !== mee_lang_import_lingue_escluse() ) : ?>
 		<div class="notice notice-warning inline"><p>
 			<?php
