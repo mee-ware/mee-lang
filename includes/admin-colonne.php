@@ -480,6 +480,49 @@ add_action( 'admin_bar_menu', 'mee_lang_admin_barra_bandiera', 80 );
 
 
 /**
+ * [12/11/2026] Ordine del titolare: il selettore lingue deve esserci ANCHE
+ * nel backend, ovunque, non solo sull'editor dei post. Qui si mette un menu
+ * "Lingue" nella barra nera di WordPress, con una voce per lingua che porta
+ * alla home in quella lingua. Non compare se non ci sono almeno due lingue o
+ * se un altro plugin multilingua e' attivo.
+ */
+if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
+	function mee_lang_admin_barra_lingue( $barra ) {
+		if ( ! is_object( $barra ) || ! is_admin() ) {
+			return;
+		}
+		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
+			return;
+		}
+		$voci = function_exists( 'mee_lang_selettore_voci' ) ? (array) mee_lang_selettore_voci( 0 ) : array();
+		if ( count( $voci ) < 2 ) {
+			return;
+		}
+		$barra->add_node( array(
+			'id'    => 'mee-lang-lingue',
+			'title' => esc_html__( 'Languages', 'mee-lang' ),
+			'href'  => false,
+		) );
+		foreach ( $voci as $voce ) {
+			$codice = strtolower( trim( (string) $voce['codice'] ) );
+			if ( '' === $codice || empty( $voce['url'] ) ) {
+				continue;
+			}
+			$bandiera = isset( $voce['bandiera'] ) ? (string) $voce['bandiera'] : '';
+			$nome     = isset( $voce['nome'] ) ? (string) $voce['nome'] : strtoupper( $codice );
+			$barra->add_node( array(
+				'parent' => 'mee-lang-lingue',
+				'id'     => 'mee-lang-lingue-' . sanitize_key( $codice ),
+				'title'  => esc_html( trim( $bandiera . ' ' . $nome ) ),
+				'href'   => esc_url( (string) $voce['url'] ),
+			) );
+		}
+	}
+}
+add_action( 'admin_bar_menu', 'mee_lang_admin_barra_lingue', 80 );
+
+
+/**
  * Il foglio di stile del selettore serve anche nel pannello: la barra della lingua
  * usa le stesse classi del sito, cosi' le bandierine sono identiche.
  *
