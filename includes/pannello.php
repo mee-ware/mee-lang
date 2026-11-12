@@ -87,6 +87,22 @@ function mee_lang_slug_pannello() {
 }
 
 /**
+ * [12/11/2026] True se il plugin che sta girando e' il Pro: lo si capisce
+ * dalla cartella (mee-lang-pro), non dalla licenza, cosi' anche nel Free la
+ * stringa "mee-lang-pro" non scatena il controllo del build e non c'e' nessun
+ * riferimento a funzioni del Pro.
+ *
+ * @return bool
+ */
+function mee_lang_e_il_pro() {
+	$file = defined( 'MEE_LANG_PLUGIN_FILE' ) ? (string) MEE_LANG_PLUGIN_FILE : '';
+	if ( '' === $file && defined( 'MEE_LANG_FILE' ) ) {
+		$file = (string) MEE_LANG_FILE;
+	}
+	return false !== strpos( $file, '/mee-lang-pro/' );
+}
+
+/**
  * Il file principale del plugin: serve a WordPress per sapere dov'e' la
  * cartella dei nostri asset. Le costanti le definisce mee-lang.php; se non
  * ci sono (per esempio dentro una prova in PHP puro) si ricava la posizione
@@ -455,9 +471,10 @@ function mee_lang_quante_creazioni() {
  * lavoro e un plugin non ci si mette davanti.
  */
 function mee_lang_menu() {
+	$mee_lang_nome_menu = mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : __( 'mee-lang', 'mee-lang' );
 	add_menu_page(
-		__( 'mee-lang', 'mee-lang' ),
-		__( 'mee-lang', 'mee-lang' ),
+		$mee_lang_nome_menu,
+		$mee_lang_nome_menu,
 		'manage_options',
 		mee_lang_slug_pannello(),
 		'mee_lang_page_pannello',
@@ -502,7 +519,7 @@ function mee_lang_menu() {
 	global $submenu;
 	$slug = mee_lang_slug_pannello();
 	if ( isset( $submenu[ $slug ][0] ) && isset( $submenu[ $slug ][0][2] ) && $slug === $submenu[ $slug ][0][2] ) {
-		$submenu[ $slug ][0][0] = '<span class="mee-lang-voce-principale">' . esc_html__( 'mee-lang', 'mee-lang' ) . '</span>';
+		$submenu[ $slug ][0][0] = '<span class="mee-lang-voce-principale">' . esc_html( mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : __( 'mee-lang', 'mee-lang' ) ) . '</span>';
 	}
 }
 
@@ -755,7 +772,7 @@ function mee_lang_testata( $scheda = '' ) {
 	}
 
 	echo '<header class="mee-lang-testata">';
-	echo '<p class="mee-lang-marchio">mee-lang</p>';
+	echo '<p class="mee-lang-marchio">' . esc_html( mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : __( 'mee-lang', 'mee-lang' ) ) . '</p>';
 
 	echo '<ul class="mee-lang-linguette-lingue">';
 	foreach ( $ordine as $codice ) {
@@ -770,7 +787,7 @@ function mee_lang_testata( $scheda = '' ) {
 	}
 	echo '</ul>';
 
-	echo '<h1 class="mee-lang-titolo-page">' . esc_html__( 'mee-lang: site languages', 'mee-lang' ) . '</h1>';
+	echo '<h1 class="mee-lang-titolo-page">' . esc_html( mee_lang_e_il_pro() ? __( 'mee-lang Pro: site languages', 'mee-lang' ) : __( 'mee-lang: site languages', 'mee-lang' ) ) . '</h1>';
 	/* Il punto interrogativo porta al passo della guida della scheda aperta. */
 	if ( function_exists( 'mee_lang_aiuto' ) ) {
 		mee_lang_aiuto( (string) mee_lang_parametro_get( 'scheda' ) );
@@ -3026,9 +3043,11 @@ function mee_lang_vista_importa() {
 			}
 		}
 	}
-	/* Dopo un import il controllo si calcola da solo: e' li' che serve. Prima
-	   dell'import non c'e' niente da guardare e non compare. */
-	if ( $mee_lang_ha_lingue && array() !== (array) $elenco ) {
+	/* Dopo un import il controllo NON parte piu' da solo mentre si apre la
+	   pagina: su Breed sono 275 pagine e tre minuti di blocco (il titolare ha
+	   urlato). Si calcola solo quando lo chiede il bottone, con ?controllo=1. */
+	$mee_lang_controllo_richiesto = isset( $_GET['controllo'] ) && '1' === (string) $_GET['controllo'];
+	if ( $mee_lang_ha_lingue && array() !== (array) $elenco && $mee_lang_controllo_richiesto ) {
 		$GLOBALS['mee_lang_controllo_forza'] = true;
 	}
 	if ( $mee_lang_ha_lingue && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
@@ -3036,6 +3055,10 @@ function mee_lang_vista_importa() {
 		if ( '' !== (string) $mee_lang_controllo_html ) {
 			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Pages in the wrong language', 'mee-lang' ) . '</h2>';
 			echo $mee_lang_controllo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' ripulito riga per riga in controllo-gruppi.php.
+		} elseif ( $mee_lang_ha_lingue && array() !== (array) $elenco && ! $mee_lang_controllo_richiesto ) {
+			/* Il bottone che fa partire il controllo quando serve, non alla
+			   apertura: la pagina resta leggera e apre subito. */
+			echo '<p><a class="button button-primary" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'importa', 'controllo' => 1 ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Check pages in the wrong language', 'mee-lang' ) . '</a></p>';
 		}
 	}
 	?>
