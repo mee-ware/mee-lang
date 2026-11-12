@@ -2719,6 +2719,13 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 	   impostazioni, con una frase sola e senza pubblicita' dentro i messaggi
 	   del plugin: cosi' resta anche la regola 5 di wordpress.org. */
 	?>
+	<?php
+	/* [12/11/2026] Ordine del titolare: con il Pro attivo (venti lingue) la
+	   riga «questa versione gestisce una sola lingua di traduzione» non deve
+	   comparire: e' falsa e confonde. Resta solo nel Free, dove serve. */
+	$mee_lang_tetto_lingue = (int) get_option( 'mee_lang_license_max_languages', 0 );
+	if ( $mee_lang_tetto_lingue <= 2 ) :
+		?>
 	<p class="mee-lang-nota" style="margin:18px 0 0;">
 		<?php
 		printf(
@@ -2728,6 +2735,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 		);
 		?>
 	</p>
+	<?php endif; ?>
 	<?php
 }
 
@@ -2967,7 +2975,23 @@ function mee_lang_vista_importa() {
 	<?php if ( array() !== (array) $elenco ) : ?>
 		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Undo the import', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'importa' ); } ?></h2>
 		<p class="mee-lang-spiega"><?php esc_html_e( 'It only removes mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ); ?></p>
-		<?php foreach ( $elenco as $riga ) : ?>
+		<?php
+		/* [12/11/2026] Un solo «Undo the import» per fonte, non uno per ogni
+		   tentativo: dieci import lasciano dieci righe e la pagina diventa
+		   illeggibile (visto sul sito del titolare). Si tiene il piu' recente. */
+		$mee_lang_righe_annulla = array();
+		foreach ( $elenco as $riga ) {
+			if ( ! is_array( $riga ) ) {
+				continue;
+			}
+			$mee_lang_chiave_fonte = isset( $riga['fonte'] ) ? (string) $riga['fonte'] : '';
+			if ( isset( $mee_lang_righe_annulla[ $mee_lang_chiave_fonte ] ) ) {
+				continue;
+			}
+			$mee_lang_righe_annulla[ $mee_lang_chiave_fonte ] = $riga;
+		}
+		?>
+		<?php foreach ( $mee_lang_righe_annulla as $riga ) : ?>
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
 				<input type="hidden" name="action" value="mee_lang_import_annulla" />
 				<input type="hidden" name="mee_lang_lavoro" value="<?php echo esc_attr( $riga['id'] ); ?>" />

@@ -1406,7 +1406,13 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 			}
 			update_option( 'mee_lang_senza_x_default', 1 ); /* come WPML su questo sito: hreflang uguali a prima */
 		}
-		if ( 'finito' === $lavoro['stato'] && array() === mee_lang_import_lingue_escluse() ) {
+		/* [12/11/2026] Ordine del titolare: a import finito il vecchio plugin si
+		   spegne SEMPRE, anche se si e' scelto di non importare una lingua.
+		   Due plugin multilingua accesi insieme non funzionano, e il titolare
+		   pensava che l'import non fosse finito proprio perche' WPML restava
+		   acceso. Le pagine escluse restano intatte nei dati della fonte e
+		   l'annulla la riaccende. */
+		if ( 'finito' === $lavoro['stato'] ) {
 			mee_lang_import_spegni_fonte( $lavoro['fonte'], $lavoro['id'] );
 		}
 
