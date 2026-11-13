@@ -750,7 +750,7 @@ if ( ! function_exists( 'mee_lang_admin_testo_normalizzato' ) ) {
 			$t .= ' ' . implode( ' ', array_map( 'strval', (array) mee_lang_elementor_testi( (int) $post->ID ) ) );
 		}
 		$t = function_exists( 'strip_shortcodes' ) ? strip_shortcodes( $t ) : preg_replace( '/\[[^\]]*\]/', ' ', $t );
-		$t = html_entity_decode( strip_tags( $t ), ENT_QUOTES, 'UTF-8' );
+		$t = html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' );
 		return trim( preg_replace( '/\s+/u', ' ', mb_strtolower( $t, 'UTF-8' ) ) );
 	}
 }

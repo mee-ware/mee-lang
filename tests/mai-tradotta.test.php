@@ -1,4 +1,5 @@
 <?php
+if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); } }
 /* [13/11/2026] "To translate" vs "Up to date": una virgola cambiata non e' una traduzione, e una copia
    appena creata dal trattino rosso (clone dell'originale) non e' mai "Up to date". Le funzioni si
    estraggono dal file vero (WordPress non si carica). */
