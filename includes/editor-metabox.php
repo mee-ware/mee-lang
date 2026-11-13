@@ -215,3 +215,25 @@ if ( ! function_exists( 'mee_lang_metabox_salva' ) ) {
 	}
 }
 add_action( 'save_post', 'mee_lang_metabox_salva', 10, 2 );
+
+/* [13/11/2026] Il riquadro di traduzione DEVE comparire DENTRO l'editor di
+   WordPress, sotto il testo normale. Era scritto ma non era mai registrato con
+   add_meta_box: per questo l'editor apriva senza la finestra di traduzione. */
+if ( ! function_exists( 'mee_lang_metabox_registra' ) ) {
+	function mee_lang_metabox_registra() {
+		$tipi = array( 'page', 'post' );
+		if ( function_exists( 'get_post_types' ) ) {
+			foreach ( (array) get_post_types( array( 'public' => true ), 'names' ) as $pt ) {
+				$pt = sanitize_key( (string) $pt );
+				if ( '' === $pt || 'attachment' === $pt ) {
+					continue;
+				}
+				$tipi[] = $pt;
+			}
+		}
+		foreach ( array_unique( $tipi ) as $tipo ) {
+			add_meta_box( 'mee-lang-traduzione', __( 'Translate this page', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'low', array( '__back_compat_meta_box' => true ) );
+		}
+	}
+}
+add_action( 'add_meta_boxes', 'mee_lang_metabox_registra' );
