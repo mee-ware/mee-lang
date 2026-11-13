@@ -623,6 +623,7 @@ function mee_lang_asset_pannello( $gancio ) {
 			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 			'nonce'           => wp_create_nonce( 'mee_lang_coda' ),
 			'nonceNoindex'    => wp_create_nonce( 'mee_lang_noindex' ),
+			'nonceControllo'  => wp_create_nonce( 'mee_lang_controllo_gruppi' ),
 			'ogniQuanto'      => 2000,
 			'quantiPerVolta'  => 3,
 			/* translators: 1: pages tradotte, 2: pages totali, 3: nome della lingua. */
@@ -2146,18 +2147,20 @@ function mee_lang_vista_seo() {
 	/* [12/11/2026] Le pagine con H1 sbagliato (zero o piu' di uno): si vede
 	   subito e si apre l'editor col clic. Solo in WordPress vero. */
 	if ( function_exists( 'mee_lang_seo_h1_problemi' ) && function_exists( 'get_posts' ) && function_exists( 'get_post_field' ) && function_exists( 'get_edit_post_link' ) ) {
-		$mee_lang_h1_problemi = mee_lang_seo_h1_problemi( $tipo, mee_lang_limite_seo() );
+		$mee_lang_h1_problemi = mee_lang_seo_h1_problemi( '', mee_lang_limite_seo() );
 		if ( ! empty( $mee_lang_h1_problemi ) ) {
-			$mee_lang_nome_tipo = isset( $tipi[ $tipo ]['nome'] ) ? (string) $tipi[ $tipo ]['nome'] : __( 'Pages', 'mee-lang' );
 			echo '<div class="notice notice-warning inline">';
-			/* translators: %s: tipo di contenuto (Pages, Posts...). */
-			echo '<p><strong>' . sprintf( esc_html__( '%s with a wrong H1', 'mee-lang' ), esc_html( $mee_lang_nome_tipo ) ) . '</strong></p><ul>';
+			echo '<p><strong>' . esc_html__( 'Possible double H1', 'mee-lang' ) . '</strong> <small>' . esc_html__( 'the title is already the H1: another H1 in the text makes two', 'mee-lang' ) . '</small></p><ul>';
 			foreach ( $mee_lang_h1_problemi as $mee_lang_p_h1 ) {
 				$mee_lang_link_h1 = get_edit_post_link( (int) $mee_lang_p_h1['id'] );
+				$mee_lang_tipo_h1 = isset( $mee_lang_p_h1['tipo'], $tipi[ $mee_lang_p_h1['tipo'] ]['nome'] ) ? (string) $tipi[ $mee_lang_p_h1['tipo'] ]['nome'] : ( isset( $mee_lang_p_h1['tipo'] ) ? (string) $mee_lang_p_h1['tipo'] : '' );
 				$mee_lang_lingua_h1 = isset( $mee_lang_p_h1['lingua'] ) ? strtoupper( (string) $mee_lang_p_h1['lingua'] ) : '';
 				$mee_lang_quante_h1 = sprintf( /* translators: %d: quanti H1. */ __( '%d H1', 'mee-lang' ), (int) $mee_lang_p_h1['quanti'] );
-				$mee_lang_extra_h1 = '' !== $mee_lang_lingua_h1 ? ' &mdash; ' . esc_html( $mee_lang_lingua_h1 ) : '';
-				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . esc_html( $mee_lang_quante_h1 ) . $mee_lang_extra_h1 . '</li>';
+				$mee_lang_parti_h1 = array( esc_html( $mee_lang_tipo_h1 ), esc_html( $mee_lang_quante_h1 ) );
+				if ( '' !== $mee_lang_lingua_h1 ) {
+					$mee_lang_parti_h1[] = esc_html( $mee_lang_lingua_h1 );
+				}
+				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . implode( ' &mdash; ', $mee_lang_parti_h1 ) . '</li>';
 			}
 			echo '</ul></div>';
 		}
@@ -3105,16 +3108,18 @@ function mee_lang_vista_importa() {
 			}
 		}
 	}
-	/* Dopo un import il controllo si calcola da solo: e' li' che serve. Prima
-	   dell'import non c'e' niente da guardare e non compare. */
-	if ( $mee_lang_ha_lingue && array() !== (array) $elenco ) {
-		$GLOBALS['mee_lang_controllo_forza'] = true;
-	}
+	/* Il controllo e' lento (minuti su un sito grande): si legge dalla cache e,
+	   quando non c'e', si carica in AJAX senza bloccare l'apertura della pagina. */
 	if ( $mee_lang_ha_lingue && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
 		$mee_lang_controllo_html = mee_lang_controllo_gruppi_html();
 		if ( '' !== (string) $mee_lang_controllo_html ) {
 			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Pages in the wrong language', 'mee-lang' ) . '</h2>';
 			echo $mee_lang_controllo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' ripulito riga per riga in controllo-gruppi.php.
+		} else {
+			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Pages in the wrong language', 'mee-lang' ) . '</h2>';
+			echo '<div id="mee-lang-controllo-scatola"></div>';
+			echo '<p><button type="button" id="mee-lang-controllo-carica" class="button button-primary">' . esc_html__( 'Check now', 'mee-lang' ) . '</button></p>';
+			echo '<p class="mee-lang-nota" id="mee-lang-controllo-stato">' . esc_html__( 'It takes a minute on a large site. The page stays open.', 'mee-lang' ) . '</p>';
 		}
 	}
 	?>
@@ -3328,6 +3333,38 @@ function mee_lang_js_noindex() {
 				b.checked = tutte.checked;
 				manda( b );
 			} );
+		} );
+	}
+
+	/* Il controllo "Pages in the wrong language": si carica in AJAX, senza
+	   bloccare la pagina, e il risultato finisce nella scatola. */
+	var caricaControllo = document.getElementById( 'mee-lang-controllo-carica' );
+	if ( caricaControllo ) {
+		caricaControllo.addEventListener( 'click', function () {
+			var scatola = document.getElementById( 'mee-lang-controllo-scatola' );
+			var stato = document.getElementById( 'mee-lang-controllo-stato' );
+			caricaControllo.disabled = true;
+			if ( stato ) { stato.textContent = 'Checking pages\u2026'; }
+			var dati = new FormData();
+			dati.append( 'action', 'mee_lang_controllo_gruppi_carica' );
+			dati.append( 'nonce', messaggi.nonceControllo );
+			if ( typeof fetch === 'function' ) {
+				fetch( messaggi.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: dati } )
+					.then( function ( r ) { return r.json(); } )
+					.then( function ( d ) {
+						if ( scatola && d && d.data && d.data.html ) {
+							scatola.innerHTML = d.data.html;
+							caricaControllo.style.display = 'none';
+							if ( stato ) { stato.textContent = ''; }
+						} else if ( stato ) {
+							stato.textContent = 'No problems found.';
+						}
+					} )
+					.catch( function () {
+						caricaControllo.disabled = false;
+						if ( stato ) { stato.textContent = 'Could not check now. Try again.'; }
+					} );
+			}
 		} );
 	}
 } )();

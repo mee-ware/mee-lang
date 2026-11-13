@@ -650,53 +650,71 @@ function mee_lang_seo_conta_h1( $testo ) {
 }
 
 /**
- * Ritorna le pagine con 0 H1 oppure con piu' di 1 H1.
+ * Ritorna i contenuti con un probabile doppio H1: il titolo fa gia' da H1
+ * (default di WordPress e di quasi tutti i temi), quindi un <h1> in piu' nel
+ * contenuto vuol dire due H1 sulla stessa pagina. Controlla tutti i tipi
+ * pubblici (pages, posts, prodotti e gli altri), non uno solo.
  */
-function mee_lang_seo_h1_problemi( $tipo = 'page', $numero = 50 ) {
-	$tipo   = sanitize_key( (string) $tipo );
+function mee_lang_seo_h1_problemi( $tipo = '', $numero = 100 ) {
 	$numero = (int) $numero;
-	if ( '' === $tipo ) {
-		$tipo = 'page';
-	}
 	if ( $numero <= 0 ) {
-		$numero = 50;
+		$numero = 100;
 	}
 
-	$post = get_posts(
-		array(
-			'post_type'      => $tipo,
-			'post_status'    => 'publish',
-			'posts_per_page' => $numero,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'no_found_rows'  => true,
-		)
-	);
+	$tipi = array();
+	$tipo_scelto = sanitize_key( (string) $tipo );
+	if ( '' !== $tipo_scelto && 'tutti' !== $tipo_scelto ) {
+		$tipi[] = $tipo_scelto;
+	} else {
+		if ( function_exists( 'get_post_types' ) ) {
+			foreach ( (array) get_post_types( array( 'public' => true ), 'names' ) as $pt ) {
+				$pt = sanitize_key( (string) $pt );
+				if ( '' === $pt || 'attachment' === $pt ) {
+					continue;
+				}
+				$tipi[] = $pt;
+			}
+		} else {
+			$tipi[] = 'page';
+		}
+	}
 
 	$problemi = array();
-	foreach ( (array) $post as $p ) {
-		if ( ! is_object( $p ) || ! isset( $p->ID ) ) {
-			continue;
-		}
-		$post_id = (int) $p->ID;
-		if ( $post_id <= 0 ) {
-			continue;
-		}
+	foreach ( $tipi as $un_tipo ) {
+		$post = get_posts(
+			array(
+				'post_type'      => $un_tipo,
+				'post_status'    => 'publish',
+				'posts_per_page' => $numero,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+				'no_found_rows'  => true,
+			)
+		);
 
-		$contenuto = get_post_field( 'post_content', $post_id );
-		$quanti    = mee_lang_seo_conta_h1( $contenuto );
+		foreach ( (array) $post as $p ) {
+			if ( ! is_object( $p ) || ! isset( $p->ID ) ) {
+				continue;
+			}
+			$post_id = (int) $p->ID;
+			if ( $post_id <= 0 ) {
+				continue;
+			}
 
-		/* [13/11/2026] Il titolo della pagina e' gia' l'H1 (lo stampa il tema,
-		   non il contenuto): una pagina con zero <h1> nel contenuto NON e' un
-		   problema, il suo H1 c'e' ed e' il titolo. Si segnala solo il DOPPIO
-		   H1, che e' il difetto vero. */
-		if ( $quanti > 1 ) {
-			$problemi[] = array(
-				'id'     => $post_id,
-				'titolo' => isset( $p->post_title ) ? (string) $p->post_title : '',
-				'quanti' => $quanti,
-				'lingua' => function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '',
-			);
+			$contenuto = get_post_field( 'post_content', $post_id );
+			$quanti    = mee_lang_seo_conta_h1( $contenuto );
+
+			/* [13/11/2026] Il titolo e' gia' l'H1 (lo stampa il tema). Un solo
+			   <h1> dentro il contenuto fa quindi il DOPPIO H1. */
+			if ( $quanti >= 1 ) {
+				$problemi[] = array(
+					'id'     => $post_id,
+					'titolo' => isset( $p->post_title ) ? (string) $p->post_title : '',
+					'quanti' => $quanti,
+					'lingua' => function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '',
+					'tipo'   => $un_tipo,
+				);
+			}
 		}
 	}
 

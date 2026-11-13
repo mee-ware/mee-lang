@@ -29,6 +29,6 @@ ok( 'nl' === $GLOBALS['__meta'][276872]['mee_lang'], 'la pagina sola prende la s
 ok( array( 'it', 'nl' ) === get_option( 'mee_lang_lingue' ), 'e la sua lingua si accende' );
 ok( isset( get_option( 'mee_lang_import_toccati' )['imp'] ), 'l\'annulla la conosce' );
 $sorgente = file_get_contents( __DIR__ . '/../includes/import.php' );
-ok( false !== strpos( $sorgente, "'finito' === \$lavoro['stato'] && array() === mee_lang_import_lingue_escluse()" ), 'con una lingua fuori il vecchio plugin non si spegne' );
+ok( false !== strpos( $sorgente, "'finito' === \$lavoro['stato'] )" ) && false === strpos( $sorgente, "&& array() === mee_lang_import_lingue_escluse()" ), 'a import finito il vecchio plugin si spegne anche con una lingua esclusa' );
 echo $ko ? "ROSSO: $ko\n" : "TUTTO VERDE\n";
 exit( $ko ? 1 : 0 );

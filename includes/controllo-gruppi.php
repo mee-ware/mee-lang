@@ -1665,6 +1665,27 @@ add_action( 'admin_post_mee_lang_controllo_gruppi_correggi', 'mee_lang_controllo
 add_action( 'admin_post_mee_lang_controllo_gruppi_dismissa', 'mee_lang_controllo_gruppi_dismissa_azione' );
 add_action( 'admin_post_mee_lang_controllo_gruppi_correggi_tutti', 'mee_lang_controllo_gruppi_correggi_tutti_azione' );
 add_action( 'wp_ajax_mee_lang_controllo_gruppi_correggi_tutti', 'mee_lang_controllo_gruppi_correggi_tutti_ajax' );
+add_action( 'wp_ajax_mee_lang_controllo_gruppi_carica', 'mee_lang_controllo_gruppi_carica_ajax' );
+
+/**
+ * [13/11/2026] Calcola il controllo e torna l'HTML gia' pronto, in AJAX: la
+ * pagina apre subito e il controllo lungo gira in background senza bloccare.
+ */
+if ( ! function_exists( 'mee_lang_controllo_gruppi_carica_ajax' ) ) {
+	function mee_lang_controllo_gruppi_carica_ajax() {
+		if ( function_exists( 'check_ajax_referer' ) ) {
+			check_ajax_referer( 'mee_lang_controllo_gruppi', 'nonce' );
+		}
+		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error();
+		}
+		$GLOBALS['mee_lang_controllo_forza'] = true;
+		ob_start();
+		$html = function_exists( 'mee_lang_controllo_gruppi_html' ) ? mee_lang_controllo_gruppi_html() : '';
+		ob_end_clean();
+		wp_send_json_success( array( 'html' => (string) $html ) );
+	}
+}
 
 if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 	function mee_lang_controllo_gruppi_correggi_azione() {
