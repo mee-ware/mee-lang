@@ -686,11 +686,16 @@ function mee_lang_seo_h1_problemi( $tipo = 'page', $numero = 50 ) {
 		$contenuto = get_post_field( 'post_content', $post_id );
 		$quanti    = mee_lang_seo_conta_h1( $contenuto );
 
-		if ( 0 === $quanti || $quanti > 1 ) {
+		/* [13/11/2026] Il titolo della pagina e' gia' l'H1 (lo stampa il tema,
+		   non il contenuto): una pagina con zero <h1> nel contenuto NON e' un
+		   problema, il suo H1 c'e' ed e' il titolo. Si segnala solo il DOPPIO
+		   H1, che e' il difetto vero. */
+		if ( $quanti > 1 ) {
 			$problemi[] = array(
 				'id'     => $post_id,
 				'titolo' => isset( $p->post_title ) ? (string) $p->post_title : '',
 				'quanti' => $quanti,
+				'lingua' => function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '',
 			);
 		}
 	}

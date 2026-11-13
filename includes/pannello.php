@@ -2148,12 +2148,16 @@ function mee_lang_vista_seo() {
 	if ( function_exists( 'mee_lang_seo_h1_problemi' ) && function_exists( 'get_posts' ) && function_exists( 'get_post_field' ) && function_exists( 'get_edit_post_link' ) ) {
 		$mee_lang_h1_problemi = mee_lang_seo_h1_problemi( $tipo, mee_lang_limite_seo() );
 		if ( ! empty( $mee_lang_h1_problemi ) ) {
+			$mee_lang_nome_tipo = isset( $tipi[ $tipo ]['nome'] ) ? (string) $tipi[ $tipo ]['nome'] : __( 'Pages', 'mee-lang' );
 			echo '<div class="notice notice-warning inline">';
-			echo '<p><strong>' . esc_html__( 'Pages with a wrong H1', 'mee-lang' ) . '</strong></p><ul>';
+			/* translators: %s: tipo di contenuto (Pages, Posts...). */
+			echo '<p><strong>' . sprintf( esc_html__( '%s with a wrong H1', 'mee-lang' ), esc_html( $mee_lang_nome_tipo ) ) . '</strong></p><ul>';
 			foreach ( $mee_lang_h1_problemi as $mee_lang_p_h1 ) {
 				$mee_lang_link_h1 = get_edit_post_link( (int) $mee_lang_p_h1['id'] );
-				$mee_lang_quante_h1 = ( 0 === (int) $mee_lang_p_h1['quanti'] ) ? __( 'no H1', 'mee-lang' ) : sprintf( /* translators: %d: quanti H1. */ __( '%d H1', 'mee-lang' ), (int) $mee_lang_p_h1['quanti'] );
-				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . esc_html( $mee_lang_quante_h1 ) . '</li>';
+				$mee_lang_lingua_h1 = isset( $mee_lang_p_h1['lingua'] ) ? strtoupper( (string) $mee_lang_p_h1['lingua'] ) : '';
+				$mee_lang_quante_h1 = sprintf( /* translators: %d: quanti H1. */ __( '%d H1', 'mee-lang' ), (int) $mee_lang_p_h1['quanti'] );
+				$mee_lang_extra_h1 = '' !== $mee_lang_lingua_h1 ? ' &mdash; ' . esc_html( $mee_lang_lingua_h1 ) : '';
+				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . esc_html( $mee_lang_quante_h1 ) . $mee_lang_extra_h1 . '</li>';
 			}
 			echo '</ul></div>';
 		}
