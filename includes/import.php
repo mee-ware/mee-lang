@@ -706,6 +706,37 @@ if ( ! function_exists( 'mee_lang_import_membri_validi' ) ) {
 	}
 }
 
+if ( ! function_exists( 'mee_lang_import_nomi_nel_glossario' ) ) {
+	/* [13/11/2026] Ordine del titolare: nomi prima dei due punti e titoli d'opera in maiuscolo: glossario "da non tradurre". */
+	function mee_lang_import_nomi_nel_glossario( $titolo ) {
+		$titolo = trim( wp_strip_all_tags( (string) $titolo ) );
+		if ( false === strpos( $titolo, ':' ) ) {
+			return 0;
+		}
+		list( $prima, $dopo ) = array_map( 'trim', explode( ':', $titolo, 2 ) );
+		$voci = preg_split( '/\s*(?:,|&|\band\b|\be\b|\ben\b)\s*/iu', $prima );
+		if ( '' !== $dopo && mb_strtoupper( $dopo, 'UTF-8' ) === $dopo && preg_match( '/\p{L}/u', $dopo ) ) {
+			$voci[] = $dopo;
+		}
+		$grezzo = (string) get_option( 'mee_lang_glossario', '' );
+		$esiste = function_exists( 'mee_lang_glossario_voci' ) ? mee_lang_glossario_voci() : array();
+		$nuove  = 0;
+		foreach ( $voci as $voce ) {
+			$voce = trim( (string) $voce );
+			if ( mb_strlen( $voce, 'UTF-8' ) < 3 || isset( $esiste[ $voce ] ) || false !== strpos( $voce, '=' ) ) {
+				continue;
+			}
+			$grezzo .= ( '' === trim( $grezzo ) ? '' : "\n" ) . $voce . ' = ' . $voce;
+			$esiste[ $voce ] = $voce;
+			$nuove++;
+		}
+		if ( $nuove > 0 ) {
+			update_option( 'mee_lang_glossario', $grezzo );
+		}
+		return $nuove;
+	}
+}
+
 /**
  * ADOTTA UN GRUPPO: scrive i nostri tre meta sui post che esistono gia'.
  *
@@ -852,6 +883,14 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 			}
 			if ( $dopo_lingue !== $prima_lingue ) {
 				update_option( 'mee_lang_lingue', $dopo_lingue );
+			}
+		}
+
+		/* [13/11/2026] I nomi propri del titolo dell'originale entrano nel glossario. */
+		foreach ( $membri as $dato_glossario ) {
+			$id_glossario = is_array( $dato_glossario ) ? (int) $dato_glossario['id'] : (int) $dato_glossario;
+			if ( $id_glossario > 0 && ! $termini && function_exists( 'get_the_title' ) && '' === (string) get_post_meta( $id_glossario, 'mee_lang_base', true ) ) {
+				mee_lang_import_nomi_nel_glossario( get_the_title( $id_glossario ) );
 			}
 		}
 
