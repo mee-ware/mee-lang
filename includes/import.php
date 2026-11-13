@@ -2067,20 +2067,31 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		unset( $lingue[ $id ] );
 		update_option( 'mee_lang_import_lingue', $lingue );
 
-		/* Il vecchio plugin spento a fine import si riaccende. */
+		/* Il vecchio plugin spento a fine import si riaccende, SEMPRE: l'annulla
+		   riporta il sito com'era. Se il bottone punta a un lavoro diverso da
+		   quello che ha spento il plugin, si riaccende comunque tutto e si pulisce. */
 		$spenti = (array) get_option( 'mee_lang_import_fonte_spenta', array() );
+		$da_riaccendere = array();
 		if ( isset( $spenti[ $id ] ) ) {
+			$da_riaccendere = (array) $spenti[ $id ];
+			unset( $spenti[ $id ] );
+		} elseif ( array() !== $spenti ) {
+			foreach ( $spenti as $chiave => $plugin ) {
+				$da_riaccendere = array_merge( $da_riaccendere, (array) $plugin );
+			}
+			$spenti = array();
+		}
+		if ( array() !== $da_riaccendere ) {
 			if ( ! function_exists( 'activate_plugin' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			}
 			if ( function_exists( 'activate_plugin' ) ) {
-				foreach ( (array) $spenti[ $id ] as $plugin_spento ) {
+				foreach ( array_unique( $da_riaccendere ) as $plugin_spento ) {
 					activate_plugin( (string) $plugin_spento, '', false, true );
 				}
 			}
-			unset( $spenti[ $id ] );
-			update_option( 'mee_lang_import_fonte_spenta', $spenti, false );
 		}
+		update_option( 'mee_lang_import_fonte_spenta', $spenti, false );
 		/* Il selettore acceso dall'import si toglie: com'era prima. */
 		if ( (string) get_option( 'mee_lang_import_selettore_acceso', '' ) === (string) $id ) {
 			delete_option( 'mee_lang_selettore_nel_menu' );
