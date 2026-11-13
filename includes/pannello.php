@@ -3904,6 +3904,12 @@ function mee_lang_traduci_copia_azione() {
 	}
 
 	if ( $copia_id > 0 ) {
+		/* La STANZA, non l'editor di WordPress: e' li' che stanno le due
+		   finestre affiancate (originale sopra, traduzione sotto). */
+		if ( function_exists( 'mee_lang_editor_url' ) ) {
+			wp_safe_redirect( mee_lang_editor_url( $id, $lingua, $ritorno['da'] ) );
+			exit;
+		}
 		wp_safe_redirect( admin_url( 'post.php?post=' . $copia_id . '&action=edit' ) );
 		exit;
 	}
