@@ -584,6 +584,57 @@ function mee_lang_seo_meta_description() {
 }
 
 /**
+ * Stampa i tag Open Graph per le anteprime social (WhatsApp, Facebook, X).
+ * 
+ * Priorità 2 su wp_head, subito dopo mee_lang_seo_meta_description().
+ * Non stampa se c'è un plugin SEO attivo o se non siamo su un post singolo/pagina.
+ */
+function mee_lang_seo_og() {
+	if ( '' !== mee_lang_seo_plugin_attivo() ) {
+		return;
+	}
+	if ( function_exists( 'is_admin' ) && is_admin() ) {
+		return;
+	}
+	$post_id = mee_lang_seo_post_corrente_id();
+	if ( $post_id <= 0 ) {
+		return;
+	}
+
+	$lingua = mee_lang_seo_lingua_corrente();
+	$locale = 'it_IT';
+	if ( function_exists( 'mee_lang_locale_di' ) ) {
+		$l = mee_lang_locale_di( $lingua );
+		if ( ! empty( $l ) ) {
+			$locale = $l;
+		}
+	}
+
+	$titolo = mee_lang_seo_titolo( $post_id, $lingua );
+	$descrizione = mee_lang_seo_descrizione( $post_id, $lingua );
+
+	echo '<meta property="og:type" content="website" />' . "\n";
+
+	if ( function_exists( 'get_permalink' ) ) {
+		$url = get_permalink( $post_id );
+		if ( ! empty( $url ) ) {
+			echo '<meta property="og:url" content="' . esc_url( $url ) . '" />' . "\n";
+		}
+	}
+
+	echo '<meta property="og:locale" content="' . esc_attr( $locale ) . '" />' . "\n";
+	echo '<meta property="og:title" content="' . esc_attr( $titolo ) . '" />' . "\n";
+	echo '<meta property="og:description" content="' . esc_attr( $descrizione ) . '" />' . "\n";
+
+	if ( function_exists( 'get_the_post_thumbnail_url' ) ) {
+		$img_url = get_the_post_thumbnail_url( $post_id, 'full' );
+		if ( ! empty( $img_url ) ) {
+			echo '<meta property="og:image" content="' . esc_url( $img_url ) . '" />' . "\n";
+		}
+	}
+}
+
+/**
  * L'attributo alt delle immagini, nella lingua della pagina.
  *
  * Agganciata a wp_get_attachment_image_attributes: WordPress ha appena
@@ -850,6 +901,7 @@ if ( ! defined( 'MEE_LANG_SEO' ) ) {
 	add_filter( 'wp_title', 'mee_lang_seo_titolo_documento' );
 
 	add_action( 'wp_head', 'mee_lang_seo_meta_description', 1 );
+	add_action( 'wp_head', 'mee_lang_seo_og', 2 );
 
 	/* Con Yoast o RankMath attivi non stampiamo niente: gli diamo il testo. */
 	add_filter( 'wpseo_title', 'mee_lang_seo_filtro_yoast_titolo' );
