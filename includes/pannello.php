@@ -2156,11 +2156,11 @@ function mee_lang_vista_seo() {
 				$mee_lang_tipo_h1 = isset( $mee_lang_p_h1['tipo'], $tipi[ $mee_lang_p_h1['tipo'] ]['nome'] ) ? (string) $tipi[ $mee_lang_p_h1['tipo'] ]['nome'] : ( isset( $mee_lang_p_h1['tipo'] ) ? (string) $mee_lang_p_h1['tipo'] : '' );
 				$mee_lang_lingua_h1 = isset( $mee_lang_p_h1['lingua'] ) ? strtoupper( (string) $mee_lang_p_h1['lingua'] ) : '';
 				$mee_lang_quante_h1 = sprintf( /* translators: %d: quanti H1. */ __( '%d H1', 'mee-lang' ), (int) $mee_lang_p_h1['quanti'] );
-				$mee_lang_parti_h1 = array( esc_html( $mee_lang_tipo_h1 ), esc_html( $mee_lang_quante_h1 ) );
+				$mee_lang_parti_h1 = array( $mee_lang_tipo_h1, $mee_lang_quante_h1 );
 				if ( '' !== $mee_lang_lingua_h1 ) {
-					$mee_lang_parti_h1[] = esc_html( $mee_lang_lingua_h1 );
+					$mee_lang_parti_h1[] = $mee_lang_lingua_h1;
 				}
-				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . implode( ' &mdash; ', $mee_lang_parti_h1 ) . '</li>';
+				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . esc_html( implode( ' — ', $mee_lang_parti_h1 ) ) . '</li>';
 			}
 			echo '</ul></div>';
 		}
