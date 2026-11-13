@@ -280,6 +280,8 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_selettore_nome_in',
 			'mee_lang_selettore_scritta',
 			'mee_lang_quando_pronta',
+			/* [12/11/2026] Il codice di verifica di Google Search Console. */
+			'mee_lang_google_verifica',
 			/* [11/11/2026] Le lingue da rivedere prima di pubblicare. */
 			'mee_lang_lingue_da_rivedere',
 			'mee_lang_lingue_rivedi_tutto',

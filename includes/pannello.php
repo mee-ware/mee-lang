@@ -2575,6 +2575,14 @@ function mee_lang_vista_impostazioni() {
 		</table>
 
 		<p>
+			<label for="mee-lang-google-verifica"><?php esc_html_e( 'Google Search Console verification', 'mee-lang' ); ?></label>
+			<input type="text" class="widefat" name="mee_lang_google_verifica" id="mee-lang-google-verifica"
+				value="<?php echo esc_attr( (string) get_option( 'mee_lang_google_verifica', '' ) ); ?>"
+				placeholder="<?php esc_attr_e( 'Paste only the verification code, not the whole tag', 'mee-lang' ); ?>" />
+			<p class="mee-lang-nota"><?php esc_html_e( 'In Search Console, copy only the code between the quotes (for example ABC123xyz). It adds the verification tag to every page, so Google confirms the site is yours.', 'mee-lang' ); ?></p>
+		</p>
+
+		<p>
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande">
 				<?php esc_html_e( 'Save settings', 'mee-lang' ); ?>
 			</button>
@@ -3663,6 +3671,8 @@ function mee_lang_salva_impostazioni() {
 	/* [28/10/2026] «Subito» solo se l'utente l'ha scelto lui; ogni altro valore e' «bozza». */
 	update_option( 'mee_lang_quando_pronta', ( isset( $_POST['mee_lang_quando_pronta'] ) && 'subito' === sanitize_key( wp_unslash( $_POST['mee_lang_quando_pronta'] ) ) ) ? 'subito' : 'bozza' );
 	update_option( 'mee_lang_selettore_nel_menu', empty( $_POST['mee_lang_selettore_nel_menu'] ) ? 0 : 1 );
+	/* [12/11/2026] Il codice di verifica di Google Search Console: solo il codice, non il tag intero. */
+	update_option( 'mee_lang_google_verifica', isset( $_POST['mee_lang_google_verifica'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_google_verifica'] ) ) : '' );
 	update_option( 'mee_lang_ascolto_attivo', empty( $_POST['mee_lang_ascolto_attivo'] ) ? 0 : 1 );
 	/* [26/10/2026] Ordine del titolare: il selettore deve essere opzionale e personalizzabile. */
 	update_option( 'mee_lang_selettore_bandiere', empty( $_POST['mee_lang_selettore_bandiere'] ) ? 0 : 1 );

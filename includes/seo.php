@@ -732,6 +732,18 @@ function mee_lang_seo_noindex() {
 }
 
 /**
+ * [12/11/2026] Il tag di verifica di Google Search Console: il cliente incolla
+ * solo il codice nelle Impostazioni e questo lo stampa su ogni pagina.
+ */
+function mee_lang_seo_google_verifica() {
+	$codice = (string) get_option( 'mee_lang_google_verifica', '' );
+	if ( '' === $codice ) {
+		return;
+	}
+	echo '<meta name="google-site-verification" content="' . esc_attr( $codice ) . '" />' . "\n";
+}
+
+/**
  * [12/11/2026] La spunta Noindex della tabella: cambia il meta al volo via
  * AJAX, senza ricaricare la pagina. Solo amministratori, con il gettone.
  */
@@ -1022,6 +1034,7 @@ if ( ! defined( 'MEE_LANG_SEO' ) ) {
 	add_filter( 'wp_title', 'mee_lang_seo_titolo_documento' );
 
 	add_action( 'wp_head', 'mee_lang_seo_meta_description', 1 );
+	add_action( 'wp_head', 'mee_lang_seo_google_verifica', 1 );
 	add_action( 'wp_head', 'mee_lang_seo_og', 2 );
 	add_action( 'wp_head', 'mee_lang_seo_noindex', 3 );
 
