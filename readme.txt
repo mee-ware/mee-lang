@@ -1,4 +1,4 @@
-=== mee-lang - Multilingual Translation & hreflang for WooCommerce ===
+=== mee-lang - AI Multilingual Translation & SEO for WooCommerce ===
 Contributors: breedartstudios
 Tags: multilingual, translation, translate, woocommerce, hreflang
 Requires at least: 5.8
