@@ -11,6 +11,16 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 SOLO_PRO=(includes/licenza.php)
 
+# [13/11/2026] NIENTE ZIP CON CORREZIONI IN SOSPESO (ordine del titolare):
+# prima si finiscono e si committano tutte le modifiche, poi si impacchetta
+# UNA volta sola. Senza questo, si faceva uno zip dopo ogni ritocco.
+SPORCO="$(git -C "$QUI" status --porcelain 2>/dev/null | grep -vE '\.aider\.chat\.history\.md|\.DS_Store' || true)"
+if [ -n "$SPORCO" ]; then
+	echo "ERRORE: ci sono modifiche non committate in mee-lang. Committa prima, poi fai lo zip:"
+	printf '%s\n' "$SPORCO"
+	exit 1
+fi
+
 for SLUG in mee-lang mee-lang-pro; do
 	mkdir -p "$TMP/$SLUG"
 	( cd "$QUI" && cp -R mee-lang.php uninstall.php readme.txt includes assets languages "$TMP/$SLUG/" )
