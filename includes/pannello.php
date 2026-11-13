@@ -2142,6 +2142,24 @@ function mee_lang_vista_seo() {
 		<?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'seo' ); } ?>
 	</p>
 
+	<?php
+	/* [12/11/2026] Le pagine con H1 sbagliato (zero o piu' di uno): si vede
+	   subito e si apre l'editor col clic. Solo in WordPress vero. */
+	if ( function_exists( 'mee_lang_seo_h1_problemi' ) && function_exists( 'get_posts' ) && function_exists( 'get_post_field' ) && function_exists( 'get_edit_post_link' ) ) {
+		$mee_lang_h1_problemi = mee_lang_seo_h1_problemi( $tipo, mee_lang_limite_seo() );
+		if ( ! empty( $mee_lang_h1_problemi ) ) {
+			echo '<div class="notice notice-warning inline">';
+			echo '<p><strong>' . esc_html__( 'Pages with a wrong H1', 'mee-lang' ) . '</strong></p><ul>';
+			foreach ( $mee_lang_h1_problemi as $mee_lang_p_h1 ) {
+				$mee_lang_link_h1 = get_edit_post_link( (int) $mee_lang_p_h1['id'] );
+				$mee_lang_quante_h1 = ( 0 === (int) $mee_lang_p_h1['quanti'] ) ? esc_html__( 'no H1', 'mee-lang' ) : sprintf( /* translators: %d: quanti H1. */ esc_html__( '%d H1', 'mee-lang' ), (int) $mee_lang_p_h1['quanti'] );
+				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . $mee_lang_quante_h1 . '</li>';
+			}
+			echo '</ul></div>';
+		}
+	}
+	?>
+
 	<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
 		<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
 		<input type="hidden" name="scheda" value="seo" />
