@@ -18,6 +18,8 @@ Translation plugin for WordPress and WooCommerce. Site language and one translat
 
 mee-lang goes further: every translation is a real page that Google indexes, AI assistants understand, and your visitors can buy from.
 
+**Multilingual SEO, already inside.** hreflang for every language, title and meta description per language, JSON-LD structured data, Open Graph tags for social previews, a sitemap with all languages, a per-page "noindex" switch, a check that flags pages with a missing or double H1, and a field for your Google Search Console verification code. No separate SEO plugin required.
+
 = Two models: one writes, one checks =
 
 The translation runs in two steps, with two different models. It costs less and it is safer than one model doing everything.
@@ -145,4 +147,4 @@ It compares the translation links it found (WPML groups, Polylang translations a
 
 = 1.0.0 =
 
-First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and pages that mix two languages, with "Fix it" and "Leave it".
+First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, Open Graph tags for social previews, per‑page noindex, a wrong‑H1 check, a Google Search Console verification field, a sitemap with all languages, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and pages that mix two languages, with "Fix it" and "Leave it".
