@@ -2837,6 +2837,19 @@ function mee_lang_vista_importa() {
 		}
 	}
 
+	/* [13/11/2026] Ordine del titolare: «se e' importato e' importato». Una fonte gia' importata
+	   non ripropone «Let's see what would be imported»; se il suo plugin e' stato riacceso a mano
+	   a import finito, si rispegne qui (prima nessuno lo rispegneva: il passo che spegne gira una
+	   volta sola, alla fine dell'import). */
+	if ( function_exists( 'mee_lang_import_spegni_fonte' ) ) {
+		foreach ( (array) get_option( 'mee_lang_import_fatto', array() ) as $mee_lang_fonte_fatta => $mee_lang_id_fatto ) {
+			if ( array() !== mee_lang_import_plugin_della_fonte( (string) $mee_lang_fonte_fatta ) && current_user_can( 'activate_plugins' ) ) {
+				mee_lang_import_spegni_fonte( (string) $mee_lang_fonte_fatta, (string) $mee_lang_id_fatto );
+			}
+			unset( $presenti[ (string) $mee_lang_fonte_fatta ] );
+		}
+	}
+
 	/* Il preventivo si calcola UNA volta per ogni fonte presente: serve alla
 	   page e serve alle lingue da confermare. E' una lettura, non scrive. */
 	/* [9/11/2026] ORDINE DEL TITOLARE: la scheda si apre SUBITO. Il preventivo

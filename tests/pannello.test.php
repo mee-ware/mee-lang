@@ -2058,6 +2058,24 @@ ok( false !== strpos( $importa, 'I found WPML on this site: 4 languages, 84 page
 ok( false === strpos( $importa, 'Non ho trovato nessun altro plugin multilingue' ), 'con WPML presente NON dice che non ha trovato niente' );
 ok( false !== strpos( $importa, 'Let&#039;s see what would be imported' ), 'c\'e\' il bottone della prova a vuoto' );
 ok( false !== strpos( $importa, 'Import now' ), 'e c\'e\' il bottone che importa davvero' );
+
+/* [13/11/2026] Ordine del titolare: «se e' importato e' importato». WPML riacceso a mano dopo un
+   import finito: la scheda lo rispegne e non ripropone l'anteprima. */
+if ( ! function_exists( 'deactivate_plugins' ) ) {
+	function deactivate_plugins( $plugins, $silent = false ) {
+		$GLOBALS['__opzioni']['active_plugins'] = array_values( array_diff( (array) $GLOBALS['__opzioni']['active_plugins'], (array) $plugins ) );
+	}
+}
+$mee_lang_salva_opzioni = $GLOBALS['__opzioni'];
+$GLOBALS['__opzioni']['mee_lang_import_fatto'] = array( 'wpml' => 'lavoro-1' );
+$GLOBALS['__opzioni']['active_plugins']        = array( 'sitepress-multilingual-cms/sitepress.php', 'woocommerce/woocommerce.php' );
+ob_start();
+mee_lang_vista_importa();
+$importa_fatto = ob_get_clean();
+ok( false === strpos( $importa_fatto, 'Let&#039;s see what would be imported' ), 'import gia\' fatto: niente piu\' anteprima' );
+ok( false === strpos( $importa_fatto, 'Import now' ), 'import gia\' fatto: niente bottone per importare di nuovo' );
+ok( array( 'woocommerce/woocommerce.php' ) === $GLOBALS['__opzioni']['active_plugins'], 'WPML riacceso a mano viene rispento, WooCommerce resta acceso' );
+$GLOBALS['__opzioni'] = $mee_lang_salva_opzioni;
 /* [9/11/2026] Il preventivo NON si calcola aprendo la scheda (ci metteva un
    minuto): lo chiede il bottone, con la sua chiamata. La pagina si apre subito. */
 ok( false !== strpos( $importa, 'Importing 173 pages into 4 languages.' ), 'col preventivo passato, la scheda lo mostra' );

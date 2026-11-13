@@ -1735,6 +1735,12 @@ if ( ! function_exists( 'mee_lang_import_lingue_escluse' ) ) {
 
 if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 	function mee_lang_import_spegni_fonte( $fonte, $id ) {
+		/* [13/11/2026] Ordine del titolare: «se e' importato e' importato». Si ricorda quale fonte
+		   e' stata importata (fino all'annulla): la scheda Import non ripropone l'anteprima e, se
+		   qualcuno riaccende il vecchio plugin, lo rispegne (mee_lang_vista_importa). */
+		$fatti = (array) get_option( 'mee_lang_import_fatto', array() );
+		$fatti[ strtolower( (string) $fonte ) ] = (string) $id;
+		update_option( 'mee_lang_import_fatto', $fatti, false );
 		$plugin = mee_lang_import_plugin_della_fonte( $fonte );
 		if ( array() === $plugin ) {
 			return;
@@ -2092,6 +2098,9 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 			}
 		}
 		update_option( 'mee_lang_import_fonte_spenta', $spenti, false );
+		/* Annullato: la fonte non e' piu' importata (si ripropone l'anteprima). Come sopra, si
+		   pulisce tutto anche se il bottone punta a un altro lavoro. */
+		delete_option( 'mee_lang_import_fatto' );
 		/* Il selettore acceso dall'import si toglie: com'era prima. */
 		if ( (string) get_option( 'mee_lang_import_selettore_acceso', '' ) === (string) $id ) {
 			delete_option( 'mee_lang_selettore_nel_menu' );

@@ -293,6 +293,7 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_import_lingue_prima',
 			'mee_lang_import_copie_create',
 			'mee_lang_import_fonte_spenta',
+			'mee_lang_import_fatto',
 			'mee_lang_import_selettore_acceso',
 			/* [5/11/2026] Il segnale che parte l'import automatico all'attivazione. */
 			'mee_lang_import_automatico',
