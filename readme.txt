@@ -12,13 +12,17 @@ Translation plugin for WordPress and WooCommerce. Site language and one translat
 
 == Description ==
 
-**Your site in more languages, ready for Google and for AI search. The shop is included, even in the free version.**
+**The multilingual SEO that normally costs three paid plugins, free in one. WPML, Yoast and WPML SEO in a single plugin.**
 
-**Coming from WPML, Polylang or another multilingual plugin? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import". When the import is finished mee-lang turns the old plugin off by itself and switches on its own language switcher. If you deactivate the old plugin before importing, your pages have no mee-lang language yet and all languages show up together.
+mee-lang turns your WordPress and WooCommerce site multilingual with real, indexed pages — and it ships the multilingual SEO out of the box: hreflang for every language, title and meta description per language, JSON-LD structured data, Open Graph tags for social previews, a sitemap with all languages, per-page noindex, and a check that flags pages with a missing or double H1.
 
-mee-lang goes further: every translation is a real page that Google indexes, AI assistants understand, and your visitors can buy from.
+**GEO-ready, out of the box.** Every translation is a real page with one language per page, hreflang and structured data, so Google, ChatGPT and Perplexity understand it. No external service, no word limits, no hidden fees.
 
-**Multilingual SEO, already inside.** hreflang for every language, title and meta description per language, JSON-LD structured data, Open Graph tags for social previews, a sitemap with all languages, a per-page "noindex" switch, a check that flags pages with a missing or double H1, and a field for your Google Search Console verification code. No separate SEO plugin required.
+**Coming from WPML, Polylang or another multilingual plugin? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import". mee-lang adopts your existing translations, switches the old plugin off by itself, turns on its own language switcher, and then checks the result — wrong groups, missing languages, pages still showing the wrong language — each with a one-click fix.
+
+**WooCommerce is included, even in the free version:** products, variations, categories, tags, cart and checkout.
+
+Free for the site language plus one translation language. More languages with mee-lang Pro.
 
 = Two models: one writes, one checks =
 
