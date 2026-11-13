@@ -1644,7 +1644,26 @@ function mee_lang_vista_traduci() {
 									$link_copia = function_exists( 'get_edit_post_link' ) ? get_edit_post_link( $id_copia ) : '';
 									echo '<a class="mee-lang-punto mee-lang-punto-ok" href="' . esc_url( (string) $link_copia ) . '" title="' . esc_attr__( 'translated: open it', 'mee-lang' ) . '">&#10003;</a>';
 								} else {
-									echo '<span class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated', 'mee-lang' ) . '">&mdash;</span>';
+									/* [12/11/2026] Ordine del titolare: il trattino rosso si clicca e
+									   apre SUBITO l'editor per tradurre quella pagina in quella
+									   lingua. Stessa strada del bottone Translate di una riga. Se la
+									   funzione di scrittura manca si resta al trattino fermo. */
+									if ( function_exists( 'mee_lang_crea_traduzione' ) ) {
+										$mee_lang_nonce_copia = function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'mee_lang_traduci_copia' ) : '';
+										echo '<form method="post" action="' . esc_url( $indirizzo ) . '" class="mee-lang-inline">';
+										echo '<input type="hidden" name="action" value="mee_lang_traduci_copia" />';
+										echo '<input type="hidden" name="mee_lang_post" value="' . (int) $pagina->ID . '" />';
+										echo '<input type="hidden" name="mee_lang_tipo" value="page" />';
+										echo '<input type="hidden" name="mee_lang_da" value="' . esc_attr( $sito_tabella ) . '" />';
+										echo '<input type="hidden" name="mee_lang_lingua" value="' . esc_attr( $colonna ) . '" />';
+										if ( '' !== $mee_lang_nonce_copia ) {
+											echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( $mee_lang_nonce_copia ) . '" />';
+										}
+										echo '<button type="submit" class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated: translate it now', 'mee-lang' ) . '">&mdash;</button>';
+										echo '</form>';
+									} else {
+										echo '<span class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated', 'mee-lang' ) . '">&mdash;</span>';
+									}
 								}
 								?>
 							</td>
@@ -2942,11 +2961,17 @@ function mee_lang_vista_importa() {
 					</fieldset>
 				<?php endif; ?>
 
+				<?php /* [12/11/2026] Ordine del titolare: a import finito il bottone
+				   «Import now» non deve piu' comparire, senno' sembra che l'import
+				   non sia mai stato fatto. Il riquadro Import complete in cima
+				   dice gia' che e' tutto a posto. */
+				if ( ! $mee_lang_ultimo_finito ) : ?>
 				<p class="mee-lang-azione">
 					<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
 						<?php esc_html_e( 'Import now', 'mee-lang' ); ?>
 					</button>
 				</p>
+				<?php endif; ?>
 			</form>
 		<?php endforeach; ?>
 
