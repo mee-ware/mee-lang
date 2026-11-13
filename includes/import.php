@@ -1638,6 +1638,21 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
  * @param string $fonte La fonte dell'import.
  * @return string[] I plugin attivi di quella fonte (es. 'polylang/polylang.php').
  */
+if ( ! function_exists( 'mee_lang_import_plugin_attivi_veri' ) ) {
+	/* [13/11/2026] Su Breed WPML restava acceso: plugin come Freesoul Deactivate Plugins filtrano
+	   option_active_plugins pagina per pagina. Qui si legge l'elenco vero dal database, senza filtri. */
+	function mee_lang_import_plugin_attivi_veri() {
+		global $wpdb;
+		if ( is_object( $wpdb ) && isset( $wpdb->options ) && method_exists( $wpdb, 'get_var' ) ) {
+			$vero = maybe_unserialize( $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = 'active_plugins'" ) ); // phpcs:ignore WordPress.DB
+			if ( is_array( $vero ) ) {
+				return $vero;
+			}
+		}
+		return (array) get_option( 'active_plugins', array() );
+	}
+}
+
 if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 	function mee_lang_import_plugin_della_fonte( $fonte ) {
 		$cartelle = array(
@@ -1659,7 +1674,7 @@ if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 			return array();
 		}
 		$trovati = array();
-		$elenchi_plugin = array( (array) get_option( 'active_plugins', array() ) );
+		$elenchi_plugin = array( mee_lang_import_plugin_attivi_veri() );
 		if ( function_exists( 'get_site_option' ) ) {
 			$elenchi_plugin[] = (array) get_site_option( 'active_sitewide_plugins', array() );
 		}
@@ -1803,6 +1818,15 @@ if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 			return;
 		}
 		deactivate_plugins( $plugin, true );
+		/* [13/11/2026] Si controlla sull'elenco vero: se un filtro ha ingannato deactivate_plugins, si scrive
+		   l'elenco vero senza il vecchio plugin (stessa cosa che fa WordPress, ma senza filtri). */
+		$veri = mee_lang_import_plugin_attivi_veri();
+		global $wpdb;
+		if ( array() !== array_intersect( $veri, $plugin ) && is_object( $wpdb ) && method_exists( $wpdb, 'update' ) ) {
+			$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( array_values( array_diff( $veri, $plugin ) ) ) ), array( 'option_name' => 'active_plugins' ) ); // phpcs:ignore WordPress.DB
+			wp_cache_delete( 'alloptions', 'options' );
+			wp_cache_delete( 'active_plugins', 'options' );
+		}
 		$spenti        = (array) get_option( 'mee_lang_import_fonte_spenta', array() );
 		$spenti[ $id ] = $plugin;
 		update_option( 'mee_lang_import_fonte_spenta', $spenti, false );
