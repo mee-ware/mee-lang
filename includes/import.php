@@ -1592,7 +1592,9 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 if ( ! function_exists( 'mee_lang_import_plugin_della_fonte' ) ) {
 	function mee_lang_import_plugin_della_fonte( $fonte ) {
 		$cartelle = array(
-			'wpml'           => array( 'sitepress-multilingual-cms/' ),
+			/* [13/11/2026] Con WPML si spengono anche i suoi add-on (WPML SEO, WPML MailChimp,
+			   String Translation, WooCommerce Multilingual): senza WPML non servono. L'annulla li riaccende. */
+			'wpml'           => array( 'sitepress-multilingual-cms/', 'wp-seo-multilingual/', 'wpml-', 'woocommerce-multilingual/' ),
 			'polylang'       => array( 'polylang/', 'polylang-pro/' ),
 			'translatepress' => array( 'translatepress-multilingual/' ),
 			'wpglobus'       => array( 'wpglobus/' ),

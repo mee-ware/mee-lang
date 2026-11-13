@@ -526,7 +526,9 @@ function mee_lang_controllo_gruppi() {
 				/* [9/11/2026] Ordine del titolare: basta numeri e gergo (blocchi,
 				   lunghezza, shortcodes): non si capiva niente e faceva venire
 				   un infarto. Una frase sola, in parole povere. */
-				$perche = __( 'The text of this page is exactly the same as the original. If this word is written the same way in both languages, press "Leave as is".', 'mee-lang' );
+				/* [13/11/2026] Ordine del titolare: la frase dice solo cio' che si e' misurato. Qui si misura
+				   che la copia e' molto piu' corta dell'originale, non che il testo e' uguale. */
+				$perche = __( 'This copy is much shorter than the original: part of the text is missing.', 'mee-lang' );
 				$sospetti[ $pid ] = array( 'id' => $pid, 'base' => $base_id, 'perche' => $perche );
 			}
 		}
@@ -918,12 +920,9 @@ function mee_lang_controllo_gruppi() {
 			}
 
 			/* [8/11/2026] Messaggio conciso: pagina in una lingua con testo in un'altra. */
-			if ( '' !== $prima_raw ) {
-				/* translators: 1: lingua della pagina, 2: lingua del testo. */
-				$testo = sprintf( __( 'This page is in %1$s but the text is still in %2$s. Fix it?', 'mee-lang' ), strtoupper( (string) $prima_raw ), strtoupper( (string) $sito ) );
-			} else {
-				$testo = __( 'A page is in the wrong group. Fix it?', 'mee-lang' );
-			}
+			/* [13/11/2026] Ordine del titolare: «the text is still in EN» metteva la lingua del sito senza
+			   leggere il testo (nessuna funzione misura la lingua del testo). Si dice solo cio' che e' vero. */
+			$testo = __( 'A page is in the wrong group. Fix it?', 'mee-lang' );
 			$chiave = md5( $proposta );
 
 			if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
