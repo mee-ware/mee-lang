@@ -594,6 +594,7 @@ function mee_lang_asset_pannello( $gancio ) {
 	   italiana: i messaggi arrivano da wp_localize_script qui sotto. */
 	if ( function_exists( 'wp_add_inline_script' ) ) {
 		wp_add_inline_script( 'mee-lang-pannello', mee_lang_js_importa() );
+		wp_add_inline_script( 'mee-lang-pannello', mee_lang_js_noindex() );
 	}
 
 	wp_localize_script(
@@ -621,6 +622,7 @@ function mee_lang_asset_pannello( $gancio ) {
 			   mano e nessun indirizzo scritto due volte. */
 			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 			'nonce'           => wp_create_nonce( 'mee_lang_coda' ),
+			'nonceNoindex'    => wp_create_nonce( 'mee_lang_noindex' ),
 			'ogniQuanto'      => 2000,
 			'quantiPerVolta'  => 3,
 			/* translators: 1: pages tradotte, 2: pages totali, 3: nome della lingua. */
@@ -1626,6 +1628,7 @@ function mee_lang_vista_traduci() {
 							<?php echo ( $colonna === $sito_tabella ) ? '<span class="mee-lang-originale">*</span>' : ''; ?>
 						</th>
 					<?php endforeach; ?>
+					<th class="mee-lang-noindex-col"><input type="checkbox" id="mee-lang-noindex-tutte" /> <label for="mee-lang-noindex-tutte"><?php esc_html_e( 'Noindex', 'mee-lang' ); ?></label></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -1668,6 +1671,10 @@ function mee_lang_vista_traduci() {
 								?>
 							</td>
 						<?php endforeach; ?>
+						<td class="mee-lang-noindex-col">
+							<?php $mee_lang_noindex_on = function_exists( 'get_post_meta' ) && '1' === (string) get_post_meta( (int) $pagina->ID, 'mee_lang_noindex', true ); ?>
+							<input type="checkbox" class="mee-lang-noindex" data-mee-lang-post="<?php echo (int) $pagina->ID; ?>" <?php echo $mee_lang_noindex_on ? 'checked="checked"' : ''; ?> />
+						</td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
@@ -3256,6 +3263,49 @@ function mee_lang_js_importa() {
 	}
 
 	window.setTimeout( unPezzo, ogni );
+} )();
+JS;
+}
+
+/**
+ * [12/11/2026] Il JavaScript della colonna Noindex nella tabella: al cambio
+ * della spunta manda subito la scelta via AJAX, e la spunta in testa le
+ * segna o toglie tutte insieme. Non ci sono frasi scritte a mano: i valori
+ * arrivano da meeLangPannello.
+ */
+function mee_lang_js_noindex() {
+	return <<<'JS'
+( function () {
+	'use strict';
+	var messaggi = window.meeLangPannello || {};
+	if ( ! messaggi.ajaxUrl || ! messaggi.nonceNoindex ) {
+		return;
+	}
+	function manda( input ) {
+		var dati = new FormData();
+		dati.append( 'action', 'mee_lang_noindex' );
+		dati.append( 'nonce', messaggi.nonceNoindex );
+		dati.append( 'post', input.getAttribute( 'data-mee-lang-post' ) );
+		dati.append( 'val', input.checked ? '1' : '' );
+		if ( typeof fetch === 'function' ) {
+			fetch( messaggi.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: dati } );
+		}
+	}
+	document.addEventListener( 'change', function ( e ) {
+		if ( e.target && e.target.classList && e.target.classList.contains( 'mee-lang-noindex' ) ) {
+			manda( e.target );
+		}
+	} );
+	var tutte = document.getElementById( 'mee-lang-noindex-tutte' );
+	if ( tutte ) {
+		tutte.addEventListener( 'change', function () {
+			var boxes = document.querySelectorAll( '.mee-lang-noindex' );
+			boxes.forEach( function ( b ) {
+				b.checked = tutte.checked;
+				manda( b );
+			} );
+		} );
+	}
 } )();
 JS;
 }

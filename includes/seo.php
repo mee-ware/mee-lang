@@ -731,6 +731,28 @@ function mee_lang_seo_noindex() {
 	}
 }
 
+/**
+ * [12/11/2026] La spunta Noindex della tabella: cambia il meta al volo via
+ * AJAX, senza ricaricare la pagina. Solo amministratori, con il gettone.
+ */
+if ( ! function_exists( 'mee_lang_noindex_ajax' ) ) {
+	function mee_lang_noindex_ajax() {
+		if ( function_exists( 'check_ajax_referer' ) ) {
+			check_ajax_referer( 'mee_lang_noindex', 'nonce' );
+		}
+		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error();
+		}
+		$id  = isset( $_POST['post'] ) ? (int) $_POST['post'] : 0;
+		$val = isset( $_POST['val'] ) && ! empty( $_POST['val'] );
+		if ( $id > 0 && function_exists( 'mee_lang_seo_noindex_meta' ) ) {
+			mee_lang_seo_noindex_meta( $id, $val );
+		}
+		wp_send_json_success();
+	}
+}
+add_action( 'wp_ajax_mee_lang_noindex', 'mee_lang_noindex_ajax' );
+
 
 
 /**
