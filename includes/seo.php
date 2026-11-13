@@ -635,6 +635,105 @@ function mee_lang_seo_og() {
 }
 
 /**
+ * Conta quanti tag <h1> ci sono in una stringa HTML.
+ */
+function mee_lang_seo_conta_h1( $testo ) {
+	$testo = (string) $testo;
+	if ( '' === $testo ) {
+		return 0;
+	}
+	$quanti = 0;
+	if ( preg_match_all( '/<h1\b[^>]*>/ui', $testo, $matches ) ) {
+		$quanti = count( $matches[0] );
+	}
+	return (int) $quanti;
+}
+
+/**
+ * Ritorna le pagine con 0 H1 oppure con piu' di 1 H1.
+ */
+function mee_lang_seo_h1_problemi( $tipo = 'page', $numero = 50 ) {
+	$tipo   = sanitize_key( (string) $tipo );
+	$numero = (int) $numero;
+	if ( '' === $tipo ) {
+		$tipo = 'page';
+	}
+	if ( $numero <= 0 ) {
+		$numero = 50;
+	}
+
+	$post = get_posts(
+		array(
+			'post_type'      => $tipo,
+			'post_status'    => 'publish',
+			'posts_per_page' => $numero,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		)
+	);
+
+	$problemi = array();
+	foreach ( (array) $post as $p ) {
+		if ( ! is_object( $p ) || ! isset( $p->ID ) ) {
+			continue;
+		}
+		$post_id = (int) $p->ID;
+		if ( $post_id <= 0 ) {
+			continue;
+		}
+
+		$contenuto = get_post_field( 'post_content', $post_id );
+		$quanti    = mee_lang_seo_conta_h1( $contenuto );
+
+		if ( 0 === $quanti || $quanti > 1 ) {
+			$problemi[] = array(
+				'id'     => $post_id,
+				'titolo' => isset( $p->post_title ) ? (string) $p->post_title : '',
+				'quanti' => $quanti,
+			);
+		}
+	}
+
+	return $problemi;
+}
+
+/**
+ * Salva o cancella il meta noindex di un post.
+ */
+function mee_lang_seo_noindex_meta( $post_id, $valore ) {
+	$post_id = (int) $post_id;
+	if ( $post_id <= 0 ) {
+		return true;
+	}
+	if ( $valore ) {
+		update_post_meta( $post_id, 'mee_lang_noindex', '1' );
+	} else {
+		delete_post_meta( $post_id, 'mee_lang_noindex' );
+	}
+	return true;
+}
+
+/**
+ * Stampa il meta robots noindex se il post corrente ce l'ha attivo.
+ */
+function mee_lang_seo_noindex() {
+	if ( function_exists( 'is_admin' ) && is_admin() ) {
+		return;
+	}
+	$post_id = mee_lang_seo_post_corrente_id();
+	if ( $post_id <= 0 ) {
+		return;
+	}
+	$noindex = get_post_meta( $post_id, 'mee_lang_noindex', true );
+	if ( '1' === (string) $noindex ) {
+		echo '<meta name="robots" content="noindex" />' . "\n";
+	}
+}
+
+
+
+/**
  * L'attributo alt delle immagini, nella lingua della pagina.
  *
  * Agganciata a wp_get_attachment_image_attributes: WordPress ha appena
@@ -902,6 +1001,7 @@ if ( ! defined( 'MEE_LANG_SEO' ) ) {
 
 	add_action( 'wp_head', 'mee_lang_seo_meta_description', 1 );
 	add_action( 'wp_head', 'mee_lang_seo_og', 2 );
+	add_action( 'wp_head', 'mee_lang_seo_noindex', 3 );
 
 	/* Con Yoast o RankMath attivi non stampiamo niente: gli diamo il testo. */
 	add_filter( 'wpseo_title', 'mee_lang_seo_filtro_yoast_titolo' );
