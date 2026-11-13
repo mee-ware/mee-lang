@@ -321,17 +321,19 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			}
 
 			if ( ! empty( $voce['attiva'] ) ) {
-				$testo_voce = $con_nomi ? (string) $voce['nome'] : strtolower( (string) $voce['codice'] );
-				$html .= '<li class="mee-lang-voce mee-lang-voce-attiva">' . $bandiera
-					. '<span class="mee-lang-nome-lingua" aria-current="true">' . esc_html( $testo_voce ) . '</span></li>';
+				$testo_voce = $con_nomi ? (string) $voce['nome'] : ( $con_bandiere ? '' : strtolower( (string) $voce['codice'] ) );
+				$span_testo = '' !== $testo_voce ? '<span class="mee-lang-nome-lingua" aria-current="true">' . esc_html( $testo_voce ) . '</span>' : '<span class="mee-lang-nome-lingua" aria-current="true" style="display:none;">' . esc_html( (string) $voce['nome'] ) . '</span>';
+				$html .= '<li class="mee-lang-voce mee-lang-voce-attiva">' . $bandiera . $span_testo . '</li>';
 				continue;
 			}
 
+			$testo_link = $con_nomi ? (string) $voce['nome'] : ( $con_bandiere ? '' : strtolower( (string) $voce['codice'] ) );
+			$attr_title = '' === $testo_link ? ' title="' . esc_attr( (string) $voce['nome'] ) . '"' : '';
 			$html .= '<li class="mee-lang-voce">' . $bandiera
 				. '<a href="' . esc_url( (string) $voce['url'] ) . '"'
 				. ' hreflang="' . esc_attr( (string) $voce['codice'] ) . '"'
-				. ' lang="' . esc_attr( (string) $voce['codice'] ) . '">'
-				. esc_html( $con_nomi ? (string) $voce['nome'] : strtolower( (string) $voce['codice'] ) ) . '</a></li>';
+				. ' lang="' . esc_attr( (string) $voce['codice'] ) . '"' . $attr_title . '>'
+				. esc_html( $testo_link ) . '</a></li>';
 		}
 
 		$html .= '</ul>';
@@ -341,8 +343,10 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			$in_testa = '';
 			foreach ( $voci as $voce ) {
 				if ( ! empty( $voce['attiva'] ) ) {
+					$testo_tendina = $con_nomi ? (string) $voce['nome'] : ( $con_bandiere ? '' : strtolower( (string) $voce['codice'] ) );
+					$span_tendina = '' !== $testo_tendina ? esc_html( $testo_tendina ) : '';
 					$in_testa = ( $con_bandiere && '' !== (string) $voce['bandiera'] ? '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '' )
-						. esc_html( $con_nomi ? (string) $voce['nome'] : strtolower( (string) $voce['codice'] ) );
+						. $span_tendina;
 				}
 			}
 			$classe_tendina = 'mee-lang-tendina' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
