@@ -3101,11 +3101,9 @@ function mee_lang_vista_importa() {
 			}
 		}
 	}
-	/* Dopo un import il controllo NON parte piu' da solo mentre si apre la
-	   pagina: su Breed sono 275 pagine e tre minuti di blocco (il titolare ha
-	   urlato). Si calcola solo quando lo chiede il bottone, con ?controllo=1. */
-	$mee_lang_controllo_richiesto = isset( $_GET['controllo'] ) && '1' === (string) $_GET['controllo'];
-	if ( $mee_lang_ha_lingue && array() !== (array) $elenco && $mee_lang_controllo_richiesto ) {
+	/* Dopo un import il controllo si calcola da solo: e' li' che serve. Prima
+	   dell'import non c'e' niente da guardare e non compare. */
+	if ( $mee_lang_ha_lingue && array() !== (array) $elenco ) {
 		$GLOBALS['mee_lang_controllo_forza'] = true;
 	}
 	if ( $mee_lang_ha_lingue && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
@@ -3113,10 +3111,6 @@ function mee_lang_vista_importa() {
 		if ( '' !== (string) $mee_lang_controllo_html ) {
 			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Pages in the wrong language', 'mee-lang' ) . '</h2>';
 			echo $mee_lang_controllo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' ripulito riga per riga in controllo-gruppi.php.
-		} elseif ( $mee_lang_ha_lingue && array() !== (array) $elenco && ! $mee_lang_controllo_richiesto ) {
-			/* Il bottone che fa partire il controllo quando serve, non alla
-			   apertura: la pagina resta leggera e apre subito. */
-			echo '<p><a class="button button-primary" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'importa', 'controllo' => 1 ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Check pages in the wrong language', 'mee-lang' ) . '</a></p>';
 		}
 	}
 	?>
