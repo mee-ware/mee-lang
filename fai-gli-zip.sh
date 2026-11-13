@@ -33,10 +33,40 @@ if ! grep -q '^ \* Plugin Name: mee-lang Pro$' "$TMP/mee-lang-pro/mee-lang-pro.p
 	echo "ERRORE: il nome del plugin Pro non e' stato scritto"
 	exit 1
 fi
+# [13/11/2026] Il Pro ha cartella mee-lang-pro, quindi il suo text domain deve
+# essere mee-lang-pro (il Plugin Check lo pretende). Il codice e' lo stesso del
+# Free: si riscrive solo l'argomento del dominio nelle funzioni di traduzione e
+# l'intestazione Text Domain. La pagina admin resta 'mee-lang' (slug condiviso).
+perl -pi -e 's{^ \* Text Domain: mee-lang$}{ * Text Domain: mee-lang-pro}' "$TMP/mee-lang-pro/mee-lang-pro.php"
+find "$TMP/mee-lang-pro" -name '*.php' -print0 | xargs -0 perl -0pi -e "s/,\s*'mee-lang'\s*\)/, 'mee-lang-pro' )/g"
+# Ripristino del solo punto che NON era un dominio di traduzione: il controllo
+# sullo screen id cerca ancora lo slug 'mee-lang', non 'mee-lang-pro'.
+perl -pi -e "s{(strpos\( \(string\) \\\$schermo->id, )'mee-lang-pro'( \))}{\$1'mee-lang'\$2}" "$TMP/mee-lang-pro/includes/admin-colonne.php"
+if grep -rq "return 'mee-lang-pro';" "$TMP/mee-lang-pro/includes"; then
+	echo "ERRORE: nel Pro lo slug admin e' diventato mee-lang-pro (doveva restare mee-lang)"
+	exit 1
+fi
+if ! grep -rq "'product'\s*=>\s*'mee-lang'" "$TMP/mee-lang-pro/includes"; then
+	echo "ERRORE: nel Pro il prodotto della licenza non e' piu' mee-lang"
+	exit 1
+fi
+if ! grep -rq "'mee-lang-pro'" "$TMP/mee-lang-pro/includes"; then
+	echo "ERRORE: nel Pro il text domain mee-lang-pro non e' stato scritto"
+	exit 1
+fi
 if ! grep -rq 'mee_lang_licenza_max_lingue' "$TMP/mee-lang-pro/includes"; then
 	echo "ERRORE: nel Pro manca la licenza"
 	exit 1
 fi
+# Le traduzioni seguono il dominio nuovo: mee-lang-de.mo diventa mee-lang-pro-de.mo.
+for f in "$TMP/mee-lang-pro/languages/"*; do
+	[ -e "$f" ] || continue
+	nome="$(basename "$f")"
+	case "$nome" in
+		mee-lang-*) mv "$f" "$(dirname "$f")/mee-lang-pro-${nome#mee-lang-}" ;;
+		mee-lang.pot) mv "$f" "$(dirname "$f")/mee-lang-pro.pot" ;;
+	esac
+done
 
 for SLUG in mee-lang mee-lang-pro; do
 	find "$TMP/$SLUG" -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
