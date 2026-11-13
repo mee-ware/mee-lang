@@ -481,10 +481,9 @@ add_action( 'admin_bar_menu', 'mee_lang_admin_barra_bandiera', 80 );
 
 /**
  * [12/11/2026] Ordine del titolare: il selettore lingue deve esserci ANCHE
- * nel backend, ovunque, non solo sull'editor dei post. Qui si mette un menu
- * "Lingue" nella barra nera di WordPress, con una voce per lingua che porta
- * alla home in quella lingua. Non compare se non ci sono almeno due lingue o
- * se un altro plugin multilingua e' attivo.
+ * nel backend, ovunque. [13/11/2026] Niente menu «Languages» e niente nome
+ * lungo: si mette IL selettore vero, identico a quello del sito (bandierine,
+ * codici o nomi secondo le Impostazioni), direttamente nella barra nera.
  */
 if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 	function mee_lang_admin_barra_lingue( $barra ) {
@@ -498,25 +497,15 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		if ( count( $voci ) < 2 ) {
 			return;
 		}
+		$html = function_exists( 'mee_lang_selettore_elenco' ) ? (string) mee_lang_selettore_elenco( 0 ) : '';
+		if ( '' === $html ) {
+			return;
+		}
 		$barra->add_node( array(
 			'id'    => 'mee-lang-lingue',
-			'title' => esc_html__( 'Languages', 'mee-lang' ),
+			'title' => $html, // HTML gia' ripulito voce per voce dentro mee_lang_selettore_elenco().
 			'href'  => false,
 		) );
-		foreach ( $voci as $voce ) {
-			$codice = strtolower( trim( (string) $voce['codice'] ) );
-			if ( '' === $codice || empty( $voce['url'] ) ) {
-				continue;
-			}
-			$bandiera = isset( $voce['bandiera'] ) ? (string) $voce['bandiera'] : '';
-			$nome     = isset( $voce['nome'] ) ? (string) $voce['nome'] : strtoupper( $codice );
-			$barra->add_node( array(
-				'parent' => 'mee-lang-lingue',
-				'id'     => 'mee-lang-lingue-' . sanitize_key( $codice ),
-				'title'  => esc_html( trim( $bandiera . ' ' . $nome ) ),
-				'href'   => esc_url( (string) $voce['url'] ),
-			) );
-		}
 	}
 }
 add_action( 'admin_bar_menu', 'mee_lang_admin_barra_lingue', 80 );
@@ -530,19 +519,18 @@ add_action( 'admin_bar_menu', 'mee_lang_admin_barra_lingue', 80 );
  * @return void
  */
 function mee_lang_admin_stile_selettore( $gancio ) {
-	if ( ! in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) ) {
-		return;
-	}
 	if ( ! function_exists( 'mee_lang_url_asset' ) || ! function_exists( 'wp_enqueue_style' ) ) {
 		return;
 	}
 	$versione = function_exists( 'mee_lang_versione' ) ? mee_lang_versione() : '1';
+	/* [13/11/2026] Il selettore sta nella barra nera su OGNI pagina del backend:
+	   il suo foglio serve ovunque, non solo sull'editor. */
 	wp_enqueue_style( 'mee-lang-selettore', mee_lang_url_asset( 'assets/css/selettore.css' ), array(), $versione );
 
 	/* [7/11/2026] Il revisore di wordpress.org: niente <style> stampato a mano.
-	   Lo stile della barra viaggia come stile in linea sulla maniglia dello
-	   stesso foglio, caricato solo su post.php e post-new.php. */
-	if ( function_exists( 'wp_add_inline_style' ) ) {
+	   Lo stile della barra sopra l'editor viaggia come stile in linea sullo
+	   stesso foglio, e solo su post.php e post-new.php dove quella barra esiste. */
+	if ( in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) && function_exists( 'wp_add_inline_style' ) ) {
 		wp_add_inline_style( 'mee-lang-selettore', mee_lang_admin_css_barra() );
 	}
 }
