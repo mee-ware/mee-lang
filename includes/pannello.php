@@ -670,7 +670,7 @@ function mee_lang_asset_pannello( $gancio ) {
 			/* translators: 1: gruppi importati, 2: gruppi saltati. */
 			'importFattoMale' => __( 'Done, with some pages skipped. Check the list below.', 'mee-lang' ),
 			'importFermato'   => __( 'Import stopped.', 'mee-lang' ),
-			'controlloInCorso' => __( 'Checking pages...', 'mee-lang' ),
+			'controlloInCorso' => __( 'Checking all pages: on a large site this can take a few minutes. You can keep working in another tab.', 'mee-lang' ),
 			'controlloNiente'  => __( 'No problems found.', 'mee-lang' ),
 			'controlloErrore'  => __( 'The check could not run. Reload the page to try again.', 'mee-lang' ),
 		)

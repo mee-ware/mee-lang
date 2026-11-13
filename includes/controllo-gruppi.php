@@ -1485,7 +1485,8 @@ function mee_lang_controllo_gruppi_html() {
 		}
 		$problemi = function_exists( 'mee_lang_controllo_gruppi' ) ? mee_lang_controllo_gruppi() : array();
 		if ( function_exists( 'set_transient' ) && is_array( $problemi ) ) {
-			set_transient( 'mee_lang_controllo_gruppi_cache', $problemi, 5 * MINUTE_IN_SECONDS );
+			/* [13/11/2026] «questa attesa non e' giustificata»: si tiene finche' non cambia qualcosa (import, Fix, pagina salvata). */
+			set_transient( 'mee_lang_controllo_gruppi_cache', $problemi, 12 * HOUR_IN_SECONDS );
 		}
 	}
 	if ( ! is_array( $problemi ) || empty( $problemi ) ) {
@@ -2142,6 +2143,9 @@ if ( ! function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
 			delete_transient( 'mee_lang_controllo_gruppi_cache' );
 		}
 	}
+}
+if ( function_exists( 'add_action' ) ) {
+	add_action( 'save_post', 'mee_lang_controllo_cache_pulisci' ); // una pagina cambiata rifa' il controllo
 }
 
 /**
