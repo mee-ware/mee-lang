@@ -181,6 +181,11 @@ async function annulla(n) {
     if (t.includes(T_PROVA)) p5.push('la scheda propone di nuovo «' + T_PROVA + '»');
     if (t.includes('Import now')) p5.push('la scheda mostra «Import now»');
     if (p5.length) p5.forEach((x) => rosso(5, x)); else verde(5, 'WPML riacceso a mano viene rispento, nessuna anteprima, nessun Import now');
+    // contratto 9 [13/11/2026]: nella barra nera il selettore e' un menu a tendina, lingua attuale in vista e le altre dentro
+    await pagina.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); // nella richiesta di prima WPML era ancora caricato
+    const barra = await pagina.evaluate(() => ({ sopra: (document.querySelector('#wp-admin-bar-mee-lang-lingue > .ab-item') || {}).textContent || '', dentro: [...document.querySelectorAll('#wp-admin-bar-mee-lang-lingue .ab-submenu li')].map((l) => l.textContent.trim()) }));
+    if (barra.sopra.trim() && barra.dentro.length >= 1) verde(9, 'barra nera: in vista «' + barra.sopra.trim() + '», dentro ' + barra.dentro.join(', '));
+    else rosso(9, 'barra nera: selettore a tendina atteso, trovato in vista «' + barra.sopra.trim() + '» e dentro ' + barra.dentro.length + ' lingue. Dati: ' + php('wp_json_encode(array("altro"=>mee_lang_altro_plugin_attivo(),"attive"=>mee_lang_lingue_attive(),"home"=>(int)get_option("page_on_front"),"links"=>mee_lang_links_traduzioni((int)get_option("page_on_front"))))'));
 
     /* 6. Pagine nella lingua sbagliata */
     const haTit = t.includes('Pages in the wrong language');

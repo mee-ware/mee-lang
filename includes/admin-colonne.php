@@ -496,15 +496,26 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		if ( count( $voci ) < 2 ) {
 			return;
 		}
-		$html = function_exists( 'mee_lang_selettore_elenco' ) ? (string) mee_lang_selettore_elenco( 0 ) : '';
-		if ( '' === $html ) {
-			return;
+		/* [13/11/2026] Ordine del titolare: nel backend un menu a tendina come WPML: in vista la lingua
+		   attuale, dentro le altre. Bandierina, sigla o nome secondo le Impostazioni del selettore. */
+		$sigla    = 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' );
+		$bandiere = (bool) get_option( 'mee_lang_selettore_bandiere', 1 );
+		$attuale  = $voci[0];
+		foreach ( $voci as $voce ) {
+			if ( ! empty( $voce['attiva'] ) ) {
+				$attuale = $voce;
+			}
 		}
-		$barra->add_node( array(
-			'id'    => 'mee-lang-lingue',
-			'title' => $html, // HTML gia' ripulito voce per voce dentro mee_lang_selettore_elenco().
-			'href'  => false,
-		) );
+		usort( $voci, function ( $a, $b ) use ( $attuale ) { return ( $b === $attuale ) <=> ( $a === $attuale ); } );
+		foreach ( $voci as $voce ) {
+			$scritta = $sigla ? strtoupper( (string) $voce['codice'] ) : (string) $voce['nome'];
+			$barra->add_node( array(
+				'id'     => $voce === $attuale ? 'mee-lang-lingue' : 'mee-lang-lingue-' . sanitize_key( (string) $voce['codice'] ),
+				'parent' => $voce === $attuale ? false : 'mee-lang-lingue',
+				'title'  => esc_html( trim( ( $bandiere ? (string) $voce['bandiera'] . ' ' : '' ) . $scritta ) ),
+				'href'   => $voce === $attuale ? false : esc_url( (string) $voce['url'] ),
+			) );
+		}
 	}
 }
 add_action( 'admin_bar_menu', 'mee_lang_admin_barra_lingue', 80 );
