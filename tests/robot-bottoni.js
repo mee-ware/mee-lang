@@ -1,0 +1,237 @@
+/* Robot dei bottoni di mee-lang: clicca il pannello come una persona e controlla che ogni bottone
+   FACCIA quello che dice (contratti). Struttura copiata da mee-table-fixed/tests/ogni-pagina-pannello.js.
+   Si lancia con: bash tests/robot-bottoni.sh   (esce 1 se un contratto e' rosso o non provato). */
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url); // la cartella padre e' type:module; playwright arriva da NODE_PATH
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+
+const BASE = process.env.BASE || 'http://127.0.0.1:9460';
+const WP_DIR = process.env.WP_DIR;
+const UTENTE = process.env.ROBOT_USER || 'robot-mee-lang';
+const PASSWORD = process.env.ROBOT_PASS;
+const IMPORTA = BASE + '/wp-admin/admin.php?page=mee-lang&scheda=importa';
+const TESTI_ROSSI = ['Fatal error', 'Warning:', 'Notice:', 'not allowed', 'Internal Server Error'];
+const T_PROVA = 'Let\'s see what would be imported';
+
+let falliti = 0;
+const rosso = (n, msg) => { falliti++; console.log('ROSSO contratto ' + n + ': ' + msg); };
+const nonProvato = (n, why) => { falliti++; console.log('NON PROVATO contratto ' + n + ': ' + why); };
+const verde = (n, msg) => console.log('VERDE contratto ' + n + ': ' + msg);
+
+/* WP-CLI: le Deprecated di wp-cli sporcano l'uscita, quindi il valore e' dopo "R=". */
+function wpRaw(args) {
+  return execFileSync('wp', args, { cwd: WP_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
+}
+function php(codice) {
+  const out = wpRaw(['eval', 'echo "\\nR=" . (' + codice + ');']);
+  const m = out.match(/R=([\s\S]*)$/);
+  return m ? m[1].trim() : '';
+}
+function plugAttivi() {
+  return wpRaw(['plugin', 'list', '--status=active', '--field=name']).split('\n')
+    .map((s) => s.trim()).filter((s) => s && !/^(PHP )?Deprecated/.test(s));
+}
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+let pagina;
+const visitate = new Set();
+
+async function testo() {
+  try { return await pagina.evaluate(() => (document.body ? document.body.innerText : '')); } catch (e) { return ''; }
+}
+/* Contratto 8: ogni pagina vista viene scansionata. */
+async function scansiona(dove) {
+  const t = await testo();
+  for (const f of TESTI_ROSSI) {
+    if (t.includes(f) && !/wp-content\/plugins\/(?!mee-lang)[^\s]*\.php/.test(t.slice(t.indexOf(f), t.indexOf(f) + 400))) rosso(8, dove + ' dice «' + f + '»: ...' + t.slice(Math.max(0, t.indexOf(f) - 40), t.indexOf(f) + 200).replace(/\n/g, ' ') + '...');
+  }
+  visitate.add(dove);
+  return t;
+}
+async function apri(url, dove) {
+  await pagina.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await pagina.waitForTimeout(800);
+  return scansiona(dove || url.replace(BASE, ''));
+}
+const bottone = (nome) => pagina.locator('button, input[type=submit]').filter({ hasText: nome }).first();
+async function haBottone(nome) { return (await bottone(nome).count()) > 0; }
+async function aspetta(cond, ms, passo) {
+  const fine = Date.now() + ms;
+  while (Date.now() < fine) {
+    try { if (await cond()) return true; } catch (e) { /* pagina in navigazione */ }
+    await pause(passo || 1000);
+  }
+  return false;
+}
+
+/* Contratto 2 */
+async function annulla(n) {
+  const b = bottone('Undo the import');
+  /* Un bottone che una persona non puo' vedere non e' cliccabile: si dice com'e' la pagina. */
+  if (!(await b.isVisible().catch(() => false))) {
+    const info = await pagina.evaluate(() => { const x = document.querySelector('.mee-lang-bottone-rifai'); const r = x ? x.getBoundingClientRect() : null; const cs = x ? getComputedStyle(x) : null; return { url: location.href, htmlLen: document.documentElement.outerHTML.length, bodyTxt: (document.body.innerText || '').length, rect: r && [r.x, r.y, r.width, r.height], display: cs && cs.display, vis: cs && cs.visibility, genitoreDisplay: x && x.closest('form') ? getComputedStyle(x.closest('form')).display : null }; }).catch((e) => ({ err: String(e) }));
+    await pagina.screenshot({ path: '/tmp/robot-undo-invisibile.png' }).catch(() => {});
+    rosso(n, '«Undo the import» c\'e\' nel DOM ma non e\' visibile: ' + JSON.stringify(info) + ' (schermata /tmp/robot-undo-invisibile.png)');
+    return;
+  }
+  const diag = await pagina.evaluate(() => { const x = document.querySelector('.mee-lang-bottone-rifai'); const r = x.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { disabled: x.disabled, ariaDis: x.getAttribute('aria-disabled'), fieldsetDis: !!x.closest('fieldset:disabled'), rect: [r.x, r.y, r.width, r.height], inView: r.y < innerHeight, topEl: top ? top.tagName + '.' + top.className + '#' + top.id : null, sameEl: top === x, scrollY: scrollY, docH: document.documentElement.scrollHeight }; }).catch((e) => ({ err: String(e) }));
+  /* Come una persona: scorre fino al bottone e controlla che niente ci stia sopra; poi clic (force: Playwright resta
+     in attesa di «stabile» perche' la scheda ridisegna di continuo, ma il bottone e' li' e si preme). */
+  await pagina.evaluate(() => document.querySelector('.mee-lang-bottone-rifai').scrollIntoView({ block: 'center' }));
+  await pagina.waitForTimeout(300);
+  const sopra = await pagina.evaluate(() => { const x = document.querySelector('.mee-lang-bottone-rifai'); const r = x.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t === x || x.contains(t) ? '' : (t ? t.tagName + '.' + t.className : 'niente'); });
+  if (sopra) { rosso(n, '«Undo the import» e\' coperto da un altro elemento: ' + sopra); return; }
+  const campioni = [];
+  for (let i = 0; i < 6; i++) { campioni.push(JSON.stringify(await b.boundingBox().catch(() => null))); await pagina.waitForTimeout(500); }
+  if (new Set(campioni).size > 1) { await pagina.screenshot({ path: '/tmp/robot-undo-instabile.png' }).catch(() => {}); console.log('DIAGNOSI Undo instabile, posizioni: ' + campioni.join(' ') + ' url ' + pagina.url()); }
+  await Promise.all([
+    pagina.waitForURL(/mee_lang_esito=import_annullato/, { timeout: 240000 }).catch(() => {}),
+    b.click({ timeout: 240000, force: true }), // l'annullamento puo' durare minuti: il clic aspetta la risposta
+  ]);
+  await pagina.waitForTimeout(800);
+  const url = pagina.url();
+  const t = await scansiona('dopo Undo the import');
+  const problemi = [];
+  if (!/mee_lang_esito=import_annullato/.test(url)) problemi.push('atteso redirect con mee_lang_esito=import_annullato, trovato ' + url.replace(BASE, ''));
+  const gruppi = php('mee_lang_import_gruppi_gia_fatti("wpml")');
+  if (gruppi !== '0') problemi.push('gruppi gia fatti atteso 0, trovato "' + gruppi + '"');
+  if (!plugAttivi().includes('sitepress-multilingual-cms')) problemi.push('WPML atteso attivo, trovato spento');
+  if (php('get_option("mee_lang_import_fatto", null) === null ? "assente" : "presente"') !== 'assente') problemi.push('opzione mee_lang_import_fatto attesa assente, presente');
+  if (!t.includes(T_PROVA)) problemi.push('la pagina non mostra «' + T_PROVA + '»');
+  if (!t.includes('Import now')) problemi.push('la pagina non mostra «Import now»');
+  if (problemi.length) problemi.forEach((p) => rosso(n, p)); else verde(n, 'Undo the import: redirect, 0 gruppi, WPML attivo, opzione assente, bottoni tornati');
+}
+
+(async () => {
+  const inizio = Date.now();
+  if (!WP_DIR || !PASSWORD) { console.log('NON PROVATO: servono WP_DIR e ROBOT_PASS (usa tests/robot-bottoni.sh)'); process.exit(2); }
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  pagina = await ctx.newPage();
+  pagina.on('dialog', (d) => d.accept().catch(() => {})); // conferme tipo «Cancel the import?»
+  try {
+    // [13/11/2026] Cookie di accesso generati da WordPress (wp_generate_auth_cookie): niente modulo di login.
+    const biscotti = JSON.parse(php('(function(){$u=get_user_by("login","' + UTENTE + '");$s=time()+7200;return wp_json_encode(array(array("name"=>AUTH_COOKIE,"value"=>wp_generate_auth_cookie($u->ID,$s,"auth"),"path"=>"/wp-admin"),array("name"=>LOGGED_IN_COOKIE,"value"=>wp_generate_auth_cookie($u->ID,$s,"logged_in"),"path"=>"/")));})()'));
+    await ctx.addCookies(biscotti.map((b) => ({ name: b.name, value: b.value, path: b.path, domain: '127.0.0.1' })));
+    await pagina.goto(BASE + '/wp-admin/', { waitUntil: 'commit', timeout: 300000 });
+    await pagina.waitForURL((u) => !u.href.includes('wp-login.php'), { timeout: 240000, waitUntil: 'commit' }).catch(() => {}); // il primo admin dopo il ripristino e' lento
+    if (pagina.url().includes('wp-login.php')) { console.log('NON PROVATO: login'); await browser.close(); process.exit(2); }
+
+    /* 1. Partenza */
+    wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms', 'wp-seo-multilingual']);
+    wpRaw(['option', 'delete', 'mee_lang_import_fatto']);
+    let t = await apri(IMPORTA, 'scheda Importa (partenza)');
+    const attivi0 = plugAttivi();
+    if (!attivi0.includes('sitepress-multilingual-cms')) rosso(1, 'WPML atteso attivo dopo wp plugin activate, trovato spento');
+    else verde(1, 'WPML e WPML SEO attivi, opzione cancellata, scheda Importa aperta');
+    let undoPendente = false;
+    if (await haBottone('Undo the import')) {
+      await annulla(2);
+      await apri(IMPORTA, 'scheda Importa (dopo undo)');
+    } else undoPendente = true;
+
+    /* 3. Anteprima */
+    if (!(await haBottone(T_PROVA))) nonProvato(3, 'il bottone «' + T_PROVA + '» non c\'e\'');
+    else {
+      await bottone(T_PROVA).click();
+      const scatola = pagina.locator('.mee-lang-importa-prova').first();
+      const ok = await aspetta(async () => (await scatola.innerText()).includes('Importing'), 120000, 1500);
+      const s = await scatola.innerText().catch(() => '');
+      if (!ok) rosso(3, 'entro 120s la scatola doveva contenere «Importing», trovato: «' + s.slice(0, 160).replace(/\n/g, ' ') + '»');
+      else if (s.includes('already imported')) rosso(3, 'la scatola contiene «already imported»: «' + s.slice(0, 160).replace(/\n/g, ' ') + '»');
+      else verde(3, 'anteprima: «' + s.slice(0, 80).replace(/\n/g, ' ') + '»');
+      await scansiona('dopo anteprima');
+    }
+
+    /* 4. Import now */
+    if (!(await haBottone('Import now'))) nonProvato(4, 'il bottone «Import now» non c\'e\'');
+    else {
+      await bottone('Import now').click();
+      await pagina.waitForTimeout(3000);
+      let finito = false;
+      const limite = Date.now() + 15 * 60000;
+      let giro = 0;
+      while (Date.now() < limite && !finito) {
+        await pause(10000);
+        giro++;
+        if (giro % 6 === 0) { try { await pagina.goto(IMPORTA, { waitUntil: 'domcontentloaded', timeout: 120000 }); } catch (e) { /* riprova al giro dopo */ } }
+        finito = (await testo()).includes('Import complete');
+      }
+      if (!finito) rosso(4, 'entro 15 minuti doveva comparire «Import complete», non comparso');
+      else {
+        const p = [];
+        const att = plugAttivi();
+        const sp = att.filter((x) => x === 'sitepress-multilingual-cms' || x === 'wp-seo-multilingual' || x === 'woocommerce-multilingual' || x.startsWith('wpml-'));
+        if (sp.length) p.push('plugin WPML attesi spenti, ancora attivi: ' + sp.join(', '));
+        if (!att.includes('woocommerce')) p.push('woocommerce atteso attivo, trovato spento');
+        t = await apri(IMPORTA, 'scheda Importa (dopo import)');
+        if (t.includes(T_PROVA)) p.push('la scheda mostra ancora «' + T_PROVA + '»');
+        if (t.includes('Import now')) p.push('la scheda mostra ancora «Import now»');
+        if (!t.includes('Undo the import')) p.push('«Undo the import» non visibile');
+        if (p.length) p.forEach((x) => rosso(4, x)); else verde(4, 'import finito, WPML spento, woocommerce attivo, scheda pulita, Undo visibile');
+      }
+    }
+
+    /* 5. Riaccendo WPML a mano */
+    wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms']);
+    t = await apri(IMPORTA, 'scheda Importa (WPML riacceso)');
+    const p5 = [];
+    if (plugAttivi().includes('sitepress-multilingual-cms')) p5.push('WPML atteso di nuovo spento, trovato attivo');
+    if (t.includes(T_PROVA)) p5.push('la scheda propone di nuovo «' + T_PROVA + '»');
+    if (t.includes('Import now')) p5.push('la scheda mostra «Import now»');
+    if (p5.length) p5.forEach((x) => rosso(5, x)); else verde(5, 'WPML riacceso a mano viene rispento, nessuna anteprima, nessun Import now');
+
+    /* 6. Pagine nella lingua sbagliata */
+    const haTit = t.includes('Pages in the wrong language');
+    if (!haTit) nonProvato(6, 'la sezione «Pages in the wrong language» non c\'e\' (nessuna lingua di traduzione?)');
+    else {
+      const fine = await aspetta(async () => {
+        const s = await pagina.locator('#mee-lang-controllo-stato').innerText().catch(() => '');
+        const carte = await pagina.locator('.mee-lang-controllo-gruppo').count();
+        const noPrb = (await pagina.locator('#mee-lang-controllo-scatola').count()) && /No problems found/.test(s);
+        return carte > 0 || noPrb || (!/Checking pages/.test(s) && (await pagina.locator('#mee-lang-controllo-carica').count()) === 0);
+      }, 300000, 2000);
+      if (!fine) nonProvato(6, 'il controllo non e\' finito entro 300s');
+      else {
+        const carte = await pagina.locator('.mee-lang-controllo-gruppo').evaluateAll((els) => els.map((e) => ({
+          tipo: e.getAttribute('data-mee-lang-tipo') || '', testo: e.innerText, forte: [...e.querySelectorAll('p > strong')].map((x) => x.innerText).join(' | '),
+        })));
+        const p = [];
+        carte.forEach((c, i) => {
+          for (const f of ['exactly the same as the original', 'the text is still in']) if (c.testo.includes(f)) p.push('carta ' + (i + 1) + ' contiene «' + f + '»');
+          if (c.tipo === 'raggruppamento') {
+            const segs = c.forte.split(' | ')[0].split('; ').filter(Boolean).slice(-1);
+            segs.forEach((s) => { if (!s.includes(' + ')) p.push('carta ' + (i + 1) + ' propone un gruppo di una sola pagina: «' + s.slice(0, 80) + '». Testo carta: «' + c.testo.slice(0, 300).replace(/\n/g, ' ') + '»'); });
+          }
+        });
+        await scansiona('controllo pagine in lingua sbagliata');
+        if (p.length) p.forEach((x) => rosso(6, x)); else verde(6, carte.length + ' carte controllate, nessuna frase vietata, nessun gruppo di una pagina');
+      }
+    }
+
+    /* 7. Finestra di traduzione nell'editor (prima dell'Undo: l'Undo toglie i gruppi) */
+    const id = php('(function(){global $wpdb;$t=$wpdb->prefix."icl_translations";$r=$wpdb->get_var("SELECT element_id FROM $t WHERE language_code=\'it\' AND source_language_code=\'en\' AND element_type IN (\'post_page\',\'post_post\') ORDER BY element_id LIMIT 1");return $r?(string)$r:"";})()');
+    if (!/^\d+$/.test(id)) nonProvato(7, 'nessuna pagina italiana con originale inglese trovata');
+    else {
+      await apri(BASE + '/wp-admin/post.php?post=' + id + '&action=edit', 'editor pagina ' + id);
+      const ok = await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 45000, 1000);
+      if (!ok) rosso(7, 'editor della pagina ' + id + ': atteso riquadro #mee-lang-traduzione, non trovato');
+      else verde(7, 'riquadro #mee-lang-traduzione presente nell\'editor della pagina ' + id);
+    }
+
+    /* Undo rimandato: se all'inizio non c'era nulla da annullare, ora si prova */
+    if (undoPendente) {
+      await apri(IMPORTA, 'scheda Importa (per Undo)');
+      if (await haBottone('Undo the import')) await annulla(2); else nonProvato(2, 'nessun «Undo the import» disponibile, ne\' all\'inizio ne\' dopo l\'import');
+    }
+  } catch (e) {
+    try { await pagina.screenshot({ path: '/tmp/robot-errore.png' }); } catch (e2) { /* niente */ }
+    nonProvato('?', 'il robot si e\' fermato: ' + String(e && e.message ? e.message : e).slice(0, 900).replace(/\n/g, ' | '));
+  } finally {
+    await browser.close();
+  }
+  console.log('contratto 8: ' + visitate.size + ' viste scansionate' + (falliti ? '' : ', nessuna frase d\'errore'));
+  console.log('CONTRATTI NON VERDI: ' + falliti + ', durata ' + Math.round((Date.now() - inizio) / 1000) + 's');
+  process.exit(falliti ? 1 : 0);
+})();

@@ -123,10 +123,8 @@ function mee_lang_admin_usabilita_box( $post ) {
 					echo ' <a href="' . esc_url( $u ) . '">' . esc_html__( 'Unlink', 'mee-lang' ) . '</a>';
 				}
 			} else {
-				if ( function_exists( 'mee_lang_editor_url' ) ) {
-					$lingua_base = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : '';
-					if ( '' === $lingua_base ) { $lingua_base = $sito; }
-					$link = mee_lang_editor_url( $base_id, $codice, $lingua_base );
+				if ( function_exists( 'mee_lang_crea_e_apri_url' ) ) {
+					$link = mee_lang_crea_e_apri_url( $base_id, $codice );
 					if ( $link ) { echo '<a href="' . esc_url( $link ) . '">' . esc_html( $label ) . '</a> '; }
 				} else {
 					echo esc_html( $label ) . ' ';

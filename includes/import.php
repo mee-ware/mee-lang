@@ -1394,6 +1394,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		   l'annulla lo riaccende. Ordine del titolare: «le traduzioni le voglio vedere immediatamente». */
 		if ( 'finito' === $lavoro['stato'] && 'wpml' === $lavoro['fonte'] && function_exists( 'mee_lang_wpml_sole' ) ) {
 			mee_lang_import_adotta_sole( mee_lang_wpml_sole(), $lavoro['id'] );
+			mee_lang_import_ricorda_prima( $lavoro['id'], array( 'mee_lang_menu_tradotti', 'mee_lang_senza_x_default' ) );
 			update_option( 'mee_lang_menu_tradotti', mee_lang_wpml_menu_tradotti() );
 			update_option( 'mee_lang_selettore_come_prima', mee_lang_wpml_selettore() );
 			$termini_soli = array();
@@ -1405,6 +1406,15 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 				mee_lang_import_registra_toccati( $lavoro['id'], array(), $termini_soli );
 			}
 			update_option( 'mee_lang_senza_x_default', 1 ); /* come WPML su questo sito: hreflang uguali a prima */
+		}
+		/* Le lingue che ci sono a import finito: l'annulla toglie solo quelle che l'import ha aggiunto,
+		   non quelle che l'utente accende dopo. */
+		if ( 'finito' === $lavoro['stato'] && function_exists( 'mee_lang_elenco_archiviato' ) ) {
+			$dopo = (array) get_option( 'mee_lang_import_lingue_dopo', array() );
+			if ( ! isset( $dopo[ $lavoro['id'] ] ) ) {
+				$dopo[ $lavoro['id'] ] = mee_lang_elenco_archiviato();
+				update_option( 'mee_lang_import_lingue_dopo', $dopo, false );
+			}
 		}
 		/* [12/11/2026] Ordine del titolare: a import finito il vecchio plugin si
 		   spegne SEMPRE, anche se si e' scelto di non importare una lingua.
@@ -1986,6 +1996,24 @@ if ( ! function_exists( 'mee_lang_import_meta_nostri' ) ) {
 }
 
 /**
+ * Ricorda il valore che le opzioni avevano PRIMA dell'import (una volta sola per lavoro),
+ * cosi' l'annulla le rimette com'erano (o le toglie, se non c'erano).
+ */
+if ( ! function_exists( 'mee_lang_import_ricorda_prima' ) ) {
+	function mee_lang_import_ricorda_prima( $id, $opzioni ) {
+		$tutte = (array) get_option( 'mee_lang_import_opzioni_prima', array() );
+		if ( isset( $tutte[ $id ] ) ) {
+			return;
+		}
+		$assente = '__mee_lang_assente__';
+		foreach ( (array) $opzioni as $opzione ) {
+			$tutte[ $id ][ $opzione ] = get_option( $opzione, $assente );
+		}
+		update_option( 'mee_lang_import_opzioni_prima', $tutte, false );
+	}
+}
+
+/**
  * ANNULLA L'IMPORT: toglie **solo i nostri tre meta** dai post registrati in
  * quel lavoro.
  *
@@ -2004,7 +2032,22 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 			return $fuori;
 		}
 
-		update_option( 'mee_lang_senza_x_default', 0 );
+		/* Le opzioni scritte dall'import tornano com'erano (o spariscono se non c'erano). */
+		$prima_tutte = (array) get_option( 'mee_lang_import_opzioni_prima', array() );
+		if ( isset( $prima_tutte[ $id ] ) ) {
+			foreach ( (array) $prima_tutte[ $id ] as $opzione => $valore ) {
+				if ( '__mee_lang_assente__' === $valore ) {
+					delete_option( $opzione );
+				} else {
+					update_option( $opzione, $valore );
+				}
+			}
+			unset( $prima_tutte[ $id ] );
+			update_option( 'mee_lang_import_opzioni_prima', $prima_tutte, false );
+		} else {
+			update_option( 'mee_lang_senza_x_default', 0 );
+		}
+		delete_option( 'mee_lang_import_lingue_escluse' );
 		delete_option( 'mee_lang_selettore_come_prima' );
 		$registrazioni = mee_lang_import_toccati_leggi();
 		$ids           = ( isset( $registrazioni[ $id ]['post'] ) && is_array( $registrazioni[ $id ]['post'] ) )
@@ -2134,13 +2177,23 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		$lingue_prima = (array) get_option( 'mee_lang_import_lingue_prima', array() );
 		if ( isset( $lingue_prima[ $id ] ) && is_array( $lingue_prima[ $id ] ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
 			$ora     = mee_lang_elenco_archiviato();
-			$tornano = array_values( array_intersect( $ora, $lingue_prima[ $id ] ) );
+			$dopo_tutte = (array) get_option( 'mee_lang_import_lingue_dopo', array() );
+			if ( isset( $dopo_tutte[ $id ] ) && is_array( $dopo_tutte[ $id ] ) ) {
+				/* Solo le lingue che l'import ha aggiunto; quelle accese dopo restano. */
+				$aggiunte = array_diff( $dopo_tutte[ $id ], $lingue_prima[ $id ] );
+				$tornano  = array_values( array_diff( $ora, $aggiunte ) );
+			} else {
+				$tornano = array_values( array_intersect( $ora, $lingue_prima[ $id ] ) );
+			}
 			if ( $tornano !== $ora ) {
 				update_option( 'mee_lang_lingue', $tornano );
 			}
 		}
 		unset( $lingue_prima[ $id ] );
 		update_option( 'mee_lang_import_lingue_prima', $lingue_prima, false );
+		$dopo_tutte = (array) get_option( 'mee_lang_import_lingue_dopo', array() );
+		unset( $dopo_tutte[ $id ] );
+		update_option( 'mee_lang_import_lingue_dopo', $dopo_tutte, false );
 
 		return $fuori;
 	}

@@ -859,6 +859,28 @@ ok( count( $accese ) > 1 && in_array( 'fr', $accese, true ), 'l\'import accende 
 mee_lang_import_annulla( $lavoro['id'] );
 ok( array( 'fr' ) === array_values( (array) get_option( 'mee_lang_lingue', array() ) ), 'l\'annulla spegne SOLO le lingue accese dall\'import: resta quella di prima' );
 
+echo "\n--- annullare: lingue accese dopo l'import restano; opzioni dell'import tornano com'erano (13/11) ---\n";
+
+prova_scena();
+$GLOBALS['__opzioni']['mee_lang_lingue']          = array( 'fr' );
+$GLOBALS['__opzioni']['mee_lang_senza_x_default'] = 1; /* l'utente lo aveva acceso prima */
+$lavoro = mee_lang_import_avvia( 'wpml', 25 );
+mee_lang_import_ricorda_prima( $lavoro['id'], array( 'mee_lang_menu_tradotti', 'mee_lang_senza_x_default' ) );
+$pezzo = mee_lang_import_un_pezzo( $lavoro['id'], 25 );
+ok( 'finito' === $pezzo['stato'], 'import finito' );
+/* L'import scrive le sue opzioni; poi l'utente accende una lingua a mano. */
+update_option( 'mee_lang_menu_tradotti', array( 'x' => 1 ) );
+update_option( 'mee_lang_senza_x_default', 0 );
+update_option( 'mee_lang_import_lingue_escluse', array( 'ja' => 'ja' ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'][] = 'ja';
+mee_lang_import_annulla( $lavoro['id'] );
+$restano = (array) get_option( 'mee_lang_lingue', array() );
+ok( in_array( 'ja', $restano, true ) && in_array( 'fr', $restano, true ), 'la lingua accesa dall\'utente dopo l\'import NON viene spenta' );
+ok( ! in_array( 'en', $restano, true ), 'le lingue aggiunte dall\'import vanno via' );
+ok( false === get_option( 'mee_lang_menu_tradotti', false ), 'mee_lang_menu_tradotti scritto dall\'import: tolto (non c\'era prima)' );
+ok( 1 === (int) get_option( 'mee_lang_senza_x_default', 0 ), 'mee_lang_senza_x_default torna al valore di prima (1), non a 0' );
+ok( false === get_option( 'mee_lang_import_lingue_escluse', false ), 'mee_lang_import_lingue_escluse tolto dall\'annulla' );
+
 echo "\n--- pulire i lavori vecchi (prova 18) ---\n";
 
 prova_scena();

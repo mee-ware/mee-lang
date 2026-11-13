@@ -429,6 +429,20 @@ function mee_lang_meta_non_copiare() {
 		'_edit_last',
 		'_elementor_data',
 		'_elementor_css',
+		/* SEO per lingua: titolo e descrizione della copia sono suoi. */
+		'mee_lang_seo',
+		'mee_lang_seo_quando',
+		'mee_lang_noindex',
+		'_yoast_wpseo_title',
+		'_yoast_wpseo_metadesc',
+		'_yoast_wpseo_focuskw',
+		'_yoast_wpseo_opengraph-title',
+		'_yoast_wpseo_opengraph-description',
+		'_yoast_wpseo_twitter-title',
+		'_yoast_wpseo_twitter-description',
+		'rank_math_title',
+		'rank_math_description',
+		'rank_math_focus_keyword',
 	);
 }
 

@@ -70,6 +70,7 @@ add_action( 'admin_post_mee_lang_salva_alt', 'mee_lang_salva_alt_azione' );
 add_action( 'admin_post_mee_lang_import_avvia', 'mee_lang_import_avvia_azione' );
 add_action( 'admin_post_mee_lang_weglot_carica', 'mee_lang_weglot_carica_azione' );
 add_action( 'admin_post_mee_lang_import_ferma', 'mee_lang_import_ferma_azione' );
+add_action( 'admin_post_mee_lang_coda_ferma', 'mee_lang_coda_ferma_azione' );
 add_action( 'admin_post_mee_lang_import_annulla', 'mee_lang_import_annulla_azione' );
 add_action( 'wp_ajax_mee_lang_import_pezzo', 'mee_lang_import_pezzo_ajax' );
 add_action( 'wp_ajax_mee_lang_import_prova', 'mee_lang_import_prova_ajax' );
@@ -420,6 +421,13 @@ function mee_lang_messaggi_esito() {
 		'copie'        => __( 'Copies created. Automatic translation is not connected: write the pages yourself, or connect a provider in Settings.', 'mee-lang' ),
 		'coda_ferma'   => __( 'Job stopped. Pages already translated stay where they are.', 'mee-lang' ),
 		'coda_pulita'  => __( 'Finished jobs have been removed from the list.', 'mee-lang' ),
+		'salvato'      => __( 'Saved.', 'mee-lang' ),
+		'accodato'     => __( 'Store translation queued: it runs on its own.', 'mee-lang' ),
+		'non_valido'   => __( 'Invalid request: nothing was changed.', 'mee-lang' ),
+		'bozze_rivedute' => __( 'Pages set back to draft.', 'mee-lang' ),
+		'niente_da_tradurre' => __( 'Everything is already translated: nothing to do.', 'mee-lang' ),
+		'import_in_corso' => __( 'An import is already running.', 'mee-lang' ),
+		'weglot_caricato' => __( 'Files uploaded.', 'mee-lang' ),
 		/* I messaggi della scheda SEO: parlano di testi e di foto, non di
 		   "meta" e non di "SEO tecnica", che il cliente non capisce. */
 		'seo_salvato'  => __( 'SEO texts saved.', 'mee-lang' ),
@@ -597,6 +605,14 @@ function mee_lang_asset_pannello( $gancio ) {
 		wp_add_inline_script( 'mee-lang-pannello', mee_lang_js_noindex() );
 	}
 
+	/* Il «Correggi tutti» arriva in AJAX dentro la scheda Importa: il suo script
+	   (messo in coda da mee_lang_controllo_gruppi_html) qui non si caricherebbe
+	   mai. Stesso handle e stessi dati di controllo-gruppi.php. */
+	if ( 'importa' === mee_lang_normalizza_codice( mee_lang_parametro_get( 'scheda' ) ) ) {
+		wp_enqueue_script( 'mee-lang-controllo-gruppi', mee_lang_url_asset( 'assets/js/controllo-gruppi.js' ), array(), mee_lang_versione(), true );
+		wp_localize_script( 'mee-lang-controllo-gruppi', 'meeLangControlloGruppi', array( 'nonce' => wp_create_nonce( 'mee_lang_controllo_gruppi' ), 'ajaxurl' => admin_url( 'admin-ajax.php' ) ) );
+	}
+
 	wp_localize_script(
 		'mee-lang-pannello',
 		'meeLangPannello',
@@ -654,6 +670,9 @@ function mee_lang_asset_pannello( $gancio ) {
 			/* translators: 1: gruppi importati, 2: gruppi saltati. */
 			'importFattoMale' => __( 'Done, with some pages skipped. Check the list below.', 'mee-lang' ),
 			'importFermato'   => __( 'Import stopped.', 'mee-lang' ),
+			'controlloInCorso' => __( 'Checking pages...', 'mee-lang' ),
+			'controlloNiente'  => __( 'No problems found.', 'mee-lang' ),
+			'controlloErrore'  => __( 'The check could not run. Reload the page to try again.', 'mee-lang' ),
 		)
 	);
 }
@@ -952,7 +971,7 @@ function mee_lang_stampa_esito() {
 		$quante = mee_lang_quante_creazioni();
 		if ( $quante > 1 ) {
 			/* translators: %d: quante copie sono state create. */
-			$frase = sprintf( __( '%d copie create.', 'mee-lang' ), $quante ) . ' ' . $frase;
+			$frase = sprintf( _n( '%d copy created.', '%d copies created.', $quante, 'mee-lang' ), $quante ) . ' ' . $frase;
 		}
 	}
 
@@ -964,7 +983,7 @@ function mee_lang_stampa_esito() {
 		if ( $quante > 0 ) {
 			$frase = sprintf(
 				/* translators: %d: da quante pages sono stati tolti i dati di mee-lang. */
-				_n( 'mee-lang data removed from %d page.', 'Dati di mee-lang tolti da %d pages.', $quante, 'mee-lang' ),
+				_n( 'mee-lang data removed from %d page.', 'mee-lang data removed from %d pages.', $quante, 'mee-lang' ),
 				$quante
 			) . ' ' . $frase;
 		}
@@ -975,13 +994,25 @@ function mee_lang_stampa_esito() {
 		if ( $quante > 0 ) {
 			$frase = sprintf(
 				/* translators: %d: quante bozze sono state pubblicate. */
-				_n( '%d draft published.', '%d bozze pubblicate.', $quante, 'mee-lang' ),
+				_n( '%d draft published.', '%d drafts published.', $quante, 'mee-lang' ),
 				$quante
 			);
 		}
 	}
 
-	$bene   = in_array( $esito, array( 'aggiunta', 'tolta', 'salvate', 'tradotta', 'aggiornata', 'rifatta', 'seo_salvato', 'alt_salvato', 'import_avviato', 'import_annullato', 'bozze_pubblicate', 'bozze_finite' ), true );
+	if ( 'bozze_rivedute' === $esito && mee_lang_quante_creazioni() > 0 ) {
+		$quante = mee_lang_quante_creazioni();
+		/* translators: %d: quante pagine sono tornate in bozza. */
+		$frase = sprintf( _n( '%d page set back to draft.', '%d pages set back to draft.', $quante, 'mee-lang' ), $quante );
+	}
+
+	if ( 'weglot_caricato' === $esito ) {
+		$quante = mee_lang_quante_creazioni();
+		/* translators: %d: quante stringhe sono state salvate dai file caricati. */
+		$frase = sprintf( _n( 'Files uploaded: %d string saved.', 'Files uploaded: %d strings saved.', $quante, 'mee-lang' ), $quante );
+	}
+
+	$bene   = in_array( $esito, array( 'aggiunta', 'tolta', 'salvate', 'tradotta', 'aggiornata', 'rifatta', 'seo_salvato', 'alt_salvato', 'import_avviato', 'import_annullato', 'bozze_pubblicate', 'bozze_finite', 'salvato', 'accodato', 'bozze_rivedute', 'weglot_caricato', 'coda', 'copie', 'import_fermato', 'coda_ferma' ), true );
 	$classe = $bene ? 'notice-success' : 'notice-warning';
 	echo '<div class="notice ' . esc_attr( $classe ) . ' is-dismissible"><p>' . esc_html( $frase ) . '</p></div>';
 }
@@ -1384,6 +1415,12 @@ function mee_lang_vista_traduci() {
 				<span class="mee-lang-barra-pieno" id="mee-lang-coda-pieno" style="width:<?php echo (int) $lavoro_perc; ?>%"></span>
 			</div>
 			<p class="mee-lang-nota"><?php esc_html_e( 'The work continues on its own. You can even close this page: it resumes when you come back.', 'mee-lang' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mee-lang-inline">
+				<input type="hidden" name="action" value="mee_lang_coda_ferma" />
+				<input type="hidden" name="mee_lang_lavoro" value="<?php echo esc_attr( $lavoro['id'] ); ?>" />
+				<?php wp_nonce_field( 'mee_lang_coda_ferma' ); ?>
+				<button type="submit" class="button mee-lang-bottone"><?php esc_html_e( 'Stop the job', 'mee-lang' ); ?></button>
+			</form>
 			<p class="mee-lang-nota" id="mee-lang-coda-male"<?php echo ( $lavoro_male > 0 ) ? '' : ' style="display:none;"'; ?>>
 				<a href="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>" id="mee-lang-coda-quali">
 					<?php
@@ -1451,7 +1488,7 @@ function mee_lang_vista_traduci() {
 
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-da"><?php esc_html_e( 'From', 'mee-lang' ); ?></label>
-			<select name="mee_lang_da" id="mee-lang-da" class="mee-lang-select" onchange="this.form.submit()">
+			<select name="mee_lang_da" id="mee-lang-da" class="mee-lang-select">
 				<?php foreach ( $attive as $codice ) : ?>
 					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $da ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
 				<?php endforeach; ?>
@@ -1460,7 +1497,7 @@ function mee_lang_vista_traduci() {
 
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-a"><?php esc_html_e( 'To', 'mee-lang' ); ?></label>
-			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select" onchange="this.form.submit()">
+			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select">
 				<?php
 				/* [11/11/2026] Ordine del titolare: «from English to English» deve
 				   essere impossibile. La lingua di arrivo non puo' essere quella di
@@ -1477,7 +1514,7 @@ function mee_lang_vista_traduci() {
 
 		<p class="mee-lang-scelta">
 			<label class="mee-lang-etichetta" for="mee-lang-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
-			<select name="mee_lang_tipo" id="mee-lang-cosa" class="mee-lang-select" onchange="this.form.submit()">
+			<select name="mee_lang_tipo" id="mee-lang-cosa" class="mee-lang-select">
 				<?php foreach ( $tipi as $chiave => $dati ) : ?>
 					<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
 				<?php endforeach; ?>
@@ -1486,6 +1523,7 @@ function mee_lang_vista_traduci() {
 
 		<p class="mee-lang-azione">
 			<label class="mee-lang-azione-automatica" for="mee-lang-automatica">
+				<input type="hidden" name="mee_lang_automatica" value="0" />
 				<input type="checkbox" name="mee_lang_automatica" id="mee-lang-automatica" value="1" checked="checked" />
 				<?php esc_html_e( 'Translate text automatically (provider in Settings)', 'mee-lang' ); ?>
 			</label>
@@ -1646,7 +1684,12 @@ function mee_lang_vista_traduci() {
 								$id_copia = (int) mee_lang_id_copia( (int) $pagina->ID, $colonna );
 								if ( $id_copia > 0 ) {
 									$link_copia = function_exists( 'get_edit_post_link' ) ? get_edit_post_link( $id_copia ) : '';
-									echo '<a class="mee-lang-punto mee-lang-punto-ok" href="' . esc_url( (string) $link_copia ) . '" title="' . esc_attr__( 'translated: open it', 'mee-lang' ) . '">&#10003;</a>';
+									/* [13/11/2026] Verde solo se il testo della copia e' davvero tradotto: se e' ancora quello della lingua base, il punto resta rosso e apre l'editor. */
+									if ( function_exists( 'mee_lang_admin_mai_tradotta' ) && mee_lang_admin_mai_tradotta( $id_copia, (int) $pagina->ID ) ) {
+										echo '<a class="mee-lang-punto mee-lang-punto-manca" href="' . esc_url( (string) $link_copia ) . '" title="' . esc_attr__( 'not translated: translate it now', 'mee-lang' ) . '">&mdash;</a>';
+									} else {
+										echo '<a class="mee-lang-punto mee-lang-punto-ok" href="' . esc_url( (string) $link_copia ) . '" title="' . esc_attr__( 'translated: open it', 'mee-lang' ) . '">&#10003;</a>';
+									}
 								} else {
 									/* [12/11/2026] Ordine del titolare: il trattino rosso si clicca e
 									   apre SUBITO l'editor per tradurre quella pagina in quella
@@ -2842,6 +2885,20 @@ function mee_lang_vista_importa() {
 	   a import finito, si rispegne qui (prima nessuno lo rispegneva: il passo che spegne gira una
 	   volta sola, alla fine dell'import). */
 	if ( function_exists( 'mee_lang_import_spegni_fonte' ) ) {
+		/* [13/11/2026] «mi avevi detto che andava via e invece ancora c'e'»: un import finito con lo zip vecchio
+		   non aveva scritto mee_lang_import_fatto, e l'elenco dei lavori tiene i finiti un giorno solo.
+		   Il segno che resta fino all'annulla e' mee_lang_import_lingue (l'annulla toglie la sua riga): se c'e'
+		   un import non annullato, ogni fonte presente vale come importata. */
+		$mee_lang_fatti_ora   = (array) get_option( 'mee_lang_import_fatto', array() );
+		$mee_lang_import_vivi = array_keys( (array) get_option( 'mee_lang_import_lingue', array() ) );
+		if ( array() === $mee_lang_fatti_ora && array() !== $mee_lang_import_vivi ) {
+			foreach ( array_keys( $presenti ) as $mee_lang_fonte_presente ) {
+				$mee_lang_fatti_ora[ strtolower( (string) $mee_lang_fonte_presente ) ] = (string) end( $mee_lang_import_vivi );
+			}
+			if ( array() !== $mee_lang_fatti_ora ) {
+				update_option( 'mee_lang_import_fatto', $mee_lang_fatti_ora, false );
+			}
+		}
 		foreach ( (array) get_option( 'mee_lang_import_fatto', array() ) as $mee_lang_fonte_fatta => $mee_lang_id_fatto ) {
 			if ( array() !== mee_lang_import_plugin_della_fonte( (string) $mee_lang_fonte_fatta ) && current_user_can( 'activate_plugins' ) ) {
 				mee_lang_import_spegni_fonte( (string) $mee_lang_fonte_fatta, (string) $mee_lang_id_fatto );
@@ -2927,7 +2984,7 @@ function mee_lang_vista_importa() {
 		<div class="notice notice-warning inline"><p>
 			<?php
 			/* translators: %s: language codes */
-			printf( esc_html__( 'The old plugin stays on and the site does not change: these languages are not in this version (they are added with the separate mee-table.com add-on): %s.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
+			printf( esc_html__( 'These languages are not imported in this version (they are added with the separate mee-table.com add-on): %s. The old plugin is turned off at the end of the import anyway; its data stays.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
 			?>
 		</p></div>
 	<?php endif; ?>
@@ -2983,7 +3040,7 @@ function mee_lang_vista_importa() {
 				<?php if ( ! empty( $ignote ) ) : ?>
 					<fieldset class="mee-lang-importa-lingue">
 						<legend class="mee-lang-etichetta"><?php esc_html_e( 'Languages to confirm', 'mee-lang' ); ?></legend>
-						<p class="mee-lang-nota"><?php esc_html_e( 'I don\'t recognize these languages: tell me what languages they are, or choose not to import them. I won\'t start until you confirm them.', 'mee-lang' ); ?></p>
+						<p class="mee-lang-nota"><?php esc_html_e( 'I don\'t recognize these languages: tell me what languages they are, or leave «Don\'t import this language»: those pages stay out of the import.', 'mee-lang' ); ?></p>
 						<?php foreach ( $ignote as $codice_ignoto ) : ?>
 							<?php $codice_ignoto = (string) $codice_ignoto; ?>
 							<?php if ( '' === $codice_ignoto ) : ?>
@@ -3067,7 +3124,12 @@ function mee_lang_vista_importa() {
 	}
 	?>
 
-	<?php if ( array() !== (array) $elenco ) : ?>
+	<?php
+	/* [13/11/2026] L'elenco tiene i lavori finiti un giorno: dopo, il bottone spariva e l'import non si poteva
+	   piu' annullare. Si mostra finche' c'e' un import non annullato (mee_lang_import_fatto / _lingue). */
+	$mee_lang_import_da_annullare = array() !== (array) get_option( 'mee_lang_import_fatto', array() ) || array() !== (array) get_option( 'mee_lang_import_lingue', array() );
+	?>
+	<?php if ( array() !== (array) $elenco || $mee_lang_import_da_annullare ) : ?>
 		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Undo the import', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'importa' ); } ?></h2>
 		<p class="mee-lang-spiega"><?php esc_html_e( 'It only removes mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ); ?></p>
 		<?php
@@ -3084,6 +3146,10 @@ function mee_lang_vista_importa() {
 				continue;
 			}
 			$mee_lang_righe_annulla[ $mee_lang_chiave_fonte ] = $riga;
+		}
+		if ( array() === $mee_lang_righe_annulla ) {
+			/* Nessun lavoro nell'elenco: un bottone solo, l'azione annulla tutti gli import registrati. */
+			$mee_lang_righe_annulla['tutti'] = array( 'id' => '' );
 		}
 		?>
 		<?php foreach ( $mee_lang_righe_annulla as $riga ) : ?>
@@ -3357,7 +3423,7 @@ function mee_lang_js_noindex() {
 			var scatola = document.getElementById( 'mee-lang-controllo-scatola' );
 			var stato = document.getElementById( 'mee-lang-controllo-stato' );
 			caricaControllo.disabled = true;
-			if ( stato ) { stato.textContent = 'Checking pages\u2026'; }
+			if ( stato ) { stato.textContent = messaggi.controlloInCorso; }
 			var dati = new FormData();
 			dati.append( 'action', 'mee_lang_controllo_gruppi_carica' );
 			dati.append( 'nonce', messaggi.nonceControllo );
@@ -3369,13 +3435,16 @@ function mee_lang_js_noindex() {
 							scatola.innerHTML = d.data.html;
 							caricaControllo.style.display = 'none';
 							if ( stato ) { stato.textContent = ''; }
+						} else if ( d && d.success === false ) {
+							caricaControllo.disabled = false;
+							if ( stato ) { stato.textContent = ( d.data && d.data.messaggio ) ? d.data.messaggio : messaggi.controlloErrore; }
 						} else if ( stato ) {
-							stato.textContent = 'No problems found.';
+							stato.textContent = messaggi.controlloNiente;
 						}
 					} )
 					.catch( function () {
 						caricaControllo.disabled = false;
-						if ( stato ) { stato.textContent = 'Could not check now. Try again.'; }
+						if ( stato ) { stato.textContent = messaggi.controlloErrore; }
 					} );
 			}
 		};
@@ -3469,6 +3538,11 @@ function mee_lang_import_avvia_azione() {
 	}
 	check_admin_referer( 'mee_lang_import_avvia' );
 
+	/* Doppio clic su «Import now»: se un import gira gia', non se ne avvia un secondo. */
+	if ( function_exists( 'mee_lang_import_in_corso' ) && mee_lang_import_in_corso() ) {
+		mee_lang_torna_al_pannello( 'importa', 'import_in_corso' );
+	}
+
 	$fonte  = mee_lang_normalizza_codice( isset( $_POST['mee_lang_fonte'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_fonte'] ) ) : '' );
 	$lingue = array();
 
@@ -3531,14 +3605,31 @@ function mee_lang_weglot_carica_azione() {
 			}
 		}
 	}
-	if ( function_exists( 'mee_lang_wg2_salva_righe' ) ) {
-		mee_lang_wg2_salva_righe( $raccolte, false );
-	}
+	$salvate = function_exists( 'mee_lang_wg2_salva_righe' ) ? (int) mee_lang_wg2_salva_righe( $raccolte, false ) : 0;
 
 	if ( function_exists( 'mee_lang_torna_al_pannello' ) ) {
+		if ( $salvate > 0 ) {
+			mee_lang_torna_al_pannello( 'importa', 'weglot_caricato', array( 'mee_lang_quante' => $salvate ) );
+		}
 		mee_lang_torna_al_pannello( 'importa', 'import_niente' );
 	}
 }
+/**
+ * "Stop the job": ferma il lavoro di traduzione in corso (la coda). Le pagine
+ * gia' tradotte restano dove sono.
+ */
+function mee_lang_coda_ferma_azione() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
+	}
+	check_admin_referer( 'mee_lang_coda_ferma' );
+
+	$id    = isset( $_POST['mee_lang_lavoro'] ) && is_scalar( $_POST['mee_lang_lavoro'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_lavoro'] ) ) : '';
+	$fatto = '' !== $id && function_exists( 'mee_lang_coda_ferma' ) && mee_lang_coda_ferma( $id );
+
+	mee_lang_torna_al_pannello( 'traduci', $fatto ? 'coda_ferma' : 'non_valido' );
+}
+
 /**
  * "Ferma l'import": da quel momento il pezzo successivo non fa niente. Le
  * pages gia' importate restano dove sono.
@@ -3557,7 +3648,7 @@ function mee_lang_import_ferma_azione() {
 
 /**
  * "Annulla l'import": toglie SOLO i nostri tre meta dalle pages registrate in
- * quel lavoro. Non tocca i post, i loro contenuti, ne' i dati dell'altro
+ * tutti i lavori registrati. Non tocca i post, i loro contenuti, ne' i dati dell'altro
  * plugin: la fonte e' la rete di sicurezza, e resta.
  */
 function mee_lang_import_annulla_azione() {
@@ -3567,13 +3658,59 @@ function mee_lang_import_annulla_azione() {
 	check_admin_referer( 'mee_lang_import_annulla' );
 
 	$id    = isset( $_POST['mee_lang_lavoro'] ) && is_scalar( $_POST['mee_lang_lavoro'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_lavoro'] ) ) : '';
-	$esito = function_exists( 'mee_lang_import_annulla' ) ? mee_lang_import_annulla( $id ) : array( 'toccati' => 0, 'puliti' => 0 );
-
-	if ( is_array( $esito ) && ! empty( $esito['toccati'] ) ) {
-		mee_lang_torna_al_pannello( 'importa', 'import_annullato', array( 'mee_lang_quante' => (int) $esito['puliti'] ) );
+	/* [13/11/2026] Ordine del titolare: dopo «Undo the import» non deve restare nessun gruppo «already imported».
+	   Il bottone e' uno solo (12/11) ma gli import registrati possono essere piu' d'uno: si annullano TUTTI,
+	   se no le pagine dell'altro import tengono i meta di mee-lang e il nuovo import le salta. */
+	$esito = array( 'toccati' => 0, 'puliti' => 0 );
+	if ( function_exists( 'mee_lang_import_annulla' ) ) {
+		$mee_lang_da_annullare = array_merge(
+			array( $id ),
+			array_keys( (array) get_option( 'mee_lang_import_toccati', array() ) ),
+			array_keys( (array) get_option( 'mee_lang_import_lingue', array() ) )
+		);
+		foreach ( array_unique( array_filter( array_map( 'strval', $mee_lang_da_annullare ) ) ) as $mee_lang_id_annulla ) {
+			$mee_lang_uno = mee_lang_import_annulla( $mee_lang_id_annulla );
+			if ( is_array( $mee_lang_uno ) ) {
+				$esito['toccati'] += isset( $mee_lang_uno['toccati'] ) ? (int) $mee_lang_uno['toccati'] : 0;
+				$esito['puliti']  += isset( $mee_lang_uno['puliti'] ) ? (int) $mee_lang_uno['puliti'] : 0;
+			}
+		}
+	}
+	/* [13/11/2026] Sulla copia di Breed il registro delle pagine toccate era vuoto: l'undo puliva 0 pagine e
+	   restavano 56 gruppi «already imported». Rete di sicurezza: si tolgono i meta di mee-lang da ogni pagina
+	   che sta in un gruppo della fonte (WPML, Polylang...). La fonte non si tocca; le pagine nate in mee-lang
+	   fuori dalla fonte non sono nei suoi gruppi e restano come sono. */
+	if ( function_exists( 'mee_lang_import_fonti' ) && function_exists( 'mee_lang_lettore_gruppi' ) && function_exists( 'mee_lang_import_id_del_gruppo' ) && function_exists( 'mee_lang_import_meta_nostri' ) ) {
+		foreach ( (array) mee_lang_import_fonti() as $mee_lang_fonte => $mee_lang_dati_fonte ) {
+			if ( empty( $mee_lang_dati_fonte['presente'] ) ) {
+				continue;
+			}
+			$mee_lang_da = 0;
+			for ( $mee_lang_giro = 0; $mee_lang_giro < 200; $mee_lang_giro++ ) {
+				$mee_lang_gruppi = mee_lang_lettore_gruppi( (string) $mee_lang_fonte, $mee_lang_da, 200 );
+				if ( ! is_array( $mee_lang_gruppi ) || array() === $mee_lang_gruppi ) {
+					break;
+				}
+				foreach ( $mee_lang_gruppi as $mee_lang_gruppo ) {
+					foreach ( (array) mee_lang_import_id_del_gruppo( $mee_lang_gruppo ) as $mee_lang_pid ) {
+						$mee_lang_tolto = false;
+						foreach ( mee_lang_import_meta_nostri() as $mee_lang_chiave ) {
+							if ( delete_post_meta( (int) $mee_lang_pid, (string) $mee_lang_chiave ) ) {
+								$mee_lang_tolto = true;
+							}
+						}
+						if ( $mee_lang_tolto ) {
+							$esito['toccati']++;
+							$esito['puliti']++;
+						}
+					}
+				}
+				$mee_lang_da += 200;
+			}
+		}
 	}
 
-	mee_lang_torna_al_pannello( 'importa', 'import_niente' );
+	mee_lang_torna_al_pannello( 'importa', 'import_annullato', array( 'mee_lang_quante' => (int) $esito['puliti'] ) );
 }
 
 /* -------------------------------------------------------------------------
@@ -3804,7 +3941,7 @@ function mee_lang_traduci_azione() {
 	   non ha tolto la spunta, il lavoro a blocchi si avvia SUBITO. Non si
 	   aspettano le copie: le fa il lavoro, una page per volta, come chiede il
 	   compito ("per ogni page: crea la copia, traduce i segmenti, salva"). */
-	$vuole_automatica = ! isset( $_POST['mee_lang_automatica'] ) || ! empty( $_POST['mee_lang_automatica'] );
+	$vuole_automatica = isset( $_POST['mee_lang_automatica'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['mee_lang_automatica'] ) );
 	$pronto           = function_exists( 'mee_lang_fornitore_pronto' ) && mee_lang_fornitore_pronto();
 
 	if ( $pronto && $vuole_automatica && function_exists( 'mee_lang_coda_crea' ) ) {
@@ -3825,12 +3962,16 @@ function mee_lang_traduci_azione() {
 		mee_lang_torna_al_pannello( 'traduci', 'non_tradotta', $ritorno );
 	}
 
-	$fatte = 0;
+	$fatte    = 0;
+	$tentate  = 0;
 
 	if ( 'uno' === $azione ) {
 		$id = isset( $_POST['mee_lang_post'] ) ? (int) $_POST['mee_lang_post'] : 0;
-		if ( $id > 0 && ! mee_lang_gia_tradotto( $id, $lingua ) && mee_lang_crea_traduzione( $id, $lingua ) ) {
-			$fatte = 1;
+		if ( $id > 0 && ! mee_lang_gia_tradotto( $id, $lingua ) ) {
+			$tentate = 1;
+			if ( mee_lang_crea_traduzione( $id, $lingua ) ) {
+				$fatte = 1;
+			}
 		}
 	} else {
 		foreach ( mee_lang_contenuti_da_tradurre( $tipo, $da ) as $contenuto ) {
@@ -3838,6 +3979,7 @@ function mee_lang_traduci_azione() {
 			if ( $id <= 0 || mee_lang_gia_tradotto( $id, $lingua ) ) {
 				continue;
 			}
+			$tentate++;
 			if ( mee_lang_crea_traduzione( $id, $lingua ) ) {
 				$fatte++;
 			}
@@ -3853,7 +3995,8 @@ function mee_lang_traduci_azione() {
 		mee_lang_torna_al_pannello( 'traduci', 'copie', $ritorno );
 	}
 
-	mee_lang_torna_al_pannello( 'traduci', 'non_tradotta', $ritorno );
+	/* Nessuna copia tentata = era tutto gia' tradotto: non e' un errore. */
+	mee_lang_torna_al_pannello( 'traduci', 0 === $tentate ? 'niente_da_tradurre' : 'non_tradotta', $ritorno );
 }
 
 /**
@@ -3919,7 +4062,9 @@ function mee_lang_traduci_copia_azione() {
 	if ( $copia_id > 0 ) {
 		/* L'editor di WordPress normale: il riquadro di traduzione sta dentro,
 		   sotto il testo, registrato da editor-metabox.php. */
-		wp_safe_redirect( admin_url( 'post.php?post=' . $copia_id . '&action=edit' ) );
+		/* [13/11/2026] Dopo la creazione (o la coda) si arriva sempre all'editor normale della copia. */
+		$link_editor = get_edit_post_link( $copia_id, 'raw' );
+		wp_safe_redirect( $link_editor ? $link_editor : admin_url( 'post.php?post=' . $copia_id . '&action=edit' ) );
 		exit;
 	}
 

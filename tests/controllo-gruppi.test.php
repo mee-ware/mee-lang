@@ -100,6 +100,10 @@ if ( ! function_exists( 'check_ajax_referer' ) ) { function check_ajax_referer( 
 if ( ! function_exists( 'wp_die' ) ) { function wp_die( $message = '', $title = '', $args = array() ) { throw new RuntimeException( (string) $message ); } }
 if ( ! function_exists( 'wp_safe_redirect' ) ) { function wp_safe_redirect( $location, $status = 302 ) { $GLOBALS['__redirect'] = $location; return true; } }
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\\-]/i', '', (string) $k ) ); } }
+if ( ! function_exists( 'get_transient' ) ) { function get_transient( $n ) { return $GLOBALS['__transient'][ $n ] ?? false; } }
+if ( ! function_exists( 'set_transient' ) ) { function set_transient( $n, $v, $t = 0 ) { $GLOBALS['__transient'][ $n ] = $v; return true; } }
+if ( ! function_exists( 'delete_transient' ) ) { function delete_transient( $n ) { unset( $GLOBALS['__transient'][ $n ] ); return true; } }
+if ( ! function_exists( 'esc_html__' ) ) { function esc_html__( $t, $d = null ) { return $t; } }
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/relazioni.php';
 require __DIR__ . '/../includes/controllo-gruppi.php';
@@ -458,5 +462,16 @@ foreach ( $rimanenti_ct as $pr ) {
 }
 ok( ! $piu_restato_ct, 'correggi tutti: il problema piu_lingue_pagina non nasce nemmeno' );
 
-echo "\n";
-exit( $ko > 0 ? 1 : 0 );
+/* Le azioni finiscono con exit: il controllo gira nello shutdown. "Leave as is" deve
+   buttare la cache dei 5 minuti e tornare alla scheda Importa, se no sembra che non faccia niente. */
+register_shutdown_function( function () {
+	global $ko;
+	ok( ! isset( $GLOBALS['__transient']['mee_lang_controllo_gruppi_cache'] ), 'lascia com\'e\': la cache del controllo e\' buttata' );
+	ok( false !== strpos( (string) ( $GLOBALS['__redirect'] ?? '' ), 'scheda=importa' ), 'lascia com\'e\': si torna alla scheda Importa' );
+	ok( in_array( 'chiave_x', (array) get_option( 'mee_lang_controllo_gruppi_dismissed', array() ), true ), 'lascia com\'e\': la chiave e\' salvata' );
+	echo "\n";
+	exit( $ko > 0 ? 1 : 0 );
+} );
+$GLOBALS['__transient']['mee_lang_controllo_gruppi_cache'] = array( 'vecchio' );
+$_POST['mee_lang_controllo_gruppi_chiave'] = 'chiave_x';
+mee_lang_controllo_gruppi_dismissa_azione();

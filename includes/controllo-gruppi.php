@@ -1679,7 +1679,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_carica_ajax' ) ) {
 			check_ajax_referer( 'mee_lang_controllo_gruppi', 'nonce' );
 		}
 		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error();
+			wp_send_json_error( array( 'messaggio' => esc_html__( 'The check could not run. Reload the page to try again.', 'mee-lang' ) ) );
 		}
 		$GLOBALS['mee_lang_controllo_forza'] = true;
 		ob_start();
@@ -1715,7 +1715,8 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 		}
 		mee_lang_controllo_gruppi_applica( $chiave, $lingue_scelte );
 
-		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang' ) : '';
+		mee_lang_controllo_cache_pulisci();
+		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang&scheda=importa' ) : '';
 		if ( function_exists( 'wp_safe_redirect' ) ) {
 			wp_safe_redirect( $redirect );
 		}
@@ -1977,7 +1978,8 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti_azione' ) ) {
 			mee_lang_controllo_gruppi_correggi_tutti( $chiavi );
 		}
 
-		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang' ) : '';
+		mee_lang_controllo_cache_pulisci();
+		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang&scheda=importa' ) : '';
 		if ( function_exists( 'wp_safe_redirect' ) ) {
 			wp_safe_redirect( $redirect );
 		}
@@ -2035,6 +2037,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_tutti_ajax' ) ) {
 		if ( function_exists( 'mee_lang_controllo_gruppi_correggi_tutti' ) ) {
 			$fatti = (int) mee_lang_controllo_gruppi_correggi_tutti( $chiavi );
 		}
+		mee_lang_controllo_cache_pulisci();
 
 		if ( function_exists( 'wp_send_json_success' ) ) {
 			wp_send_json_success( array( 'fatti' => $fatti, 'quanti' => count( $chiavi ) ) );
@@ -2061,7 +2064,8 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_dismissa_azione' ) ) {
 				update_option( 'mee_lang_controllo_gruppi_dismissed', $dismissati );
 			}
 		}
-		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang' ) : '';
+		mee_lang_controllo_cache_pulisci();
+		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang&scheda=importa' ) : '';
 		if ( function_exists( 'wp_safe_redirect' ) ) {
 			wp_safe_redirect( $redirect );
 		}

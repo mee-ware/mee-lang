@@ -126,6 +126,10 @@ foreach ( array( 'Publish all the clean drafts (%d)', 'Publish all the drafts (%
 ok( false !== strpos( $bozze, 'array_slice( $a_caso, 0, 10 )' ), '«a caso» ne mostra 10' );
 ok( false !== strpos( $bozze, 'count( $da_fare ) !== $attese' ), 'il numero confermato deve combaciare con quello di adesso' );
 ok( false !== strpos( $bozze, "'pulita' === \$voce['stato']" ), '«pubblica le pulite» lascia in bozza le da guardare' );
+ok( false !== strpos( $bozze, "'mee_lang_esito'  => 'bozze_rivedute'" ) && false !== strpos( $bozze, '\'mee_lang_quante\' => $fatte' ), '«Controlla le pagine»: il redirect porta esito bozze_rivedute e quante' );
+ok( false !== strpos( $bozze, 'get_post_meta( $id_post, \'mee_lang\', true )' ), '«Controlla le pagine» tocca solo i post con il meta mee_lang' );
+ok( false !== strpos( $bozze, 'Showing the first 200 pages.' ) && false !== strpos( $bozze, 'count( $pagine ) >= 200' ), 'l\'elenco tagliato a 200 lo dice' );
+ok( false !== strpos( $bozze, 'Imported pages keep the status they had in the old plugin.' ), 'la nota delle bozze dice che le pagine importate tengono il loro stato' );
 
 echo $ko ? "{$ko} prove ROSSE\n" : "TUTTO VERDE: bozze tradotte\n";
 exit( $ko ? 1 : 0 );

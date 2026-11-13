@@ -499,6 +499,7 @@ update_post_meta( $id_base3, '_thumbnail_id', 111 );
 update_post_meta( $id_base3, '_wp_page_template', 'page-wide.php' );
 update_post_meta( $id_base3, '_elementor_data', 'IMPAGINAZIONE-BASE-VECCHIA' );
 update_post_meta( $id_base3, 'prezzo_menu', 30 );
+update_post_meta( $id_base3, '_yoast_wpseo_title', 'SEO base' );
 $GLOBALS['__termini'][ $id_base3 ]['category'] = array( 1, 2 );
 $GLOBALS['__tassonomie'][ $id_base3 ]          = array( 'category' );
 
@@ -513,6 +514,7 @@ update_post_meta( $copia_en3, '_thumbnail_id', 222 );
 update_post_meta( $copia_en3, '_wp_page_template', 'page-narrow.php' );
 update_post_meta( $copia_en3, '_elementor_data', 'IMPAGINAZIONE-TRADOTTA-A-MANO' );
 update_post_meta( $copia_en3, 'prezzo_menu', 99 );
+update_post_meta( $copia_en3, '_yoast_wpseo_title', 'SEO copia a mano' );
 $GLOBALS['__termini'][ $copia_en3 ]['category'] = array( 9 );
 
 /* L'originale cambia: foto nuova, template nuovo, categorie nuove, meta
@@ -529,6 +531,7 @@ ok( (int) get_post_meta( $copia_en3, '_thumbnail_id', true ) === 333, 'LA FOTO N
 ok( get_post_meta( $copia_en3, '_wp_page_template', true ) === 'page-full.php', 'il template nuovo arriva sulla copia' );
 ok( $GLOBALS['__termini'][ $copia_en3 ]['category'] === array( 3, 4 ), 'LE TASSONOMIE nuove arrivano sulla copia' );
 ok( (int) get_post_meta( $copia_en3, 'prezzo_menu', true ) === 55, 'un meta normale (prezzo_menu) si aggiorna' );
+ok( get_post_meta( $copia_en3, '_yoast_wpseo_title', true ) === 'SEO copia a mano', 'il titolo SEO della copia (Yoast) resta suo' );
 ok( get_post_meta( $copia_en3, '_elementor_data', true ) === 'IMPAGINAZIONE-TRADOTTA-A-MANO', '_elementor_data NON si copia: dentro c\'e\' anche il testo tradotto' );
 ok( get_post( $copia_en3 )->post_title === 'Spring (a mano)', 'IL TITOLO TRADOTTO A MANO resta' );
 ok( get_post( $copia_en3 )->post_content === '<p>Testo tradotto a mano</p>', 'IL TESTO TRADOTTO A MANO resta' );

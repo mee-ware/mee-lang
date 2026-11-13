@@ -2075,6 +2075,16 @@ $importa_fatto = ob_get_clean();
 ok( false === strpos( $importa_fatto, 'Let&#039;s see what would be imported' ), 'import gia\' fatto: niente piu\' anteprima' );
 ok( false === strpos( $importa_fatto, 'Import now' ), 'import gia\' fatto: niente bottone per importare di nuovo' );
 ok( array( 'woocommerce/woocommerce.php' ) === $GLOBALS['__opzioni']['active_plugins'], 'WPML riacceso a mano viene rispento, WooCommerce resta acceso' );
+/* [13/11/2026] Import finito con lo zip vecchio: niente mee_lang_import_fatto, ma il lavoro finito c'e'. */
+$GLOBALS['__opzioni']['mee_lang_import_fatto'] = array();
+$GLOBALS['__opzioni']['mee_lang_import']        = array();
+$GLOBALS['__opzioni']['mee_lang_import_lingue'] = array( 'imp_vecchio' => array( 'it' => 'it' ) );
+$GLOBALS['__opzioni']['active_plugins']        = array( 'sitepress-multilingual-cms/sitepress.php', 'woocommerce/woocommerce.php' );
+ob_start();
+mee_lang_vista_importa();
+$importa_vecchio = ob_get_clean();
+ok( false === strpos( $importa_vecchio, 'Let&#039;s see what would be imported' ), 'import finito col vecchio zip: niente piu\' anteprima' );
+ok( array( 'woocommerce/woocommerce.php' ) === $GLOBALS['__opzioni']['active_plugins'], 'import finito col vecchio zip: WPML rispento, WooCommerce acceso' );
 $GLOBALS['__opzioni'] = $mee_lang_salva_opzioni;
 /* [9/11/2026] Il preventivo NON si calcola aprendo la scheda (ci metteva un
    minuto): lo chiede il bottone, con la sua chiamata. La pagina si apre subito. */

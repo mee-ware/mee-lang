@@ -164,20 +164,19 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 				   identico a quello della lingua base, nessuno ha ancora tradotto
 				   niente: dirlo "updated" era falso. */
 				$stato_testo = mee_lang_admin_mai_tradotta( $id_voce, $base_id )
-					? __( 'To translate', 'mee-lang' )
+					? __( 'to translate', 'mee-lang' )
 					: __( 'Up to date', 'mee-lang' );
 			} elseif ( $esiste && 'da_aggiornare' === $stato_cod ) {
 				$stato_testo = __( 'Needs update', 'mee-lang' );
 			} else {
-				$stato_testo = __( 'To translate', 'mee-lang' );
+				$stato_testo = __( 'to translate', 'mee-lang' );
 			}
 
 			if ( $esiste && $id_voce > 0 ) {
 				$link = get_edit_post_link( $id_voce, 'raw' );
-			} elseif ( function_exists( 'mee_lang_editor_url' ) ) {
-				$lingua_base_post = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : '';
-				if ( '' === $lingua_base_post ) { $lingua_base_post = $sito; }
-				$link = mee_lang_editor_url( $base_id, $codice, $lingua_base_post );
+			} elseif ( function_exists( 'mee_lang_crea_e_apri_url' ) ) {
+				/* [13/11/2026] Crea la copia e apre l'editor normale (non la stanza a parte). */
+				$link = mee_lang_crea_e_apri_url( $base_id, $codice );
 			}
 
 			echo '<span class="mee-lang-traduzione-voce">';
@@ -586,165 +585,6 @@ if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	add_action( 'pre_get_posts', 'mee_lang_admin_filtro_query' );
 }
 
-/**
- * [26/10/2026] LE DUE FINESTRE DENTRO L'EDITOR, NON IN UN'ALTRA PAGINA.
- *
- * Ordine del titolare: «io voglio editare la pagina direttamente nell'editor, non voglio andare
- * in un'altra pagina. Deve essere dentro l'editor, con le finestre affiancate dentro il cazzo di
- * editor... e deve poter disabilitare le foto dentro l'editor se danno fastidio. Alla fine io
- * preferisco avere le foto, pero' con le due finestre dentro l'editor».
- *
- * Come: un riquadro (metabox) sotto il contenuto. Per ogni blocco della pagina originale si vede
- * il testo originale in sola lettura e sotto il campo dove scrivere la traduzione. A destra le
- * foto della pagina, con il bottone per nasconderle.
- *
- * Perche' un metabox e non un pannello laterale dell'editor a blocchi: il metabox riusa il codice
- * che c'e' gia' (mee_lang_editor_blocchi, mee_lang_editor_tradotto, mee_lang_contesto_foto), non
- * ha bisogno di compilare JavaScript, e non si rompe a ogni aggiornamento di WordPress.
- *
- * @return void
- */
-function mee_lang_editor_metabox() {
-	$post = get_post();
-	if ( ! is_object( $post ) ) {
-		return;
-	}
-	$post_id = (int) $post->ID;
-	$sito    = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
-	$sua     = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
-
-	/* La lingua del sito (l'originale) si scrive normalmente: qui non serve niente. */
-	if ( '' === $sua || $sua === $sito ) {
-		echo '<p>' . esc_html__( 'This is the original. Write the translations by opening the copy in the language you want.', 'mee-lang' ) . '</p>';
-		if ( function_exists( 'mee_lang_editor_url' ) ) {
-			$gruppo = function_exists( 'mee_lang_gruppo' ) ? mee_lang_gruppo( $post_id ) : array();
-			foreach ( (array) $gruppo as $codice => $altro ) {
-				if ( (int) $altro === $post_id || (int) $altro <= 0 ) {
-					continue;
-				}
-				$link = get_edit_post_link( (int) $altro );
-				if ( ! $link ) {
-					continue;
-				}
-				echo '<p><a class="button" href="' . esc_url( $link ) . '">'
-					. esc_html( sprintf( /* translators: %s: codice lingua */ __( 'Open the %s copy', 'mee-lang' ), strtoupper( (string) $codice ) ) )
-					. '</a></p>';
-			}
-		}
-		return;
-	}
-
-	/* Serve l'originale: i blocchi si leggono da li'. */
-	$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
-	if ( $base_id <= 0 ) {
-		$base_id = $post_id;
-	}
-	$blocchi = function_exists( 'mee_lang_editor_blocchi' ) ? mee_lang_editor_blocchi( $base_id ) : array();
-	if ( empty( $blocchi ) ) {
-		echo '<p>' . esc_html__( 'There is nothing to translate on this page.', 'mee-lang' ) . '</p>';
-		return;
-	}
-
-	$altro     = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : $sito;
-	$nonce     = wp_create_nonce( 'mee_lang_editor' );
-	$azione    = admin_url( 'admin-post.php' );
-	$salva_txt = __( 'Save the translation', 'mee-lang' );
-	?>
-	<?php
-	/* [26/10/2026] IL SELETTORE DELLA LINGUA, QUI DENTRO. Prima stava in una barra sopra il
-	   contenuto, che rompeva la tela dell'editor. Qui si vede subito e non sposta niente. */
-	$voci_qui = array();
-	if ( function_exists( 'mee_lang_gruppo' ) ) {
-		foreach ( (array) mee_lang_gruppo( $base_id ) as $cod_q => $id_q ) {
-			$id_q = (int) $id_q;
-			if ( $id_q <= 0 ) {
-				continue;
-			}
-			$voci_qui[ strtolower( (string) $cod_q ) ] = array(
-				'link'   => ( $id_q === $post_id ) ? '' : get_edit_post_link( $id_q, 'raw' ),
-				'nome'   => function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( strtolower( (string) $cod_q ) ) : strtoupper( (string) $cod_q ),
-				'nostra' => ( $id_q === $post_id ),
-			);
-		}
-	}
-	?>
-	<div style="display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;">
-		<span style="font-size:13px;color:#6b7280;"><?php esc_html_e( 'Translating into:', 'mee-lang' ); ?></span>
-		<select data-mee-lang-cambia-lingua style="font-size:14px;padding:4px 8px;">
-			<?php foreach ( $voci_qui as $cod_q => $voce_q ) : ?>
-				<option value="<?php echo esc_attr( (string) $voce_q['link'] ); ?>" <?php selected( ! empty( $voce_q['nostra'] ) ); ?>>
-					<?php echo esc_html( strtoupper( $cod_q ) . ' · ' . $voce_q['nome'] ); ?>
-				</option>
-			<?php endforeach; ?>
-		</select>
-	</div>
-	<div data-mee-lang-metabox
-		data-base="<?php echo esc_attr( (string) $base_id ); ?>"
-		data-da="<?php echo esc_attr( '' !== $altro ? $altro : $sito ); ?>"
-		data-a="<?php echo esc_attr( $sua ); ?>"
-		data-nonce="<?php echo esc_attr( $nonce ); ?>"
-		style="max-width:760px;">
-
-		<div>
-			<?php foreach ( $blocchi as $blocco ) : ?>
-				<?php
-				$chiave   = (string) ( $blocco['chiave'] ?? '' );
-				if ( '' === $chiave ) {
-					continue;
-				}
-				$sorgente = (string) ( $blocco['sorgente'] ?? '' );
-				$tradotto = function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $blocco ) : '';
-				?>
-				<?php
-				/* [26/10/2026] LO STATO DI OGNI BLOCCO, A COLPO D'OCCHIO.
-				   Dalla ricerca sull'usabilita': nessun plugin WordPress lo fa bene, ed e' il
-				   pezzo che distingue mee-lang. Tre stati soli, parole di tutti i giorni:
-				   vuoto (da scrivere), ancora in originale (da tradurre davvero), tradotto. */
-				$stato      = 'vuoto';
-				$stato_txt  = __( 'empty', 'mee-lang' );
-				$stato_col  = '#b45309';
-				$stato_fond = '#fef3c7';
-				if ( '' !== trim( $tradotto ) ) {
-					$stato      = 'tradotto';
-					$stato_txt  = __( 'translated', 'mee-lang' );
-					$stato_col  = '#047857';
-					$stato_fond = '#d1fae5';
-					if ( trim( $tradotto ) === trim( $sorgente ) ) {
-						$stato      = 'originale';
-						$stato_txt  = __( 'to translate', 'mee-lang' );
-						$stato_col  = '#b91c1c';
-						$stato_fond = '#fee2e2';
-					}
-				}
-				?>
-				<div style="margin:0 0 22px;">
-					<div style="display:flex;align-items:center;gap:10px;margin:0 0 4px;">
-						<span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;">
-							<?php echo esc_html( (string) ( $blocco['etichetta'] ?? $chiave ) ); ?>
-						</span>
-						<span data-mee-lang-stato="<?php echo esc_attr( $stato ); ?>" style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:<?php echo esc_attr( $stato_fond ); ?>;color:<?php echo esc_attr( $stato_col ); ?>;"><?php echo esc_html( $stato_txt ); ?></span>
-					</div>
-					<div style="font-size:12px;color:#9ca3af;margin:0 0 4px;"><?php echo esc_html( strtoupper( (string) ( $blocco['tipo'] ?? '' ) ) ); ?></div>
-					<div style="padding:8px 12px;background:#f3f4f6;border-left:3px solid #d1d5db;border-radius:4px;font-size:14px;color:#374151;margin:0 0 8px;white-space:pre-wrap;"><?php echo esc_html( $sorgente ); ?></div>
-					<textarea
-						data-mee-lang-blocco="<?php echo esc_attr( $chiave ); ?>"
-						rows="<?php echo (int) max( 2, min( 10, substr_count( $sorgente, "\n" ) + 2 ) ); ?>"
-						style="width:100%;font-size:14px;"
-						placeholder="<?php echo esc_attr__( 'Write the translation here', 'mee-lang' ); ?>"><?php echo esc_textarea( $tradotto ); ?></textarea>
-				</div>
-			<?php endforeach; ?>
-			<p>
-				<button type="button" class="button button-primary button-large"
-					data-mee-lang-salva
-					data-azione="<?php echo esc_url( $azione ); ?>"
-					data-in-corso="<?php echo esc_attr__( 'Saving...', 'mee-lang' ); ?>"><?php echo esc_html( $salva_txt ); ?></button>
-			</p>
-		</div>
-
-	</div>
-	<?php
-}
-
 if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 	define( 'MEE_LANG_EDITOR_METABOX', true );
 /* [27/10/2026] IL RIQUADRO IN FONDO E' STATO TOLTO: si traduce SOLO coi campi dentro la tela. */
@@ -902,24 +742,48 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
  * "Translate" veniva mostrata come "aggiornata", ma la traduzione non c'e'
  * ancora. Si confrontano titolo e contenuto con l'originale.
  */
+if ( ! function_exists( 'mee_lang_admin_testo_normalizzato' ) ) {
+	/** Testo visibile di un post (titolo, contenuto, testi Elementor), minuscolo, spazi uniti. */
+	function mee_lang_admin_testo_normalizzato( $post ) {
+		$t = (string) $post->post_title . ' ' . (string) $post->post_content;
+		if ( function_exists( 'mee_lang_elementor_ha_dati' ) && function_exists( 'mee_lang_elementor_testi' ) && mee_lang_elementor_ha_dati( (int) $post->ID ) ) {
+			$t .= ' ' . implode( ' ', array_map( 'strval', (array) mee_lang_elementor_testi( (int) $post->ID ) ) );
+		}
+		$t = function_exists( 'strip_shortcodes' ) ? strip_shortcodes( $t ) : preg_replace( '/\[[^\]]*\]/', ' ', $t );
+		$t = html_entity_decode( strip_tags( $t ), ENT_QUOTES, 'UTF-8' );
+		return trim( preg_replace( '/\s+/u', ' ', mb_strtolower( $t, 'UTF-8' ) ) );
+	}
+}
+
 if ( ! function_exists( 'mee_lang_admin_mai_tradotta' ) ) {
 	function mee_lang_admin_mai_tradotta( $copia_id, $base_id ) {
+		static $cache = array();
 		$copia_id = (int) $copia_id;
 		$base_id  = (int) $base_id;
-		if ( $copia_id <= 0 || $base_id <= 0 || $copia_id === $base_id ) {
+		if ( $copia_id <= 0 || $base_id <= 0 || $copia_id === $base_id || ! function_exists( 'get_post' ) ) {
 			return false;
 		}
-		if ( ! function_exists( 'get_post' ) ) {
-			return false;
+		if ( isset( $cache[ $copia_id . '-' . $base_id ] ) ) {
+			return $cache[ $copia_id . '-' . $base_id ];
 		}
 		$copia = get_post( $copia_id );
 		$base  = get_post( $base_id );
 		if ( ! is_object( $copia ) || ! is_object( $base ) ) {
 			return false;
 		}
-		$stesso_titolo  = trim( (string) $copia->post_title ) === trim( (string) $base->post_title );
-		$stesso_testo   = trim( (string) $copia->post_content ) === trim( (string) $base->post_content );
-
-		return $stesso_titolo && $stesso_testo;
+		/* [13/11/2026] Una virgola cambiata non e' una traduzione: identico oppure
+		   parole in comune >= 90% (Jaccard sui set di parole) = ancora da tradurre. */
+		$a = mee_lang_admin_testo_normalizzato( $copia );
+		$b = mee_lang_admin_testo_normalizzato( $base );
+		if ( $a === $b ) {
+			$r = true;
+		} else {
+			$pa = array_unique( preg_split( '/[^\p{L}\p{N}]+/u', $a, -1, PREG_SPLIT_NO_EMPTY ) );
+			$pb = array_unique( preg_split( '/[^\p{L}\p{N}]+/u', $b, -1, PREG_SPLIT_NO_EMPTY ) );
+			$u  = count( array_unique( array_merge( $pa, $pb ) ) );
+			$r  = $u > 0 && count( array_intersect( $pa, $pb ) ) / $u >= 0.9;
+		}
+		$cache[ $copia_id . '-' . $base_id ] = $r;
+		return $r;
 	}
 }

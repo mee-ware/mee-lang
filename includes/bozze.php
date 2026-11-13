@@ -290,7 +290,7 @@ function mee_lang_bozze_vista() {
 	$caso      = mee_lang_normalizza_codice( mee_lang_parametro_get( 'mee_lang_caso' ) );
 	?>
 	<h2 class="mee-lang-titolo" id="mee-lang-bozze"><?php esc_html_e( 'Drafts to review', 'mee-lang' ); ?></h2>
-	<p class="mee-lang-nota"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide. Clean means I found nothing missing or still in the source language; the ones to review are for you to read again.', 'mee-lang' ); ?></p>
+	<p class="mee-lang-nota"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide. Imported pages keep the status they had in the old plugin. Clean means I found nothing missing or still in the source language; the ones to review are for you to read again.', 'mee-lang' ); ?></p>
 	<?php foreach ( $righe as $codice => $elenco ) : ?>
 		<?php
 		$conto  = mee_lang_bozze_conta( $elenco );
@@ -587,6 +587,9 @@ function mee_lang_pagine_da_rivedere_vista() {
 			. esc_html( $titolo ) . ' <span class="mee-lang-nota">(' . esc_html( $etichetta ) . ')</span></label></li>';
 	}
 	echo '</ul>';
+	if ( count( $pagine ) >= 200 ) {
+		echo '<p class="mee-lang-nota">' . esc_html__( 'Showing the first 200 pages.', 'mee-lang' ) . '</p>';
+	}
 
 	submit_button( __( 'Mark the chosen pages as drafts to review', 'mee-lang' ), 'primary', 'submit', false );
 	echo '</form>';
@@ -613,6 +616,10 @@ function mee_lang_rivedi_pagine_azione() {
 		if ( 'draft' === $stato ) {
 			continue;
 		}
+		/* Solo le pagine tradotte da mee-lang: le altre non si toccano. */
+		if ( '' === (string) get_post_meta( $id_post, 'mee_lang', true ) ) {
+			continue;
+		}
 		$esito = wp_update_post(
 			array(
 				'ID'          => $id_post,
@@ -630,7 +637,8 @@ function mee_lang_rivedi_pagine_azione() {
 			array(
 				'page'   => mee_lang_slug_pannello(),
 				'scheda' => 'traduci',
-				'fatte'  => $fatte,
+				'mee_lang_esito'  => 'bozze_rivedute',
+				'mee_lang_quante' => $fatte,
 			),
 			admin_url( 'admin.php' )
 		)
