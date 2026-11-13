@@ -14,11 +14,11 @@ Translation plugin for WordPress and WooCommerce. Site language and one translat
 
 **The multilingual SEO that normally costs three paid plugins, free in one. WPML, Yoast and WPML SEO in a single plugin.**
 
-mee-lang turns your WordPress and WooCommerce site multilingual with real, indexed pages — and it ships the multilingual SEO out of the box: hreflang for every language, title and meta description per language, JSON-LD structured data, Open Graph tags for social previews, a sitemap with all languages, per-page noindex, and a check that flags pages with a missing or double H1.
+mee-lang turns your WordPress and WooCommerce site multilingual with real, indexed pages, and it ships the multilingual SEO out of the box: hreflang for every language, title and meta description per language, JSON-LD structured data, Open Graph tags for social previews, a sitemap with all languages, per-page noindex, and a check that flags pages with a missing or double H1.
 
 **GEO-ready, out of the box.** Every translation is a real page with one language per page, hreflang and structured data, so Google, ChatGPT and Perplexity understand it. No external service, no word limits, no hidden fees.
 
-**Coming from WPML, Polylang or another multilingual plugin? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import". mee-lang adopts your existing translations, switches the old plugin off by itself, turns on its own language switcher, and then checks the result — wrong groups, missing languages, pages still showing the wrong language — each with a one-click fix.
+**Coming from WPML, Polylang or another multilingual plugin? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import now". mee-lang adopts your existing translations, switches the old plugin off by itself (and its add-ons, such as WPML SEO), turns on its own language switcher, and then checks the result: wrong groups, missing languages, pages still showing the wrong language, each with a one-click fix.
 
 **WooCommerce is included, even in the free version:** products, variations, categories, tags, cart and checkout.
 
@@ -42,13 +42,13 @@ These are the complaints we read every week. mee-lang is built around them.
 * **"I have to buy more AI words."** You use your own translator key, or translate by hand for free.
 * **"My /en/ pages redirect in a loop" or "the wrong language shows up."** Each language has its own clean address and hreflang tags only for languages that really exist.
 * Import your existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot, with a preview before anything is written.
-* **"After the import, Google sees a mess."** mee-lang audits what it imported and tells you, in one plain sentence each, which pages are linked to the wrong translation, which language is missing, which pages look untranslated and which pages still show two languages. Each finding offers "Fix it this way" or "Leave it" and nothing changes until you choose.
+* **"After the import, Google sees a mess."** mee-lang audits what it imported and tells you, in one plain sentence each, which pages are linked to the wrong translation, which language is missing and which pages look untranslated. Each finding offers "Fix" or "Leave as is" and nothing changes until you choose.
 
 = Why mee-lang =
 
 * **Nothing to look at before the import.** Until a translation language exists, the content lists stay empty and one line tells you the first step. A list full of pages you cannot use yet is confusion, not feature.
 * **Built for SEO in every language.** Each language gets its own address (`/de/page`), its own title, meta description and image alt text, with character counters. If a page already has a title and a description written with an SEO plugin (Yoast), mee-lang shows them for the matching language instead of asking you to write them again; it never overwrites them. hreflang tags and `x-default` are added for you, only for languages that really exist: no phantom tags, no SEO plugin to configure.
-* **It audits the translations after an import.** A built-in check reads the translation groups of your site and finds the language errors that cost you rankings: a "Reservieren" page hanging off the Home instead of the "Book now" page, a group where one language is missing, an English copy that still carries Italian text. Every finding comes with one sentence explaining why, and two choices, **"Fix it this way"** and **"Leave it"**. Nothing changes until you choose, and a page it creates is always a draft, never published.
+* **It audits the translations after an import.** A built-in check reads the translation groups of your site and finds the language errors that cost you rankings: a "Reservieren" page hanging off the Home instead of the "Book now" page, a group where one language is missing, an English copy that still carries Italian text. Every finding comes with one sentence explaining why, and two choices, **"Fix"** and **"Leave as is"**. Nothing changes until you choose, and a page it creates is always a draft, never published.
 * **Ready for AI search (GEO).** mee-lang adds structured data (JSON-LD) that tells search engines and AI answer engines which page is the translation of which, and in what language. Your pages are understood, not just indexed.
 * **Translate paragraph by paragraph.** The editor shows the original above and the translation below, paragraph by paragraph.
 * **WooCommerce included, free.** Products, variations, categories, cart, checkout and account follow the visitor's language.
@@ -96,9 +96,9 @@ Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forn
 0. The plugin says so itself: until a translation language exists, every tab shows "First step: import your languages", with the button that opens the Import tab.
 1. Leave WPML (or Polylang, TranslatePress...) ACTIVE. Do not deactivate it.
 2. Install and activate mee-lang. Your site keeps working with the old plugin.
-3. Go to mee-lang > Import and press "Import". Wait for the progress bar to finish.
+3. Go to mee-lang > Import and press "Import now". Wait for the progress bar to finish.
 4. At the end mee-lang deactivates the old plugin by itself, switches on its language switcher and keeps your home page in the site language.
-5. "Cancel import" in the same tab turns the old plugin back on and puts everything back as it was.
+5. "Undo the import" in the same tab turns the old plugin back on and puts everything back as it was.
 
 = New site, no other multilingual plugin =
 
@@ -141,14 +141,14 @@ No, the shop is built in.
 
 = Can I import translations I already made with WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot? =
 
-Yes. mee-lang reads the existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and writes only its own meta. Weglot keeps translations in its own cloud: export them from Weglot as CSV or XLIFF and upload the files in the Import tab. Every translation is visible right after the import, and drafts stay drafts. At the end the old plugin is turned off, not deleted: "Cancel import" turns it back on and puts everything back as it was.
+Yes. mee-lang reads the existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and writes only its own meta. Weglot keeps translations in its own cloud: export them from Weglot as CSV or XLIFF and upload the files in the Import tab. Every translation is visible right after the import, and drafts stay drafts. At the end the old plugin is turned off, not deleted: "Undo the import" turns it back on and puts everything back as it was.
 
 = What does the audit do after an import? =
 
-It compares the translation links it found (WPML groups, Polylang translations and mee-lang's own groups) with what the pages actually contain, and reports four kinds of problems: pages attached to the wrong translation group, groups where a language is missing, pages that look untranslated (they show the wrong language), and pages that mix two languages (for example an English page carrying Italian body text). Each finding comes with the reason in one sentence and two choices, "Fix it this way" and "Leave it". "Fix it" rewrites the translation links, or creates a draft page per language when a page mixes languages. It never publishes anything, never deletes the original, and does not send the pages anywhere: the check runs inside your own site.
+It compares the translation links it found (WPML groups, Polylang translations and mee-lang's own groups) with what the pages actually contain and reports three kinds of problems: pages attached to the wrong translation group, groups where a language is missing, and pages that look untranslated (they show the wrong language). Each finding comes with the reason in one sentence and two choices, "Fix" and "Leave as is"; "Fix all" applies every proposed fix at once. "Fix" rewrites the translation links. It never publishes anything, never deletes the original, and does not send the pages anywhere: the check runs inside your own site.
 
 == Changelog ==
 
 = 1.0.0 =
 
-First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, Open Graph tags for social previews, per‑page noindex, a wrong‑H1 check, a Google Search Console verification field, a sitemap with all languages, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and pages that mix two languages, with "Fix it" and "Leave it".
+First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, Open Graph tags for social previews, per‑page noindex, a wrong‑H1 check, a Google Search Console verification field, a sitemap with all languages, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and untranslated pages, with "Fix" and "Leave as is".

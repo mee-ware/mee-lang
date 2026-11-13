@@ -2160,7 +2160,7 @@ function mee_lang_vista_seo() {
 				if ( '' !== $mee_lang_lingua_h1 ) {
 					$mee_lang_parti_h1[] = $mee_lang_lingua_h1;
 				}
-				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . esc_html( implode( ' — ', $mee_lang_parti_h1 ) ) . '</li>';
+				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a>: ' . esc_html( implode( ', ', $mee_lang_parti_h1 ) ) . '</li>';
 			}
 			echo '</ul></div>';
 		}
@@ -3101,7 +3101,7 @@ function mee_lang_vista_importa() {
 
 	<?php if ( array() !== $presenti ) : ?>
 		<p class="mee-lang-nota mee-lang-importa-dopo">
-			<?php esc_html_e( 'At the end of the import the old plugin turns itself off. «Cancel import» turns it back on and puts everything back as it was.', 'mee-lang' ); ?>
+			<?php esc_html_e( 'At the end of the import the old plugin turns itself off. «Undo the import» turns it back on and puts everything back as it was.', 'mee-lang' ); ?>
 		</p>
 	<?php endif; ?>
 
