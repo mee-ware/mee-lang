@@ -691,7 +691,10 @@ function mee_lang_controllo_gruppi() {
 
 		foreach ( $clusters as $componenti ) {
 			$componenti = array_values( array_unique( array_map( 'intval', $componenti ) ) );
-			if ( empty( $componenti ) ) {
+			/* [13/11/2026] Ordine del titolare («Why should I fix it? It is double»): un gruppo nuovo
+			   di UNA pagina sola non ripara niente, toglie solo quella pagina dal suo gruppo giusto
+			   (VIDEO nl, CONTACT it su Breed: copie piu' corte, non nel gruppo sbagliato). */
+			if ( count( $componenti ) < 2 ) {
 				continue;
 			}
 			$ha_sospetto = false;
