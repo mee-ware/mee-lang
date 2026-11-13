@@ -3337,10 +3337,10 @@ function mee_lang_js_noindex() {
 	}
 
 	/* Il controllo "Pages in the wrong language": si carica in AJAX, senza
-	   bloccare la pagina, e il risultato finisce nella scatola. */
+	   bloccare la pagina, e parte DA SOLO all'apertura (niente clic manuale). */
 	var caricaControllo = document.getElementById( 'mee-lang-controllo-carica' );
 	if ( caricaControllo ) {
-		caricaControllo.addEventListener( 'click', function () {
+		var avviaControllo = function () {
 			var scatola = document.getElementById( 'mee-lang-controllo-scatola' );
 			var stato = document.getElementById( 'mee-lang-controllo-stato' );
 			caricaControllo.disabled = true;
@@ -3365,7 +3365,9 @@ function mee_lang_js_noindex() {
 						if ( stato ) { stato.textContent = 'Could not check now. Try again.'; }
 					} );
 			}
-		} );
+		};
+		caricaControllo.addEventListener( 'click', avviaControllo );
+		avviaControllo();
 	}
 } )();
 JS;
