@@ -2152,8 +2152,8 @@ function mee_lang_vista_seo() {
 			echo '<p><strong>' . esc_html__( 'Pages with a wrong H1', 'mee-lang' ) . '</strong></p><ul>';
 			foreach ( $mee_lang_h1_problemi as $mee_lang_p_h1 ) {
 				$mee_lang_link_h1 = get_edit_post_link( (int) $mee_lang_p_h1['id'] );
-				$mee_lang_quante_h1 = ( 0 === (int) $mee_lang_p_h1['quanti'] ) ? esc_html__( 'no H1', 'mee-lang' ) : sprintf( /* translators: %d: quanti H1. */ esc_html__( '%d H1', 'mee-lang' ), (int) $mee_lang_p_h1['quanti'] );
-				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . $mee_lang_quante_h1 . '</li>';
+				$mee_lang_quante_h1 = ( 0 === (int) $mee_lang_p_h1['quanti'] ) ? __( 'no H1', 'mee-lang' ) : sprintf( /* translators: %d: quanti H1. */ __( '%d H1', 'mee-lang' ), (int) $mee_lang_p_h1['quanti'] );
+				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a> &mdash; ' . esc_html( $mee_lang_quante_h1 ) . '</li>';
 			}
 			echo '</ul></div>';
 		}

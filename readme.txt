@@ -1,4 +1,4 @@
-=== mee-lang - WordPress Translation Plugin, Multilingual SEO & WooCommerce ===
+=== mee-lang - Multilingual SEO & Translation for WooCommerce ===
 Contributors: breedartstudios
 Tags: multilingual, translation, wpml, hreflang, woocommerce
 Requires at least: 5.8
