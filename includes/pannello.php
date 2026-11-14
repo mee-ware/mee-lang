@@ -87,6 +87,7 @@ function mee_lang_slug_pannello() {
 	return 'mee-lang';
 }
 
+/* SOLO-PRO */
 /**
  * [12/11/2026] True se il plugin che sta girando e' il Pro: lo si capisce
  * dalla cartella (mee-lang-pro), non dalla licenza, cosi' anche nel Free la
@@ -102,6 +103,7 @@ function mee_lang_e_il_pro() {
 	}
 	return false !== strpos( $file, '/mee-lang-pro/' );
 }
+/* FINE-SOLO-PRO */
 
 /**
  * Il file principale del plugin: serve a WordPress per sapere dov'e' la
@@ -187,29 +189,14 @@ function mee_lang_elenco_archiviato() {
 }
 
 /**
- * Quante lingue si possono aggiungere in tutto.
- *
- * Il numero non era nella richiesta del pannello: l'ho messo perche' la prova
- * chiede il caso "elenco pieno" (senza un tetto quel caso non esiste) e
- * perche' trenta hreflang su ogni page sono un danno per Google, non un
- * servizio. Un'agenzia lo alza con un filtro, senza toccare il codice.
+ * Quante lingue di traduzione gestisce il plugin: la lingua del sito piu' queste.
  */
 function mee_lang_lingue_secondarie() {
-	/* [7/11/2026] Stessa forma del plugin approvato che prendiamo a modello:
-	   il gratuito gestisce la lingua del sito e una lingua di traduzione, e il
-	   valore si alza con un filtro. Nel pacchetto di wordpress.org non c'e'
-	   nessun add_filter: il numero lo alza l'add-on separato, ospitato fuori. */
-	/* [10/11/2026] Il numero viene dalla licenza, come in mee-class il numero di
-	   locali: senza licenza e' una lingua di traduzione, con la licenza e' quella
-	   che ha comprato (cinque o venti, lo dice il server). Il filtro resta per
-	   chi vuole alzarlo. */
-	/* Il server dice il totale (2 / 5 / 20); le lingue secondarie sono il resto. */
 	/* SOLO-PRO */
 	if ( function_exists( 'mee_lang_licenza_max_lingue' ) ) {
 		return max( 1, (int) mee_lang_licenza_max_lingue() - 1 );
 	}
 	/* FINE-SOLO-PRO */
-	/* Free: one translation language, fixed. fai-gli-zip.sh removes the block above from the Free package. */
 	return 1;
 }
 
@@ -402,10 +389,10 @@ function mee_lang_messaggi_esito() {
 		'aggiunta'     => __( 'Language added.', 'mee-lang' ),
 		'gia_presente' => __( 'That language was already there.', 'mee-lang' ),
 		'non_valida'   => __( 'This language is not available: pick one from the list.', 'mee-lang' ),
-		/* [9/11/2026] Ordine del titolare: il gratis NON e' un prodotto limitato.
-		   E' un prodotto che lavora con due lingue. Chi ne vuole di piu' installa
-		   un altro prodotto (Pro), non toglie un limite a questo. */
+		'pieno'        => __( 'This plugin handles the site language and one translation language.', 'mee-lang' ),
+		/* SOLO-PRO */
 		'pieno'        => __( 'Free works with two languages. For more languages, install Pro: it is a separate product.', 'mee-lang' ),
+		/* FINE-SOLO-PRO */
 		'tolta'        => __( 'Language removed. Translated pages stay where they are.', 'mee-lang' ),
 		'base'         => __( 'The site language is the original: it cannot be added or removed.', 'mee-lang' ),
 		'tradotta'     => __( 'Copy created. Now you can write the translation by hand, or connect an automatic translation service.', 'mee-lang' ),
@@ -479,7 +466,8 @@ function mee_lang_quante_creazioni() {
  * lavoro e un plugin non ci si mette davanti.
  */
 function mee_lang_menu() {
-	$mee_lang_nome_menu = mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : __( 'mee-lang', 'mee-lang' );
+	$mee_lang_nome_menu = __( 'mee-lang', 'mee-lang' );
+	/* SOLO-PRO */ $mee_lang_nome_menu = mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : $mee_lang_nome_menu; /* FINE-SOLO-PRO */
 	add_menu_page(
 		$mee_lang_nome_menu,
 		$mee_lang_nome_menu,
@@ -527,7 +515,9 @@ function mee_lang_menu() {
 	global $submenu;
 	$slug = mee_lang_slug_pannello();
 	if ( isset( $submenu[ $slug ][0] ) && isset( $submenu[ $slug ][0][2] ) && $slug === $submenu[ $slug ][0][2] ) {
-		$submenu[ $slug ][0][0] = '<span class="mee-lang-voce-principale">' . esc_html( mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : __( 'mee-lang', 'mee-lang' ) ) . '</span>';
+		$mee_lang_voce_nome = __( 'mee-lang', 'mee-lang' );
+		/* SOLO-PRO */ $mee_lang_voce_nome = mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : $mee_lang_voce_nome; /* FINE-SOLO-PRO */
+		$submenu[ $slug ][0][0] = '<span class="mee-lang-voce-principale">' . esc_html( $mee_lang_voce_nome ) . '</span>';
 	}
 }
 
@@ -543,7 +533,7 @@ if ( ! function_exists( 'mee_lang_page_pro' ) ) {
 		}
 		echo '<div class="wrap">';
 		echo '<h1>' . esc_html__( 'mee-lang Pro', 'mee-lang' ) . '</h1>';
-		echo '<p>' . esc_html__( 'mee-lang Pro is the version for sites that need more than two languages: three, four, or as many as you like. Everything else is already in the free version.', 'mee-lang' ) . '</p>';
+		echo '<p>' . esc_html__( 'mee-lang Pro is a separate plugin for sites with more than one translation language. It is installed instead of this one.', 'mee-lang' ) . '</p>';
 		echo '<p><a class="button button-primary" href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Go to mee-lang Pro', 'mee-lang' ) . '</a></p>';
 		echo '</div>';
 	}
@@ -794,7 +784,9 @@ function mee_lang_testata( $scheda = '' ) {
 	}
 
 	echo '<header class="mee-lang-testata">';
-	echo '<p class="mee-lang-marchio">' . esc_html( mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : __( 'mee-lang', 'mee-lang' ) ) . '</p>';
+	$mee_lang_marchio = __( 'mee-lang', 'mee-lang' );
+	/* SOLO-PRO */ $mee_lang_marchio = mee_lang_e_il_pro() ? __( 'mee-lang Pro', 'mee-lang' ) : $mee_lang_marchio; /* FINE-SOLO-PRO */
+	echo '<p class="mee-lang-marchio">' . esc_html( $mee_lang_marchio ) . '</p>';
 
 	echo '<ul class="mee-lang-linguette-lingue">';
 	foreach ( $ordine as $codice ) {
@@ -809,28 +801,22 @@ function mee_lang_testata( $scheda = '' ) {
 	}
 	echo '</ul>';
 
-	echo '<h1 class="mee-lang-titolo-page">' . esc_html( mee_lang_e_il_pro() ? __( 'mee-lang Pro: site languages', 'mee-lang' ) : __( 'mee-lang: site languages', 'mee-lang' ) ) . '</h1>';
+	$mee_lang_titolo = __( 'mee-lang: site languages', 'mee-lang' );
+	/* SOLO-PRO */ $mee_lang_titolo = mee_lang_e_il_pro() ? __( 'mee-lang Pro: site languages', 'mee-lang' ) : $mee_lang_titolo; /* FINE-SOLO-PRO */
+	echo '<h1 class="mee-lang-titolo-page">' . esc_html( $mee_lang_titolo ) . '</h1>';
 	/* Il punto interrogativo porta al passo della guida della scheda aperta. */
 	if ( function_exists( 'mee_lang_aiuto' ) ) {
 		mee_lang_aiuto( (string) mee_lang_parametro_get( 'scheda' ) );
 	}
 
-	/* [9/11/2026] Il pulsante come Elementor, e come lo ha TranslatePress (che
-	   wordpress.org ha approvato): il gratis gestisce la lingua del sito e una
-	   di traduzione, il Pro aggiunge le altre. Dentro resta scritto cosa fa il
-	   gratis, cosi' nessuno crede che manchi qualcosa. */
-	/* [11/11/2026] Ordine del titolare: «quando hai il Pro, questo "install pro
-	   for more" deve andare via». Chi ha la licenza attiva non deve leggere
-	   l'invito a comprare quello che ha gia'. */
 	$abbiamo_il_pro = false;
 	/* SOLO-PRO */ $abbiamo_il_pro = function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva(); /* FINE-SOLO-PRO */
 	if ( ! $abbiamo_il_pro ) {
 		echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue">'
-			. esc_html__( 'Two languages, complete and without limits.', 'mee-lang' )
+			. esc_html__( 'mee-lang Pro is a separate plugin for sites with more than one translation language.', 'mee-lang' )
 			. ' <a class="mee-lang-upgrade" href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">'
 			. esc_html__( 'Install Pro', 'mee-lang' )
-			. '</a> '
-			. esc_html__( 'for more.', 'mee-lang' )
+			. '</a>'
 			. '</p>';
 	}
 
@@ -2842,18 +2828,16 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 	   del plugin: cosi' resta anche la regola 5 di wordpress.org. */
 	?>
 	<?php
-	/* [12/11/2026] Ordine del titolare: con il Pro attivo (venti lingue) la
-	   riga «questa versione gestisce una sola lingua di traduzione» non deve
-	   comparire: e' falsa e confonde. Resta solo nel Free, dove serve. */
-	$mee_lang_tetto_lingue = (int) get_option( 'mee_lang_license_max_languages', 0 );
-	if ( $mee_lang_tetto_lingue <= 2 ) :
+	$mee_lang_mostra_nota = true;
+	/* SOLO-PRO */ $mee_lang_mostra_nota = (int) get_option( 'mee_lang_license_max_languages', 0 ) <= 2; /* FINE-SOLO-PRO */
+	if ( $mee_lang_mostra_nota ) :
 		?>
 	<p class="mee-lang-nota" style="margin:18px 0 0;">
 		<?php
 		printf(
-			/* translators: %s: link to the add-on page. */
-			esc_html__( 'This version handles the site language and one translation language. More languages: %s.', 'mee-lang' ),
-			'<a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">' . esc_html__( 'mee-lang add-on', 'mee-lang' ) . '</a>'
+			/* translators: %s: link to the Pro page. */
+			esc_html__( 'mee-lang Pro is a separate plugin for sites with more than one translation language: %s.', 'mee-lang' ),
+			'<a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">' . esc_html__( 'mee-lang Pro', 'mee-lang' ) . '</a>'
 		);
 		?>
 	</p>
@@ -2990,7 +2974,7 @@ function mee_lang_vista_importa() {
 		<div class="notice notice-warning inline"><p>
 			<?php
 			/* translators: %s: language codes */
-			printf( esc_html__( 'These languages are not imported in this version (they are added with the separate mee-table.com add-on): %s. The old plugin is turned off at the end of the import anyway; its data stays.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
+			printf( esc_html__( 'These languages are not imported in this version: %s. The old plugin is turned off at the end of the import anyway; its data stays.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
 			?>
 		</p></div>
 	<?php endif; ?>
