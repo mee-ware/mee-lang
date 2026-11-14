@@ -154,4 +154,15 @@
 	}
 	[300, 1200, 2500, 5000].forEach(function (ms) { setTimeout(apriRiquadri, ms); });
 
+	/* [14/11/2026] WordPress 7.1: l'area sopra non esiste piu', il pannello e' un bottone «Meta Boxes» chiuso.
+	   Su Breed le pagine senza blocchi di testo non hanno riquadri nella tela: le finestre erano introvabili.
+	   Si apre da solo SOLO se nella tela non ci sono i riquadri (decisione 26/10) e ci sono campi da tradurre. */
+	[1500, 3000, 5000].forEach(function (ms) { setTimeout(function () {
+		var tela = document.querySelector('iframe[name="editor-canvas"]');
+		var doc = (tela && tela.contentDocument) || document;
+		if (doc.querySelector('.mee-lang-inline-editor') || !document.querySelector('#mee-lang-traduzione textarea')) { return; }
+		var chiuso = Array.prototype.find.call(document.querySelectorAll('button[aria-expanded="false"]'), function (b) { return /meta box/i.test(b.textContent || ''); });
+		if (chiuso) { chiuso.click(); }
+	}, ms); });
+
 }());

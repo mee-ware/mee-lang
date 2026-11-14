@@ -235,7 +235,7 @@ if ( ! function_exists( 'mee_lang_metabox_registra' ) ) {
 			}
 		}
 		foreach ( array_unique( $tipi ) as $tipo ) {
-			add_meta_box( 'mee-lang-traduzione', __( 'Translate this page', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'low' );
+			add_meta_box( 'mee-lang-traduzione', __( 'Translate this page', 'mee-lang' ), 'mee_lang_metabox_html', $tipo, 'normal', 'high' ); // [14/11/2026] subito sotto il testo, non sotto Yoast (erano 2.400 px di scorrimento)
 		}
 	}
 }

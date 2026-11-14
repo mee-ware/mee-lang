@@ -1634,7 +1634,7 @@ function mee_lang_vista_traduci() {
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 		$pagine_base  = get_posts(
 			array(
-				'post_type'      => mee_lang_tipi_contenuto(),
+				'post_type'      => array_keys( mee_lang_tipi_contenuto() ), // solo i nomi: con le etichette WordPress stampava «Array to string conversion»
 				'post_status'    => array( 'publish', 'draft', 'private' ),
 				'posts_per_page' => 100,
 				'orderby'        => 'title',
@@ -1657,6 +1657,9 @@ function mee_lang_vista_traduci() {
 		);
 		?>
 		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Your pages in every language', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'tabella-lingue' ); } ?></h2>
+		<?php if ( count( $pagine_base ) >= 100 ) : /* [14/11/2026] il tetto di 100 righe si dice, non si nasconde */ ?>
+			<p class="mee-lang-nota"><?php esc_html_e( 'Showing the first 100, in alphabetical order.', 'mee-lang' ); ?></p>
+		<?php endif; ?>
 		<table class="widefat striped mee-lang-tabella-lingue">
 			<thead>
 				<tr>

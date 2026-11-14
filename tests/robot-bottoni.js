@@ -217,12 +217,20 @@ async function annulla(n) {
 
     /* 7. Finestra di traduzione nell'editor (prima dell'Undo: l'Undo toglie i gruppi) */
     const id = php('(function(){global $wpdb;$t=$wpdb->prefix."icl_translations";$r=$wpdb->get_var("SELECT element_id FROM $t WHERE language_code=\'it\' AND source_language_code=\'en\' AND element_type IN (\'post_page\',\'post_post\') ORDER BY element_id LIMIT 1");return $r?(string)$r:"";})()');
+    await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate'); // [14/11/2026] il contratto 8 la legge: niente avvisi PHP nella tabella delle lingue
     if (!/^\d+$/.test(id)) nonProvato(7, 'nessuna pagina italiana con originale inglese trovata');
     else {
       await apri(BASE + '/wp-admin/post.php?post=' + id + '&action=edit', 'editor pagina ' + id);
       const ok = await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 45000, 1000);
+      // [14/11/2026] presente non basta: le finestre devono VEDERSI (nella tela, o col pannello «Meta Boxes» aperto da solo)
+      const visto = ok && await aspetta(async () => {
+        for (const f of pagina.frames()) if ((await f.locator('.mee-lang-inline-editor').count().catch(() => 0)) > 0) return true;
+        const b = await pagina.locator('#mee-lang-traduzione textarea').first().boundingBox().catch(() => null);
+        return !!(b && b.height > 10);
+      }, 15000, 1000);
       if (!ok) rosso(7, 'editor della pagina ' + id + ': atteso riquadro #mee-lang-traduzione, non trovato');
-      else verde(7, 'riquadro #mee-lang-traduzione presente nell\'editor della pagina ' + id);
+      else if (!visto) rosso(7, 'editor della pagina ' + id + ': il riquadro di traduzione c\'e\' ma non si vede (pannello chiuso)');
+      else verde(7, 'finestre di traduzione visibili nell\'editor della pagina ' + id);
     }
 
     /* Undo rimandato: se all'inizio non c'era nulla da annullare, ora si prova */
