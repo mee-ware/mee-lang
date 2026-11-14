@@ -164,12 +164,12 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 				   identico a quello della lingua base, nessuno ha ancora tradotto
 				   niente: dirlo "updated" era falso. */
 				$stato_testo = mee_lang_admin_mai_tradotta( $id_voce, $base_id )
-					? __( 'to translate', 'mee-lang' )
+					? __( 'To translate', 'mee-lang' )
 					: __( 'Up to date', 'mee-lang' );
 			} elseif ( $esiste && 'da_aggiornare' === $stato_cod ) {
 				$stato_testo = __( 'Needs update', 'mee-lang' );
 			} else {
-				$stato_testo = __( 'to translate', 'mee-lang' );
+				$stato_testo = __( 'To translate', 'mee-lang' );
 			}
 
 			if ( $esiste && $id_voce > 0 ) {

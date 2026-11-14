@@ -79,7 +79,7 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			}
 		}
 		if ( array() === $blocchi ) {
-			$blocchi = mee_lang_editor_blocchi( $base_id );
+			$blocchi = function_exists( 'mee_lang_copia_blocchi' ) ? mee_lang_copia_blocchi( $post_id, $base_id ) : mee_lang_editor_blocchi( $base_id );
 		}
 		if ( array() === $blocchi ) {
 			echo '<p>' . esc_html__( 'Nothing to translate on this page.', 'mee-lang' ) . '</p>';
@@ -109,7 +109,8 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			if ( '' === $chiave ) {
 				continue;
 			}
-			$tradotto = function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $blocco ) : '';
+			$tradotto = array_key_exists( 'tradotto', $blocco ) ? (string) $blocco['tradotto'] : ( function_exists( 'mee_lang_editor_tradotto' ) ? (string) mee_lang_editor_tradotto( $post_id, $blocco ) : '' );
+			$stato    = isset( $blocco['stato'] ) ? (string) $blocco['stato'] : 'certo';
 			echo '<div style="margin:0 0 18px;">';
 			echo '<p style="margin:0 0 4px;"><strong>' . esc_html( $etichet ) . '</strong></p>';
 			/* [9/11/2026] Ordine del titolare: sopra la lingua dell'originale, sotto
@@ -117,6 +118,11 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			   casella e' cosa. */
 			echo '<p style="margin:0 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;color:#6b7280;">' . esc_html( $nome_da ) . '</p>';
 			echo '<div style="background:#f6f7f7;border:1px solid #dcdcde;padding:8px;margin:0 0 6px;">' . esc_html( $sorgente ) . '</div>';
+			if ( 'dubbio' === $stato ) {
+				echo '<p class="description">' . esc_html__( 'The original shown here may not be the exact match for this text.', 'mee-lang' ) . '</p>';
+			} elseif ( 'manca' === $stato ) {
+				echo '<p class="description">' . esc_html__( 'No matching text found in the original page.', 'mee-lang' ) . '</p>';
+			}
 			echo '<p style="margin:0 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;color:#6b7280;">' . esc_html( $nome_a ) . '</p>';
 			if ( 'titolo' === (string) $blocco['tipo'] ) {
 				echo '<input type="text" class="widefat" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" value="' . esc_attr( $tradotto ) . '" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '" />';
@@ -189,23 +195,15 @@ if ( ! function_exists( 'mee_lang_metabox_salva' ) ) {
 			}
 		}
 
-		/* mee_lang_editor_salva vuole i blocchi con il loro "scritto": si
-		   riempie la stessa struttura che legge la stanza. */
-		$blocchi = mee_lang_editor_blocchi( $base_id );
-		foreach ( $blocchi as $i => $blocco ) {
-			$chiave = isset( $blocco['chiave'] ) ? (string) $blocco['chiave'] : '';
-			if ( '' === $chiave || ! isset( $inseriti[ $chiave ] ) ) {
-				continue;
-			}
-			$blocchi[ $i ]['scritto'] = $inseriti[ $chiave ];
-		}
-
 		$da = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $base_id ) : '';
 		$a  = function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '';
 		if ( '' === $a ) {
 			return;
 		}
-		mee_lang_editor_salva( $post_id, $da, $a, $base_id, $blocchi );
+		/* wp_update_post qui dentro richiama save_post: senza togliere il gancio gira all'infinito. */
+		remove_action( 'save_post', 'mee_lang_metabox_salva', 10 );
+		mee_lang_copia_salva( $post_id, $base_id, $inseriti, $da, $a );
+		add_action( 'save_post', 'mee_lang_metabox_salva', 10, 2 );
 
 		/* I testi Elementor finiscono dentro _elementor_data della copia, non
 		   nel contenuto del post. */

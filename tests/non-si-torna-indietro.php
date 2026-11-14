@@ -177,4 +177,7 @@ $controllo_gruppi = meelang_leggi( 'includes/controllo-gruppi.php' );
 meelang_regola( false !== strpos( $controllo_gruppi, "'piu_lingue_pagina'" ) && false !== strpos( $controllo_gruppi, 'Create one page per language' ), 'una pagina con più lingue viene segnalata e si può creare una pagina per lingua', 'l\'1/11/2026' );
 /* [7/11/2026] Le nostre traduzioni in languages/ si caricano da sole (provato su Playground WP 7.1.4): il file .mo deve esserci, la chiamata no. */
 meelang_regola( is_readable( dirname( __DIR__ ) . '/languages/mee-lang-nl_NL.mo' ) && is_readable( dirname( __DIR__ ) . '/languages/mee-lang-en_US.mo' ), 'le traduzioni nl_NL e en_US sono in languages/ (.mo)', 'il 7/11/2026' );
+/* [14/11/2026] «Quando importiamo il sito dei WPML dentro mee-lang, il sito deve essere uguale»: la finestra di traduzione nasce dal testo della copia e salva sul codice della copia, mai dal codice dell'originale. */
+$metabox_copia = meelang_leggi( 'includes/editor-metabox.php' );
+meelang_regola( false !== strpos( $metabox_copia, 'mee_lang_copia_blocchi(' ) && false !== strpos( $metabox_copia, 'mee_lang_copia_salva(' ) && false === strpos( $metabox_copia, 'mee_lang_editor_salva( $post_id' ), 'la finestra di traduzione nasce dal testo della copia e salva sul codice della copia: il sito importato resta uguale', 'il 14/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

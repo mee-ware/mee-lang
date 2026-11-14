@@ -165,6 +165,7 @@ mee_lang_carica( 'pannello.php' );
    quelle chiamate stanno dentro le funzioni, quindi l'ordine non e'
    obbligatorio, ma cosi' si legge nell'ordine giusto. */
 mee_lang_carica( 'editor.php' );
+mee_lang_carica( 'editor-copia.php' );
 mee_lang_carica( 'editor-metabox.php' );
 mee_lang_carica( 'editor-campi.php' );
 /* [9/10/2026] Il CONTESTO VISIVO della stanza (le foto della pagina accanto al

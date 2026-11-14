@@ -125,9 +125,31 @@ function mee_lang_editor_tradotto( $copia_id, $blocco ) {
 	}
 
 	$indice = isset( $blocco['indice'] ) ? (int) $blocco['indice'] : -1;
-	foreach ( mee_lang_segmenti_da_tradurre( (string) $copia->post_content ) as $pezzo ) {
-		if ( (int) ( $pezzo['indice'] ?? -1 ) === $indice ) {
-			return isset( $pezzo['testo'] ) ? (string) $pezzo['testo'] : '';
+	$pezzi  = mee_lang_segmenti_da_tradurre( (string) $copia->post_content );
+	$base   = function_exists( 'mee_lang_metabox_originale' ) ? (int) mee_lang_metabox_originale( $copia_id ) : 0;
+	$orig   = array();
+	if ( $base > 0 && is_object( get_post( $base ) ) ) {
+		$orig = mee_lang_segmenti_da_tradurre( (string) get_post( $base )->post_content );
+	}
+	/* [14/11/2026] Per indice solo se la copia ha gli STESSI indici dell'originale. */
+	if ( array() === $orig || array_column( $orig, 'indice' ) === array_column( $pezzi, 'indice' ) ) {
+		foreach ( $pezzi as $pezzo ) {
+			if ( (int) ( $pezzo['indice'] ?? -1 ) === $indice ) {
+				return isset( $pezzo['testo'] ) ? (string) $pezzo['testo'] : '';
+			}
+		}
+		return '';
+	}
+
+	/* [14/11/2026] Copia importata da WPML: il codice sta in altri posti, quindi gli
+	   indici non coincidono. Se i pezzi da tradurre sono tanti quanti nell'originale
+	   si accoppiano per posizione; se sono di numero diverso il campo resta vuoto:
+	   meglio vuoto che il testo sbagliato. */
+	if ( count( $orig ) === count( $pezzi ) ) {
+		foreach ( $orig as $posizione => $pezzo_orig ) {
+			if ( (int) ( $pezzo_orig['indice'] ?? -1 ) === $indice ) {
+				return (string) ( $pezzi[ $posizione ]['testo'] ?? '' );
+			}
 		}
 	}
 
