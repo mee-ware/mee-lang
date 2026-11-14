@@ -31,7 +31,7 @@ for F in "${SOLO_PRO[@]}"; do
 	rm -f "$TMP/mee-lang/$F"
 done
 find "$TMP/mee-lang" -name '*.php' -print0 | xargs -0 perl -0pi -e 's{/\* SOLO-PRO \*/.*?/\* FINE-SOLO-PRO \*/}{}gs'
-if grep -rnE 'mee_lang_licenza_|licence_key|secondary_languages|SOLO-PRO' --include='*.php' "$TMP/mee-lang"; then
+if grep -rnE 'mee_lang_licenza_|licence_key|license_max_languages|secondary_languages|mee_lang_e_il_pro|SOLO-PRO' --include='*.php' "$TMP/mee-lang"; then
 	echo "ERRORE: nel Free e' rimasto un pezzo del Pro (righe qui sopra)"
 	exit 1
 fi
