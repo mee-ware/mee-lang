@@ -33,10 +33,12 @@ register_deactivation_hook( $mee_lang_file_plugin, 'mee_lang_disattiva' );
    option, niente di piu'. Nessuna migrazione distruttiva. */
 add_action( 'admin_init', 'mee_lang_aggiorna_se_serve' );
 add_action( 'admin_init', 'mee_lang_import_automatico_se_serve' );
+/* SOLO-PRO */
 /* [12/11/2026] Se Free e Pro sono attivi insieme, il Free si spegne da solo e
    resta il Pro; l'avviso che lo dice compare una volta sola. */
 add_action( 'admin_init', 'mee_lang_spegni_free_se_entrambi' );
 add_action( 'admin_notices', 'mee_lang_avviso_free_spento' );
+/* FINE-SOLO-PRO */
 
 /**
  * La versione del plugin che sta girando adesso.
@@ -68,9 +70,11 @@ function mee_lang_attiva() {
 
 	mee_lang_crea_le_tabelle();
 
+	/* SOLO-PRO */
 	/* [12/11/2026] Attivando uno dei due, l'altro si spegne da solo. Non si
 	   fa fallire l'attivazione se la disattivazione non riesce. */
 	mee_lang_disattiva_l_altro();
+	/* FINE-SOLO-PRO */
 }
 
 /**
@@ -127,6 +131,7 @@ function mee_lang_disattiva() {
 	return;
 }
 
+/* SOLO-PRO */
 /* -------------------------------------------------------------------------
  * [12/11/2026] Free e Pro sono lo stesso codice in due plugin separati. Se
  * restano attivi tutti e due, WordPress ne carica uno solo e l'utente non
@@ -235,6 +240,7 @@ function mee_lang_avviso_free_spento() {
 		delete_transient( 'mee_lang_free_spento' );
 	}
 }
+/* FINE-SOLO-PRO */
 
 /**
  * L'elenco delle cose di mee-lang che uninstall.php PUO' cancellare. Solo le

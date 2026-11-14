@@ -208,11 +208,14 @@ function mee_lang_lingue_attive() {
 		$attive[] = $codice;
 	}
 
+	/* SOLO-PRO */
 	/**
 	 * Filtro: chi vuole puo' aggiungere o togliere lingue a runtime (per
 	 * esempio un sito che le tiene in una tassonomia propria).
 	 */
 	$attive = array_values( array_unique( apply_filters( 'mee_lang_lingue_attive', $attive ) ) );
+	/* FINE-SOLO-PRO */
+	$attive = array_values( array_unique( $attive ) );
 
 	/* SOLO-PRO */
 	/* [10/11/2026] Ordine del titolare: senza licenza il sito torna a DUE lingue,

@@ -24,9 +24,11 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-/* Free and Pro share the same settings: while the other one is still installed, removing this one must not delete them. */
-if ( is_dir( dirname( __DIR__ ) . '/' . ( 'mee-lang-pro' === basename( __DIR__ ) ? 'mee-lang' : 'mee-lang-pro' ) ) ) {
-	return;
+/* Another copy of this plugin may sit in a sibling folder and shares these settings: while it is installed, removing this one must not delete them. */
+foreach ( (array) glob( dirname( __DIR__ ) . '/mee-lang*', GLOB_ONLYDIR ) as $mee_lang_altra_copia ) {
+	if ( basename( $mee_lang_altra_copia ) !== basename( __DIR__ ) ) {
+		return;
+	}
 }
 
 /**

@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/* Free and Pro are the same code: if both are active, only the first one loaded runs. */
+/* A second copy of this plugin may be active: only the first one loaded runs. */
 if ( defined( 'MEE_LANG_VERSION' ) ) {
 	return;
 }
@@ -156,7 +156,6 @@ mee_lang_carica( 'woocommerce-negozio.php' );
 
 mee_lang_carica( 'attivazione.php' );
 mee_lang_carica( 'pannello.php' );
-/* [10/11/2026] La licenza: quante lingue permette il piano comprato. */
 /* SOLO-PRO */ mee_lang_carica( 'licenza.php' ); /* FINE-SOLO-PRO */
 /* [9/10/2026] La stanza per tradurre a mano: la scrive il lead dopo la
    rabbia giusta del titolare (il pulsante "Traduci" creava la copia vuota e
