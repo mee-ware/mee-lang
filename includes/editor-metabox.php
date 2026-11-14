@@ -1,4 +1,5 @@
 <?php
+/* SOLO-PRO */
 /**
  * La traduzione DENTRO l'editor di WordPress, non in una pagina a parte.
  *
@@ -10,10 +11,12 @@
  * Non reinventa niente: legge i blocchi con mee_lang_editor_blocchi() e salva
  * con mee_lang_editor_salva(), le stesse funzioni della stanza.
  */
+/* FINE-SOLO-PRO */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/* SOLO-PRO */
 if ( ! function_exists( 'mee_lang_metabox_originale' ) ) {
 	/**
 	 * La copia in cui sto lavorando ha un originale da mostrare sopra?
@@ -238,6 +241,7 @@ if ( ! function_exists( 'mee_lang_metabox_registra' ) ) {
 	}
 }
 add_action( 'add_meta_boxes', 'mee_lang_metabox_registra' );
+/* FINE-SOLO-PRO */
 
 /* [13/11/2026] Lingua mancante (trattino rosso, "To translate" senza copia): si crea la copia e si
    finisce nell'EDITOR NORMALE della copia, mai in una pagina a parte. Stessa funzione di creazione
