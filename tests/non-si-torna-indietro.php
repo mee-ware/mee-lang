@@ -185,4 +185,6 @@ $pannello_fatto = meelang_leggi( 'includes/pannello.php' );
 meelang_regola( 3 === substr_count( $pannello_fatto, "\$import_finito = array() !== (array) get_option( 'mee_lang_import_fatto'" ), 'la scheda Translate legge lo stesso segno di import fatto della scheda Import', 'il 15/11/2026' );
 /* [15/11/2026] «Le tre righe con la stessa pagina le ho fatte togliere»: la tabella delle lingue ha UNA riga per pagina, anche quando una copia non e' marcata, perche' esclude le copie dichiarate dal vecchio plugin. */
 meelang_regola( false !== strpos( $pannello_fatto, "'post__not_in'   => \$non_originali" ) && false !== strpos( $pannello_fatto, 'mee_lang_lettore_gruppi( $fonte_tabella' ), 'la tabella delle lingue ha una riga per pagina anche con copie non marcate', 'il 15/11/2026' );
+/* [15/11/2026] «Le tabelle WPML devono rimanere tutte, l'olandese non viene cancellato»: mee-lang non cancella mai le tabelle del vecchio plugin (icl_*). */
+meelang_regola( ! preg_match( '/DROP\s+TABLE|TRUNCATE|DELETE\s+FROM[^;]*icl_/i', meelang_leggi( 'includes/import.php' ) . meelang_leggi( 'includes/pannello.php' ) . meelang_leggi( 'includes/attivazione.php' ) . meelang_leggi( 'uninstall.php' ) ), 'mee-lang non cancella mai le tabelle del vecchio plugin (icl_*)', 'il 15/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

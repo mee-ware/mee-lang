@@ -2929,6 +2929,14 @@ function mee_lang_vista_importa() {
 			if ( array() !== mee_lang_import_plugin_della_fonte( (string) $mee_lang_fonte_fatta ) && current_user_can( 'activate_plugins' ) ) {
 				mee_lang_import_spegni_fonte( (string) $mee_lang_fonte_fatta, (string) $mee_lang_id_fatto );
 			}
+			/* SOLO-PRO */
+			/* [15/11/2026] Lingue attive nel vecchio plugin ma non in mee-lang: i dati sono ancora nelle sue tabelle, la fonte resta importabile. */
+			$mee_lang_fuori = array_diff( array_keys( function_exists( 'mee_lang_lettore_chiama' ) ? (array) mee_lang_lettore_chiama( (string) $mee_lang_fonte_fatta, 'lingue' ) : array() ), (array) mee_lang_elenco_archiviato(), array( mee_lang_sito() ) );
+			if ( array() !== $mee_lang_fuori && mee_lang_lingue_secondarie() >= 2 ) {
+				$mee_lang_da_ricollegare = true;
+				continue;
+			}
+			/* FINE-SOLO-PRO */
 			unset( $presenti[ (string) $mee_lang_fonte_fatta ] );
 		}
 	}
@@ -3129,7 +3137,7 @@ foreach ( is_array( $mee_lang_trovate ) ? $mee_lang_trovate : array() as $mee_la
 				   «Import now» non deve piu' comparire, senno' sembra che l'import
 				   non sia mai stato fatto. Il riquadro Import complete in cima
 				   dice gia' che e' tutto a posto. */
-				if ( ! $mee_lang_ultimo_finito ) : ?>
+				if ( ! $mee_lang_ultimo_finito /* SOLO-PRO */ || ! empty( $mee_lang_da_ricollegare ) /* FINE-SOLO-PRO */ ) : ?>
 				<p class="mee-lang-azione">
 					<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta">
 						<?php esc_html_e( 'Import now', 'mee-lang' ); ?>
