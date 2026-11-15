@@ -3064,6 +3064,31 @@ function mee_lang_vista_importa() {
 					</fieldset>
 				<?php endif; ?>
 
+<?php /* SOLO-PRO */ if ( false ) { /* FINE-SOLO-PRO */ ?>
+<?php
+$mee_lang_candidate = array();
+$mee_lang_trovate   = mee_lang_lettore_chiama( $codice, 'lingue' );
+foreach ( is_array( $mee_lang_trovate ) ? $mee_lang_trovate : array() as $mee_lang_cod => $mee_lang_dato ) {
+	if ( (string) $mee_lang_cod !== mee_lang_sito() ) {
+		$mee_lang_candidate[ (string) $mee_lang_cod ] = ( is_array( $mee_lang_dato ) && isset( $mee_lang_dato['nome'] ) ) ? (string) $mee_lang_dato['nome'] : (string) $mee_lang_cod;
+	}
+}
+?>
+<?php if ( count( $mee_lang_candidate ) > 1 ) : ?>
+	<fieldset class="mee-lang-importa-lingue">
+		<legend class="mee-lang-etichetta"><?php esc_html_e( 'Translation language to keep', 'mee-lang' ); ?></legend>
+		<p class="mee-lang-nota"><?php esc_html_e( 'This plugin keeps the site language and one translation language. Choose the one you keep: the other languages are not imported.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-scelta">
+			<select name="mee_lang_tieni" id="mee-lang-tieni-<?php echo esc_attr( $codice ); ?>" class="mee-lang-select">
+				<?php foreach ( $mee_lang_candidate as $mee_lang_cod => $mee_lang_nome ) : ?>
+					<option value="<?php echo esc_attr( $mee_lang_cod ); ?>"><?php echo esc_html( $mee_lang_nome ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</p>
+	</fieldset>
+<?php endif; ?>
+<?php /* SOLO-PRO */ } /* FINE-SOLO-PRO */ ?>
+
 				<?php /* [12/11/2026] Ordine del titolare: a import finito il bottone
 				   «Import now» non deve piu' comparire, senno' sembra che l'import
 				   non sia mai stato fatto. Il riquadro Import complete in cima
@@ -3550,6 +3575,18 @@ function mee_lang_import_avvia_azione() {
 				continue;
 			}
 			$lingue[ $chiave ] = mee_lang_normalizza_codice( $codice_nostro );
+		}
+	}
+
+	/* [15/11/2026] Una sola lingua di traduzione: quella scelta resta, le altre lingue attive del vecchio plugin non si importano. Nel Pro il campo non c'e. */
+	if ( isset( $_POST['mee_lang_tieni'] ) ) {
+		$tieni   = mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_POST['mee_lang_tieni'] ) ) );
+		$trovate = mee_lang_lettore_chiama( $fonte, 'lingue' );
+		$mappa   = function_exists( 'mee_lang_import_mappa_lingue' ) ? mee_lang_import_mappa_lingue( $fonte ) : array();
+		foreach ( (array) $mappa as $codice_fonte => $nostro ) {
+			if ( '' !== $nostro && $nostro !== $tieni && $nostro !== mee_lang_sito() && is_array( $trovate ) && isset( $trovate[ $nostro ] ) ) {
+				$lingue[ sanitize_key( (string) $codice_fonte ) ] = '';
+			}
 		}
 	}
 
