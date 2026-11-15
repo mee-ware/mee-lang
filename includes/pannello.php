@@ -1552,7 +1552,7 @@ function mee_lang_vista_traduci() {
 				<p><?php esc_html_e( 'Finish it before translating: until it is done some pages are in and others are not, and the screens cannot be trusted.', 'mee-lang' ); ?></p>
 				<p><a class="button button-primary" href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'importa' ), admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Finish the import', 'mee-lang' ); ?></a></p>
 			<?php else : ?>
-				<p><strong><?php echo esc_html( sprintf( /* translators: %s: nome del plugin (es. WPML). */ __( '%s is still active on this site.', 'mee-lang' ), implode( ', ', $altri_plugin ) ) ); ?></strong></p>
+				<p><strong><?php echo esc_html( sprintf( /* translators: %s: nome del plugin (es. WPML). */ __( '%s data is still on this site.', 'mee-lang' ), implode( ', ', $altri_plugin ) ) ); ?></strong></p>
 				<p><?php esc_html_e( 'Import first: mee-lang brings in the translations you already have. Then translate what is missing.', 'mee-lang' ); ?></p>
 			<?php endif; ?>
 		</div>

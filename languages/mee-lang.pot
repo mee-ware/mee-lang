@@ -1335,7 +1335,7 @@ msgstr ""
 #. translators: %s: nome del plugin (es. WPML).
 #: includes/pannello.php:1555
 #, php-format
-msgid "%s is still active on this site."
+msgid "%s data is still on this site."
 msgstr ""
 
 #. translators: %s: nome del plugin (es. WPML).

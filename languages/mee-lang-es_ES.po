@@ -1431,8 +1431,8 @@ msgstr "Terminar la importación"
 #. translators: %s: nome del plugin (es. WPML).
 #: includes/pannello.php:1555
 #, php-format
-msgid "%s is still active on this site."
-msgstr "%s sigue activo en este sitio."
+msgid "%s data is still on this site."
+msgstr "Los datos de %s siguen en este sitio."
 
 #. translators: %s: nome del plugin (es. WPML).
 #: includes/pannello.php:1556
