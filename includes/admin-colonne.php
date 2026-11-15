@@ -440,7 +440,7 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 	$nome     = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : strtoupper( $codice );
 	$barra->add_node( array(
 		'id'    => 'mee-lang-bandiera',
-		'title' => esc_html( trim( $bandiera . ' ' . $nome ) ),
+		'title' => ( '' !== $bandiera ? '<span class="wp-exclude-emoji">' . esc_html( $bandiera ) . '</span> ' : '' ) . esc_html( $nome ),
 		'href'  => false,
 	) );
 	/* [28/10/2026] Lo stesso tasto della barra dell'editor, anche nella barra nera di WordPress
@@ -470,7 +470,7 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 		$barra->add_node( array(
 			'parent' => 'mee-lang-bandiera',
 			'id'     => 'mee-lang-bandiera-' . sanitize_key( $cod ),
-			'title'  => esc_html( trim( $b . ' ' . $n ) ),
+			'title'  => ( '' !== $b ? '<span class="wp-exclude-emoji">' . esc_html( $b ) . '</span> ' : '' ) . esc_html( $n ),
 			'href'   => $link,
 		) );
 	}
@@ -513,11 +513,13 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		}
 		usort( $voci, function ( $a, $b ) use ( $attuale ) { return ( $b === $attuale ) <=> ( $a === $attuale ); } );
 		foreach ( $voci as $voce ) {
-			$scritta = $sigla ? strtoupper( (string) $voce['codice'] ) : (string) $voce['nome'];
+			$scritta = $sigla ? strtolower( (string) $voce['codice'] ) : (string) $voce['nome']; // sigla minuscola, ordine del titolare (it, nl, en)
+			/* [15/11/2026] La bandierina e' un'emoji: senza wp-exclude-emoji WordPress la cambia in un'immagine che non carica (icona rotta nella barra nera). */
+			$bandierina = ( $bandiere && '' !== (string) $voce['bandiera'] ) ? '<span class="wp-exclude-emoji">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '';
 			$barra->add_node( array(
 				'id'     => $voce === $attuale ? 'mee-lang-lingue' : 'mee-lang-lingue-' . sanitize_key( (string) $voce['codice'] ),
 				'parent' => $voce === $attuale ? false : 'mee-lang-lingue',
-				'title'  => esc_html( trim( ( $bandiere ? (string) $voce['bandiera'] . ' ' : '' ) . $scritta ) ),
+				'title'  => $bandierina . esc_html( $scritta ),
 				'href'   => $voce === $attuale ? false : esc_url( (string) $voce['url'] ),
 			) );
 		}

@@ -1626,7 +1626,7 @@ function mee_lang_vista_traduci() {
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 		$pagine_base  = get_posts(
 			array(
-				'post_type'      => array_keys( mee_lang_tipi_contenuto() ), // solo i nomi: con le etichette WordPress stampava «Array to string conversion»
+				'post_type'      => $tipo, // [15/11/2026] un tipo alla volta (Pages, Posts, Products), scelto dalla tendina «What» sopra la tabella
 				'post_status'    => array( 'publish', 'draft', 'private' ),
 				'posts_per_page' => 100,
 				'orderby'        => 'title',
@@ -1652,6 +1652,18 @@ function mee_lang_vista_traduci() {
 		<?php if ( count( $pagine_base ) >= 100 ) : /* [14/11/2026] il tetto di 100 righe si dice, non si nasconde */ ?>
 			<p class="mee-lang-nota"><?php esc_html_e( 'Showing the first 100, in alphabetical order.', 'mee-lang' ); ?></p>
 		<?php endif; ?>
+		<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
+			<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
+			<input type="hidden" name="scheda" value="traduci" />
+			<p class="mee-lang-scelta">
+				<label class="mee-lang-etichetta" for="mee-lang-tabella-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
+				<select name="cosa" id="mee-lang-tabella-cosa" class="mee-lang-select" onchange="this.form.submit()">
+					<?php foreach ( $tipi as $chiave => $dati ) : ?>
+						<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</p>
+		</form>
 		<table class="widefat striped mee-lang-tabella-lingue">
 			<thead>
 				<tr>
@@ -1695,7 +1707,7 @@ function mee_lang_vista_traduci() {
 										echo '<form method="post" action="' . esc_url( $indirizzo ) . '" class="mee-lang-inline">';
 										echo '<input type="hidden" name="action" value="mee_lang_traduci_copia" />';
 										echo '<input type="hidden" name="mee_lang_post" value="' . (int) $pagina->ID . '" />';
-										echo '<input type="hidden" name="mee_lang_tipo" value="page" />';
+										echo '<input type="hidden" name="mee_lang_tipo" value="' . esc_attr( $tipo ) . '" />';
 										echo '<input type="hidden" name="mee_lang_da" value="' . esc_attr( $sito_tabella ) . '" />';
 										echo '<input type="hidden" name="mee_lang_lingua" value="' . esc_attr( $colonna ) . '" />';
 										if ( '' !== $mee_lang_nonce_copia ) {
