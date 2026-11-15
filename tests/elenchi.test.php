@@ -72,6 +72,16 @@ if ( ! function_exists( 'esc_url' ) ) { function esc_url( $u ) { return $u; } }
 if ( ! function_exists( 'esc_attr' ) ) { function esc_attr( $s ) { return $s; } }
 if ( ! function_exists( 'wp_doing_ajax' ) ) { function wp_doing_ajax() { return false; } }
 if ( ! function_exists( 'get_permalink' ) ) { function get_permalink( $id = 0 ) { return 'https://sito.test/' . (int) $id . '/'; } }
+if ( ! isset( $wpdb ) ) {
+	class Wpdb_Finta {
+		public $postmeta = 'wp_postmeta';
+		public $posts    = 'wp_posts';
+		public function prepare( $sql, $v ) {
+			return str_replace( '%s', "'" . $v . "'", $sql );
+		}
+	}
+	$wpdb = new Wpdb_Finta();
+}
 
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/relazioni.php';
@@ -130,7 +140,17 @@ $q = new Query_Finta();
 $q->v['meta_query'] = array( 'relation' => 'OR', array( 'key' => '_featured', 'value' => 'yes' ), array( 'key' => '_sale', 'value' => 'yes' ) );
 mee_lang_elenco_query_lingua( $q );
 $mq = $q->get( 'meta_query' );
-ok( is_array( $mq ) && 'AND' === ( $mq['relation'] ?? '' ) && 'OR' === ( $mq[0]['relation'] ?? '' ) && 'mee_lang' === ( $mq[1][0]['key'] ?? '' ), 'una lista «in evidenza O in offerta» resta nella lingua che si guarda (la lingua va in AND)' );
+ok( is_array( $mq ) && 'OR' === ( $mq['relation'] ?? '' ) && '_featured' === ( $mq[0]['key'] ?? '' ) && '_sale' === ( $mq[1]['key'] ?? '' ), 'una lista «in evidenza O in offerta» non tocca la meta_query originale' );
+ok( (string) $q->get( 'mee_lang_filtro' ) === (string) mee_lang_lingua_corrente(), 'la lista «in evidenza O in offerta» passa la lingua corrente al filtro posts_where' );
+$where = mee_lang_elenco_where_lingua( '', $q );
+ok( 0 === strpos( $where, ' AND (' ) && false !== strpos( $where, 'EXISTS' ) && false !== strpos( $where, 'NOT EXISTS' ) && false !== strpos( $where, "'mee_lang'" ), 'il filtro posts_where tiene la lingua e le righe senza lingua con EXISTS / NOT EXISTS' );
+
+$q2 = new Query_Finta();
+$q2->v['meta_query'] = array( 'relation' => 'OR', array( 'key' => '_featured', 'value' => 'yes' ), array( 'key' => '_sale', 'value' => 'yes' ) );
+$q2->v['suppress_filters'] = true;
+mee_lang_elenco_query_lingua( $q2 );
+$mq2 = $q2->get( 'meta_query' );
+ok( is_array( $mq2 ) && 'AND' === ( $mq2['relation'] ?? '' ) && 'OR' === ( $mq2[0]['relation'] ?? '' ) && '' === (string) $q2->get( 'mee_lang_filtro' ), 'con suppress_filters (get_posts) resta la meta_query in AND e nessun filtro posts_where' );
 
 /* In amministrazione il pannello deve vedere tutto. */
 $GLOBALS['__admin'] = true;
