@@ -812,7 +812,12 @@ function mee_lang_quante_da_aggiornare() {
  */
 function mee_lang_links_traduzioni( $post_id ) {
 	$links = array();
+	/* [15/11/2026] Solo le lingue attive: una lingua spenta non ha un indirizzo da dare a Google ne' al visitatore. */
+	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 	foreach ( mee_lang_gruppo( $post_id ) as $lingua => $id ) {
+		if ( array() !== $attive && ! in_array( (string) $lingua, $attive, true ) ) {
+			continue;
+		}
 		/* Una copia in bozza risponde 404: non e' un indirizzo da dare a Google ne'
 		   al visitatore (hreflang, selettore). Il post che si sta guardando resta. */
 		if ( (int) $id !== (int) $post_id && 'publish' !== get_post_status( (int) $id ) ) {
