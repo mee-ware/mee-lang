@@ -62,7 +62,8 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 		/* La copia appena creata e' identica all'originale: se i testi Elementor
 		   non si trovano sulla base, si leggono dalla copia stessa. */
 		$fonte_el = 0;
-		$c_e_elementor = function_exists( 'mee_lang_elementor_ha_dati' ) && function_exists( 'mee_lang_elementor_testi' );
+		/* [15/11/2026] Misurato su Breed (24886): _elementor_data rimasto da un Elementor che non c'e' piu' dava 1 campo che scrive dove nessuno legge, al posto dei 14 del testo. Senza Elementor acceso si traduce il testo della pagina. */
+		$c_e_elementor = defined( 'ELEMENTOR_VERSION' ) && function_exists( 'mee_lang_elementor_ha_dati' ) && function_exists( 'mee_lang_elementor_testi' );
 		if ( $c_e_elementor && mee_lang_elementor_ha_dati( $base_id ) ) {
 			$fonte_el = $base_id;
 		} elseif ( $c_e_elementor && mee_lang_elementor_ha_dati( $post_id ) ) {
@@ -121,16 +122,16 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			   casella e' cosa. */
 			echo '<p style="margin:0 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;color:#6b7280;">' . esc_html( $nome_da ) . '</p>';
 			echo '<div style="background:#f6f7f7;border:1px solid #dcdcde;padding:8px;margin:0 0 6px;">' . esc_html( $sorgente ) . '</div>';
-			if ( 'dubbio' === $stato ) {
-				echo '<p class="description">' . esc_html__( 'The original shown here may not be the exact match for this text.', 'mee-lang' ) . '</p>';
-			} elseif ( 'manca' === $stato ) {
-				echo '<p class="description">' . esc_html__( 'No matching text found in the original page.', 'mee-lang' ) . '</p>';
+			/* [15/11/2026] «Mostrare finestre con qualsiasi editore»: originale e avviso viaggiano anche sulla textarea, cosi' la tela (blocco Classic) mostra gli STESSI campi senza un secondo giro di dati. */
+			$nota = 'dubbio' === $stato ? __( 'The original shown here may not be the exact match for this text.', 'mee-lang' ) : ( 'manca' === $stato ? __( 'No matching text found in the original page.', 'mee-lang' ) : '' );
+			if ( '' !== $nota ) {
+				echo '<p class="description">' . esc_html( $nota ) . '</p>';
 			}
 			echo '<p style="margin:0 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;color:#6b7280;">' . esc_html( $nome_a ) . '</p>';
 			if ( 'titolo' === (string) $blocco['tipo'] ) {
 				echo '<input type="text" class="widefat" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" value="' . esc_attr( $tradotto ) . '" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '" />';
 			} else {
-				echo '<textarea class="widefat" rows="4" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '">' . esc_textarea( $tradotto ) . '</textarea>';
+				echo '<textarea class="widefat" rows="4" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" data-mee-lang-originale="' . esc_attr( $sorgente ) . '" data-mee-lang-nota="' . esc_attr( $nota ) . '" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '">' . esc_textarea( $tradotto ) . '</textarea>';
 			}
 			echo '</div>';
 		}

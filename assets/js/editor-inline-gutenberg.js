@@ -309,9 +309,48 @@
 			);
 		}
 
+		/* [15/11/2026] Ordine del titolare: «Mostrare finestre con qualsiasi editore». Il blocco Classic
+		   (core/freeform: 23 copie su 42 sulla copia di Breed) non aveva finestre nella tela. Sotto il
+		   blocco si disegnano gli STESSI campi del riquadro «Translate this page» (uno per pezzo di testo
+		   di mee_lang_copia_blocchi): ogni finestra e' lo specchio della sua textarea, quindi salva il
+		   tasto Salva di WordPress con mee_lang_copia_salva, senza un secondo salvataggio. Solo sulla copia. */
+		function piano(h) { return senzaTag(h).replace(/\s+/g, ' ').trim(); }
+		function RiquadriClassic(props) {
+			var forza = useState(0);
+			/* Il riquadro puo' arrivare dopo la tela: si rilegge una volta. */
+			useEffect(function () {
+				var t = setTimeout(function () { forza[1](function (n) { return n + 1; }); }, 1500);
+				return function () { clearTimeout(t); };
+			}, []);
+			var sel = window.wp.data.select('core/block-editor');
+			var blocco = sel.getBlock(props.clientId);
+			var tela = piano(html(blocco && blocco.attributes.content));
+			/* Un blocco solo nella pagina: i campi sono tutti suoi. Se no, solo quelli il cui testo sta in questo blocco. */
+			var solo = sel.getBlocks().length === 1;
+			var aree = Array.prototype.filter.call(document.querySelectorAll('#mee-lang-traduzione textarea[name^="mee_lang_trad[copia-"]'), function (a) {
+				var suo = piano(a.defaultValue);
+				return solo || (suo !== '' && tela.indexOf(suo) >= 0);
+			});
+			if (!aree.length) { return null; }
+			return el(Fragment, {}, aree.map(function (a) {
+				var nota = a.getAttribute('data-mee-lang-nota') || '';
+				return el('div', { key: a.name, className: 'mee-lang-inline-editor mee-lang-inline-classic', style: stileRiquadro },
+					el('div', { style: stileEtichetta }, nomeLingua(dati.da)),
+					el('div', { style: { fontSize: '14px', color: '#374151', marginBottom: '8px' } }, a.getAttribute('data-mee-lang-originale') || ''),
+					nota ? el('div', { style: { fontSize: '12px', color: '#6b7280', marginBottom: '8px' } }, nota) : null,
+					el('div', { style: stileEtichetta }, nomeLingua(dati.a || 'it')),
+					el('textarea', { value: a.value, rows: 3, style: { width: '100%', fontSize: '14px' }, onChange: function (e) {
+						a.value = e.target.value;
+						forza[1](function (n) { return n + 1; });
+						try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e2) {}
+					} })
+				);
+			}));
+		}
 		function conCampo(BlockEdit) {
 			return function (props) {
 				var res = el(BlockEdit, props);
+				if (dati.ecopia && props.name === 'core/freeform') { return el(Fragment, {}, res, el(RiquadriClassic, { clientId: props.clientId })); }
 				if (!daTradurre(props.name, props.attributes)) { return res; }
 				return el(Fragment, {}, res, el(Riquadro, { clientId: props.clientId, name: props.name }));
 			};

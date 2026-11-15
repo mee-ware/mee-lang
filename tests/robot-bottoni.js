@@ -259,6 +259,46 @@ async function annulla(n) {
           console.log('EDITOR ' + tipo + ' ' + pid + ': finestre nella tela ' + din + ', blocchi ' + blk + ', blocchi di testo ' + txt + ', campi nel riquadro Meta Boxes ' + meta);
         }
       }
+      /* 11. [15/11/2026] «Mostrare finestre con qualsiasi editore»: sotto il blocco Classic ci sono le finestre nella tela, salvano davvero, e dove c'erano gia' il numero non cambia. */
+      {
+        const finestre = async (pid, sel) => {
+          await apri(BASE + '/wp-admin/post.php?post=' + pid + '&action=edit', 'editor ' + pid);
+          await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 30000, 1000);
+          await pagina.waitForTimeout(8000);
+          let n = 0; for (const f of pagina.frames()) n += await f.locator(sel).count().catch(() => 0);
+          return n;
+        };
+        const testi = (pid) => { try { return JSON.parse(php('wp_json_encode(array_map(\"trim\",array_column(mee_lang_segmenti_da_tradurre(get_post(' + pid + ')->post_content),\"testo\")))') || '[]'); } catch (e) { return []; } };
+        const PRIMA = { 274468: 21, 272684: 21, 136437: 8, 63677: 9, 30285: 20, 28068: 11, 22569: 10, 20766: 14, 20752: 16, 20638: 22, 20628: 23 };
+        const guasti = [];
+        for (const pid of Object.keys(PRIMA)) {
+          const n = await finestre(pid, '.mee-lang-inline-editor');
+          if (n !== PRIMA[pid]) guasti.push(pid + ': ' + n + ' finestre, erano ' + PRIMA[pid]);
+        }
+        for (const pid of [24886, 20836, 20827]) {
+          const n = await finestre(pid, '.mee-lang-inline-classic');
+          console.log('CLASSIC ' + pid + ': finestre nella tela ' + n);
+          if (n < 1) guasti.push(pid + ': nessuna finestra sotto il blocco Classic');
+        }
+        const prima = testi(20827);
+        await finestre(20827, '.mee-lang-inline-classic');
+        let campo = null;
+        for (const f of pagina.frames()) { const c = f.locator('.mee-lang-inline-classic textarea').first(); if ((await c.count().catch(() => 0)) > 0) { campo = c; break; } }
+        if (!campo) guasti.push('20827: campo della finestra non trovato');
+        else {
+          await campo.fill('ROBOT finestra Classic');
+          const nomiPulsanti = await pagina.locator('.editor-header button, .edit-post-header button, [role=toolbar] button').evaluateAll((bs) => bs.map((b) => (b.getAttribute('aria-label') || b.textContent || '').trim()).filter(Boolean).slice(0, 14)).catch(() => []);
+          console.log('CLASSIC pulsanti in testata: ' + nomiPulsanti.join(' | '));
+          await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');
+          const scritto = await aspetta(async () => testi(20827).join(' ').includes('ROBOT finestra Classic'), 30000, 2000);
+          const dopo = testi(20827);
+          const diversi = dopo.length === prima.length ? dopo.filter((t, i) => t !== prima[i]).length : -1;
+          console.log('CLASSIC salvataggio 20827: scritto ' + scritto + ', pezzi cambiati ' + diversi);
+          if (!scritto) guasti.push('20827: il testo scritto nella finestra non e\' arrivato nella copia');
+          else if (diversi !== 1) guasti.push('20827: dopo il salvataggio i pezzi cambiati sono ' + diversi + ' (atteso 1; -1 = numero di pezzi diverso)');
+        }
+        if (guasti.length) rosso(11, guasti.join(' | ')); else verde(11, 'finestre sotto il blocco Classic in 24886, 20836 e 20827; salvataggio di un solo pezzo; invariati gli altri 11');
+      }
     }
 
     /* Undo rimandato: se all'inizio non c'era nulla da annullare, ora si prova */

@@ -190,4 +190,6 @@ meelang_regola( ! preg_match( '/DROP\s+TABLE|TRUNCATE|DELETE\s+FROM[^;]*icl_/i',
 /* [15/11/2026] «Page still has three, you see?»: su Breed vero WPML ha pagine olandesi sole nel loro gruppo (orfane); la tabella delle lingue le esclude con una sola query sulla lingua di WPML, cosi' resta UNA riga per pagina. */
 $lettori_wpml_orfani = meelang_leggi( 'includes/lettori-wpml.php' ) . meelang_leggi( 'includes/lettori.php' ) . meelang_leggi( 'includes/pannello.php' );
 meelang_regola( false !== strpos( $lettori_wpml_orfani, 'function mee_lang_wpml_non_originali' ) && false !== strpos( $lettori_wpml_orfani, "'non_originali'   => 'mee_lang_wpml_non_originali'" ) && false !== strpos( $lettori_wpml_orfani, "mee_lang_lettore_chiama( (string) \$fonte_orfani, 'non_originali' )" ), 'la tabella delle lingue esclude le pagine che WPML dichiara in un\'altra lingua anche se orfane', 'il 15/11/2026' );
+/* [15/11/2026] «Mostrare finestre con qualsiasi editore»: il blocco Classic ha le finestre di traduzione dentro la tela, specchio dei campi del riquadro. */
+meelang_regola( false !== strpos( $js, "props.name === 'core/freeform'" ) && false !== strpos( $js, 'mee-lang-inline-classic' ) && false !== strpos( $metabox_copia, 'data-mee-lang-originale' ), 'il blocco Classic ha le finestre di traduzione dentro la tela', 'il 15/11/2026' );
 exit( $errori > 0 ? 1 : 0 );
