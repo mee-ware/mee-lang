@@ -170,6 +170,7 @@ async function annulla(n) {
         if (t.includes('Import now')) p.push('la scheda mostra ancora «Import now»');
         if (!t.includes('Undo the import')) p.push('«Undo the import» non visibile');
         if (p.length) p.forEach((x) => rosso(4, x)); else verde(4, 'import finito, WPML spento, woocommerce attivo, scheda pulita, Undo visibile');
+        if (process.env.MEE_DIAG) console.log('DIAG\n' + require('child_process').execSync('wp eval-file ' + process.env.MEE_DIAG + ' 2>&1', { cwd: process.env.WP_DIR }).toString()); // diagnosi a import fatto, solo se richiesta
       }
     }
 

@@ -1624,6 +1624,28 @@ function mee_lang_vista_traduci() {
 	/* [15/11/2026] «Presente» vuol dire tabelle del vecchio plugin ancora nel database, non plugin acceso: se le copie esistono la tabella si vede sempre. */
 	if ( $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+		/* [15/11/2026] Una riga per pagina anche se una copia non ha il meta mee_lang (import non fatto, lingua non tenuta): le copie dichiarate dal vecchio plugin non sono originali. */
+		$non_originali = function_exists( 'get_transient' ) ? get_transient( 'mee_lang_tabella_copie' ) : false;
+		if ( ! is_array( $non_originali ) ) {
+			$non_originali = array();
+			foreach ( ( function_exists( 'mee_lang_lettore_quanti_gruppi' ) && function_exists( 'mee_lang_lettore_gruppi' ) ) ? (array) $altri_plugin : array() as $fonte_tabella ) {
+				$quanti_tabella = (int) mee_lang_lettore_quanti_gruppi( $fonte_tabella );
+				for ( $da_tabella = 0; $da_tabella < $quanti_tabella; $da_tabella += 50 ) {
+					foreach ( mee_lang_lettore_gruppi( $fonte_tabella, $da_tabella, 50 ) as $gruppo_tabella ) {
+						$base_tabella = isset( $gruppo_tabella['base']['id'] ) ? (int) $gruppo_tabella['base']['id'] : 0;
+						foreach ( (array) ( $gruppo_tabella['membri'] ?? array() ) as $membro_tabella ) {
+							$id_tabella = (int) ( is_array( $membro_tabella ) ? ( $membro_tabella['id'] ?? 0 ) : $membro_tabella );
+							if ( $id_tabella > 0 && $id_tabella !== $base_tabella ) {
+								$non_originali[] = $id_tabella;
+							}
+						}
+					}
+				}
+			}
+			if ( function_exists( 'set_transient' ) ) {
+				set_transient( 'mee_lang_tabella_copie', $non_originali, 10 * MINUTE_IN_SECONDS );
+			}
+		}
 		$pagine_base  = get_posts(
 			array(
 				'post_type'      => $tipo, // [15/11/2026] un tipo alla volta (Pages, Posts, Products), scelto dalla tendina «What» sopra la tabella
@@ -1632,6 +1654,7 @@ function mee_lang_vista_traduci() {
 				'orderby'        => 'title',
 				'order'          => 'ASC',
 				'no_found_rows'  => true,
+				'post__not_in'   => $non_originali,
 				/* [11/11/2026] Solo le pagine ORIGINALI, non le copie. */
 				'meta_query'     => array(
 					'relation' => 'OR',
