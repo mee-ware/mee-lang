@@ -238,7 +238,27 @@ async function annulla(n) {
       }, 15000, 1000);
       if (!ok) rosso(7, 'editor della pagina ' + id + ': atteso riquadro #mee-lang-traduzione, non trovato');
       else if (!visto) rosso(7, 'editor della pagina ' + id + ': il riquadro di traduzione c\'e\' ma non si vede (pannello chiuso)');
-      else verde(7, 'finestre di traduzione visibili nell\'editor della pagina ' + id);
+      else {
+        let dentro = 0; for (const f of pagina.frames()) dentro += await f.locator('.mee-lang-inline-editor').count().catch(() => 0);
+        const blocchi = await (async () => { let n = 0; for (const f of pagina.frames()) n += await f.locator('.wp-block').count().catch(() => 0); return n; })();
+        console.log('INLINE pagina ' + id + ': finestre dentro la tela ' + dentro + ', blocchi nella tela ' + blocchi);
+        // [15/11/2026] «Perche' i meta box stanno sotto e non nell'editor, come volevo?»: il ripiego del pannello non basta, le finestre devono stare DENTRO la tela, sotto i blocchi di testo
+        if (dentro > 0) verde(7, 'finestre di traduzione visibili nell\'editor della pagina ' + id + ' (dentro la tela: ' + dentro + ' su ' + blocchi + ' blocchi)');
+        else rosso(7, 'editor della pagina ' + id + ': nessuna finestra di traduzione dentro la tela (' + blocchi + ' blocchi): ci sono solo nel pannello Meta Boxes');
+      }
+      if (process.env.MEE_EDITOR) {
+        const elenco = php('(function(){global $wpdb;$t=$wpdb->prefix."icl_translations";return implode(",",$wpdb->get_col("SELECT t.element_id FROM $t t JOIN {$wpdb->posts} p ON p.ID=t.element_id WHERE t.language_code=\'it\' AND t.source_language_code=\'en\' AND p.post_status IN (\'publish\',\'draft\') AND t.element_type IN (\'post_post\',\'post_page\') ORDER BY t.element_type DESC, t.element_id DESC LIMIT 14"));})()').split(',').filter((x) => /^\d+$/.test(x));
+        for (const pid of elenco) {
+          await apri(BASE + '/wp-admin/post.php?post=' + pid + '&action=edit', 'editor ' + pid);
+          await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 30000, 1000);
+          await pagina.waitForTimeout(8000);
+          let din = 0, blk = 0, txt = 0;
+          for (const f of pagina.frames()) { din += await f.locator('.mee-lang-inline-editor').count().catch(() => 0); blk += await f.locator('.wp-block').count().catch(() => 0); txt += await f.locator('.wp-block-paragraph, .wp-block-heading, p.wp-block, h1.wp-block, h2.wp-block, h3.wp-block').count().catch(() => 0); }
+          const tipo = php('get_post_type(' + pid + ')');
+          const meta = await pagina.locator('#mee-lang-traduzione textarea').count().catch(() => 0);
+          console.log('EDITOR ' + tipo + ' ' + pid + ': finestre nella tela ' + din + ', blocchi ' + blk + ', blocchi di testo ' + txt + ', campi nel riquadro Meta Boxes ' + meta);
+        }
+      }
     }
 
     /* Undo rimandato: se all'inizio non c'era nulla da annullare, ora si prova */
