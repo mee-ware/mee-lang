@@ -2405,3 +2405,7 @@ msgid ""
 msgstr ""
 "Plaatst de producten die nog geen kopie in hun taal hebben in de wachtrij. U "
 "kunt dit stoppen via het tabblad Vertalen."
+
+#: includes/pannello.php
+msgid "Nothing was deleted: the pages in the other languages stay on your site, and the old plugin's data stays in the database as it was."
+msgstr "Er is niets verwijderd: de pagina's in de andere talen blijven op je site staan en de gegevens van de oude plug-in blijven ongewijzigd in de database."

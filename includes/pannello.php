@@ -2970,6 +2970,7 @@ function mee_lang_vista_importa() {
 	<?php elseif ( array() === $presenti && array() !== (array) get_option( 'mee_lang_import_fatto', array() ) ) : ?>
 		<?php /* [13/11/2026] Breed: a import fatto la scheda diceva «nessun plugin trovato». */ ?>
 		<p class="mee-lang-spiega"><?php echo esc_html( sprintf( /* translators: %s: old plugin name(s). */ __( 'Imported from %s: your translations now belong to mee-lang. The old plugin is turned off; «Undo the import» turns it back on.', 'mee-lang' ), strtoupper( implode( ', ', array_keys( (array) get_option( 'mee_lang_import_fatto', array() ) ) ) ) ) ); ?></p>
+		<p class="mee-lang-spiega"><?php esc_html_e( 'Nothing was deleted: the pages in the other languages stay on your site, and the old plugin\'s data stays in the database as it was.', 'mee-lang' ); ?></p>
 	<?php elseif ( array() === $presenti ) : ?>
 		<p class="mee-lang-spiega">
 			<?php esc_html_e( 'I didn\'t find any other multilingual plugin on this site. There\'s nothing to import: you choose the languages in «Languages».', 'mee-lang' ); ?>

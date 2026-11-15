@@ -2388,3 +2388,7 @@ msgid ""
 msgstr ""
 "Coloca em fila os produtos que ainda não têm uma cópia no seu idioma. Pode "
 "pará-lo a partir do separador Traduzir."
+
+#: includes/pannello.php
+msgid "Nothing was deleted: the pages in the other languages stay on your site, and the old plugin's data stays in the database as it was."
+msgstr "Não foi apagado nada: as páginas dos outros idiomas continuam no seu site e os dados do plugin antigo continuam na base de dados como estavam."
