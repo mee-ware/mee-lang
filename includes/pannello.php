@@ -1686,22 +1686,21 @@ function mee_lang_vista_traduci() {
 		<?php if ( count( $pagine_base ) >= 100 ) : /* [14/11/2026] il tetto di 100 righe si dice, non si nasconde */ ?>
 			<p class="mee-lang-nota"><?php esc_html_e( 'Showing the first 100, in alphabetical order.', 'mee-lang' ); ?></p>
 		<?php endif; ?>
-		<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
-			<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
-			<input type="hidden" name="scheda" value="traduci" />
-			<p class="mee-lang-scelta">
-				<label class="mee-lang-etichetta" for="mee-lang-tabella-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
-				<select name="cosa" id="mee-lang-tabella-cosa" class="mee-lang-select" onchange="this.form.submit()">
-					<?php foreach ( $tipi as $chiave => $dati ) : ?>
-						<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
-					<?php endforeach; ?>
-				</select>
-			</p>
-		</form>
 		<table class="widefat striped mee-lang-tabella-lingue">
 			<thead>
 				<tr>
-					<th><?php esc_html_e( 'Title', 'mee-lang' ); ?></th>
+					<th>
+						<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
+							<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
+							<input type="hidden" name="scheda" value="traduci" />
+							<label class="mee-lang-per-lettori" for="mee-lang-tabella-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
+							<select name="cosa" id="mee-lang-tabella-cosa" class="mee-lang-select" onchange="this.form.submit()">
+								<?php foreach ( $tipi as $chiave => $dati ) : ?>
+									<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</form>
+					</th>
 					<?php foreach ( $attive as $colonna ) : ?>
 						<th>
 							<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $colonna ) : strtoupper( $colonna ) ); ?>
