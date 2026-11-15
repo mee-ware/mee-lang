@@ -169,6 +169,8 @@ function mee_lang_sitemap_ids_traduzione($id_post, $tipi) {
 function mee_lang_sitemap_genera_xml() {
     $tipi = mee_lang_sitemap_tipi_post();
     $lingue = mee_lang_sitemap_lingue();
+    /* [15/11/2026] Solo le lingue attive: niente URL ne' hreflang per una lingua che il plugin non gestisce. */
+    $attive_sitemap = function_exists('mee_lang_lingue_attive') ? (array) mee_lang_lingue_attive() : array();
 
     $ids = get_posts(array(
         'post_type' => $tipi,
@@ -201,6 +203,10 @@ function mee_lang_sitemap_genera_xml() {
         $id_post = (int) $id_post;
         $lingua = mee_lang_sitemap_lingua_post($id_post);
 
+        if ($attive_sitemap && !in_array($lingua, $attive_sitemap, true)) {
+            continue;
+        }
+
         if ($lingua !== $lingua_sezione) {
             $xml .= "\n<!-- Sezione lingua: " . esc_html($lingua) . " -->\n";
             $lingua_sezione = $lingua;
@@ -225,6 +231,11 @@ function mee_lang_sitemap_genera_xml() {
         foreach ($traduzioni as $id_traduzione) {
             $id_traduzione = (int) $id_traduzione;
             $lingua_traduzione = mee_lang_sitemap_lingua_post($id_traduzione);
+
+            if ($attive_sitemap && !in_array($lingua_traduzione, $attive_sitemap, true)) {
+                continue;
+            }
+
             $href = get_permalink($id_traduzione);
 
             if (empty($href)) {
