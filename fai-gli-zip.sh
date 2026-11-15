@@ -31,6 +31,16 @@ for F in "${SOLO_PRO[@]}"; do
 	rm -f "$TMP/mee-lang/$F"
 done
 find "$TMP/mee-lang" \( -name '*.php' -o -name '*.js' -o -name '*.css' \) -print0 | xargs -0 perl -0pi -e 's{/\* SOLO-PRO \*/.*?/\* FINE-SOLO-PRO \*/}{}gs'
+# Cataloghi del Free: .pot rigenerato dal Free tagliato e catalogo = solo le frasi che il Free usa (nessuna frase del Pro nei .mo).
+( cd "$TMP/mee-lang" && wp i18n make-pot . languages/mee-lang.pot --domain=mee-lang --slug=mee-lang --exclude=languages >/dev/null 2>&1 )
+[ -s "$TMP/mee-lang/languages/mee-lang.pot" ] || { echo "ERRORE: il .pot del Free non e' stato generato"; exit 1; }
+for PO in "$QUI"/languages/mee-lang-*.po; do
+	L="$(basename "$PO" .po)"
+	msgmerge --quiet --no-fuzzy-matching -o "$TMP/$L.po" "$PO" "$TMP/mee-lang/languages/mee-lang.pot"
+	msgattrib --no-obsolete -o "$TMP/$L.po" "$TMP/$L.po"
+	msgfmt -o "$TMP/mee-lang/languages/$L.mo" "$TMP/$L.po"
+done
+cp "$TMP/mee-lang/languages/mee-lang-de_DE.mo" "$TMP/mee-lang/languages/mee-lang-de.mo"
 TRACCE='licenza|mee_lang_license|licence_key|secondary_languages|SOLO-PRO|mee_lang_e_il_pro|lingue_secondarie|MASSIMO_LINGUE|aggiungiLingua|affiancaColonne|mee-lang-affianca|mee_lang_affiancata|free_spento|add-on separato|piano comprato|unlock'
 if grep -rniE "$TRACCE" --include='*.php' --include='*.js' --include='*.css' --include='*.pot' --include='readme.txt' "$TMP/mee-lang"; then
 	echo "ERRORE: nel Free e' rimasto un pezzo del Pro (righe qui sopra)"

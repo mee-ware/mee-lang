@@ -1,1471 +1,2421 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: mee-lang\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mee-lang\n"
+"POT-Creation-Date: 2026-11-15T12:32:04+00:00\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-
-#: mee-lang.php includes/pannello.php:424 includes/pannello.php:425
-msgid "mee-lang"
-msgstr "mee-lang"
-
+#. Plugin Name of the plugin
 #: mee-lang.php
-msgid "Translate your site into multiple languages, with hreflang on translated pages and WooCommerce included."
-msgstr "Traduisez votre site en plusieurs langues, avec hreflang sur les pages traduites et WooCommerce inclus."
+msgid "mee-lang – Bilingual Translation & hreflang for WooCommerce"
+msgstr "mee-lang – Traduction bilingue & hreflang pour WooCommerce"
 
+#. Description of the plugin
+#: mee-lang.php
+msgid ""
+"Translate your site into one additional language, with hreflang on "
+"translated pages, WooCommerce included, and an audit after an import that "
+"finds the translations linked to the wrong page, the missing languages and "
+"the pages that still show two languages."
+msgstr ""
+"Traduisez votre site dans une langue additionnelle, avec le balisage "
+"hreflang sur les pages traduites, WooCommerce inclus, et un audit après un "
+"import qui détecte les traductions liées à la mauvaise page, les langues "
+"manquantes et les pages affichant encore deux langues."
+
+#. Author of the plugin
 #: mee-lang.php
 msgid "mee-table"
 msgstr "mee-table"
 
+#. Author URI of the plugin
 #: mee-lang.php
 msgid "https://mee-table.com"
 msgstr "https://mee-table.com"
 
-#: includes/pannello.php:821
-msgid "lingua del sito"
+#: includes/admin-colonne.php:69 includes/pannello.php:803
+#: includes/pannello.php:1043
+msgid "site language"
 msgstr "langue du site"
 
-#: includes/pannello.php:1704
-msgid "Lingua"
+#: includes/admin-colonne.php:89 includes/admin-colonne.php:94
+#: includes/pannello.php:2219
+msgid "Language"
 msgstr "Langue"
 
 #: includes/admin-colonne.php:90 includes/admin-colonne.php:97
-msgid "Traduzioni"
+msgid "Translations"
 msgstr "Traductions"
 
-#: includes/admin-colonne.php:158 includes/admin-usabilita.php:111
-msgid "Lingua del sito"
+#: includes/admin-colonne.php:158 includes/admin-usabilita.php:112
+msgid "Site language"
 msgstr "Langue du site"
 
-#: includes/admin-colonne.php:160
-msgid "Base"
-msgstr "De base"
+#: includes/admin-colonne.php:160 includes/woocommerce-negozio.php:996
+msgid "Original"
+msgstr "Original"
 
-#: includes/admin-colonne.php:162 includes/admin-usabilita.php:111
-msgid "Aggiornata"
-msgstr "Mis à jour"
-
-#: includes/woocommerce-negozio.php:777
-msgid "Da aggiornare"
-msgstr "À mettre à jour"
-
-#: includes/admin-colonne.php:166 includes/admin-usabilita.php:111
-msgid "Da tradurre"
+#: includes/admin-colonne.php:167 includes/admin-colonne.php:172
+#: includes/admin-usabilita.php:112
+msgid "To translate"
 msgstr "À traduire"
 
-#: includes/admin-colonne.php:206
-msgid "Filtra per lingua"
+#: includes/admin-colonne.php:168 includes/admin-usabilita.php:112
+msgid "Up to date"
+msgstr "À jour"
+
+#: includes/admin-colonne.php:170 includes/admin-usabilita.php:112
+#: includes/woocommerce-negozio.php:1000
+msgid "Needs update"
+msgstr "Mise à jour nécessaire"
+
+#: includes/admin-colonne.php:211
+msgid "Filter by language"
 msgstr "Filtrer par langue"
 
-#: includes/admin-colonne.php:208
-msgid "Tutte le lingue"
+#: includes/admin-colonne.php:213
+msgid "All languages"
 msgstr "Toutes les langues"
 
-#: includes/admin-colonne.php:310
-msgid "Versione originale"
-msgstr "Version originale"
+#: includes/admin-colonne.php:315
+msgid "Original page"
+msgstr "Page d'origine"
 
-#: includes/admin-colonne.php:311
-msgid "Copia tradotta"
+#: includes/admin-colonne.php:316
+msgid "Translated copy"
 msgstr "Copie traduite"
 
-#: includes/admin-colonne.php:550
-msgid "Questa e' la versione originale. Le traduzioni si scrivono aprendo la copia della lingua che vuoi."
-msgstr "Ceci est la version originale. Les traductions s'écrivent en ouvrant la copie de la langue souhaitée."
+#: includes/admin-colonne.php:451 includes/bozze.php:449 includes/bozze.php:462
+msgid "OK, publish and go to the next one"
+msgstr "OK, publier et passer à la suivante"
 
-#, php-format
-msgid "Apri la copia %s"
-msgstr "Ouvrir la copie %s"
-
-#: includes/admin-colonne.php:576
-msgid "Non ci sono blocchi da tradurre in questa pagina."
-msgstr "Il n'y a pas de blocs à traduire sur cette page."
-
-#: includes/editor.php:577
-msgid "Salva la traduzione"
-msgstr "Enregistrer la traduction"
-
-#: includes/admin-colonne.php:604
-msgid "Stai traducendo in:"
-msgstr "Vous traduisez en :"
-
-#: includes/admin-colonne.php:636
-msgid "vuoto"
-msgstr "vide"
-
-#: includes/admin-colonne.php:641
-msgid "tradotto"
-msgstr "traduit"
-
-#: includes/admin-colonne.php:646 includes/pannello.php:1301
-msgid "da tradurre"
-msgstr "à traduire"
-
-#: includes/traduzione-inline.php:70
-msgid "Scrivi qui la traduzione"
-msgstr "Écrivez la traduction ici"
-
-#: includes/admin-colonne.php:672
-msgid "Salvo..."
-msgstr "Enregistrement..."
-
-#: includes/admin-colonne.php:791 includes/admin-colonne.php:801
-msgid "Traduzione"
+#: includes/admin-colonne.php:717 includes/admin-colonne.php:727
+#: includes/editor-campi.php:128 includes/editor-campi.php:138
+#: includes/editor-metabox.php:131 includes/editor-metabox.php:133
+msgid "Translation"
 msgstr "Traduction"
 
-#: includes/admin-colonne.php:792 includes/editor.php:61
-msgid "Titolo"
+#: includes/admin-colonne.php:718 includes/editor-campi.php:129
+#: includes/editor-copia.php:161 includes/editor.php:61
+msgid "Title"
 msgstr "Titre"
 
-#: includes/admin-colonne.php:793
-msgid "Scrivi qui il titolo tradotto"
+#: includes/admin-colonne.php:719 includes/editor-campi.php:130
+msgid "Write the translated title here"
 msgstr "Écrivez le titre traduit ici"
 
-#: includes/admin-colonne.php:798
-msgid "Questo blocco non c'e' nella pagina tradotta"
-msgstr "Ce bloc n'existe pas dans la page traduite"
+#: includes/admin-colonne.php:720 includes/editor-campi.php:131
+#: includes/traduzione-inline.php:79
+msgid "Write the translation here"
+msgstr "Écrivez la traduction ici"
 
-#: includes/admin-colonne.php:799
-msgid "Traduzione salvata"
+#: includes/admin-colonne.php:724 includes/editor-campi.php:135
+msgid "This part is missing in the translated page"
+msgstr "Cette partie est manquante dans la page traduite"
+
+#: includes/admin-colonne.php:725 includes/editor-campi.php:136
+msgid "Translation saved"
 msgstr "Traduction enregistrée"
 
-#: includes/admin-colonne.php:800
-msgid "Traduzione NON salvata"
+#: includes/admin-colonne.php:726 includes/editor-campi.php:137
+msgid "Translation NOT saved"
 msgstr "Traduction NON enregistrée"
 
+#: includes/admin-colonne.php:728 includes/editor-campi.php:139
+msgid "+ Add language"
+msgstr "+ Ajouter une langue"
+
+#: includes/admin-colonne.php:729 includes/editor-campi.php:140
+#: includes/pannello.php:1059
+msgid "Remove"
+msgstr "Supprimer"
+
+#: includes/admin-colonne.php:730 includes/editor-campi.php:141
+#: includes/editor.php:600
+msgid "Save the translation"
+msgstr "Enregistrer la traduction"
+
 #: includes/admin-usabilita.php:16 includes/admin-usabilita.php:56
-msgid "Lingua e traduzioni"
+msgid "Language and translations"
 msgstr "Langue et traductions"
 
-#: includes/admin-usabilita.php:56 includes/admin-usabilita.php:130
-msgid "Nessun collegamento"
-msgstr "Aucune liaison"
+#: includes/admin-usabilita.php:56 includes/admin-usabilita.php:180
+msgid "No link"
+msgstr "Aucun lien"
 
 #: includes/admin-usabilita.php:56 includes/admin-usabilita.php:74
-msgid "Lingua di questa pagina"
+msgid "Language of this page"
 msgstr "Langue de cette page"
 
 #: includes/admin-usabilita.php:56 includes/admin-usabilita.php:99
-msgid "Collega alla pagina originale"
-msgstr "Lier à la page originale"
+msgid "Link to the original page"
+msgstr "Lier à la page d'origine"
 
 #: includes/admin-usabilita.php:56
-msgid "La lingua scelta si salva insieme alla pagina. Se la colleghi a un originale, mee-lang aggiorna il gruppo delle traduzioni."
-msgstr "La langue choisie est enregistrée avec la page. Si vous la liez à un original, mee-lang met à jour le groupe de traductions."
+msgid ""
+"The language is saved with the page. Link it to an original and mee-lang "
+"keeps the translations in sync."
+msgstr ""
+"La langue est enregistrée avec la page. Liez-la à un original et mee-lang "
+"garde les traductions synchronisées."
 
 #: includes/admin-usabilita.php:83
-msgid "Collega alla pagina originale (facoltativo)"
-msgstr "Lier à la page originale (facultatif)"
+msgid "Link to the original page (optional)"
+msgstr "Lier à la page d'origine (optionnel)"
 
 #: includes/admin-usabilita.php:98
-msgid "Questa pagina non è collegata a una pagina originale."
-msgstr "Cette page n'est pas liée à une page originale."
+msgid "This page is not linked to an original page."
+msgstr "Cette page n'est pas liée à une page d'origine."
 
+#. translators: %s: nome della lingua della pagina.
+#: includes/admin-usabilita.php:103
 #, php-format
-msgid "Lingua di questa pagina: %s"
+msgid "Language of this page: %s"
 msgstr "Langue de cette page : %s"
 
-#: includes/pannello.php:3117 includes/woocommerce-negozio.php:922
-msgid "Non hai i permessi per fare questa modifica."
-msgstr "Vous n'avez pas les permissions pour effectuer cette modification."
+#: includes/admin-usabilita.php:123
+msgid "Unlink"
+msgstr "Délier"
 
-#: includes/coda.php:95
-msgid "Il motore di traduzione non e' ancora caricato."
-msgstr "Le moteur de traduction n'est pas encore chargé."
+#: includes/admin-usabilita.php:155
+msgid "Link an existing page"
+msgstr "Lier une page existante"
 
-#: includes/coda.php:106
-msgid "La connessione funziona: il fornitore ha risposto e ha tradotto la frase di prova."
-msgstr "La connexion fonctionne : le fournisseur a répondu et a traduit la phrase de test."
+#: includes/admin-usabilita.php:167
+msgid "Link"
+msgstr "Lier"
 
-#: includes/coda.php:430 includes/import.php:1128
-msgid "Questo lavoro non esiste piu'."
-msgstr "Ce travail n'existe plus."
+#: includes/admin-usabilita.php:258 includes/admin-usabilita.php:298
+#: includes/admin-usabilita.php:306 includes/bozze.php:386
+#: includes/bozze.php:477 includes/coda.php:57 includes/coda.php:89
+#: includes/controllo-gruppi.php:1700 includes/controllo-gruppi.php:1956
+#: includes/controllo-gruppi.php:1998 includes/controllo-gruppi.php:2056
+#: includes/controllo-gruppi.php:2161 includes/editor-metabox.php:260
+#: includes/editor.php:330 includes/woocommerce-negozio.php:1145
+msgid "You do not have permission to make this change."
+msgstr "Vous n'avez pas l'autorisation d'effectuer cette modification."
 
-#: includes/coda.php:443
-msgid "La traduzione automatica non e' collegata: le pagine le scrivi tu, oppure collega un fornitore in Impostazioni."
-msgstr "La traduction automatique n'est pas connectée : vous écrivez les pages vous-même, ou connectez un fournisseur dans les Réglages."
+#: includes/ascolto.php:62 includes/pannello.php:2551
+msgid "Listen to this page"
+msgstr "Écouter cette page"
 
-#: includes/coda.php:554
-msgid "pagina non valida"
-msgstr "page non valide"
+#: includes/ascolto.php:63 includes/ascolto.php:209
+msgid "Listen"
+msgstr "Écouter"
 
+#: includes/ascolto.php:210
+msgid "Stop"
+msgstr "Arrêter"
+
+#: includes/ascolto.php:211
+msgid "There is no text to read on this page."
+msgstr "Il n'y a pas de texte à lire sur cette page."
+
+#: includes/ascolto.php:212
+msgid "Reading now. Press again to stop."
+msgstr "Lecture en cours. Appuyez à nouveau pour arrêter."
+
+#: includes/attivazione.php:238
+msgid ""
+"The free mee-lang was switched off by itself: the Pro version does "
+"everything."
+msgstr ""
+"La version gratuite de mee-lang s'est désactivée d'elle-même : la version "
+"Pro fait tout."
+
+#: includes/bozze.php:292
+msgid "Drafts to review"
+msgstr "Brouillons à réviser"
+
+#: includes/bozze.php:293
+msgid ""
+"Translations start as drafts: nothing goes live until you decide. Imported "
+"pages keep the status they had in the old plugin. Clean means I found "
+"nothing missing or still in the source language; the ones to review are for "
+"you to read again."
+msgstr ""
+"Les traductions commencent comme des brouillons : rien n'est mis en ligne "
+"tant que vous ne le décidez pas. Les pages importées conservent le statut "
+"qu'elles avaient dans l'ancienne extension. Propre signifie que je n'ai rien "
+"trouvé de manquant ou toujours dans la langue source ; celles à réviser sont "
+"à relire."
+
+#. translators: %d: numero di bozze tradotte.
+#: includes/bozze.php:307
 #, php-format
-msgid "manca %s"
-msgstr "%s manquant"
-
-#: includes/coda.php:567
-msgid "WordPress non risponde"
-msgstr "WordPress ne répond pas"
-
-#: includes/coda.php:572
-msgid "la pagina non esiste piu'"
-msgstr "la page n'existe plus"
-
-#: includes/coda.php:582
-msgid "non e' stato possibile creare la copia"
-msgstr "la copie n'a pas pu être créée"
-
-#: includes/coda.php:618
-msgid "il testo della pagina non si e' tradotto"
-msgstr "le texte de la page n'a pas été traduit"
-
-#: includes/coda.php:628
-msgid "non e' stato possibile salvare la traduzione"
-msgstr "la traduction n'a pas pu être enregistrée"
-
-#, php-format
-msgid "Fatto: %1$d pagine tradotte in %3$s, %2$d non riuscite."
-msgstr "Terminé : %1$d pages traduites en %3$s, %2$d échecs."
-
-#, php-format
-msgid "Fatto: %1$d pagine tradotte in %2$s."
-msgstr "Terminé : %1$d pages traduites en %2$s."
-
-#, php-format
-msgid "Fermato a %1$d pagine su %2$d in %3$s."
-msgstr "Arrêté à %1$d pages sur %2$d en %3$s."
-
-#, php-format
-msgid "Tradotte %1$d pagine su %2$d in %3$s"
-msgstr "%1$d pages traduites sur %2$d en %3$s"
-
-#: includes/contesto.php:235
-msgid "Contesto visivo"
-msgstr "Contexte visuel"
-
-#: includes/contesto.php:236
-msgid "Apri la pagina"
-msgstr "Ouvrir la page"
-
-#: includes/contesto.php:237
-msgid "Nascondi le foto"
-msgstr "Masquer les photos"
-
-#: includes/contesto.php:238
-msgid "Mostra le foto"
-msgstr "Afficher les photos"
-
-#: includes/editor.php:69
-msgid "Riassunto"
-msgstr "Résumé"
-
-#, php-format
-msgid "Testo %d"
-msgstr "Texte %d"
-
-#: includes/editor.php:387
-msgid "Questo contenuto non esiste piu'."
-msgstr "Ce contenu n'existe plus."
-
-#: includes/editor.php:413
-msgid "Per tradurre a mano serve almeno una seconda lingua: aggiungila nella scheda Lingue."
-msgstr "Pour traduire manuellement, il faut au moins une deuxième langue : ajoutez-la dans l'onglet Langues."
-
-#: includes/editor.php:439
-msgid "Traduzione salvata. Quelle frasi non verranno piu' toccate da nessun fornitore."
-msgstr "Traduction enregistrée. Ces phrases ne seront plus modifiées par aucun fournisseur."
-
-#: includes/editor.php:441
-msgid "Non c'era niente da salvare: i campi erano vuoti. La traduzione che c'era non e' stata toccata."
-msgstr "Il n'y avait rien à enregistrer : les champs étaient vides. La traduction existante n'a pas été modifiée."
-
-#: includes/editor.php:445
-msgid "Torna all'elenco"
-msgstr "Retour à la liste"
-
-#, php-format
-msgid "Traduci: %s"
-msgstr "Traduire : %s"
-
-#: includes/pannello.php:1748
-msgid "(senza titolo)"
-msgstr "(sans titre)"
-
-#: includes/editor.php:462 includes/pannello.php:1197
-msgid "Da"
-msgstr "De"
-
-#: includes/editor.php:468 includes/pannello.php:1206
-msgid "A"
-msgstr "À"
-
-#: includes/editor.php:474
-msgid "Cambia"
-msgstr "Changer"
-
-#, php-format
-msgid "In %s questo contenuto non esiste ancora. Creane la copia: poi la scrivi qui dentro."
-msgstr "En %s, ce contenu n'existe pas encore. Créez-en une copie : vous pourrez ensuite l'écrire ici."
-
-#: includes/editor.php:496
-msgid "Crea la copia e scrivila qui"
-msgstr "Créer la copie et l'écrire ici"
-
-#: includes/editor.php:505
-msgid "Questo contenuto non ha testo da tradurre."
-msgstr "Ce contenu n'a pas de texte à traduire."
-
-#: includes/editor.php:512 includes/pannello.php:479
-msgid "Affianca le colonne"
-msgstr "Afficher les colonnes côte à côte"
-
-#: includes/editor.php:514
-msgid "Impilate si segue meglio; affiancate si vede tutto insieme. Scegli tu: la scelta resta."
-msgstr "Empilées, c'est plus facile à suivre ; côte à côte, on voit tout en même temps. À vous de choisir : votre choix sera conservé."
-
-#: includes/editor.php:579
-msgid "Un campo lasciato vuoto non cancella niente: la frase che c'era resta."
-msgstr "Un champ laissé vide ne supprime rien : la phrase existante est conservée."
-
-#: includes/import.php:462
-msgid "Non so da quale plugin importare: scegline uno."
-msgstr "Je ne sais pas depuis quel plugin importer : veuillez en choisir un."
-
-#: includes/import.php:468 includes/import.php:1147 includes/pannello.php:2293
-msgid "I lettori non sono ancora installati."
-msgstr "Les lecteurs ne sont pas encore installés."
-
-#: includes/import.php:474
-msgid "Non ho trovato niente da importare da questo plugin."
-msgstr "Je n'ai rien trouvé à importer depuis ce plugin."
-
-#, php-format
-msgid "%d gruppo ha una sola pagina valida e verra' saltato."
-msgid_plural "%d groupes ne contiennent qu'une seule page valide et seront ignorés."
-msgstr[0] "%d groupe ne contient qu'une seule page valide et sera ignoré."
-msgstr[1] "%d groupes ne contiennent qu'une seule page valide et seront ignorés."
-
-#, php-format
-msgid "%d lingua non la riconosco: scegline una tu."
-msgid_plural "Je ne reconnais pas %d langues : veuillez les choisir."
-msgstr[0] "Je ne reconnais pas %d langue : veuillez en choisir une."
-msgstr[1] "Je ne reconnais pas %d langues : veuillez les choisir."
-
-#, php-format
-msgid "%d pagina e' in una lingua che non riconosco: dimmi tu che lingua e', oppure quella pagina non la porto dentro."
-msgid_plural "%d pages sont dans des langues que je ne reconnais pas : indiquez-moi de quelles langues il s'agit, sinon ces pages ne seront pas importées."
-msgstr[0] "%d page est dans une langue que je ne reconnais pas : indiquez-moi de quelle langue il s'agit, sinon cette page ne sera pas importée."
-msgstr[1] "%d pages sont dans des langues que je ne reconnais pas : indiquez-moi de quelles langues il s'agit, sinon ces pages ne seront pas importées."
-
-#, php-format
-msgid "%d gruppo l'hai gia' importato: quello non lo tocco."
-msgid_plural "Vous avez déjà importé %d groupes : ceux-ci ne seront pas modifiés."
-msgstr[0] "Vous avez déjà importé %d groupe : celui-ci ne sera pas modifié."
-msgstr[1] "Vous avez déjà importé %d groupes : ceux-ci ne seront pas modifiés."
-
-#: includes/import.php:563
-msgid "Non ci sono pagine tradotte da portare dentro: non c'e' niente da importare."
-msgstr "Il n'y a pas de pages traduites à importer : il n'y a rien à importer."
-
-#: includes/import.php:568
-msgid "Le stringhe tradotte non si possono portare dentro adesso: manca il magazzino delle traduzioni."
-msgstr "Les chaînes traduites ne peuvent pas être importées pour le moment : le dépôt de traductions est manquant."
-
-#, php-format
-msgid "%d termine tradotto verra' importato."
-msgid_plural "%d termes traduits seront importés."
-msgstr[0] "%d terme traduit sera importé."
-msgstr[1] "%d termes traduits seront importés."
-
-#, php-format
-msgid "%d termine tradotto resta nella fonte: questo lettore non importa ancora i termini."
-msgid_plural "%d termes traduits restent dans la source : ce lecteur n'importe pas encore les termes."
-msgstr[0] "%d terme traduit reste dans la source : ce lecteur n'importe pas encore les termes."
-msgstr[1] "%d termes traduits restent dans la source : ce lecteur n'importe pas encore les termes."
-
-#, php-format
-msgid "%d commento tradotto resta dove sta."
-msgid_plural "%d commentaires traduits restent où ils sont."
-msgstr[0] "%d commentaire traduit reste où il est."
-msgstr[1] "%d commentaires traduits restent où ils sont."
-
-#: includes/import.php:1036
-msgid "L'import si e' fermato. Riprova fra un minuto: le pagine gia' importate restano."
-msgstr "L'importation s'est arrêtée. Réessayez dans une minute : les pages déjà importées restent."
-
-#, php-format
-msgid "Import fermato a %1$d gruppi su %2$d."
-msgstr "Importation arrêtée à %1$d groupes sur %2$d."
-
-#, php-format
-msgid "Fatto: %1$d gruppi importati, %2$d saltati. I gruppi saltati non avevano due pagine valide."
-msgstr "Terminé : %1$d groupes importés, %2$d ignorés. Les groupes ignorés n'avaient pas deux pages valides."
-
-#, php-format
-msgid "Fatto: %1$d gruppi importati, %2$d stringhe. Le tue traduzioni sono di mee-lang."
-msgstr "Terminé : %1$d groupes importés, %2$d chaînes. Vos traductions proviennent de mee-lang."
-
-#, php-format
-msgid "Pagine importate. Adesso le stringhe: %1$d su %2$d"
-msgstr "Pages importées. Maintenant les chaînes : %1$d sur %2$d"
-
-#, php-format
-msgid "Termini importati: %1$d su %2$d"
-msgstr "Termes importés : %1$d sur %2$d"
-
-#, php-format
-msgid "Importate %1$d pagine su %2$d"
-msgstr "%1$d pages sur %2$d importées"
-
-#: includes/pannello.php:304
-msgid "Lingue"
-msgstr "Langues"
-
-#: includes/pannello.php:305 includes/pannello.php:1298
-msgid "Traduci"
-msgstr "Traduire"
-
-#: includes/pannello.php:306 includes/pannello.php:1999
-msgid "Negozio"
-msgstr "Boutique"
-
-#: includes/pannello.php:307
-msgid "SEO"
-msgstr "SEO"
-
-#: includes/pannello.php:308
-msgid "Importa"
-msgstr "Importer"
-
-#: includes/pannello.php:309
-msgid "Impostazioni"
-msgstr "Paramètres"
-
-#: includes/pannello.php:358
-msgid "Lingua aggiunta."
-msgstr "Langue ajoutée."
-
-#: includes/pannello.php:359
-msgid "Quella lingua c'era gia'."
-msgstr "Cette langue existait déjà."
-
-#: includes/pannello.php:360
-msgid "Questa lingua non e' disponibile: scegline una dall'elenco."
-msgstr "Cette langue n'est pas disponible : veuillez en choisir une dans la liste."
-
-#: includes/pannello.php:361
-msgid "Hai gia' aggiunto tutte le lingue che puoi. Togline una per aggiungerne un'altra."
-msgstr "Vous avez déjà ajouté toutes les langues possibles. Supprimez-en une pour en ajouter une autre."
-
-#: includes/pannello.php:362
-msgid "Lingua tolta. Le pagine tradotte restano dove sono."
-msgstr "Langue supprimée. Les pages traduites restent où elles sont."
-
-#: includes/pannello.php:363
-msgid "La lingua del sito e' l'originale: non si aggiunge e non si toglie."
-msgstr "La langue du site est l'originale : elle ne peut être ni ajoutée ni supprimée."
-
-#: includes/pannello.php:364
-msgid "Copia creata. Ora puoi scrivere la traduzione a mano, oppure collegare un servizio di traduzione automatica."
-msgstr "Copie créée. Vous pouvez maintenant rédiger la traduction manuellement ou connecter un service de traduction automatique."
-
-#: includes/pannello.php:365
-msgid "Non e' stato possibile creare la copia."
-msgstr "Impossible de créer la copie."
-
-#: includes/pannello.php:366
-msgid "Foto e impaginazione aggiornate. La traduzione che avevi scritto non e' stata toccata."
-msgstr "Photos et mise en page mises à jour. La traduction que vous aviez écrite n'a pas été touchée."
-
-#: includes/pannello.php:367
-msgid "Pagina rifatta da capo dalla lingua base."
-msgstr "Page recréée à partir de zéro depuis la langue de base."
-
-#: includes/pannello.php:368
-msgid "Non c'era niente da aggiornare."
-msgstr "Il n'y avait rien à mettre à jour."
-
-#: includes/pannello.php:369
-msgid "Impostazioni salvate."
-msgstr "Paramètres enregistrés."
-
-#: includes/pannello.php:370
-msgid "Non ancora collegato."
-msgstr "Pas encore connecté."
-
-#: includes/pannello.php:373
-msgid "Traduzione avviata. Puoi chiudere questa pagina: il lavoro riprende quando torni."
-msgstr "Traduction lancée. Vous pouvez fermer cette page : le travail reprendra à votre retour."
-
-#: includes/pannello.php:374
-msgid "Copie create. La traduzione automatica non e' collegata: le pagine le scrivi tu, oppure collega un fornitore in Impostazioni."
-msgstr "Copies créées. La traduction automatique n'est pas connectée : vous écrivez les pages vous-même, ou connectez un fournisseur dans les Paramètres."
-
-#: includes/pannello.php:375
-msgid "Lavoro fermato. Le pagine gia' tradotte restano dove sono."
-msgstr "Travail arrêté. Les pages déjà traduites restent là où elles sont."
-
-#: includes/pannello.php:376
-msgid "I lavori finiti sono stati tolti dall'elenco."
-msgstr "Les travaux terminés ont été retirés de la liste."
-
-#: includes/pannello.php:379
-msgid "Testi SEO salvati."
-msgstr "Textes SEO enregistrés."
-
-#: includes/pannello.php:380
-msgid "Descrizioni delle foto salvate."
-msgstr "Descriptions des photos enregistrées."
-
-#: includes/pannello.php:381
-msgid "Non c'era niente da salvare."
-msgstr "Il n'y avait rien à enregistrer."
-
-#: includes/pannello.php:385
-msgid "Import avviato. Puoi chiudere questa pagina: il lavoro riprende quando torni."
-msgstr "Importation lancée. Vous pouvez fermer cette page : le travail reprendra à votre retour."
-
-#: includes/pannello.php:386
-msgid "Import fermato. Le pagine gia' importate restano dove sono."
-msgstr "Importation arrêtée. Les pages déjà importées restent là où elles sont."
-
-#: includes/pannello.php:387
-msgid "Import annullato: ho tolto solo i dati di mee-lang. Le pagine e le traduzioni dell'altro plugin restano dove sono."
-msgstr "Importation annulée : j'ai seulement supprimé les données de mee-lang. Les pages et les traductions de l'autre plugin restent là où elles sont."
-
-#: includes/pannello.php:388
-msgid "Non c'era niente da importare: le lingue le scegli tu in \\\"Lingue\\\"."
-msgstr "Il n'y avait rien à importer : vous choisissez les langues dans \\\"Langues\\\"."
-
-#: includes/pannello.php:472 includes/pannello.php:836
-msgid "Togliere questa lingua? Le pagine tradotte restano, non si cancella niente."
-msgstr "Supprimer cette langue ? Les pages traduites restent, rien n'est effacé."
-
-#: includes/pannello.php:473 includes/pannello.php:1279
-msgid "Rifare questa pagina da capo? La traduzione che hai scritto a mano va persa: il titolo e il testo tornano quelli della lingua base."
-msgstr "Refaire cette page depuis le début ? La traduction que vous avez écrite à la main sera perdue : le titre et le texte redeviendront ceux de la langue de base."
-
-#: includes/pannello.php:1760
-msgid "Nessun contenuto trovato."
-msgstr "Aucun contenu trouvé."
-
-#: includes/pannello.php:480
-msgid "Impila le colonne"
-msgstr "Empiler les colonnes"
-
-#: includes/pannello.php:484
-msgid "Lunghezza giusta."
-msgstr "Longueur correcte."
-
-#: includes/pannello.php:485
-msgid "Un po' lungo: se puoi, accorcia."
-msgstr "Un peu long : si vous pouvez, raccourcissez."
-
-#: includes/pannello.php:486
-msgid "Troppo lungo: Google ne taglia una parte."
-msgstr "Trop long : Google en coupera une partie."
-
-#, php-format
-msgid "Fatto: %1$d pagine tradotte in %2$s, %3$d non riuscite."
-msgstr "Terminé : %1$d pages traduites en %2$s, %3$d échecs."
-
-#: includes/pannello.php:501
-msgid "Lavoro fermato."
-msgstr "Travail arrêté."
-
-#: includes/pannello.php:502
-msgid "La traduzione si e' fermata: ricarica la pagina e riprova."
-msgstr "La traduction s'est arrêtée : rechargez la page et réessayez."
-
-#: includes/pannello.php:503
-msgid "Sto provando la connessione..."
-msgstr "Je teste la connexion..."
-
-#: includes/pannello.php:504
-msgid "La connessione funziona."
-msgstr "La connexion fonctionne."
-
-#: includes/pannello.php:505
-msgid "Non funziona."
-msgstr "Cela ne fonctionne pas."
-
-#: includes/pannello.php:512
-msgid "Sto guardando cosa si puo' importare..."
-msgstr "Je regarde ce qui peut être importé..."
-
-#: includes/pannello.php:513
-msgid "Non sono riuscito a leggere l'altro plugin. Riprova fra un minuto."
-msgstr "Je n'ai pas réussi à lire l'autre plugin. Réessayez dans une minute."
-
-#, php-format
-msgid "Fatto: %1$d gruppi importati, %2$d saltati."
-msgstr "Terminé : %1$d groupes importés, %2$d ignorés."
-
-#: includes/pannello.php:522
-msgid "Import fermato."
-msgstr "Importation arrêtée."
-
-#: includes/pannello.php:532
-msgid "Non hai i permessi per aprire questa pagina."
-msgstr "Vous n'avez pas les permissions pour ouvrir cette page."
-
-#: includes/pannello.php:628
-msgid "mee-lang: le lingue del sito"
-msgstr "mee-lang : les langues du site"
-
-#, php-format
-msgid "%1$d in %2$s"
-msgid_plural "%1$d dans %2$s"
-msgstr[0] "%1$d dans %2$s"
-msgstr[1] "%1$d dans %2$s"
-
-#, php-format
-msgid "Hai %d pagina da aggiornare"
-msgid_plural "Vous avez %d pages à mettre à jour"
-msgstr[0] "Vous avez %d page à mettre à jour"
-msgstr[1] "Vous avez %d pages à mettre à jour"
-
-#, php-format
-msgid "in %2$s per %1$d pagina"
-msgid_plural "dans %2$s pour %1$d pages"
-msgstr[0] "dans %2$s pour %1$d page"
-msgstr[1] "dans %2$s pour %1$d pages"
-
-#: includes/pannello.php:706
-msgid "Mancano i testi SEO"
-msgstr "Textes SEO manquants"
-
-#: includes/pannello.php:724
-msgid "Vedi quali"
-msgstr "Voir lesquels"
-
-#, php-format
-msgid "%d copie create."
-msgstr "%d copies créées."
-
-#, php-format
-msgid "Dati di mee-lang tolti da %d pagina."
-msgid_plural "Données mee-lang supprimées de %d pages."
-msgstr[0] "Données mee-lang supprimées de %d page."
-msgstr[1] "Données mee-lang supprimées de %d pages."
-
-#, php-format
-msgid "La lingua del sito e' %s. Aggiungi qui le lingue in cui vuoi tradurre il sito."
-msgstr "La langue du site est %s. Ajoutez ici les langues dans lesquelles vous souhaitez traduire le site."
-
-#: includes/pannello.php:823
-msgid "attiva"
-msgstr "active"
-
-#: includes/pannello.php:827
-msgid "E' l'originale: non si toglie."
-msgstr "C'est l'original : il ne peut pas être supprimé."
-
-#: includes/pannello.php:837
-msgid "Togli"
-msgstr "Supprimer"
-
-#: includes/pannello.php:845 includes/pannello.php:1127
-msgid "Aggiungi una lingua"
-msgstr "Ajouter une langue"
-
-#: includes/pannello.php:848
-msgid "Le hai gia' aggiunte tutte."
-msgstr "Vous les avez déjà toutes ajoutées."
-
-#: includes/pannello.php:854
-msgid "Lingua da aggiungere"
-msgstr "Langue à ajouter"
-
-#: includes/pannello.php:861
-msgid "Aggiungi lingua"
-msgstr "Ajouter une langue"
-
-#: includes/pannello.php:880
-msgid "Pagine"
-msgstr "Pages"
-
-#: includes/pannello.php:881
-msgid "pagina"
-msgstr "page"
-
-#: includes/pannello.php:882
-msgid "pagine"
-msgstr "pages"
-
-#: includes/pannello.php:885
-msgid "Articoli"
-msgstr "Articles"
-
-#: includes/pannello.php:886
-msgid "articolo"
-msgstr "article"
-
-#: includes/pannello.php:887
-msgid "articoli"
-msgstr "articles"
-
-#: includes/pannello.php:892
-msgid "Prodotti"
-msgstr "Produits"
-
-#: includes/pannello.php:893
-msgid "prodotto"
-msgstr "produit"
-
-#: includes/pannello.php:894
-msgid "prodotti"
-msgstr "produits"
-
-#: includes/pannello.php:1122
-msgid "Qui tradurrai i contenuti del sito. Prima pero' serve una lingua: vai nella scheda Lingue e aggiungine una."
-msgstr "Vous traduirez le contenu du site. Mais d'abord, vous avez besoin d'une langue : allez dans l'onglet Langues et ajoutez-en une."
-
-#, php-format
-msgid "%1$d %2$s su %3$d tradotte in %4$s"
-msgstr "%1$d %2$s sur %3$d traduits en %4$s"
-
-#: includes/pannello.php:1176
-msgid "Il lavoro va avanti da solo. Puoi anche chiudere questa pagina: riprende quando torni."
-msgstr "Le travail avance tout seul. Vous pouvez aussi fermer cette page : il reprendra quand vous reviendrez."
-
-#, php-format
-msgid "Vedi quali %d pagine non sono riuscite"
-msgstr "Voir quelles %d pages ont échoué"
-
-#: includes/pannello.php:1215 includes/pannello.php:1696
-msgid "Cosa"
-msgstr "Quoi"
-
-#: includes/pannello.php:1226
-msgid "Fai tradurre il testo dal fornitore scelto nelle Impostazioni"
-msgstr "Faites traduire le texte par le fournisseur choisi dans les Paramètres"
-
-#: includes/pannello.php:1229
-msgid "Traduci ora"
-msgstr "Traduire maintenant"
-
-#: includes/pannello.php:1233
-msgid "Crea le copie di tutto quello che non e' ancora tradotto. Se hai collegato un fornitore, il testo si traduce da solo a blocchi e puoi seguire l'avanzamento qui sopra; se no, le pagine si creano vuote e le scrivi tu."
-msgstr "Créez des copies de tout ce qui n'est pas encore traduit. Si vous avez connecté un fournisseur, le texte se traduit tout seul par blocs et vous pouvez suivre l'avancement ici-dessus ; sinon, les pages sont créées vides et vous les écrivez vous-même."
-
-#: includes/pannello.php:1235
-msgid "I contenuti"
-msgstr "Le contenu"
-
-#: includes/pannello.php:1238
-msgid "Non c'e' niente da tradurre qui."
-msgstr "Il n'y a rien à traduire ici."
-
-#: includes/pannello.php:1241 includes/pannello.php:1727
-msgid "Cerca fra i contenuti"
-msgstr "Rechercher dans le contenu"
-
-#: includes/pannello.php:1243 includes/pannello.php:1730
-msgid "Cerca per titolo..."
-msgstr "Rechercher par titre..."
-
-#: includes/pannello.php:1257
-msgid "da aggiornare"
-msgstr "à mettre à jour"
-
-#: includes/pannello.php:1266
-msgid "Aggiorna foto e impaginazione"
-msgstr "Mettre à jour les photos et la mise en page"
-
-#: includes/pannello.php:1280
-msgid "Rifai da capo"
-msgstr "Refaire depuis le début"
-
-#: includes/pannello.php:1285
-msgid "aggiornata"
-msgstr "mis à jour"
-
-#: includes/pannello.php:1287
-msgid "Scrivi tu"
-msgstr "Écrire vous-même"
-
-#, php-format
-msgid "Ne mostriamo %d per volta: gli altri li trovi traducendo questi."
-msgstr "Nous en montrons %d à la fois : les autres se trouvent en traduisant ceux-ci."
-
-#: includes/pannello.php:1451
-msgid "pronto"
-msgstr "prêt"
-
-#: includes/pannello.php:1451
-msgid "da scrivere"
-msgstr "à écrire"
-
-#: includes/pannello.php:1511
-msgid "Il motore SEO non e' ancora installato."
-msgstr "Le moteur SEO n'est pas encore installé."
-
-#: includes/pannello.php:1513 includes/pannello.php:1565
-msgid "Titolo SEO"
-msgstr "Titre SEO"
-
-#: includes/pannello.php:1517 includes/pannello.php:1572
-msgid "Descrizione"
-msgstr "Description"
-
-#: includes/pannello.php:1521 includes/pannello.php:1579
-msgid "Salva i testi"
-msgstr "Sauvegarder les textes"
-
-#, php-format
-msgid "Ultimo salvataggio: %s"
-msgstr "Dernière sauvegarde : %s"
-
-#: includes/pannello.php:1598
-msgid "Le foto di questa pagina"
-msgstr "Les photos de cette page"
-
-#: includes/pannello.php:1600
-msgid "Questa pagina non ha foto."
-msgstr "Cette page n'a pas de photos."
-
-#: includes/pannello.php:1643
-msgid "Salva gli alt"
-msgstr "Sauvegarder les alt"
-
-#: includes/pannello.php:1689
-msgid "Qui scrivi il titolo e la descrizione che Google mostra, e la descrizione delle foto (si chiama \\\"alt\\\"), lingua per lingua. Si scrivono a mano: quello che scrivi tu resta tuo."
-msgstr "Ici, vous écrivez le titre et la description que Google affiche, ainsi que la description des photos (appelée \"alt\"), langue par langue. Ils s'écrivent à la main : ce que vous écrivez vous appartient."
-
-#: includes/pannello.php:1712
-msgid "Mostra"
-msgstr "Afficher"
-
-#: includes/pannello.php:1722
-msgid "Non c'e' niente da controllare qui."
-msgstr "Il n'y a rien à vérifier ici."
-
-#: includes/pannello.php:1751
-msgid "Chiudi"
-msgstr "Fermer"
-
-#: includes/pannello.php:1751
-msgid "Apri"
-msgstr "Ouvrir"
-
-#: includes/pannello.php:1779
-msgid "A mano (gratis, decidi tu)"
-msgstr "Manuel (gratuit, vous décidez)"
-
-#: includes/pannello.php:1898
-msgid "Come si traduce"
-msgstr "Comment traduire"
-
-#: includes/pannello.php:1911 includes/traduttore.php:62
-msgid "Nessuna traduzione automatica: le pagine si creano vuote e le scrivi tu."
-msgstr "Aucune traduction automatique : les pages sont créées vides et vous les rédigez vous-même."
-
-#: includes/pannello.php:1917
-msgid "Modello"
-msgstr "Modèle"
-
-#, php-format
-msgid "Consigliato: %s. Se lo lasci vuoto usiamo questo."
-msgstr "Recommandé : %s. Si vous le laissez vide, nous utiliserons celui-ci."
-
-#: includes/pannello.php:1937
-msgid "La tua chiave API"
-msgstr "Votre clé API"
-
-#, php-format
-msgid "Chiave salvata il %s."
-msgstr "Clé enregistrée le %s."
-
-#: includes/pannello.php:1952
-msgid "Chiave salvata."
-msgstr "Clé enregistrée."
-
-#: includes/pannello.php:1959
-msgid "Sostituisci la chiave"
-msgstr "Remplacer la clé"
-
-#: includes/pannello.php:1965
-msgid "Incolla qui la chiave nuova e salva."
-msgstr "Collez la nouvelle clé ici et enregistrez."
-
-#: includes/pannello.php:1971
-msgid "La chiave e' tua e resta sul tuo sito. Non la vediamo e non la usiamo noi."
-msgstr "La clé est la vôtre et reste sur votre site. Nous ne la voyons pas et nous ne l'utilisons pas."
-
-#: includes/pannello.php:1972
-msgid "Se lasci il campo vuoto la chiave che c'e' resta: non si cancella per sbaglio."
-msgstr "Si vous laissez le champ vide, la clé existante est conservée : elle ne sera pas supprimée par erreur."
-
-#: includes/pannello.php:1978
-msgid "Lingua di questa chiave"
-msgstr "Langue de cette clé"
-
-#: includes/pannello.php:1990
-msgid "Glossario"
-msgstr "Glossaire"
-
-#: includes/pannello.php:1994
-msgid "Una voce per riga. Serve per i nomi dei piatti, i marchi e le parole che non vanno tradotte."
-msgstr "Une entrée par ligne. Utile pour les noms de plats, les marques et les mots qui ne doivent pas être traduits."
-
-#: includes/pannello.php:2003
-msgid "Traduci anche il negozio WooCommerce"
-msgstr "Traduire aussi la boutique WooCommerce"
-
-#: includes/pannello.php:2009
-msgid "Selettore di lingua"
-msgstr "Sélecteur de langue"
-
-#: includes/pannello.php:2013
-msgid "Metti il selettore delle lingue in fondo al menu"
-msgstr "Placer le sélecteur de langue à la fin du menu"
-
-#: includes/pannello.php:2018
-msgid "Mostra le bandierine"
-msgstr "Afficher les drapeaux"
-
-#: includes/pannello.php:2024
-msgid "Mostra il nome della lingua"
-msgstr "Afficher le nom de la langue"
-
-#: includes/pannello.php:2028
-msgid "Grandezza del selettore"
-msgstr "Taille du sélecteur"
-
-#: includes/pannello.php:2030
-msgid "Normale"
-msgstr "Normale"
-
-#: includes/pannello.php:2031
-msgid "Grande"
-msgstr "Grande"
-
-#: includes/pannello.php:2037
-msgid "Metti il selettore anche in fondo alla pagina, sopra il footer"
-msgstr "Placer le sélecteur également en bas de page, au-dessus du pied de page"
-
-#: includes/pannello.php:2040
-msgid "Scegli tu come mostrarlo: solo bandierine, solo nomi, oppure tutti e due. Se togli entrambi restano i nomi, altrimenti non si capirebbe piu' niente."
-msgstr "Choisissez vous-même comment l'afficher : uniquement les drapeaux, uniquement les noms, ou les deux. Si vous décochez les deux, les noms resteront, sinon on ne comprendrait plus rien."
-
-#: includes/pannello.php:2041
-msgid "Se preferisci metterlo dove vuoi tu, lascia spento e usa il blocco [mee_lang_lingue]. Con una lingua sola non compare comunque."
-msgstr "Si vous préférez le placer où vous voulez, laissez cette option désactivée et utilisez le bloc [mee_lang_lingue]. Avec une seule langue, il n'apparaît pas de toute façon."
-
-#: includes/pannello.php:2049
-msgid "Salva impostazioni"
-msgstr "Enregistrer les paramètres"
-
-#: includes/pannello.php:2052
-msgid "Prova la connessione"
-msgstr "Tester la connexion"
-
-#, php-format
-msgid "mee-lang versione %1$s. Lingue attive: %2$d."
-msgstr "mee-lang version %1$s. Langues actives : %2$d."
-
-#, php-format
-msgid "%d lingua"
-msgid_plural "%d langues"
-msgstr[0] "%d langue"
-msgstr[1] "%d langues"
-
-#, php-format
-msgid "%d gruppo di pagine"
-msgid_plural "%d groupes de pages"
-msgstr[0] "%d groupe de pages"
-msgstr[1] "%d groupes de pages"
-
-#, php-format
-msgid "%d stringa tradotta"
-msgid_plural "%d chaînes traduites"
-msgstr[0] "%d chaîne traduite"
-msgstr[1] "%d chaînes traduites"
-
-#, php-format
-msgid "Ho trovato %s su questo sito."
-msgstr "J'ai trouvé %s sur ce site."
-
-#, php-format
-msgid "Ho trovato %1$s su questo sito: %2$s."
-msgstr "J'ai trouvé %1$s sur ce site : %2$s."
-
-#, php-format
-msgid "Porto dentro %1$d pagina in %2$d lingue (%3$d gruppi)."
-msgid_plural "J'importe %1$d pages dans %2$d langues (%3$d groupes)."
-msgstr[0] "J'importe %1$d page dans %2$d langues (%3$d groupes)."
-msgstr[1] "J'importe %1$d pages dans %2$d langues (%3$d groupes)."
-
-#, php-format
-msgid "Adesso ci sono %d gruppo da importare."
-msgid_plural "Il y a maintenant %d groupes à importer."
-msgstr[0] "Il y a maintenant %d groupe à importer."
-msgstr[1] "Il y a maintenant %d groupes à importer."
-
-#, php-format
-msgid "%d gruppo ha una sola pagina valida e lo salto."
-msgid_plural "%d groupes ont une seule page valide et je les saute."
-msgstr[0] "%d groupe a une seule page valide et je le saute."
-msgstr[1] "%d groupes ont une seule page valide et je les saute."
-
-#: includes/pannello.php:2220
-msgid "Termini e contenuti che restano"
-msgstr "Termes et contenus restants"
-
-#, php-format
-msgid "Le categorie e i tag tradotti (%d) verranno importati."
-msgid_plural "Les catégories et les étiquettes traduites (%d) seront importées."
-msgstr[0] "Les catégories et les étiquettes traduites (%d) seront importées."
-msgstr[1] "Les catégories et les étiquettes traduites (%d) seront importées."
-
-#, php-format
-msgid "Le categorie e i tag tradotti (%d) restano nella fonte: questo lettore non li importa ancora."
-msgid_plural "Les catégories et les étiquettes traduites (%d) restent dans la source : ce lecteur ne les importe pas encore."
-msgstr[0] "Les catégories et les étiquettes traduites (%d) restent dans la source : ce lecteur ne les importe pas encore."
-msgstr[1] "Les catégories et les étiquettes traduites (%d) restent dans la source : ce lecteur ne les importe pas encore."
-
-#, php-format
-msgid "I commenti tradotti (%d): restano dove sono."
-msgid_plural "Les commentaires traduits (%d) : restent là où ils sont."
-msgstr[0] "Les commentaires traduits (%d) : restent là où ils sont."
-msgstr[1] "Les commentaires traduits (%d) : restent là où ils sont."
-
-#, php-format
-msgid "Questi plugin non li so leggere: %s. Le traduzioni restano loro. Se vuoi passare a mee-lang, esporta i testi e li rimettiamo dentro a mano."
-msgstr "Je ne sais pas lire ces extensions : %s. Les traductions leur restent. Si vous voulez passer à mee-lang, exportez les textes et nous les remettrons manuellement."
-
-#: includes/pannello.php:2291
-msgid "Cosa ho trovato"
-msgstr "Ce que j'ai trouvé"
-
-#: includes/pannello.php:2296
-msgid "Non ho trovato nessun altro plugin multilingue su questo sito. Non c'e' niente da importare: le lingue le scegli tu in \\\"Lingue\\\"."
-msgstr "Je n'ai trouvé aucune autre extension multilingue sur ce site. Il n'y a rien à importer : vous choisissez les langues dans « Langues »."
-
-#, php-format
-msgid "Cosa importerebbe da %s"
-msgstr "Ce que j'importerais depuis %s"
-
-#: includes/pannello.php:2324
-msgid "Vediamo cosa importerebbe"
-msgstr "Voyons ce que j'importerais"
-
-#: includes/pannello.php:2342
-msgid "Le lingue da confermare"
-msgstr "Les langues à confirmer"
-
-#: includes/pannello.php:2343
-msgid "Queste lingue non le riconosco: dimmi tu che lingua sono, oppure scegli di non importarle. Finche' non le confermi non parto."
-msgstr "Je ne reconnais pas ces langues : dites-moi de quelles langues il s'agit, ou choisissez de ne pas les importer. Tant que vous ne les confirmez pas, je ne commence pas."
-
-#: includes/pannello.php:2352
-msgid "Non importare questa lingua"
-msgstr "Ne pas importer cette langue"
-
-#, php-format
-msgid "Se non confermi niente, %d pagina resta fuori: quella pagina non la porto dentro."
-msgid_plural "Si vous ne confirmez rien, %d pages resteront exclues : ces pages, je ne les importe pas."
-msgstr[0] "Si vous ne confirmez rien, %d page restera exclue : cette page, je ne l'importe pas."
-msgstr[1] "Si vous ne confirmez rien, %d pages resteront exclues : ces pages, je ne les importe pas."
-
-#: includes/pannello.php:2376
-msgid "Importa adesso"
-msgstr "Importer maintenant"
-
-#: includes/pannello.php:2402
-msgid "L'import va avanti da solo. Puoi anche chiudere questa pagina: riprende quando torni."
-msgstr "L'importation se fait toute seule. Vous pouvez aussi fermer cette page : elle reprendra quand vous reviendrez."
-
-#: includes/pannello.php:2409
-msgid "Ferma l'import"
-msgstr "Arrêter l'importation"
-
-#: includes/pannello.php:2416 includes/pannello.php:2425
-msgid "Annulla l'import"
-msgstr "Annuler l'importation"
-
-#: includes/pannello.php:2417
-msgid "Toglie solo i dati di mee-lang. Le pagine e le traduzioni dell'altro plugin restano dove sono."
-msgstr "Ne retire que les données de mee-lang. Les pages et traductions de l'autre plugin restent où elles sont."
-
-#: includes/pannello.php:2424
-msgid "Annullare l'import? Toglie solo i dati di mee-lang. Le pagine e le traduzioni dell'altro plugin restano dove sono."
-msgstr "Annuler l'importation ? Ne retire que les données de mee-lang. Les pages et traductions de l'autre plugin restent où elles sont."
-
-#: includes/pannello.php:2433
-msgid "Quando hai controllato che le pagine sono a posto, puoi spegnere l'altro plugin: le traduzioni sono di mee-lang."
-msgstr "Quand vous aurez vérifié que les pages sont correctes, vous pourrez éteindre l'autre plugin : les traductions sont de mee-lang."
-
-#: includes/pannello.php:2608 includes/pannello.php:2641
-msgid "Il motore dell'import non e' ancora caricato."
-msgstr "Le moteur d'importation n'est pas encore chargé."
-
-#: includes/pannello.php:2653
-msgid "Ecco cosa si puo' importare."
-msgstr "Voici ce qui peut être importé."
-
-#: includes/selettore.php:242 includes/selettore.php:292
-msgid "Scegli la lingua"
-msgstr "Choisir la langue"
-
-#: includes/sospetto.php:325
-msgid "Questo blocco e' ancora uguale all'originale."
-msgstr "Ce bloc est encore identique à l'original."
-
-#, php-format
-msgid "Sembra ancora in %s."
-msgstr "Semble encore en %s."
-
-#: includes/sospetto.php:371
-msgid "Sembra scritto in un'altra lingua."
-msgstr "Semble écrit dans une autre langue."
-
-#: includes/traduttore.php:58
-msgid "Solo a mano (nessuna traduzione automatica)"
-msgstr "Manuellement seulement (pas de traduction automatique)"
-
-#: includes/traduttore.php:69
-msgid "Veloce ed economico. Modello consigliato: openai/gpt-oss-20b."
-msgstr "Rapide et économique. Modèle recommandé : openai/gpt-oss-20b."
-
-#: includes/traduttore.php:76
-msgid "Una chiave sola per tanti modelli. Modello gratuito consigliato: minimax/minimax-m3.1-flash:free."
-msgstr "Une seule clé pour de nombreux modèles. Modèle gratuit recommandé : minimax/minimax-m3.1-flash:free."
-
-#: includes/traduttore.php:83
-msgid "Il piu' conosciuto. Modello consigliato: gpt-4o-mini."
-msgstr "Le plus connu. Modèle recommandé : gpt-4o-mini."
-
-#: includes/traduttore.php:86
-msgid "Modello locale (Ollama)"
-msgstr "Modèle local (Ollama)"
-
-#: includes/traduttore.php:90
-msgid "Gira sul tuo computer: nessuna chiave, niente esce dal tuo sito. Modello consigliato: llama3.1."
-msgstr "Fonctionne sur votre ordinateur : pas de clé, rien ne quitte votre site. Modèle recommandé : llama3.1."
-
-#: includes/traduttore.php:97
-msgid "Molto buono sulle lingue europee. Non serve scegliere un modello."
-msgstr "Très bon sur les langues européennes. Pas besoin de choisir un modèle."
-
-#: includes/traduttore.php:104
-msgid "Copre tantissime lingue. Non serve scegliere un modello."
-msgstr "Couvre énormément de langues. Pas besoin de choisir un modèle."
-
-#: includes/traduttore.php:471
-msgid "Il fornitore ci ha messo troppo."
-msgstr "Le fournisseur a mis trop de temps."
-
-#: includes/traduttore.php:506
-msgid "Il fornitore non risponde in questo momento."
-msgstr "Le fournisseur ne répond pas pour le moment."
-
-#: includes/traduttore.php:486
-msgid "La chiave e' stata rifiutata. Controlla di averla copiata tutta."
-msgstr "La clé a été refusée. Vérifiez que vous l'avez copiée en entier."
-
-#: includes/traduttore.php:492
-msgid "Il fornitore sta ricevendo troppe richieste. Riprovo fra poco."
-msgstr "Le fournisseur reçoit trop de requêtes. Je réessaie bientôt."
-
-#: includes/traduttore.php:514
-msgid "Il fornitore ha rifiutato la richiesta. Controlla il modello scelto e la chiave."
-msgstr "Le fournisseur a refusé la requête. Vérifiez le modèle choisi et la clé."
-
-#: includes/traduttore.php:1104
-msgid "Questo fornitore non e' disponibile."
-msgstr "Ce fournisseur n'est pas disponible."
-
-#: includes/traduttore.php:831 includes/traduttore.php:878
-msgid "Il fornitore ha risposto in un modo che non conosciamo."
-msgstr "Le fournisseur a répondu d'une manière que nous ne connaissons pas."
-
-#, php-format
-msgid "La traduzione automatica non e' ancora pronta: manca %s."
-msgstr "La traduction automatique n'est pas encore prête : il manque %s."
-
-#: includes/traduttore.php:994
-msgid "Manca la chiave del fornitore scelto. Incollala in Impostazioni."
-msgstr "Il manque la clé du fournisseur choisi. Collez-la dans Paramètres."
-
-#: includes/traduttore.php:1024
-msgid "Il fornitore non ha tradotto niente."
-msgstr "Le fournisseur n'a rien traduit."
-
-#: includes/traduttore.php:1035
-msgid "Nella traduzione si e' perso un pezzo da non tradurre (un indirizzo o un collegamento)."
-msgstr "Un élément à ne pas traduire (une adresse ou un lien) a été perdu lors de la traduction."
-
-#: includes/traduttore.php:1086
-msgid "(secondo tentativo: ricopia i segnaposto {{MEE1}}, {{MEE2}} esattamente come sono)"
-msgstr "(deuxième tentative : copiez les espaces réservés {{MEE1}}, {{MEE2}} exactement tels quels)"
-
-#: includes/traduttore.php:1139
-msgid "Non c'e' nessun fornitore da provare: hai scelto di scrivere le traduzioni a mano."
-msgstr "Il n'y a aucun fournisseur à tester : vous avez choisi d'écrire les traductions manuellement."
-
-#: includes/traduttore.php:1145
-msgid "Manca la chiave del fornitore scelto. Incollala e salva, poi riprova."
-msgstr "La clé du fournisseur choisi est manquante. Collez-la et enregistrez, puis réessayez."
-
-#: includes/traduttore.php:1180
-msgid "Il fornitore ha risposto, ma senza tradurre niente. Controlla il modello scelto."
-msgstr "Le fournisseur a répondu, mais sans rien traduire. Vérifiez le modèle choisi."
-
-#: includes/traduttore.php:1186
-msgid "Il fornitore ha risposto con la frase di partenza, senza tradurla. Controlla la lingua di arrivo e il modello."
-msgstr "Le fournisseur a répondu avec la phrase d'origine, sans la traduire. Vérifiez la langue cible et le modèle."
-
-#: includes/woocommerce-negozio.php:773
-msgid "Originale"
-msgstr "Original"
-
-#: includes/woocommerce-negozio.php:775
-msgid "Tradotta"
-msgstr "Traduit"
-
-#: includes/woocommerce-negozio.php:779
-msgid "In bozza"
-msgstr "En brouillon"
-
-#: includes/woocommerce-negozio.php:781
-msgid "Manca"
-msgstr "Manquant"
-
-#: includes/woocommerce-negozio.php:981
-msgid "Negozio WooCommerce"
-msgstr "Boutique WooCommerce"
-
-#: includes/woocommerce-negozio.php:985
-msgid "WooCommerce non e' installato su questo sito: non c'e' nessun negozio da tradurre."
-msgstr "WooCommerce n'est pas installé sur ce site : il n'y a aucune boutique à traduire."
-
-#: includes/woocommerce-negozio.php:991
-msgid "I prodotti tradotti sono pagine vere del negozio: prezzo, disponibilita', categorie e tag seguono la lingua della pagina."
-msgstr "Les produits traduits sont de vraies pages de la boutique : le prix, la disponibilité, les catégories et les étiquettes suivent la langue de la page."
-
-#: includes/woocommerce-negozio.php:1001
-msgid "Traduci il negozio WooCommerce"
-msgstr "Traduire la boutique WooCommerce"
-
-#: includes/woocommerce-negozio.php:1005
-msgid "Salva"
-msgstr "Enregistrer"
-
-#: includes/woocommerce-negozio.php:1011
-msgid "Il negozio e' spento: le pagine e le stringhe di WooCommerce restano come sono."
-msgstr "La boutique est désactivée : les pages et les chaînes de caractères de WooCommerce restent telles quelles."
-
-#: includes/woocommerce-negozio.php:1016
-msgid "I prodotti del negozio"
-msgstr "Les produits de la boutique"
-
-#: includes/woocommerce-negozio.php:1019
-msgid "Non c'e' ancora nessun prodotto pubblicato da tradurre."
-msgstr "Il n'y a encore aucun produit publié à traduire."
-
-#: includes/woocommerce-negozio.php:1024
-msgid "Prodotto"
-msgstr "Produit"
-
-#: includes/woocommerce-negozio.php:1028
-msgid "originale"
-msgstr "original"
-
-#: includes/woocommerce-negozio.php:1059
-msgid "C'e' una sola lingua: aggiungine una in Lingue e il negozio si potra' tradurre."
-msgstr "Il n'y a qu'une seule langue : ajoutez-en une dans Langues et la boutique pourra être traduite."
-
-#, php-format
-msgid "Mancano %1$d traduzioni di frasi WooCommerce su %2$d (%3$s)."
-msgstr "Il manque %1$d traductions de phrases WooCommerce sur %2$d (%3$s)."
-
-#: includes/woocommerce-negozio.php:1080
-msgid "Traduci il negozio"
-msgstr "Traduire la boutique"
-
-#: includes/woocommerce-negozio.php:1084
-msgid "Mette in coda i prodotti che non hanno ancora una copia nella loro lingua. Si puo' fermare dalla scheda Traduci."
-msgstr "Met en file d'attente les produits qui n'ont pas encore de copie dans leur langue. Vous pouvez arrêter depuis l'onglet Traduire."
-
-#: includes/bozze.php
-msgid "Le bozze da rivedere"
-msgstr "Les brouillons à réviser"
-
-#: includes/bozze.php
-msgid "Le traduzioni nascono in bozza: non va online niente finche' non lo decidi tu. «Pulite» vuol dire che non ho trovato blocchi mancanti o ancora nella lingua di partenza; «da guardare» sono quelle da rileggere."
-msgstr "Les traductions sont créées en tant que brouillons : rien n'est mis en ligne tant que vous ne l'avez pas décidé. « Propres » signifie que je n'ai trouvé aucun bloc manquant ou encore dans la langue d'origine ; « à vérifier » sont celles qui doivent être relues."
-
-#, php-format
-msgid "%d bozza tradotta"
-msgid_plural "%d brouillons traduits"
+msgid "%d translated draft"
+msgid_plural "%d translated drafts"
 msgstr[0] "%d brouillon traduit"
 msgstr[1] "%d brouillons traduits"
 
+#. translators: %d: bozze senza problemi trovati.
+#: includes/bozze.php:314
 #, php-format
-msgid "%d pulita"
-msgid_plural "%d nettoyées"
+msgid "%d clean"
+msgid_plural "%d clean"
 msgstr[0] "%d propre"
-msgstr[1] "%d nettoyées"
+msgstr[1] "%d propres"
 
+#. translators: %d: bozze da rileggere.
+#: includes/bozze.php:321
 #, php-format
-msgid "%d da guardare"
-msgid_plural "%d à examiner"
-msgstr[0] "%d à examiner"
-msgstr[1] "%d à examiner"
+msgid "%d to review"
+msgid_plural "%d to review"
+msgstr[0] "%d à réviser"
+msgstr[1] "%d à réviser"
 
+#. translators: 1: quante pagine, 2: nome della lingua.
+#: includes/bozze.php:334
 #, php-format
-msgid "Stai per pubblicare %1$d bozza in %2$s. Va online subito per tutti. Continuare?"
-msgid_plural "Vous êtes sur le point de publier %1$d brouillons dans %2$s. Ils seront mis en ligne immédiatement pour tout le monde. Continuer ?"
-msgstr[0] "Vous êtes sur le point de publier %1$d brouillon dans %2$s. Il sera mis en ligne immédiatement pour tout le monde. Continuer ?"
-msgstr[1] "Vous êtes sur le point de publier %1$d brouillons dans %2$s. Ils seront mis en ligne immédiatement pour tout le monde. Continuer ?"
+msgid ""
+"You are about to publish %1$d draft in %2$s. It goes live for everyone right "
+"away. Continue?"
+msgid_plural ""
+"You are about to publish %1$d drafts in %2$s. They go live for everyone "
+"right away. Continue?"
+msgstr[0] ""
+"Vous êtes sur le point de publier %1$d brouillon en %2$s. Il est mis en "
+"ligne immédiatement pour tout le monde. Continuer ?"
+msgstr[1] ""
+"Vous êtes sur le point de publier %1$d brouillons en %2$s. Ils sont mis en "
+"ligne immédiatement pour tout le monde. Continuer ?"
 
+#. translators: %d: quante bozze pulite.
+#: includes/bozze.php:340
 #, php-format
-msgid "Pubblica tutte le bozze pulite (%d)"
-msgstr "Publier tous les brouillons nettoyés (%d)"
+msgid "Publish all the clean drafts (%d)"
+msgstr "Publier tous les brouillons propres (%d)"
 
+#. translators: %d: quante bozze in tutto.
+#: includes/bozze.php:342
 #, php-format
-msgid "Pubblica tutte le bozze (%d)"
+msgid "Publish all the drafts (%d)"
 msgstr "Publier tous les brouillons (%d)"
 
-#: includes/bozze.php
-msgid "Fammene vedere 10 a caso"
-msgstr "Montrez-m'en 10 au hasard"
+#: includes/bozze.php:356
+msgid "Show me 10 at random"
+msgstr "En afficher 10 au hasard"
 
-#: includes/bozze.php
-msgid "da guardare"
-msgstr "à examiner"
+#: includes/bozze.php:368 includes/editor.php:476 includes/pannello.php:1742
+#: includes/pannello.php:2260
+msgid "(no title)"
+msgstr "(pas de titre)"
 
-#: includes/bozze.php
-msgid "Va bene, pubblica e passa alla prossima"
-msgstr "D'accord, publier et passer au suivant"
+#: includes/bozze.php:369
+msgid "to review"
+msgstr "à réviser"
 
-#: includes/bozze.php
-msgid "Bozze pubblicate."
+#: includes/bozze.php:518 includes/pannello.php:1573
+msgid "Check pages, one by one"
+msgstr "Vérifier les pages, une par une"
+
+#: includes/bozze.php:524
+msgid "There is only one language: there is nothing to review."
+msgstr "Il n'y a qu'une seule langue : il n'y a rien à réviser."
+
+#: includes/bozze.php:527
+msgid "Pick a language, then tick the pages you want to read again."
+msgstr ""
+"Choisissez une langue, puis cochez les pages que vous souhaitez relire."
+
+#. translators: %s: nome della lingua.
+#: includes/bozze.php:563
+#, php-format
+msgid ""
+"Pages in %s. Tick the ones you want to read again: they go back to draft "
+"until you publish them."
+msgstr ""
+"Pages en %s. Cochez celles que vous souhaitez relire : elles redeviennent "
+"des brouillons jusqu'à ce que vous les publiiez."
+
+#: includes/bozze.php:568
+msgid "There are no pages in this language."
+msgstr "Il n'y a pas de page dans cette langue."
+
+#: includes/bozze.php:585
+msgid "published"
+msgstr "publié"
+
+#: includes/bozze.php:585
+msgid "draft"
+msgstr "brouillon"
+
+#: includes/bozze.php:591
+msgid "Showing the first 200 pages."
+msgstr "Affichage des 200 premières pages."
+
+#: includes/bozze.php:594
+msgid "Mark the chosen pages as drafts to review"
+msgstr "Marquer les pages choisies comme brouillons à réviser"
+
+#: includes/bozze.php:605 includes/pannello.php:3488 includes/pannello.php:3521
+#: includes/pannello.php:3555 includes/pannello.php:3608
+#: includes/pannello.php:3653 includes/pannello.php:3669
+#: includes/pannello.php:3686 includes/pannello.php:3783
+#: includes/pannello.php:3854 includes/pannello.php:3933
+#: includes/pannello.php:4066 includes/pannello.php:4118
+#: includes/pannello.php:4146 includes/pannello.php:4174
+#: includes/pannello.php:4218
+msgid "You don't have permission to make this change."
+msgstr "Vous n'avez pas l'autorisation d'effectuer cette modification."
+
+#: includes/coda.php:96
+msgid "The translation engine is not loaded yet."
+msgstr "Le moteur de traduction n'est pas encore chargé."
+
+#: includes/coda.php:107
+msgid ""
+"The connection works: the provider answered and translated the test phrase."
+msgstr ""
+"La connexion fonctionne : le fournisseur a répondu et a traduit la phrase de "
+"test."
+
+#: includes/coda.php:433 includes/import.php:1242
+msgid "This job no longer exists."
+msgstr "Cette tâche n'existe plus."
+
+#: includes/coda.php:446
+msgid ""
+"Automatic translation is not connected: write the pages yourself, or connect "
+"a provider in Settings."
+msgstr ""
+"La traduction automatique n'est pas connectée : rédigez les pages vous-même "
+"ou connectez un fournisseur dans les Réglages."
+
+#: includes/coda.php:557
+msgid "invalid page"
+msgstr "Page non valide"
+
+#. translators: %s: nome della funzione che manca.
+#: includes/coda.php:564
+#, php-format
+msgid "missing %s"
+msgstr "%s manquant"
+
+#: includes/coda.php:570
+msgid "WordPress is not answering"
+msgstr "WordPress ne répond pas"
+
+#: includes/coda.php:575
+msgid "the page no longer exists"
+msgstr "la page n'existe plus"
+
+#: includes/coda.php:585
+msgid "could not create the copy"
+msgstr "impossible de créer la copie"
+
+#: includes/coda.php:621
+msgid "the page text did not translate"
+msgstr "le texte de la page n'a pas été traduit"
+
+#: includes/coda.php:631
+msgid "could not save the translation"
+msgstr "impossible d'enregistrer la traduction"
+
+#. translators: 1: pagine tradotte, 2: pagine non riuscite, 3: nome della lingua.
+#: includes/coda.php:804
+#, php-format
+msgid "Done: %1$d pages translated into %3$s, %2$d failed."
+msgstr "Terminé : %1$d pages traduites en %3$s, %2$d échecs."
+
+#. translators: 1: pagine tradotte, 2: nome della lingua.
+#. translators: 1: pages tradotte, 2: nome della lingua.
+#: includes/coda.php:813 includes/pannello.php:643
+#, php-format
+msgid "Done: %1$d pages translated into %2$s."
+msgstr "Terminé : %1$d pages traduites en %2$s."
+
+#. translators: 1: pagine fatte, 2: pagine in tutto, 3: nome della lingua.
+#: includes/coda.php:822
+#, php-format
+msgid "Stopped at %1$d of %2$d pages in %3$s."
+msgstr "Arrêté à %1$d sur %2$d pages en %3$s."
+
+#. translators: 1: pagine fatte, 2: pagine in tutto, 3: nome della lingua.
+#: includes/coda.php:831
+#, php-format
+msgid "Translated %1$d of %2$d pages in %3$s"
+msgstr "%1$d sur %2$d pages traduites en %3$s"
+
+#: includes/coda.php:930
+msgid "You do not have permission."
+msgstr "Vous n'avez pas l'autorisation."
+
+#: includes/coda.php:937
+msgid "The provider did not send the list. Save the key first, then try again."
+msgstr ""
+"Le fournisseur n'a pas envoyé la liste. Enregistrez d'abord la clé, puis "
+"réessayez."
+
+#: includes/contesto.php:235
+msgid "Visual context"
+msgstr "Contexte visuel"
+
+#: includes/contesto.php:236
+msgid "Open the page"
+msgstr "Ouvrir la page"
+
+#: includes/contesto.php:237
+msgid "Hide the photos"
+msgstr "Masquer les photos"
+
+#: includes/contesto.php:238
+msgid "Show the photos"
+msgstr "Afficher les photos"
+
+#: includes/controllo-gruppi.php:531
+msgid ""
+"This copy is much shorter than the original: part of the text is missing."
+msgstr ""
+"Cette copie est beaucoup plus courte que l'original : une partie du texte "
+"est manquante."
+
+#: includes/controllo-gruppi.php:915 includes/controllo-gruppi.php:919
+#: includes/controllo-gruppi.php:1219
+msgid "These pages have the same shape, but the text is in another language."
+msgstr ""
+"Ces pages ont la même structure, mais le texte est dans une autre langue."
+
+#: includes/controllo-gruppi.php:925
+msgid "A page is in the wrong group. Fix it?"
+msgstr "Une page est dans le mauvais groupe. La corriger ?"
+
+#. translators: %s: page title.
+#: includes/controllo-gruppi.php:1008
+#, php-format
+msgid "The group of %s is missing a language the other groups have. Fix it?"
+msgstr ""
+"Le groupe de %s n'a pas une langue que les autres groupes possèdent. Voulez-"
+"vous corriger cela ?"
+
+#. translators: %s: language code, e.g. NL.
+#: includes/controllo-gruppi.php:1025 includes/controllo-gruppi.php:1027
+#: includes/controllo-gruppi.php:1029 includes/controllo-gruppi.php:1031
+#, php-format
+msgid "This group has no page in %s."
+msgstr "Ce groupe n'a pas de page en %s."
+
+#. translators: %s: page title and language.
+#: includes/controllo-gruppi.php:1073
+#, php-format
+msgid "The page %s looks untranslated: it shows the wrong language. Fix it?"
+msgstr ""
+"La page %s semble non traduite : elle affiche la mauvaise langue. Voulez-"
+"vous corriger cela ?"
+
+#: includes/controllo-gruppi.php:1089 includes/controllo-gruppi.php:1090
+#: includes/controllo-gruppi.php:1091 includes/controllo-gruppi.php:1092
+msgid "This page has less text than the original, or a different language."
+msgstr ""
+"Cette page contient moins de texte que l'originale, ou une langue différente."
+
+#. translators: 1: page title, 2: comma-separated language codes.
+#: includes/controllo-gruppi.php:1212
+#, php-format
+msgid ""
+"The page %1$s contains several languages (%2$s): Google wants one language "
+"per page. Split it into one page per language."
+msgstr ""
+"La page %1$s contient plusieurs langues (%2$s) : Google exige une seule "
+"langue par page. Divisez-la en une page par langue."
+
+#. translators: %s: title of a page that WPML hid and that now opens again.
+#: includes/controllo-gruppi.php:1437
+#, php-format
+msgid "This page was hidden before and now it is visible again: %s"
+msgstr "Cette page était cachée auparavant et est de nouveau visible : %s"
+
+#: includes/controllo-gruppi.php:1456 includes/controllo-gruppi.php:1457
+#: includes/controllo-gruppi.php:1458 includes/controllo-gruppi.php:1459
+msgid "The old plugin did not list this page as a translation."
+msgstr "L'ancienne extension ne listait pas cette page comme une traduction."
+
+#. translators: Button that applies every suggested fix at once, except "one page per language".
+#: includes/controllo-gruppi.php:1509
+msgid "Fix all the listed problems?"
+msgstr "Corriger tous les problèmes listés ?"
+
+#. translators: Button that applies every suggested fix at once, except "one page per language".
+#: includes/controllo-gruppi.php:1509
+msgid "Fix all"
+msgstr "Tout corriger"
+
+#. translators: Button to create a draft page for each extra language.
+#: includes/controllo-gruppi.php:1648
+msgid "Create one page per language"
+msgstr "Créer une page par langue"
+
+#. translators: Button to create a draft page for each extra language.
+#: includes/controllo-gruppi.php:1648
+msgid "Hide it"
+msgstr "La cacher"
+
+#. translators: Button to create a draft page for each extra language.
+#: includes/controllo-gruppi.php:1648
+msgid "Fix"
+msgstr "Corriger"
+
+#: includes/controllo-gruppi.php:1658
+msgid "Leave as is"
+msgstr "Laisser tel quel"
+
+#: includes/controllo-gruppi.php:1683 includes/pannello.php:670
+msgid "The check could not run. Reload the page to try again."
+msgstr ""
+"La vérification n'a pas pu s'exécuter. Rechargez la page pour réessayer."
+
+#: includes/editor-copia.php:164 includes/editor.php:69
+msgid "Summary"
+msgstr "Résumé"
+
+#. translators: %d: numero del paragrafo.
+#. translators: %d: numero del testo.
+#: includes/editor-copia.php:173 includes/editor-metabox.php:79
+#: includes/editor.php:85
+#, php-format
+msgid "Text %d"
+msgstr "Texte %d"
+
+#: includes/editor-metabox.php:56
+msgid "This page is the original: there is nothing to translate here."
+msgstr "Cette page est l'originale : il n'y a rien à traduire ici."
+
+#: includes/editor-metabox.php:88
+msgid "Nothing to translate on this page."
+msgstr "Rien à traduire sur cette page."
+
+#: includes/editor-metabox.php:93
+msgid "The original is on top of each block. Write the translation underneath."
+msgstr ""
+"L'original se trouve en haut de chaque bloc. Écrivez la traduction en "
+"dessous."
+
+#: includes/editor-metabox.php:125
+msgid "The original shown here may not be the exact match for this text."
+msgstr ""
+"L'original affiché ici n'est peut-être pas la correspondance exacte pour ce "
+"texte."
+
+#: includes/editor-metabox.php:127
+msgid "No matching text found in the original page."
+msgstr "Aucun texte correspondant trouvé dans la page originale."
+
+#: includes/editor-metabox.php:239
+msgid "Translate this page"
+msgstr "Traduire cette page"
+
+#: includes/editor.php:410
+msgid "This content no longer exists."
+msgstr "Ce contenu n'existe plus."
+
+#: includes/editor.php:436
+msgid ""
+"To translate by hand you need at least a second language: add one in the "
+"Languages tab."
+msgstr ""
+"Pour traduire à la main, vous avez besoin d'au moins une seconde langue : "
+"ajoutez-en une dans l'onglet Langues."
+
+#: includes/editor.php:462
+msgid ""
+"Translation saved. Those sentences will no longer be touched by any provider."
+msgstr ""
+"Traduction enregistrée. Ces phrases ne seront plus modifiées par aucun "
+"fournisseur."
+
+#: includes/editor.php:464
+msgid ""
+"There was nothing to save: the fields were empty. The translation that was "
+"there has not been touched."
+msgstr ""
+"Il n'y avait rien à enregistrer : les champs étaient vides. La traduction "
+"présente n'a pas été modifiée."
+
+#: includes/editor.php:468
+msgid "Back to the list"
+msgstr "Retour à la liste"
+
+#. translators: %s: il titolo del contenuto che si sta traducendo.
+#: includes/editor.php:475
+#, php-format
+msgid "Translate: %s"
+msgstr "Traduire : %s"
+
+#: includes/editor.php:485 includes/pannello.php:1481
+msgid "From"
+msgstr "De"
+
+#: includes/editor.php:491 includes/pannello.php:1490
+msgid "To"
+msgstr "À"
+
+#: includes/editor.php:497
+msgid "Switch"
+msgstr "Basculer"
+
+#. translators: %s: il nome della lingua di arrivo.
+#: includes/editor.php:505
+#, php-format
+msgid ""
+"In %s this content does not exist yet. Create the copy: then write it here."
+msgstr ""
+"Dans %s ce contenu n'existe pas encore. Créez la copie : puis rédigez-la ici."
+
+#: includes/editor.php:519
+msgid "Create the copy and write it here"
+msgstr "Créer la copie et la rédiger ici"
+
+#: includes/editor.php:528
+msgid "This content has no text to translate."
+msgstr "Ce contenu n'a pas de texte à traduire."
+
+#: includes/editor.php:535
+msgid "Side by side columns"
+msgstr "Colonnes côte à côte"
+
+#: includes/editor.php:537
+msgid ""
+"Stacked is easier to follow; side by side shows everything at once. You "
+"choose: the choice stays."
+msgstr ""
+"L'empilement est plus facile à suivre ; le mode côte à côte montre tout en "
+"même temps. C'est vous qui voyez : votre choix est mémorisé."
+
+#: includes/editor.php:602
+msgid ""
+"An empty field does not delete anything: the sentence that was there stays."
+msgstr "Un champ vide ne supprime rien : la phrase qui s'y trouvait reste."
+
+#: includes/import.php:477
+msgid "I do not know which plugin to import from: pick one."
+msgstr ""
+"Je ne sais pas depuis quelle extension importer : veuillez en choisir une."
+
+#: includes/import.php:483 includes/import.php:1261 includes/pannello.php:2925
+msgid "The readers are not installed yet."
+msgstr "Les lecteurs ne sont pas encore installés."
+
+#: includes/import.php:489
+msgid "I found nothing to import from this plugin."
+msgstr "Je n'ai rien trouvé à importer depuis cette extension."
+
+#. translators: %d: quante lingue non riconosciute.
+#: includes/import.php:544
+#, php-format
+msgid "%d language I do not recognize: pick it."
+msgid_plural "%d languages I do not recognize: pick them."
+msgstr[0] "%d langue que je ne reconnais pas : veuillez la choisir."
+msgstr[1] "%d langues que je ne reconnais pas : veuillez les choisir."
+
+#. translators: %d: quante pagine sono in una lingua che non riconosciamo.
+#: includes/import.php:556
+#, php-format
+msgid ""
+"%d page is in a language I do not recognize: tell me what it is, or I will "
+"not bring it in."
+msgid_plural ""
+"%d pages are in languages I do not recognize: tell me what they are, or I "
+"will not bring them in."
+msgstr[0] ""
+"%d page est dans une langue que je ne reconnais pas : dites-moi de laquelle "
+"il s'agit, sinon je ne l'importerai pas."
+msgstr[1] ""
+"%d pages sont dans des langues que je ne reconnais pas : dites-moi "
+"desquelles il s'agit, sinon je ne les importerai pas."
+
+#. translators: %d: quanti gruppi sono gia' stati importati.
+#: includes/import.php:565
+#, php-format
+msgid "%d group was already imported: I will not touch it."
+msgid_plural "%d groups were already imported: I will not touch them."
+msgstr[0] "%d groupe a déjà été importé : je n'y touche pas."
+msgstr[1] "%d groupes ont déjà été importés : je n'y touche pas."
+
+#: includes/import.php:574
+msgid "There are no translated pages to bring in: there is nothing to import."
+msgstr "Il n'y a pas de pages traduites à importer : il n'y a rien à importer."
+
+#: includes/import.php:579
+msgid ""
+"The translated strings cannot be brought in right now: the translation "
+"storage is missing."
+msgstr ""
+"Les chaînes traduites ne peuvent pas être importées pour le moment : le "
+"stockage des traductions est manquant."
+
+#. translators: %d: quanti termini tradotti (categorie, tag).
+#: includes/import.php:587
+#, php-format
+msgid "%d translated term will be imported."
+msgid_plural "%d translated terms will be imported."
+msgstr[0] "%d terme traduit sera importé."
+msgstr[1] "%d termes traduits seront importés."
+
+#. translators: %d: quanti termini tradotti (categorie, tag).
+#: includes/import.php:589
+#, php-format
+msgid ""
+"%d translated term stays in the other plugin: this reader does not import "
+"terms yet."
+msgid_plural ""
+"%d translated terms stay in the other plugin: this reader does not import "
+"terms yet."
+msgstr[0] ""
+"%d terme traduit reste dans l'autre extension : ce lecteur n'importe pas "
+"encore les termes."
+msgstr[1] ""
+"%d termes traduits restent dans l'autre extension : ce lecteur n'importe pas "
+"encore les termes."
+
+#. translators: %d: quanti commenti tradotti.
+#: includes/import.php:601
+#, php-format
+msgid "%d translated comment stays where it is."
+msgid_plural "%d translated comments stay where they are."
+msgstr[0] "%d commentaire traduit reste là où il est."
+msgstr[1] "%d commentaires traduits restent là où ils sont."
+
+#: includes/import.php:1134
+msgid ""
+"The import stopped. Try again in a minute: the pages already imported stay "
+"where they are."
+msgstr ""
+"L'importation s'est arrêtée. Réessayez dans une minute : les pages déjà "
+"importées restent là où elles sont."
+
+#. translators: 1: gruppi importati, 2: gruppi in tutto.
+#: includes/import.php:1140
+#, php-format
+msgid "Import stopped at %1$d of %2$d groups."
+msgstr "Importation arrêtée à %1$d sur %2$d groupes."
+
+#. translators: 1: gruppi importati, 2: gruppi saltati.
+#: includes/import.php:1150
+#, php-format
+msgid ""
+"Done: %1$d groups imported, %2$d skipped. The skipped groups had no valid "
+"pages."
+msgstr ""
+"Terminé : %1$d groupes importés, %2$d ignorés. Les groupes ignorés n'avaient "
+"pas de pages valides."
+
+#. translators: %d: pagine tradotte create dalle traduzioni importate.
+#: includes/import.php:1159
+#, php-format
+msgid ""
+"Done: %d translated pages created from your translations, with the same "
+"status as the originals. They are already on your site."
+msgstr ""
+"Terminé : %d pages traduites créées à partir de vos traductions, avec le "
+"même statut que les originales. Elles sont déjà sur votre site."
+
+#. translators: 1: gruppi importati, 2: stringhe importate.
+#: includes/import.php:1166
+#, php-format
+msgid ""
+"Done: %1$d groups imported, %2$d strings. Your translations now belong to "
+"mee-lang."
+msgstr ""
+"Terminé : %1$d groupes importés, %2$d chaînes. Vos traductions appartiennent "
+"désormais à mee-lang."
+
+#. translators: %d: pagine tradotte create finora.
+#: includes/import.php:1175
+#, php-format
+msgid "Strings imported. Now I create the translated pages: %d done"
+msgstr ""
+"Chaînes importées. Je crée maintenant les pages traduites : %d traitées"
+
+#. translators: 1: stringhe importate, 2: stringhe in tutto.
+#. translators: 1: stringhe importate, 2: stringhe totali.
+#: includes/import.php:1183 includes/pannello.php:662
+#, php-format
+msgid "Pages imported. Now the strings: %1$d of %2$d"
+msgstr "Pages importées. Maintenant les chaînes : %1$d sur %2$d"
+
+#. translators: 1: termini elaborati, 2: termini in tutto.
+#: includes/import.php:1192
+#, php-format
+msgid "Terms imported: %1$d of %2$d"
+msgstr "Termes importés : %1$d sur %2$d"
+
+#. translators: 1: pagine importate, 2: pagine in tutto.
+#. translators: 1: pages importate, 2: pages totali.
+#: includes/import.php:1200 includes/pannello.php:660
+#, php-format
+msgid "Imported %1$d of %2$d pages"
+msgstr "%1$d pages importées sur %2$d"
+
+#: includes/pannello.php:335
+msgid "Import"
+msgstr "Importer"
+
+#: includes/pannello.php:336
+msgid "Languages"
+msgstr "Langues"
+
+#: includes/pannello.php:337 includes/pannello.php:1786
+msgid "Translate"
+msgstr "Traduire"
+
+#: includes/pannello.php:338 includes/pannello.php:2518
+msgid "Shop"
+msgstr "Boutique"
+
+#: includes/pannello.php:339
+msgid "SEO"
+msgstr "SEO"
+
+#: includes/pannello.php:340
+msgid "Settings"
+msgstr "Réglages"
+
+#: includes/pannello.php:392
+msgid "Language added."
+msgstr "Langue ajoutée."
+
+#: includes/pannello.php:393
+msgid "That language was already there."
+msgstr "Cette langue était déjà présente."
+
+#: includes/pannello.php:394
+msgid "This language is not available: pick one from the list."
+msgstr "Cette langue n'est pas disponible : choisissez-en une dans la liste."
+
+#: includes/pannello.php:395
+msgid "This plugin handles the site language and one translation language."
+msgstr "Cette extension gère la langue du site et une langue de traduction."
+
+#: includes/pannello.php:397
+msgid ""
+"Free works with two languages. For more languages, install Pro: it is a "
+"separate product."
+msgstr ""
+"La version gratuite fonctionne avec deux langues. Pour plus de langues, "
+"installez la version Pro : il s'agit d'un produit distinct."
+
+#: includes/pannello.php:399
+msgid "Language removed. Translated pages stay where they are."
+msgstr "Langue supprimée. Les pages traduites restent là où elles sont."
+
+#: includes/pannello.php:400
+msgid "The site language is the original: it cannot be added or removed."
+msgstr ""
+"La langue du site est l'originale : elle ne peut pas être ajoutée ou "
+"supprimée."
+
+#: includes/pannello.php:401
+msgid ""
+"Copy created. Now you can write the translation by hand, or connect an "
+"automatic translation service."
+msgstr ""
+"Copie créée. Vous pouvez maintenant rédiger la traduction vous-même ou "
+"connecter un service de traduction automatique."
+
+#: includes/pannello.php:402
+msgid "Could not create the copy."
+msgstr "Impossible de créer la copie."
+
+#: includes/pannello.php:403
+msgid ""
+"Photos and layout updated. The translation you had written was not touched."
+msgstr ""
+"Photos et mise en page mises à jour. La traduction que vous aviez rédigée "
+"n'a pas été modifiée."
+
+#: includes/pannello.php:404
+msgid "Page rebuilt from the base language."
+msgstr "Page reconstruite à partir de la langue de base."
+
+#: includes/pannello.php:405
+msgid "There was nothing to update."
+msgstr "Il n'y avait rien à mettre à jour."
+
+#: includes/pannello.php:406
+msgid "Settings saved."
+msgstr "Paramètres enregistrés."
+
+#: includes/pannello.php:407
+msgid "Not connected yet."
+msgstr "Pas encore connecté."
+
+#: includes/pannello.php:410
+msgid ""
+"Translation started. You can close this page: the job resumes when you come "
+"back."
+msgstr ""
+"Traduction démarrée. Vous pouvez fermer cette page : la tâche reprendra à "
+"votre retour."
+
+#: includes/pannello.php:411
+msgid ""
+"Copies created. Automatic translation is not connected: write the pages "
+"yourself, or connect a provider in Settings."
+msgstr ""
+"Copies créées. La traduction automatique n'est pas connectée : rédigez les "
+"pages vous-même ou connectez un fournisseur dans les Réglages."
+
+#: includes/pannello.php:412
+msgid "Job stopped. Pages already translated stay where they are."
+msgstr "Tâche arrêtée. Les pages déjà traduites restent là où elles sont."
+
+#: includes/pannello.php:413
+msgid "Finished jobs have been removed from the list."
+msgstr "Les tâches terminées ont été supprimées de la liste."
+
+#: includes/pannello.php:414
+msgid "Saved."
+msgstr "Enregistré."
+
+#: includes/pannello.php:415
+msgid "Store translation queued: it runs on its own."
+msgstr ""
+"Traduction de la boutique mise en file d'attente : elle s'exécute "
+"automatiquement."
+
+#: includes/pannello.php:416
+msgid "Invalid request: nothing was changed."
+msgstr "Requête invalide : rien n'a été modifié."
+
+#: includes/pannello.php:417
+msgid "Pages set back to draft."
+msgstr "Pages remises en brouillon."
+
+#: includes/pannello.php:418
+msgid "Everything is already translated: nothing to do."
+msgstr "Tout est déjà traduit : rien à faire."
+
+#: includes/pannello.php:419
+msgid "An import is already running."
+msgstr "Une importation est déjà en cours."
+
+#: includes/pannello.php:420
+msgid "Files uploaded."
+msgstr "Fichiers envoyés."
+
+#: includes/pannello.php:423
+msgid "SEO texts saved."
+msgstr "Textes SEO enregistrés."
+
+#: includes/pannello.php:424
+msgid "Photo descriptions saved."
+msgstr "Descriptions de photos enregistrées."
+
+#: includes/pannello.php:425
+msgid "There was nothing to save."
+msgstr "Il n'y avait rien à enregistrer."
+
+#: includes/pannello.php:429
+msgid ""
+"Import started. You can close this page: the job resumes when you come back."
+msgstr ""
+"Importation démarrée. Vous pouvez fermer cette page : la tâche reprendra à "
+"votre retour."
+
+#: includes/pannello.php:430
+msgid "Import stopped. Pages already imported stay where they are."
+msgstr "Importation arrêtée. Les pages déjà importées restent en place."
+
+#: includes/pannello.php:431
+msgid ""
+"Import cancelled: I only removed mee-lang data. The other plugin's pages and "
+"translations stay where they are."
+msgstr ""
+"Importation annulée : j'ai seulement supprimé les données mee-lang. Les "
+"pages et traductions de l'autre extension restent en place."
+
+#: includes/pannello.php:433
+msgid "Drafts published."
 msgstr "Brouillons publiés."
 
-#: includes/bozze.php
-msgid "Non ho pubblicato niente."
+#: includes/pannello.php:434
+msgid "I published nothing."
 msgstr "Je n'ai rien publié."
 
-#: includes/bozze.php
-msgid "Le bozze sono cambiate mentre decidevi: non ho pubblicato niente. Ricontrolla i numeri e riprova."
-msgstr "Les brouillons ont changé pendant que vous décidiez : je n'ai rien publié. Vérifiez les chiffres et réessayez."
+#: includes/pannello.php:435
+msgid ""
+"The drafts changed while you were deciding: I published nothing. Check the "
+"numbers and try again."
+msgstr ""
+"Les brouillons ont changé pendant votre réflexion : je n'ai rien publié. "
+"Vérifiez les chiffres et réessayez."
 
-#: includes/bozze.php
-msgid "Pagina pubblicata. Non ci sono altre bozze da rivedere in questa lingua."
-msgstr "Page publiée. Il n'y a plus d'autres brouillons à réviser dans cette langue."
+#: includes/pannello.php:436
+msgid "Page published. There are no more drafts to review in this language."
+msgstr ""
+"Page publiée. Il n'y a plus de brouillons à examiner dans cette langue."
 
+#: includes/pannello.php:437
+msgid "There was nothing to import: choose your languages in \"Languages\"."
+msgstr ""
+"Il n'y avait rien à importer : choisissez vos langues dans \"Langues\"."
+
+#: includes/pannello.php:472 includes/pannello.php:521
+#: includes/pannello.php:792
+msgid "mee-lang"
+msgstr "mee-lang"
+
+#: includes/pannello.php:473 includes/pannello.php:504
+#: includes/pannello.php:522 includes/pannello.php:538
+#: includes/pannello.php:793 includes/pannello.php:2843
+msgid "mee-lang Pro"
+msgstr "mee-lang Pro"
+
+#: includes/pannello.php:489 includes/pannello.php:559
+msgid "mee-lang guide"
+msgstr "guide mee-lang"
+
+#: includes/pannello.php:490
+msgid "Guide"
+msgstr "Guide"
+
+#: includes/pannello.php:505 includes/pannello.php:823
+msgid "Install Pro"
+msgstr "Installer Pro"
+
+#: includes/pannello.php:535 includes/pannello.php:556
+#: includes/pannello.php:680
+msgid "You don't have permission to open this page."
+msgstr "Vous n'avez pas l'autorisation d'ouvrir cette page."
+
+#: includes/pannello.php:539
+msgid ""
+"mee-lang Pro is a separate plugin for sites with more than one translation "
+"language. It is installed instead of this one."
+msgstr ""
+"mee-lang Pro est une extension séparée pour les sites ayant plus d'une "
+"langue de traduction. Elle s'installe à la place de celle-ci."
+
+#: includes/pannello.php:540
+msgid "Go to mee-lang Pro"
+msgstr "Aller sur mee-lang Pro"
+
+#: includes/pannello.php:560
+msgid ""
+"The guide explains each tab of the plugin: languages, translation, shop, "
+"SEO, import, and settings."
+msgstr ""
+"Le guide explique chaque onglet de l'extension : langues, traduction, "
+"boutique, SEO, import et réglages."
+
+#: includes/pannello.php:561
+msgid "Open the guide"
+msgstr "Ouvrir le guide"
+
+#: includes/pannello.php:613 includes/pannello.php:1058
+msgid "Remove this language? The translated pages stay; nothing is deleted."
+msgstr ""
+"Supprimer cette langue ? Les pages traduites restent ; rien n'est supprimé."
+
+#: includes/pannello.php:614 includes/pannello.php:1767
+msgid ""
+"Redo this page from scratch? The translation you wrote by hand will be lost: "
+"the title and text revert to those of the base language."
+msgstr ""
+"Refaire cette page de zéro ? La traduction que vous avez écrite à la main "
+"sera perdue : le titre et le texte reviennent à ceux de la langue de base."
+
+#: includes/pannello.php:615 includes/pannello.php:1795
+#: includes/pannello.php:2282
+msgid "Nothing found."
+msgstr "Aucun résultat."
+
+#: includes/pannello.php:621 includes/pannello.php:2595
+msgid "Side by side"
+msgstr "Côte à côte"
+
+#: includes/pannello.php:622
+msgid "Stacked"
+msgstr "Empilé"
+
+#: includes/pannello.php:627
+msgid "Good length."
+msgstr "Bonne longueur."
+
+#: includes/pannello.php:628
+msgid "A bit long: shorten it if you can."
+msgstr "Un peu long : raccourcissez-le si possible."
+
+#: includes/pannello.php:629
+msgid "Too long: Google will cut part of it."
+msgstr "Trop long : Google en coupe une partie."
+
+#. translators: 1: pages tradotte, 2: pages totali, 3: nome della lingua.
+#: includes/pannello.php:641
 #, php-format
-msgid "%d bozza pubblicata."
-msgid_plural "%d brouillons publiés."
+msgid "Translated %1$d of %2$d pages into %3$s"
+msgstr "Traduction de %1$d sur %2$d pages en %3$s"
+
+#. translators: 1: pages tradotte, 2: nome della lingua, 3: pages non riuscite.
+#: includes/pannello.php:645
+#, php-format
+msgid "Done: %1$d pages translated into %2$s, %3$d failed."
+msgstr "Terminé : %1$d pages traduites en %2$s, %3$d échecs."
+
+#: includes/pannello.php:646
+msgid "Job stopped."
+msgstr "Tâche arrêtée."
+
+#: includes/pannello.php:647
+msgid "Translation has stopped: reload the page and try again."
+msgstr "La traduction s'est arrêtée : rechargez la page et réessayez."
+
+#: includes/pannello.php:648
+msgid "Testing the connection..."
+msgstr "Test de la connexion..."
+
+#: includes/pannello.php:649
+msgid "The connection works."
+msgstr "La connexion fonctionne."
+
+#: includes/pannello.php:650
+msgid "It does not work."
+msgstr "Cela ne fonctionne pas."
+
+#: includes/pannello.php:657
+msgid "I'm checking what can be imported..."
+msgstr "Je vérifie ce qui peut être importé..."
+
+#: includes/pannello.php:658
+msgid "I couldn't read the other plugin. Try again in a minute."
+msgstr "Je n'ai pas pu lire l'autre extension. Réessayez dans une minute."
+
+#. translators: 1: gruppi importati, 2: stringhe importate.
+#: includes/pannello.php:664
+msgid "Done: the import worked. Your translations are now mee-lang."
+msgstr ""
+"Terminé : l'importation a fonctionné. Vos traductions sont désormais mee-"
+"lang."
+
+#. translators: 1: gruppi importati, 2: gruppi saltati.
+#: includes/pannello.php:666
+msgid "Done, with some pages skipped. Check the list below."
+msgstr "Terminé, avec quelques pages ignorées. Vérifiez la liste ci-dessous."
+
+#: includes/pannello.php:667
+msgid "Import stopped."
+msgstr "Importation arrêtée."
+
+#: includes/pannello.php:668
+msgid ""
+"Checking all pages: on a large site this can take a few minutes. You can "
+"keep working in another tab."
+msgstr ""
+"Vérification de toutes les pages : sur un grand site, cela peut prendre "
+"quelques minutes. Vous pouvez continuer à travailler dans un autre onglet."
+
+#: includes/pannello.php:669
+msgid "No problems found."
+msgstr "Aucun problème détecté."
+
+#: includes/pannello.php:716
+msgid "First step: import the languages."
+msgstr "Première étape : importer les langues."
+
+#: includes/pannello.php:718
+msgid "Until you import, there is nothing to translate or fix."
+msgstr ""
+"Tant que vous n'avez rien importé, il n'y a rien à traduire ou à corriger."
+
+#: includes/pannello.php:720
+msgid "Go to Import"
+msgstr "Aller à l'importation"
+
+#: includes/pannello.php:809
+msgid "mee-lang: site languages"
+msgstr "mee-lang : langues du site"
+
+#: includes/pannello.php:810
+msgid "mee-lang Pro: site languages"
+msgstr "mee-lang Pro : langues du site"
+
+#: includes/pannello.php:821
+msgid ""
+"mee-lang Pro is a separate plugin for sites with more than one translation "
+"language."
+msgstr ""
+"mee-lang Pro est une extension séparée pour les sites comportant plus d'une "
+"langue de traduction."
+
+#. translators: 1: quante pages, 2: il nome della lingua (Deutsch).
+#: includes/pannello.php:864
+#, php-format
+msgid "%1$d in %2$s"
+msgid_plural "%1$d in %2$s"
+msgstr[0] "%1$d dans %2$s"
+msgstr[1] "%1$d dans %2$s"
+
+#. translators: %d: quante pages in tutto.
+#: includes/pannello.php:876
+#, php-format
+msgid "You have %d page to update"
+msgid_plural "You have %d pages to update"
+msgstr[0] "Vous avez %d page à mettre à jour"
+msgstr[1] "Vous avez %d pages à mettre à jour"
+
+#. translators: 1: quante pages, 2: il nome della lingua (Deutsch).
+#: includes/pannello.php:896
+#, php-format
+msgid "in %2$s for %1$d page"
+msgid_plural "in %2$s for %1$d pages"
+msgstr[0] "en %2$s pour %1$d page"
+msgstr[1] "en %2$s pour %1$d pages"
+
+#: includes/pannello.php:905
+msgid "SEO texts missing"
+msgstr "Textes SEO manquants"
+
+#: includes/pannello.php:923
+msgid "See which"
+msgstr "Voir lesquelles"
+
+#. translators: %d: quante copie sono state create.
+#: includes/pannello.php:965
+#, php-format
+msgid "%d copy created."
+msgid_plural "%d copies created."
+msgstr[0] "%d copie créée."
+msgstr[1] "%d copies créées."
+
+#. translators: %d: da quante pages sono stati tolti i dati di mee-lang.
+#: includes/pannello.php:977
+#, php-format
+msgid "mee-lang data removed from %d page."
+msgid_plural "mee-lang data removed from %d pages."
+msgstr[0] "Données mee-lang supprimées de %d page."
+msgstr[1] "Données mee-lang supprimées de %d pages."
+
+#. translators: %d: quante bozze sono state pubblicate.
+#: includes/pannello.php:988
+#, php-format
+msgid "%d draft published."
+msgid_plural "%d drafts published."
 msgstr[0] "%d brouillon publié."
 msgstr[1] "%d brouillons publiés."
 
-#: includes/bozze.php
-msgid "Quando una traduzione e' pronta"
-msgstr "Quand une traduction est prête"
+#. translators: %d: quante pagine sono tornate in bozza.
+#: includes/pannello.php:997
+#, php-format
+msgid "%d page set back to draft."
+msgid_plural "%d pages set back to draft."
+msgstr[0] "%d page remise en brouillon."
+msgstr[1] "%d pages remises en brouillon."
 
-#: includes/bozze.php
-msgid "Lasciala in bozza, la rivedo io"
-msgstr "Laisser en brouillon, je vais la réviser"
+#. translators: %d: quante stringhe sono state salvate dai file caricati.
+#: includes/pannello.php:1003
+#, php-format
+msgid "Files uploaded: %d string saved."
+msgid_plural "Files uploaded: %d strings saved."
+msgstr[0] "Fichiers importés : %d chaîne enregistrée."
+msgstr[1] "Fichiers importés : %d chaînes enregistrées."
 
-#: includes/bozze.php
-msgid "Pubblicala subito"
-msgstr "La publier immédiatement"
+#. translators: %s: the name of the site language, for example English.
+#: includes/pannello.php:1028
+#, php-format
+msgid ""
+"The site language is %s. Add the languages you want to translate your site "
+"into."
+msgstr ""
+"La langue du site est %s. Ajoutez les langues dans lesquelles vous souhaitez "
+"traduire votre site."
 
-#: includes/bozze.php
-msgid "Vale per le copie create dalla traduzione automatica. Con «Pubblicala subito» vanno online appena tradotte, senza che tu le legga."
-msgstr "Ceci s'applique aux copies créées par la traduction automatique. Avec « La publier immédiatement », elles sont mises en ligne dès qu'elles sont traduites, sans que vous ayez à les relire."
+#: includes/pannello.php:1045
+msgid "active"
+msgstr "actif"
 
-msgid "+ Aggiungi lingua"
-msgstr "+ Ajouter une langue"
+#: includes/pannello.php:1049
+msgid "It's the original: it cannot be removed."
+msgstr "C'est l'original : il ne peut pas être supprimé."
 
-msgid "Nome della lingua"
+#: includes/pannello.php:1067 includes/pannello.php:1359
+msgid "Add a language"
+msgstr "Ajouter une langue"
+
+#: includes/pannello.php:1070
+msgid "You have already added them all."
+msgstr "Vous les avez déjà toutes ajoutées."
+
+#: includes/pannello.php:1076
+msgid "Language to add"
+msgstr "Langue à ajouter"
+
+#: includes/pannello.php:1083
+msgid "Add language"
+msgstr "Ajouter la langue"
+
+#: includes/pannello.php:1102
+msgid "Pages"
+msgstr "Pages"
+
+#: includes/pannello.php:1103
+msgid "page"
+msgstr "page"
+
+#: includes/pannello.php:1104
+msgid "pages"
+msgstr "pages"
+
+#: includes/pannello.php:1107
+msgid "Posts"
+msgstr "Articles"
+
+#: includes/pannello.php:1108
+msgid "post"
+msgstr "article"
+
+#: includes/pannello.php:1109
+msgid "posts"
+msgstr "articles"
+
+#: includes/pannello.php:1114
+msgid "Products"
+msgstr "Produits"
+
+#: includes/pannello.php:1115
+msgid "product"
+msgstr "produit"
+
+#: includes/pannello.php:1116
+msgid "products"
+msgstr "produits"
+
+#: includes/pannello.php:1354
+msgid ""
+"Here you'll translate the site content. But first you need a language: go to "
+"the Languages tab and add one."
+msgstr ""
+"Ici, vous traduirez le contenu du site. Mais vous avez d'abord besoin d'une "
+"langue : allez dans l'onglet Langues pour en ajouter une."
+
+#. translators: 1: quante gia' tradotte, 2: la parola (pages/articoli/prodotti), 3: quante in tutto, 4: il nome della lingua.
+#: includes/pannello.php:1371
+#, php-format
+msgid "%1$d %2$s of %3$d translated into %4$s"
+msgstr "%1$d %2$s sur %3$d traduits en %4$s"
+
+#: includes/pannello.php:1408
+msgid ""
+"The work continues on its own. You can even close this page: it resumes when "
+"you come back."
+msgstr ""
+"Le travail se poursuit de lui-même. Vous pouvez même fermer cette page : il "
+"reprendra à votre retour."
+
+#: includes/pannello.php:1413
+msgid "Stop the job"
+msgstr "Arrêter la tâche"
+
+#. translators: %d: quante pages non sono riuscite.
+#: includes/pannello.php:1420
+#, php-format
+msgid "See which of the %d pages failed"
+msgstr "Voir laquelle des %d pages a échoué"
+
+#: includes/pannello.php:1507 includes/pannello.php:2211
+msgid "What"
+msgstr "Quoi"
+
+#: includes/pannello.php:1519
+msgid "Translate text automatically (provider in Settings)"
+msgstr "Traduire le texte automatiquement (fournisseur dans les Réglages)"
+
+#: includes/pannello.php:1526
+msgid "Translate now"
+msgstr "Traduire maintenant"
+
+#: includes/pannello.php:1551
+msgid "The import did not finish."
+msgstr "L'importation ne s'est pas terminée."
+
+#: includes/pannello.php:1552
+msgid ""
+"Finish it before translating: until it is done some pages are in and others "
+"are not, and the screens cannot be trusted."
+msgstr ""
+"Terminez-la avant de traduire : tant qu'elle n'est pas achevée, certaines "
+"pages sont présentes et d'autres non, et les écrans ne sont pas fiables."
+
+#: includes/pannello.php:1553
+msgid "Finish the import"
+msgstr "Terminer l'importation"
+
+#. translators: %s: nome del plugin (es. WPML).
+#: includes/pannello.php:1555
+#, php-format
+msgid "%s is still active on this site."
+msgstr "%s est toujours actif sur ce site."
+
+#. translators: %s: nome del plugin (es. WPML).
+#: includes/pannello.php:1556
+msgid ""
+"Import first: mee-lang brings in the translations you already have. Then "
+"translate what is missing."
+msgstr ""
+"Importez d'abord : mee-lang récupère les traductions que vous avez déjà. "
+"Ensuite, traduisez ce qui manque."
+
+#: includes/pannello.php:1560
+msgid ""
+"Creates a copy of everything that is not translated yet. With the box ticked "
+"the text is translated for you; without it the copies are empty and you "
+"write them yourself."
+msgstr ""
+"Crée une copie de tout ce qui n'est pas encore traduit. Si la case est "
+"cochée, le texte est traduit pour vous ; sinon, les copies sont vides et "
+"vous les rédigez vous-même."
+
+#: includes/pannello.php:1650
+msgid "Your pages in every language"
+msgstr "Vos pages dans toutes les langues"
+
+#: includes/pannello.php:1652
+msgid "Showing the first 100, in alphabetical order."
+msgstr "Affichage des 100 premières, par ordre alphabétique."
+
+#: includes/pannello.php:1657
+msgid "Page"
+msgstr "Page"
+
+#: includes/pannello.php:1664
+msgid "Noindex"
+msgstr "Noindex"
+
+#: includes/pannello.php:1675 includes/woocommerce-negozio.php:1274
+msgid "original"
+msgstr "d'origine"
+
+#: includes/pannello.php:1683 includes/pannello.php:1703
+msgid "not translated: translate it now"
+msgstr "non traduit : le traduire maintenant"
+
+#: includes/pannello.php:1685
+msgid "translated: open it"
+msgstr "traduit : l'ouvrir"
+
+#: includes/pannello.php:1706
+msgid "not translated"
+msgstr "non traduit"
+
+#: includes/pannello.php:1720
+msgid "* original"
+msgstr "* d'origine"
+
+#: includes/pannello.php:1723
+msgid "Your content"
+msgstr "Votre contenu"
+
+#: includes/pannello.php:1726
+msgid "There's nothing to translate here."
+msgstr "Il n'y a rien à traduire ici."
+
+#: includes/pannello.php:1729 includes/pannello.php:2239
+msgid "Search your content"
+msgstr "Rechercher dans votre contenu"
+
+#: includes/pannello.php:1731 includes/pannello.php:2242
+msgid "Search by title..."
+msgstr "Rechercher par titre..."
+
+#: includes/pannello.php:1745
+msgid "to update"
+msgstr "à mettre à jour"
+
+#: includes/pannello.php:1754
+msgid "Update photos and layout"
+msgstr "Mettre à jour les photos et la mise en page"
+
+#: includes/pannello.php:1768
+msgid "Redo from scratch"
+msgstr "Recommencer à zéro"
+
+#: includes/pannello.php:1773
+msgid "updated"
+msgstr "mis à jour"
+
+#: includes/pannello.php:1775
+msgid "Write it yourself"
+msgstr "L'écrire vous-même"
+
+#: includes/pannello.php:1789
+msgid "to translate"
+msgstr "à traduire"
+
+#. translators: %d: quanti contenuti si mostrano in una volta.
+#: includes/pannello.php:1801
+#, php-format
+msgid "We show %d at a time: translate these to see the rest."
+msgstr "Nous en affichons %d à la fois : traduisez-les pour voir le reste."
+
+#: includes/pannello.php:1941
+msgid "ready"
+msgstr "prêt"
+
+#: includes/pannello.php:1941
+msgid "to write"
+msgstr "à écrire"
+
+#: includes/pannello.php:2001
+msgid "The SEO engine is not installed yet."
+msgstr "Le moteur SEO n'est pas encore installé."
+
+#: includes/pannello.php:2003 includes/pannello.php:2055
+msgid "SEO title"
+msgstr "Titre SEO"
+
+#: includes/pannello.php:2007 includes/pannello.php:2062
+msgid "Description"
+msgstr "Description"
+
+#: includes/pannello.php:2011 includes/pannello.php:2069
+msgid "Save the texts"
+msgstr "Enregistrer les textes"
+
+#. translators: %s: data e ora dell'ultimo salvataggio.
+#: includes/pannello.php:2076
+#, php-format
+msgid "Last saved: %s"
+msgstr "Dernier enregistrement : %s"
+
+#: includes/pannello.php:2088
+msgid "Photos on this page"
+msgstr "Photos sur cette page"
+
+#: includes/pannello.php:2090
+msgid "This page has no photos."
+msgstr "Cette page n'a pas de photos."
+
+#: includes/pannello.php:2133
+msgid "Save the alt texts"
+msgstr "Enregistrer les textes alternatifs"
+
+#: includes/pannello.php:2179
+msgid ""
+"Here you write the title and description that Google shows, and the alt text "
+"of the photos, language by language. The alt text is the description of an "
+"image for people who cannot see it: screen readers read it aloud, and it "
+"shows up if the image fails to load. They're written by hand: what you write "
+"stays yours."
+msgstr ""
+"Ici, vous écrivez le titre et la description affichés par Google, ainsi que "
+"le texte alternatif des photos, langue par langue. Le texte alternatif est "
+"la description d'une image pour les personnes qui ne peuvent pas la voir : "
+"les lecteurs d'écran le lisent à haute voix, et il s'affiche si l'image ne "
+"charge pas. Ils sont écrits à la main : ce que vous écrivez vous appartient."
+
+#: includes/pannello.php:2190
+msgid "Possible double H1"
+msgstr "Double H1 possible"
+
+#: includes/pannello.php:2190
+msgid "the title is already the H1: another H1 in the text makes two"
+msgstr "le titre est déjà le H1 : un autre H1 dans le texte en fait deux"
+
+#. translators: %d: quanti H1.
+#: includes/pannello.php:2195
+#, php-format
+msgid "%d H1"
+msgstr "%d H1"
+
+#: includes/pannello.php:2234
+msgid "There's nothing to check here."
+msgstr "Il n'y a rien à vérifier ici."
+
+#: includes/pannello.php:2273
+msgid "Close"
+msgstr "Fermer"
+
+#: includes/pannello.php:2273
+msgid "Open"
+msgstr "Ouvrir"
+
+#: includes/pannello.php:2301
+msgid "By hand (free, you decide)"
+msgstr "Manuellement (gratuit, vous décidez)"
+
+#: includes/pannello.php:2423
+msgid "How to translate"
+msgstr "Comment traduire"
+
+#: includes/pannello.php:2440
+msgid "Test the connection"
+msgstr "Tester la connexion"
+
+#: includes/pannello.php:2444 includes/traduttore.php:62
+msgid ""
+"No automatic translation: the pages are created empty and you write them "
+"yourself."
+msgstr ""
+"Pas de traduction automatique : les pages sont créées vides et vous les "
+"rédigez vous-même."
+
+#: includes/pannello.php:2450
+msgid "Model"
+msgstr "Modèle"
+
+#: includes/pannello.php:2454
+msgid "Let the plugin choose"
+msgstr "Laisser l'extension choisir"
+
+#. translators: %s: nome del modello.
+#: includes/pannello.php:2454
+#, php-format
+msgid "Let the plugin choose (%s)"
+msgstr "Laisser l'extension choisir (%s)"
+
+#: includes/pannello.php:2459
+msgid "Load the models from the provider"
+msgstr "Charger les modèles depuis le fournisseur"
+
+#. translators: %s: nome del modello consigliato.
+#: includes/pannello.php:2462
+#, php-format
+msgid "Recommended: %s. It is used if you leave this empty."
+msgstr "Recommandé : %s. Il est utilisé si vous laissez ce champ vide."
+
+#: includes/pannello.php:2468
+msgid "Your API key"
+msgstr "Votre clé API"
+
+#. translators: %s: la data in cui la chiave e' stata salvata.
+#: includes/pannello.php:2479
+#, php-format
+msgid "Key saved on %s."
+msgstr "Clé enregistrée le %s."
+
+#: includes/pannello.php:2483
+msgid "Key saved."
+msgstr "Clé enregistrée."
+
+#: includes/pannello.php:2490
+msgid "Replace the key"
+msgstr "Remplacer la clé"
+
+#: includes/pannello.php:2496
+msgid "Paste the new key here and save."
+msgstr "Collez la nouvelle clé ici et enregistrez."
+
+#: includes/pannello.php:2502
+msgid ""
+"The key is yours and stays on your site. We do not see it and we do not use "
+"it."
+msgstr ""
+"La clé vous appartient et reste sur votre site. Nous ne la voyons pas et "
+"nous ne l'utilisons pas."
+
+#: includes/pannello.php:2503
+msgid ""
+"If you leave the field empty, the existing key remains: it won't be deleted "
+"by mistake."
+msgstr ""
+"Si vous laissez le champ vide, la clé existante est conservée : elle ne sera "
+"pas supprimée par erreur."
+
+#: includes/pannello.php:2509
+msgid "Glossary"
+msgstr "Glossaire"
+
+#: includes/pannello.php:2513
+msgid ""
+"One entry per line. For dish names, brands and words that must not be "
+"translated."
+msgstr ""
+"Une entrée par ligne. Pour les noms de plats, les marques et les mots qui ne "
+"doivent pas être traduits."
+
+#: includes/pannello.php:2522
+msgid "Also translate the WooCommerce shop"
+msgstr "Traduire aussi la boutique WooCommerce"
+
+#: includes/pannello.php:2528
+msgid "When the AI translation is ready"
+msgstr "Quand la traduction par IA est prête"
+
+#: includes/pannello.php:2538
+msgid "Keep the page as a draft: I will review it"
+msgstr "Garder la page en brouillon : je vais la relire"
+
+#: includes/pannello.php:2544
+msgid "Publish the page right away"
+msgstr "Publier la page immédiatement"
+
+#: includes/pannello.php:2547
+msgid ""
+"Applies only to the text the AI writes. What you write yourself is yours to "
+"publish."
+msgstr ""
+"S'applique uniquement au texte généré par l'IA. Ce que vous rédigez vous-"
+"même vous appartient."
+
+#: includes/pannello.php:2555
+msgid "Show the «Listen» button next to page titles"
+msgstr "Afficher le bouton « Écouter » à côté des titres de page"
+
+#: includes/pannello.php:2560
+msgid "Language selector"
+msgstr "Sélecteur de langue"
+
+#: includes/pannello.php:2564
+msgid "Put the language selector at the bottom of the menu"
+msgstr "Placer le sélecteur de langue en bas du menu"
+
+#: includes/pannello.php:2569
+msgid "Show the flags"
+msgstr "Afficher les drapeaux"
+
+#: includes/pannello.php:2575
+msgid "Show the language name"
+msgstr "Afficher le nom de la langue"
+
+#: includes/pannello.php:2579
+msgid "Language name"
 msgstr "Nom de la langue"
 
-msgid "Nella sua lingua (Deutsch, Nederlands)"
+#: includes/pannello.php:2581
+msgid "In its own language (Deutsch, Nederlands)"
 msgstr "Dans sa propre langue (Deutsch, Nederlands)"
 
-msgid "Nella lingua della pagina che si sta guardando"
+#: includes/pannello.php:2582
+msgid "In the language of the page being viewed"
 msgstr "Dans la langue de la page consultée"
 
-msgid "Come si vede"
-msgstr "Mode d'affichage"
+#: includes/pannello.php:2586
+msgid "Language label"
+msgstr "Étiquette de langue"
 
-msgid "Una accanto all'altra"
-msgstr "Côte à côte"
-
-msgid "Menu a tendina"
-msgstr "Menu déroulant"
-
-msgid "Questi plugin non li so ancora leggere: %s."
-msgstr "Je ne sais pas encore lire ces extensions : %s."
-
-msgid "A fine import il vecchio plugin si spegne da solo. «Annulla l'import» lo riaccende e rimette tutto com'era."
-msgstr "À la fin de l'importation, l'ancienne extension se désactivera automatiquement. « Annuler l'importation » la réactivera et remettra tout comme avant."
-
-#: includes/pannello.php
-msgid "Finché %s è attivo, mee-lang non cambia niente sul sito: fai l'import e lo spegnerà da solo."
-msgstr "Tant que %s est actif, mee-lang ne change rien sur le site : effectuez l'importation et il se désactivera de lui-même."
-
-#: includes/admin-usabilita.php
-msgid "Collega una pagina esistente"
-msgstr "Lier une page existante"
-
-#: includes/admin-usabilita.php
-msgid "Collega"
-msgstr "Connecter"
-
-#: includes/admin-usabilita.php
-msgid "Scollega"
-msgstr "Déconnecter"
-
-#. translators: %s: name of the page group.
-msgid "Correggi così"
-msgstr "Corriger ainsi"
-
-#. translators: %s: name of the page group.
-msgid "Lascia com'è"
-msgstr "Laisser tel quel"
-
-#. translators: %s: name of the page group.
-msgid "Ci sono pagine nel gruppo sbagliato; conviene spostarle. Vuoi che corregga?"
-msgstr "Il y a des pages dans le mauvais groupe ; il est préférable de les déplacer. Voulez-vous que je corrige ?"
-
-#. translators: %s: name of the page group.
-msgid "Nel gruppo di %s manca una lingua che gli altri gruppi hanno. Vuoi che corregga?"
-msgstr "Il manque une langue dans le groupe %s que les autres groupes possèdent. Voulez-vous que je corrige ?"
-
-#. translators: %s: title of the untranslated page.
-msgid "La pagina %s sembra non tradotta: mostra la lingua sbagliata. Vuoi che corregga?"
-msgstr "La page %s semble ne pas être traduite : elle affiche la mauvaise langue. Voulez-vous que je corrige ?"
-
-#. translators: 1: page title, 2: comma-separated language codes.
-msgid "La pagina %1$s contiene più lingue (%2$s): Google chiede una sola lingua per pagina. Conviene separarla in una pagina per lingua."
-msgstr "La page %1$s contient plusieurs langues (%2$s) : Google demande une seule langue par page. Il est préférable de la séparer en une page par langue."
-
-#. translators: Button to create a draft page for each extra language.
-msgid "Crea una pagina per lingua"
-msgstr "Créer une page par langue"
-
-msgid "Ascolta"
-msgstr "Écouter"
-
-msgid "Ferma"
-msgstr "Arrêter"
-
-msgid "Ascolta questa pagina"
-msgstr "Écouter cette page"
-
-msgid "Non c'è testo da leggere in questa pagina."
-msgstr "Il n'y a pas de texte à lire sur cette page."
-
-msgid "Sto leggendo. Premi di nuovo per fermarmi."
-msgstr "Je lis. Appuyez à nouveau pour m'arrêter."
-
-msgid "Mostra il pulsante «Ascolta» accanto al titolo delle pagine"
-msgstr "Afficher le bouton « Écouter » à côté du titre des pages"
-
-msgid "Scritta della lingua"
-msgstr "Libellé de la langue"
-
-msgid "Nome intero (Nederlands)"
+#: includes/pannello.php:2588
+msgid "Full name (Nederlands)"
 msgstr "Nom complet (Nederlands)"
 
-msgid "Sigla (nl)"
+#: includes/pannello.php:2589
+msgid "Code (nl)"
 msgstr "Code (nl)"
+
+#: includes/pannello.php:2593
+msgid "How it looks"
+msgstr "Aperçu"
+
+#: includes/pannello.php:2596
+msgid "Dropdown menu"
+msgstr "Menu déroulant"
+
+#: includes/pannello.php:2600
+msgid "Selector size"
+msgstr "Taille du sélecteur"
+
+#: includes/pannello.php:2602
+msgid "Normal"
+msgstr "Normal"
+
+#: includes/pannello.php:2603
+msgid "Large"
+msgstr "Grand"
+
+#: includes/pannello.php:2609
+msgid "Also place the selector at the bottom of the page, above the footer"
+msgstr "Placer aussi le sélecteur en bas de la page, au-dessus du pied de page"
+
+#: includes/pannello.php:2612
+msgid ""
+"Choose how to display it: flags only, names only, or both. If you disable "
+"both, the names remain, otherwise nothing would make sense anymore."
+msgstr ""
+"Choisissez le mode d'affichage : drapeaux seuls, noms seuls ou les deux. Si "
+"vous désactivez les deux, les noms resteront, sinon rien n'aurait de sens."
+
+#: includes/pannello.php:2613
+msgid ""
+"If you prefer to place it wherever you want, leave it off and use the "
+"[mee_lang_lingue] block. With only one language it doesn't appear anyway."
+msgstr ""
+"Si vous préférez le placer où vous le souhaitez, laissez cette option "
+"désactivée et utilisez le bloc [mee_lang_lingue]. S'il n'y a qu'une seule "
+"langue, il n'apparaît pas de toute façon."
+
+#: includes/pannello.php:2620
+msgid "Google Search Console verification"
+msgstr "Vérification Google Search Console"
+
+#: includes/pannello.php:2623
+msgid "Paste only the verification code, not the whole tag"
+msgstr "Collez uniquement le code de vérification, pas toute la balise"
+
+#: includes/pannello.php:2624
+msgid ""
+"In Search Console, copy only the code between the quotes (for example "
+"ABC123xyz). It adds the verification tag to every page, so Google confirms "
+"the site is yours."
+msgstr ""
+"Dans Search Console, copiez uniquement le code entre guillemets (par exemple "
+"ABC123xyz). Cela ajoute la balise de vérification à chaque page pour que "
+"Google confirme que le site vous appartient."
+
+#: includes/pannello.php:2629
+msgid "Save settings"
+msgstr "Enregistrer les réglages"
+
+#. translators: 1: versione del plugin, 2: numero di lingue attive.
+#: includes/pannello.php:2638
+#, php-format
+msgid "mee-lang version %1$s. Active languages: %2$d."
+msgstr "Version de mee-lang : %1$s. Langues actives : %2$d."
+
+#. translators: %d: quante lingue.
+#: includes/pannello.php:2683
+#, php-format
+msgid "%d language"
+msgid_plural "%d languages"
+msgstr[0] "%d langue"
+msgstr[1] "%d langues"
+
+#. translators: %d: quanti gruppi di pages tradotte.
+#: includes/pannello.php:2690
+#, php-format
+msgid "%d page"
+msgid_plural "%d pages"
+msgstr[0] "%d page"
+msgstr[1] "%d pages"
+
+#. translators: %d: quante stringhe tradotte.
+#: includes/pannello.php:2697
+#, php-format
+msgid "%d translated string"
+msgid_plural "%d translated strings"
+msgstr[0] "%d chaîne traduite"
+msgstr[1] "%d chaînes traduites"
+
+#. translators: %s: nome dell'altro plugin multilingue.
+#: includes/pannello.php:2705
+#, php-format
+msgid "I found %s on this site."
+msgstr "J'ai trouvé %s sur ce site."
+
+#. translators: 1: nome dell'altro plugin, 2: elenco dei numeri trovati.
+#: includes/pannello.php:2712
+#, php-format
+msgid "I found %1$s on this site: %2$s."
+msgstr "J'ai trouvé %1$s sur ce site : %2$s."
+
+#. translators: 1: quante pages, 2: quante lingue, 3: quanti gruppi.
+#: includes/pannello.php:2741
+#, php-format
+msgid "Importing %1$d pages into %2$d languages."
+msgid_plural "Importing %1$d pages into %2$d languages."
+msgstr[0] "Importation de %1$d page dans %2$d langue."
+msgstr[1] "Importation de %1$d pages dans %2$d langues."
+
+#. translators: %d: quanti gruppi restano da importare.
+#: includes/pannello.php:2753
+#, php-format
+msgid "Now there are %d pages with translations to import."
+msgid_plural "Now there are %d pages with translations to import."
+msgstr[0] "Il y a maintenant %d page avec des traductions à importer."
+msgstr[1] "Il y a maintenant %d pages avec des traductions à importer."
+
+#: includes/pannello.php:2789
+msgid "Terms and content that stay"
+msgstr "Termes et contenu conservés"
+
+#. translators: %d: quanti termini tradotti (categorie, tag).
+#: includes/pannello.php:2797
+#, php-format
+msgid "Translated categories and tags (%d) will be imported."
+msgid_plural "Translated categories and tags (%d) will be imported."
+msgstr[0] "Les catégories et étiquettes traduites (%d) seront importées."
+msgstr[1] "Les catégories et étiquettes traduites (%d) seront importées."
+
+#. translators: %d: quanti termini tradotti (categorie, tag).
+#: includes/pannello.php:2799
+#, php-format
+msgid ""
+"Translated categories and tags (%d) stay in the source: this reader does not "
+"import them yet."
+msgid_plural ""
+"Translated categories and tags (%d) stay in the source: this reader does not "
+"import them yet."
+msgstr[0] ""
+"Les catégories et étiquettes traduites (%d) restent dans la source : ce "
+"lecteur ne les importe pas encore."
+msgstr[1] ""
+"Les catégories et étiquettes traduites (%d) restent dans la source : ce "
+"lecteur ne les importe pas encore."
+
+#. translators: %d: quanti commenti tradotti.
+#: includes/pannello.php:2808
+#, php-format
+msgid "Translated comments (%d): stay where they are."
+msgid_plural "Translated comments (%d): stay where they are."
+msgstr[0] "Commentaires traduits (%d) : restent là où ils sont."
+msgstr[1] "Commentaires traduits (%d) : restent là où ils sont."
+
+#. translators: %s: elenco degli altri plugin multilingue.
+#: includes/pannello.php:2818
+#, php-format
+msgid "I cannot read these plugins yet: %s."
+msgstr "Je ne peux pas encore lire ces extensions : %s."
+
+#. translators: %s: link to the Pro page.
+#: includes/pannello.php:2842
+#, php-format
+msgid ""
+"mee-lang Pro is a separate plugin for sites with more than one translation "
+"language: %s."
+msgstr ""
+"mee-lang Pro est une extension séparée pour les sites ayant plus d'une "
+"langue de traduction : %s."
+
+#: includes/pannello.php:2923
+msgid "What I found"
+msgstr "Ce que j'ai trouvé"
+
+#. translators: %s: old plugin name(s).
+#: includes/pannello.php:2928
+#, php-format
+msgid ""
+"Imported from %s: your translations now belong to mee-lang. The old plugin "
+"is turned off; «Undo the import» turns it back on."
+msgstr ""
+"Importé depuis %s : vos traductions appartiennent désormais à mee-lang. "
+"L'ancienne extension est désactivée ; « Annuler l'importation » la réactive."
+
+#: includes/pannello.php:2931
+msgid ""
+"I didn't find any other multilingual plugin on this site. There's nothing to "
+"import: you choose the languages in «Languages»."
+msgstr ""
+"Je n'ai trouvé aucune autre extension multilingue sur ce site. Il n'y a rien "
+"à importer : vous choisissez les langues dans « Langues »."
+
+#. translators: %s: name of the other multilingual plugin (e.g. Polylang).
+#: includes/pannello.php:2942
+#, php-format
+msgid ""
+"While %s is active, mee-lang changes nothing on the site: run the import and "
+"it switches itself off."
+msgstr ""
+"Pendant que %s est actif, mee-lang ne modifie rien sur le site : lancez "
+"l'importation et il se désactivera de lui-même."
+
+#: includes/pannello.php:2971
+msgid "Import complete"
+msgstr "Importation terminée"
+
+#. translators: %s: language codes
+#: includes/pannello.php:2980
+#, php-format
+msgid ""
+"These languages were not imported: %s. This plugin keeps the site language "
+"and one translation language. The old plugin is turned off at the end of the "
+"import anyway; its data stays."
+msgstr ""
+"Ces langues n'ont pas été importées : %s. Cette extension conserve la langue "
+"du site et une langue de traduction. L'ancienne extension est désactivée à "
+"la fin de l'importation de toute façon ; ses données restent."
+
+#: includes/pannello.php:2990
+msgid "Upload the files exported by Weglot"
+msgstr "Téléverser les fichiers exportés par Weglot"
+
+#: includes/pannello.php:2995
+msgid "Upload"
+msgstr "Téléverser"
+
+#. translators: %s: nome dell'altro plugin.
+#: includes/pannello.php:3011
+#, php-format
+msgid "What it would import from %s"
+msgstr "Ce qui serait importé depuis %s"
+
+#: includes/pannello.php:3017
+msgid "Let's see what would be imported"
+msgstr "Voyons ce qui serait importé"
+
+#: includes/pannello.php:3027
+msgid ""
+"The import takes a few minutes. It keeps going on its own, so you can close "
+"this page and come back later: when it is done the old plugin turns itself "
+"off."
+msgstr ""
+"L'importation prend quelques minutes. Elle se poursuit toute seule, vous "
+"pouvez donc fermer cette page et revenir plus tard : une fois terminée, "
+"l'ancienne extension se désactive."
+
+#: includes/pannello.php:3035
+msgid "Languages to confirm"
+msgstr "Langues à confirmer"
+
+#: includes/pannello.php:3036
+msgid ""
+"I don't recognize these languages: tell me what languages they are, or leave "
+"«Don't import this language»: those pages stay out of the import."
+msgstr ""
+"Je ne reconnais pas ces langues : indiquez-moi quelles sont ces langues, ou "
+"laissez « Ne pas importer cette langue » : ces pages sont exclues de "
+"l'importation."
+
+#: includes/pannello.php:3045
+msgid "Don't import this language"
+msgstr "Ne pas importer cette langue"
+
+#. translators: %d: quante pages restano fuori se non si conferma la lingua.
+#: includes/pannello.php:3058
+#, php-format
+msgid ""
+"If you don't confirm anything, %d page stays out: I won't bring that page in."
+msgid_plural ""
+"If you don't confirm anything, %d pages stay out: I won't bring those pages "
+"in."
+msgstr[0] ""
+"Si vous ne confirmez rien, %d page reste exclue : je n'importerai pas cette "
+"page."
+msgstr[1] ""
+"Si vous ne confirmez rien, %d pages restent exclues : je n'importerai pas "
+"ces pages."
+
+#: includes/pannello.php:3079
+msgid "Translation language to keep"
+msgstr "Langue de traduction à conserver"
+
+#: includes/pannello.php:3080
+msgid ""
+"This plugin keeps the site language and one translation language. Choose the "
+"one you keep: the other languages are not imported."
+msgstr ""
+"Cette extension conserve la langue du site et une langue de traduction. "
+"Choisissez celle à conserver : les autres langues ne sont pas importées."
+
+#: includes/pannello.php:3099
+msgid "Import now"
+msgstr "Importer maintenant"
+
+#: includes/pannello.php:3126
+msgid ""
+"The import continues on its own. You can even close this page: it resumes "
+"when you come back."
+msgstr ""
+"L'importation continue toute seule. Vous pouvez même fermer cette page : "
+"elle reprendra à votre retour."
+
+#: includes/pannello.php:3133
+msgid "Stop the import"
+msgstr "Arrêter l'importation"
+
+#: includes/pannello.php:3151 includes/pannello.php:3180
+msgid "Undo the import"
+msgstr "Annuler l'importation"
+
+#: includes/pannello.php:3152
+msgid ""
+"It only removes mee-lang data. The other plugin's pages and translations "
+"stay where they are."
+msgstr ""
+"Cela supprime uniquement les données de mee-lang. Les pages et les "
+"traductions de l'autre extension restent là où elles sont."
+
+#: includes/pannello.php:3179
+msgid ""
+"Cancel the import? It only removes mee-lang data. The other plugin's pages "
+"and translations stay where they are."
+msgstr ""
+"Annuler l'importation ? Cela supprime uniquement les données de mee-lang. "
+"Les pages et les traductions de l'autre extension restent là où elles sont."
+
+#: includes/pannello.php:3188
+msgid ""
+"At the end of the import the old plugin turns itself off. «Undo the import» "
+"turns it back on and puts everything back as it was."
+msgstr ""
+"À la fin de l'importation, l'ancienne extension se désactive. « Annuler "
+"l'importation » la réactive et remet tout comme c'était."
+
+#: includes/pannello.php:3213 includes/pannello.php:3216
+msgid "Pages in the wrong language"
+msgstr "Pages dans la mauvaise langue"
+
+#: includes/pannello.php:3218
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+#: includes/pannello.php:3219
+msgid "It takes a minute on a large site. The page stays open."
+msgstr "Cela prend une minute sur un grand site. La page reste ouverte."
+
+#: includes/pannello.php:3495 includes/pannello.php:3528
+msgid "The import engine is not loaded yet."
+msgstr "Le moteur d'importation n'est pas encore chargé."
+
+#: includes/pannello.php:3540
+msgid "Here's what can be imported."
+msgstr "Voici ce qui peut être importé."
+
+#: includes/pannello.php:4280 includes/pannello.php:4281
+msgid "How this works"
+msgstr "Comment cela fonctionne"
+
+#: includes/redirect.php:389
+msgid "One old address points to the new one (301)"
+msgstr "Une ancienne adresse pointe vers la nouvelle (301)"
+
+#. translators: %d: quanti indirizzi vecchi.
+#: includes/redirect.php:389
+#, php-format
+msgid "%d old address points to the new one (301)"
+msgid_plural "%d old addresses point to the new one (301)"
+msgstr[0] "%d ancienne adresse pointe vers la nouvelle (301)"
+msgstr[1] "%d anciennes adresses pointent vers la nouvelle (301)"
+
+#. translators: %d: quanti indirizzi vecchi.
+#: includes/redirect.php:390
+msgid ""
+"Anyone arriving with an old address is sent to the new one with a permanent "
+"redirect, not a 404. To stop one, undo the import."
+msgstr ""
+"Toute personne arrivant avec une ancienne adresse est dirigée vers la "
+"nouvelle avec une redirection permanente, et non une 404. Pour en supprimer "
+"une, annulez l'importation."
+
+#: includes/redirect.php:391
+msgid "See the addresses"
+msgstr "Voir les adresses"
+
+#: includes/selettore.php:312 includes/selettore.php:382
+msgid "Choose language"
+msgstr "Choisir la langue"
+
+#: includes/sospetto.php:325
+msgid "This text is still the same as the original."
+msgstr "Ce texte est toujours identique à l'original."
+
+#. translators: %s: nome della lingua (Italian, English...).
+#: includes/sospetto.php:368
+#, php-format
+msgid "It still looks like %s."
+msgstr "Il ressemble toujours à %s."
+
+#: includes/sospetto.php:371
+msgid "It looks like it is in another language."
+msgstr "Il semble être dans une autre langue."
+
+#: includes/traduttore.php:58
+msgid "By hand only (no automatic translation)"
+msgstr "À la main uniquement (pas de traduction automatique)"
+
+#: includes/traduttore.php:70
+msgid "Fast and cheap. Recommended model: openai/gpt-oss-20b."
+msgstr "Rapide et économique. Modèle recommandé : openai/gpt-oss-20b."
+
+#: includes/traduttore.php:78
+msgid ""
+"One key for many models. Recommended free model: minimax/minimax-m3.1-"
+"flash:free."
+msgstr ""
+"Une clé pour de nombreux modèles. Modèle gratuit recommandé : minimax/"
+"minimax-m3.1-flash:free."
+
+#: includes/traduttore.php:86
+msgid "The best known. Recommended model: gpt-4o-mini."
+msgstr "Le plus connu. Modèle recommandé : gpt-4o-mini."
+
+#: includes/traduttore.php:89
+msgid "Local model (Ollama)"
+msgstr "Modèle local (Ollama)"
+
+#: includes/traduttore.php:93
+msgid ""
+"Runs on your computer: no key, nothing leaves your site. Recommended model: "
+"llama3.1."
+msgstr ""
+"S'exécute sur votre ordinateur : aucune clé, rien ne quitte votre site. "
+"Modèle recommandé : llama3.1."
+
+#: includes/traduttore.php:100
+msgid "Very good with European languages. No model to choose."
+msgstr "Très bon avec les langues européennes. Aucun modèle à choisir."
+
+#: includes/traduttore.php:107
+msgid "Covers a huge number of languages. No model to choose."
+msgstr "Couvre un nombre énorme de langues. Aucun modèle à choisir."
+
+#: includes/traduttore.php:474
+msgid "The provider took too long."
+msgstr "Le fournisseur a mis trop de temps à répondre."
+
+#: includes/traduttore.php:480 includes/traduttore.php:503
+#: includes/traduttore.php:509
+msgid "The provider is not answering right now."
+msgstr "Le fournisseur ne répond pas pour le moment."
+
+#: includes/traduttore.php:489
+msgid "The key was refused. Check that you copied all of it."
+msgstr "La clé a été refusée. Vérifiez que vous l'avez copiée en entier."
+
+#: includes/traduttore.php:495
+msgid "The provider is getting too many requests. I will try again soon."
+msgstr "Le fournisseur reçoit trop de requêtes. Je réessaierai bientôt."
+
+#: includes/traduttore.php:517
+msgid "The provider refused the request. Check the chosen model and the key."
+msgstr ""
+"Le fournisseur a refusé la requête. Vérifiez le modèle choisi et la clé."
+
+#: includes/traduttore.php:649 includes/traduttore.php:735
+#: includes/traduttore.php:1107
+msgid "This provider is not available."
+msgstr "Ce fournisseur n'est pas disponible."
+
+#: includes/traduttore.php:698 includes/traduttore.php:773
+#: includes/traduttore.php:834 includes/traduttore.php:881
+msgid "The provider answered in a way we do not know."
+msgstr "Le fournisseur a répondu d'une manière que nous ne connaissons pas."
+
+#. translators: %s: elenco dei moduli che non ci sono ancora.
+#: includes/traduttore.php:968
+#, php-format
+msgid "Automatic translation is not ready yet: missing %s."
+msgstr "La traduction automatique n'est pas encore prête : %s manquant."
+
+#: includes/traduttore.php:997
+msgid "The key of the chosen provider is missing. Paste it in Settings."
+msgstr ""
+"La clé du fournisseur choisi est manquante. Collez-la dans les Réglages."
+
+#: includes/traduttore.php:1027
+msgid "The provider translated nothing."
+msgstr "Le fournisseur n'a rien traduit."
+
+#: includes/traduttore.php:1038
+msgid ""
+"A piece that must not be translated got lost in the translation (an address "
+"or a link)."
+msgstr ""
+"Un élément qui ne doit pas être traduit a été perdu lors de la traduction "
+"(une adresse ou un lien)."
+
+#: includes/traduttore.php:1089
+msgid ""
+"(second try: copy the {{MEE1}}, {{MEE2}} placeholders back exactly as they "
+"are)"
+msgstr ""
+"(deuxième tentative : recopiez les balises {{MEE1}}, {{MEE2}} exactement "
+"telles quelles)"
+
+#: includes/traduttore.php:1134
+msgid "Hello, this is a test."
+msgstr "Bonjour, ceci est un test."
+
+#: includes/traduttore.php:1144
+msgid ""
+"There is no provider to test: you chose to write the translations by hand."
+msgstr ""
+"Il n'y a pas de fournisseur à tester : vous avez choisi de rédiger les "
+"traductions vous-même."
+
+#: includes/traduttore.php:1150
+msgid ""
+"The key of the chosen provider is missing. Paste it, save, then try again."
+msgstr ""
+"La clé du fournisseur choisi est manquante. Collez-la, enregistrez, puis "
+"réessayez."
+
+#: includes/traduttore.php:1185
+msgid "The provider answered, but translated nothing. Check the chosen model."
+msgstr ""
+"Le fournisseur a répondu, mais n'a rien traduit. Vérifiez le modèle choisi."
+
+#: includes/traduttore.php:1191
+msgid ""
+"The provider sent back the starting sentence without translating it. Check "
+"the target language and the model."
+msgstr ""
+"Le fournisseur a renvoyé la phrase de départ sans la traduire. Vérifiez la "
+"langue cible et le modèle."
+
+#: includes/woocommerce-negozio.php:998
+msgid "Translated"
+msgstr "Traduit"
+
+#: includes/woocommerce-negozio.php:1002
+msgid "Draft"
+msgstr "Brouillon"
+
+#: includes/woocommerce-negozio.php:1004
+msgid "Missing"
+msgstr "Manquant"
+
+#: includes/woocommerce-negozio.php:1227
+msgid "WooCommerce Store"
+msgstr "Boutique WooCommerce"
+
+#: includes/woocommerce-negozio.php:1231
+msgid ""
+"WooCommerce is not installed on this site: there is no store to translate."
+msgstr ""
+"WooCommerce n'est pas installé sur ce site : il n'y a pas de boutique à "
+"traduire."
+
+#: includes/woocommerce-negozio.php:1237
+msgid ""
+"The translated products are real store pages: price, availability, "
+"categories and tags follow the page language."
+msgstr ""
+"Les produits traduits sont de véritables pages de boutique : le prix, la "
+"disponibilité, les catégories et les étiquettes suivent la langue de la page."
+
+#: includes/woocommerce-negozio.php:1247
+msgid "Translate the WooCommerce store"
+msgstr "Traduire la boutique WooCommerce"
+
+#: includes/woocommerce-negozio.php:1251 includes/woocommerce-negozio.php:1348
+msgid "Save"
+msgstr "Enregistrer"
+
+#: includes/woocommerce-negozio.php:1257
+msgid "The store is off: the WooCommerce pages and strings stay as they are."
+msgstr ""
+"La boutique est désactivée : les pages et chaînes WooCommerce restent telles "
+"quelles."
+
+#: includes/woocommerce-negozio.php:1262
+msgid "The store products"
+msgstr "Les produits de la boutique"
+
+#: includes/woocommerce-negozio.php:1265
+msgid "There are no published products to translate yet."
+msgstr "Il n'y a pas encore de produits publiés à traduire."
+
+#: includes/woocommerce-negozio.php:1270
+msgid "Product"
+msgstr "Produit"
+
+#: includes/woocommerce-negozio.php:1305
+msgid ""
+"There is only one language: add one in Languages and the store can be "
+"translated."
+msgstr ""
+"Il n'y a qu'une seule langue : ajoutez-en une dans Langues pour pouvoir "
+"traduire la boutique."
+
+#. translators: 1: traduzioni di frasi che mancano, 2: frasi in tutto, 3: elenco delle lingue.
+#: includes/woocommerce-negozio.php:1312
+#, php-format
+msgid "Missing %1$d WooCommerce phrase translations out of %2$d (%3$s)."
+msgstr "Il manque %1$d traductions de phrases WooCommerce sur %2$d (%3$s)."
+
+#: includes/woocommerce-negozio.php:1320
+msgid "Store phrases"
+msgstr "Phrases de la boutique"
+
+#: includes/woocommerce-negozio.php:1358
+msgid "Translate the store"
+msgstr "Traduire la boutique"
+
+#: includes/woocommerce-negozio.php:1362
+msgid ""
+"Queues the products that do not have a copy in their language yet. You can "
+"stop it from the Translate tab."
+msgstr ""
+"Met en file d'attente les produits qui n'ont pas encore de copie dans leur "
+"langue. Vous pouvez l'arrêter depuis l'onglet Traduire."

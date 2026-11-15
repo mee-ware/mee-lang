@@ -3064,7 +3064,7 @@ function mee_lang_vista_importa() {
 					</fieldset>
 				<?php endif; ?>
 
-<?php /* SOLO-PRO */ if ( false ) { /* FINE-SOLO-PRO */ ?>
+<?php /* SOLO-PRO */ if ( mee_lang_lingue_secondarie() < 2 ) { /* FINE-SOLO-PRO */ ?>
 <?php
 $mee_lang_candidate = array();
 $mee_lang_trovate   = mee_lang_lettore_chiama( $codice, 'lingue' );

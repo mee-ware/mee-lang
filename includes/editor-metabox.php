@@ -76,7 +76,7 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 				$blocchi[] = array(
 					'chiave'    => 'el:' . $percorso_el,
 					'tipo'      => 'contenuto',
-					'etichetta' => sprintf( /* translators: %d: numero del testo. */ __( 'Testo %d', 'mee-lang' ), $n_el ),
+					'etichetta' => sprintf( /* translators: %d: numero del testo. */ __( 'Text %d', 'mee-lang' ), $n_el ),
 					'sorgente'  => (string) $testo_el,
 				);
 			}
