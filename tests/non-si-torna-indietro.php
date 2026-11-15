@@ -180,4 +180,7 @@ meelang_regola( is_readable( dirname( __DIR__ ) . '/languages/mee-lang-nl_NL.mo'
 /* [14/11/2026] «Quando importiamo il sito dei WPML dentro mee-lang, il sito deve essere uguale»: la finestra di traduzione nasce dal testo della copia e salva sul codice della copia, mai dal codice dell'originale. */
 $metabox_copia = meelang_leggi( 'includes/editor-metabox.php' );
 meelang_regola( false !== strpos( $metabox_copia, 'mee_lang_copia_blocchi(' ) && false !== strpos( $metabox_copia, 'mee_lang_copia_salva(' ) && false === strpos( $metabox_copia, 'mee_lang_editor_salva( $post_id' ), 'la finestra di traduzione nasce dal testo della copia e salva sul codice della copia: il sito importato resta uguale', 'il 14/11/2026' );
+/* [15/11/2026] «È finito o non è finito l'import? Bisogna essere sicuri»: la scheda Translate e la scheda Import dicono la stessa cosa, perché leggono lo stesso segno permanente (mee_lang_import_fatto), non l'elenco dei lavori che dura un giorno. */
+$pannello_fatto = meelang_leggi( 'includes/pannello.php' );
+meelang_regola( 3 === substr_count( $pannello_fatto, "\$import_finito = array() !== (array) get_option( 'mee_lang_import_fatto'" ), 'la scheda Translate legge lo stesso segno di import fatto della scheda Import', 'il 15/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

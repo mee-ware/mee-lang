@@ -1430,7 +1430,7 @@ function mee_lang_vista_traduci() {
 	/* [11/11/2026] Se un altro plugin multilingua e' ancora acceso e l'import non
 	   e' stato fatto, tradurre da zero butterebbe via il lavoro pubblicato. */
 	$altri_plugin = function_exists( 'mee_lang_lettori_presenti' ) ? mee_lang_lettori_presenti() : array();
-	$import_finito = false;
+	$import_finito = array() !== (array) get_option( 'mee_lang_import_fatto', array() ); // lo stesso segno della scheda Import: i lavori in elenco durano un giorno, questo resta
 	if ( function_exists( 'mee_lang_import_leggi' ) ) {
 		foreach ( (array) mee_lang_import_leggi() as $lavoro ) {
 			if ( isset( $lavoro['stato'] ) && 'finito' === $lavoro['stato'] ) {
@@ -1444,7 +1444,7 @@ function mee_lang_vista_traduci() {
 	/* [11/11/2026] Se un altro plugin multilingua e' ancora acceso e l'import non
 	   e' stato fatto, tradurre da zero butterebbe via il lavoro pubblicato. */
 	$altri_plugin = function_exists( 'mee_lang_lettori_presenti' ) ? mee_lang_lettori_presenti() : array();
-	$import_finito = false;
+	$import_finito = array() !== (array) get_option( 'mee_lang_import_fatto', array() ); // lo stesso segno della scheda Import: i lavori in elenco durano un giorno, questo resta
 	if ( function_exists( 'mee_lang_import_leggi' ) ) {
 		foreach ( (array) mee_lang_import_leggi() as $lavoro ) {
 			if ( isset( $lavoro['stato'] ) && 'finito' === $lavoro['stato'] ) {
@@ -1535,7 +1535,7 @@ function mee_lang_vista_traduci() {
 	   zero e riscriverebbe quello che c'e' gia'. Finche' l'import non e' fatto,
 	   il bottone non c'e': prima si importa, poi si traduce. */
 	$altri_plugin = function_exists( 'mee_lang_lettori_presenti' ) ? mee_lang_lettori_presenti() : array();
-	$import_finito = false;
+	$import_finito = array() !== (array) get_option( 'mee_lang_import_fatto', array() ); // lo stesso segno della scheda Import: i lavori in elenco durano un giorno, questo resta
 	if ( function_exists( 'mee_lang_import_leggi' ) ) {
 		foreach ( (array) mee_lang_import_leggi() as $lavoro ) {
 			if ( isset( $lavoro['stato'] ) && 'finito' === $lavoro['stato'] ) {
