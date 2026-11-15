@@ -171,6 +171,11 @@ async function annulla(n) {
         if (!t.includes('Undo the import')) p.push('«Undo the import» non visibile');
         if (p.length) p.forEach((x) => rosso(4, x)); else verde(4, 'import finito, WPML spento, woocommerce attivo, scheda pulita, Undo visibile');
         if (process.env.MEE_DIAG) console.log('DIAG\n' + require('child_process').execSync('wp eval-file ' + process.env.MEE_DIAG + ' 2>&1', { cwd: process.env.WP_DIR }).toString()); // diagnosi a import fatto, solo se richiesta
+        // contratto 10 [15/11/2026]: a import fatto la tabella delle lingue ha UNA riga per pagina e la tendina «What» (Pages, Posts, Products)
+        await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate (tabella)');
+        const tab = await pagina.evaluate(() => { const t = [...document.querySelectorAll('.mee-lang-tabella-lingue tbody tr td:first-child strong')].map((e) => e.textContent.trim()); return { righe: t.length, doppie: [...new Set(t.filter((x, i) => t.indexOf(x) !== i))], tendina: !!document.querySelector('#mee-lang-tabella-cosa') }; });
+        if (tab.righe > 0 && tab.doppie.length === 0 && tab.tendina) verde(10, 'tabella delle lingue: ' + tab.righe + ' righe, nessun titolo ripetuto, tendina What presente');
+        else rosso(10, 'tabella delle lingue: ' + tab.righe + ' righe, titoli ripetuti: ' + tab.doppie.slice(0, 5).join(', ') + ', tendina What: ' + (tab.tendina ? 'si' : 'NO'));
       }
     }
 
@@ -249,5 +254,6 @@ async function annulla(n) {
   }
   console.log('contratto 8: ' + visitate.size + ' viste scansionate' + (falliti ? '' : ', nessuna frase d\'errore'));
   console.log('CONTRATTI NON VERDI: ' + falliti + ', durata ' + Math.round((Date.now() - inizio) / 1000) + 's');
+  if (!falliti) require('fs').writeFileSync('/Users/test/Sviluppo_Locale/mee-lang/tests/.robot-ok', require('child_process').execSync('git -C /Users/test/Sviluppo_Locale/mee-lang rev-parse HEAD').toString().trim());
   process.exit(falliti ? 1 : 0);
 })();

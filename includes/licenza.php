@@ -30,6 +30,9 @@ function mee_lang_licenza_piano() {
  * Quante lingue il piano consente.
  */
 function mee_lang_licenza_max_lingue() {
+	if ( ! mee_lang_licenza_attiva() ) {
+		return 1; // [15/11/2026] licenza scaduta o rifiutata: una sola lingua di traduzione, anche se il numero vecchio e' ancora salvato
+	}
 	$v = get_option( 'mee_lang_license_max_languages', null );
 	if ( null !== $v ) {
 		return (int) $v;
@@ -124,7 +127,7 @@ function mee_lang_licenza_valida_chiave( $chiave ) {
  * Controllo giornaliero della licenza.
  */
 function mee_lang_licenza_controllo_giornaliero() {
-	if ( ! mee_lang_licenza_attiva() ) {
+	if ( '' === (string) get_option( 'mee_lang_licence_key', '' ) ) { // [15/11/2026] anche dopo un rifiuto si richiede ogni giorno: chi rinnova torna attivo da solo
 		return;
 	}
 

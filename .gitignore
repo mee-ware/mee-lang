@@ -10,3 +10,4 @@ tests/_tmp*
 .orig
 *.orig
 *.po~
+tests/.robot-ok
