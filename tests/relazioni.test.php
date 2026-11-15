@@ -358,6 +358,7 @@ ok( get_post( $id_fr )->post_name === 'menu-di-natale-fr', 'lo slug resta origin
  * 4. Link delle traduzioni                                         *
  * ---------------------------------------------------------------- */
 echo "link traduzioni\n";
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'es', 'fr' );
 
 /* [30/10/2026] Le copie nascono in BOZZA e una bozza risponde 404: il suo indirizzo NON
    deve finire in hreflang e nel selettore (visto su Playground: /de/chi-siamo/ in bozza
@@ -375,6 +376,12 @@ $links = mee_lang_links_traduzioni( 20 );
 ok( count( $links ) === 4, 'ci sono i link delle quattro lingue (it, de, es, fr)' );
 ok( isset( $links['it'], $links['de'], $links['es'], $links['fr'] ), 'i link ci sono per it, de, es e fr' );
 ok( strpos( $links['de'], '/de/' ) !== false, 'l\'indirizzo tedesco e\' quello della copia tedesca' );
+
+/* [15/11/2026] Una lingua spenta non compare fra i link: niente hreflang verso una lingua che il plugin non gestisce. */
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de' );
+$links_spenta = mee_lang_links_traduzioni( 20 );
+ok( isset( $links_spenta['de'] ) && ! isset( $links_spenta['es'], $links_spenta['fr'] ), 'con una sola lingua attiva (de) i link di es e fr spariscono' );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'es', 'fr' );
 
 /* Una lingua senza post NON compare: niente ?lang= di ripiego. */
 update_post_meta( $id_orig, 'mee_lang_gruppo', array( 'it' => 20, 'de' => $id_de, 'pt' => 0 ) );
