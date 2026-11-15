@@ -194,6 +194,10 @@ function mee_lang_lingue_attive() {
 	if ( ! is_array( $scelte ) ) {
 		$scelte = array();
 	}
+	$scelte = array_slice( $scelte, 0, 1 );
+	/* SOLO-PRO */
+	$scelte = (array) get_option( 'mee_lang_lingue', array() );
+	/* FINE-SOLO-PRO */
 
 	$disponibili = mee_lang_lingue_disponibili();
 	$attive      = array( $sito );
