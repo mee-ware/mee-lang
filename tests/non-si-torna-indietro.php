@@ -192,4 +192,7 @@ $lettori_wpml_orfani = meelang_leggi( 'includes/lettori-wpml.php' ) . meelang_le
 meelang_regola( false !== strpos( $lettori_wpml_orfani, 'function mee_lang_wpml_non_originali' ) && false !== strpos( $lettori_wpml_orfani, "'non_originali'   => 'mee_lang_wpml_non_originali'" ) && false !== strpos( $lettori_wpml_orfani, "mee_lang_lettore_chiama( (string) \$fonte_orfani, 'non_originali' )" ), 'la tabella delle lingue esclude le pagine che WPML dichiara in un\'altra lingua anche se orfane', 'il 15/11/2026' );
 /* [15/11/2026] «Mostrare finestre con qualsiasi editore»: il blocco Classic ha le finestre di traduzione dentro la tela, specchio dei campi del riquadro. */
 meelang_regola( false !== strpos( $js, "props.name === 'core/freeform'" ) && false !== strpos( $js, 'mee-lang-inline-classic' ) && false !== strpos( $metabox_copia, 'data-mee-lang-originale' ), 'il blocco Classic ha le finestre di traduzione dentro la tela', 'il 15/11/2026' );
+/* [15/11/2026] «almeno i testi: le finestre sopra il video, come nell'editor»: nel blocco Classic ogni finestra sta dentro il segno del suo testo, non in fondo. */
+$js_vista = meelang_leggi( 'assets/js/editor-inline-gutenberg.js' );
+meelang_regola( false !== strpos( $js_vista, 'mee-lang-vista-classic' ) && false !== strpos( $js_vista, 'data-mee-lang-pezzo' ) && false !== strpos( meelang_leggi( 'includes/editor-metabox.php' ), 'id="mee-lang-vista-classic"' ), 'nel blocco Classic le finestre stanno sotto il loro testo', 'il 15/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

@@ -259,6 +259,7 @@ async function annulla(n) {
           console.log('EDITOR ' + tipo + ' ' + pid + ': finestre nella tela ' + din + ', blocchi ' + blk + ', blocchi di testo ' + txt + ', campi nel riquadro Meta Boxes ' + meta);
         }
       }
+      const codicePrima = php('md5(implode("",array_column(array_filter(mee_lang_segmenta(get_post(20827)->post_content),function($s){return "testo"!==$s["tipo"];}),"valore")))'); // [15/11/2026] contratto 12: il codice della copia 20827 prima del salvataggio del contratto 11
       /* 11. [15/11/2026] «Mostrare finestre con qualsiasi editore»: sotto il blocco Classic ci sono le finestre nella tela, salvano davvero, e dove c'erano gia' il numero non cambia. */
       {
         const finestre = async (pid, sel) => {
@@ -301,6 +302,46 @@ async function annulla(n) {
           else if (diversi !== 1) guasti.push('20827: dopo il salvataggio i pezzi cambiati sono ' + diversi + ' (atteso 1; -1 = numero di pezzi diverso)');
         }
         if (guasti.length) rosso(11, guasti.join(' | ')); else verde(11, 'finestre sotto il blocco Classic in 24886, 20836 e 20827; salvataggio di un solo pezzo; invariati gli altri 11');
+      }
+      /* 12. [15/11/2026] «almeno i testi: le finestre sopra il video, come nell'editor»: nel blocco Classic ogni finestra sta subito sotto il SUO testo e prima del testo che viene dopo, non tutte in fondo; e il salvataggio del contratto 11 non ha cambiato il codice della copia. */
+      {
+        const ordine = async (pid) => {
+          const attesi = JSON.parse(php('wp_json_encode(array_map(function($p){return trim(preg_replace("/\\\\s+/u"," ",html_entity_decode($p["testo"],ENT_QUOTES|ENT_HTML5,"UTF-8")));},mee_lang_segmenti_da_tradurre(get_post(' + pid + ')->post_content)))') || '[]');
+          await apri(BASE + '/wp-admin/post.php?post=' + pid + '&action=edit', 'editor ' + pid);
+          await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 30000, 1000);
+          await pagina.waitForTimeout(8000);
+          for (const f of pagina.frames()) {
+            const r = await f.evaluate((attesi) => {
+              const v = document.querySelector('.mee-lang-vista-classic');
+              if (!v) return null;
+              const c = v.cloneNode(true);
+              c.querySelectorAll('.mee-lang-inline-classic').forEach((w) => w.replaceWith(' §§ '));
+              const s = c.textContent.replace(/\s+/g, ' ');
+              const sbagli = []; let pos = 0;
+              attesi.forEach((t, i) => {
+                const a = s.indexOf(t, pos);
+                if (a < 0) { sbagli.push('testo ' + (i + 1) + ' non trovato nella vista'); return; }
+                const b = s.indexOf('§§', a + t.length);
+                if (b < 0 || s.slice(a + t.length, b).trim() !== '') sbagli.push('la finestra ' + (i + 1) + ' non e\' subito sotto il suo testo');
+                pos = b < 0 ? a + t.length : b + 2;
+              });
+              return { attesi: attesi.length, dentro: v.querySelectorAll('.mee-lang-inline-classic').length, tutte: document.querySelectorAll('.mee-lang-inline-classic').length, sbagli, foto: [...v.querySelectorAll('img')].filter((i) => i.naturalWidth > 0).length, img: v.querySelectorAll('img').length };
+            }, attesi).catch(() => null);
+            if (r) return r;
+          }
+          return null;
+        };
+        const guasti = [];
+        for (const pid of [20836, 24886, 20827]) {
+          const r = await ordine(pid);
+          console.log('ORDINE ' + pid + ': ' + JSON.stringify(r));
+          if (!r) guasti.push(pid + ': nella tela non c\'e\' la vista del testo (.mee-lang-vista-classic): le finestre sono tutte in fondo');
+          else if (r.attesi < 1 || r.dentro !== r.attesi || r.tutte !== r.attesi) guasti.push(pid + ': finestre dentro il testo ' + r.dentro + ', in tutto ' + r.tutte + ', testi ' + r.attesi + ' (devono essere uguali)');
+          else if (r.sbagli.length) guasti.push(pid + ': ' + r.sbagli.slice(0, 3).join('; '));
+        }
+        const codiceDopo = php('md5(implode("",array_column(array_filter(mee_lang_segmenta(get_post(20827)->post_content),function($s){return "testo"!==$s["tipo"];}),"valore")))');
+        if (codiceDopo !== codicePrima) guasti.push('20827: dopo il salvataggio il codice della copia (tag, shortcode) e\' cambiato: il contenuto salvato non deve cambiare');
+        if (guasti.length) rosso(12, guasti.join(' | ')); else verde(12, 'blocco Classic: ogni finestra subito sotto il suo testo in 20836, 24886 e 20827; codice della copia 20827 invariato dopo il salvataggio');
       }
     }
 

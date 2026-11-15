@@ -315,10 +315,20 @@
 		   di mee_lang_copia_blocchi): ogni finestra e' lo specchio della sua textarea, quindi salva il
 		   tasto Salva di WordPress con mee_lang_copia_salva, senza un secondo salvataggio. Solo sulla copia. */
 		function piano(h) { return senzaTag(h).replace(/\s+/g, ' ').trim(); }
+		/* [15/11/2026] Ordine del titolare: «almeno i testi: le finestre sopra il video, come nell'editor».
+		   Le finestre stavano TUTTE in fondo, dopo il blocco Classic (23 in fila su Breed 278684). Ora al
+		   posto della tela del Classic c'e' una vista di sola lettura del testo della copia
+		   (#mee-lang-vista-classic, la stampa editor-metabox.php con un segno dopo ogni pezzo) e ogni
+		   finestra sta dentro il suo segno: sotto il suo testo, sopra quello che viene dopo. Il contenuto
+		   salvato non cambia: il blocco resta nell'editor com'e', solo non si disegna; «Edit» lo riapre.
+		   Senza vista o senza segno la finestra resta in fondo come prima. */
 		function RiquadriClassic(props) {
 			var forza = useState(0);
-			/* Il riquadro puo' arrivare dopo la tela: si rilegge una volta. */
+			var aperto = useState(false);
+			var cornice = window.wp.element.useRef(null);
+			/* Il riquadro puo' arrivare dopo la tela: si rilegge una volta. La vista si monta al primo giro: si rilegge subito. */
 			useEffect(function () {
+				forza[1](function (n) { return n + 1; });
 				var t = setTimeout(function () { forza[1](function (n) { return n + 1; }); }, 1500);
 				return function () { clearTimeout(t); };
 			}, []);
@@ -331,8 +341,10 @@
 				var suo = piano(a.defaultValue);
 				return solo || (suo !== '' && tela.indexOf(suo) >= 0);
 			});
-			if (!aree.length) { return null; }
-			return el(Fragment, {}, aree.map(function (a) {
+			if (!aree.length) { return props.classic; }
+			var vista = document.getElementById('mee-lang-vista-classic');
+			var i18n = window.wp.i18n;
+			function finestra(a) {
 				var nota = a.getAttribute('data-mee-lang-nota') || '';
 				return el('div', { key: a.name, className: 'mee-lang-inline-editor mee-lang-inline-classic', style: stileRiquadro },
 					el('div', { style: stileEtichetta }, nomeLingua(dati.da)),
@@ -345,12 +357,25 @@
 						try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e2) {}
 					} })
 				);
-			}));
+			}
+			if (!vista || !solo || !window.wp.element.createPortal) { return el(Fragment, {}, props.classic, aree.map(finestra)); }
+			return el(Fragment, {},
+				el('button', { type: 'button', className: 'components-button is-tertiary mee-lang-classic-apri', onClick: function () { aperto[1](!aperto[0]); } },
+					i18n ? i18n.__(aperto[0] ? 'Preview' : 'Edit') : (aperto[0] ? 'Preview' : 'Edit')),
+				aperto[0] ? props.classic : null,
+				/* I link della vista non devono portare fuori dall'editor. */
+				el('div', { ref: cornice, className: 'mee-lang-vista-classic', onClick: function (e) { if (e.target.closest && e.target.closest('a')) { e.preventDefault(); } },
+					style: { display: aperto[0] ? 'none' : 'block' }, dangerouslySetInnerHTML: { __html: vista.value } }),
+				aree.map(function (a) {
+					var n = (a.name.match(/copia-(\d+)/) || [])[1];
+					var posto = !aperto[0] && cornice.current && cornice.current.querySelector('[data-mee-lang-pezzo="' + n + '"]');
+					return posto ? window.wp.element.createPortal(finestra(a), posto, a.name) : finestra(a);
+				}));
 		}
 		function conCampo(BlockEdit) {
 			return function (props) {
 				var res = el(BlockEdit, props);
-				if (dati.ecopia && props.name === 'core/freeform') { return el(Fragment, {}, res, el(RiquadriClassic, { clientId: props.clientId })); }
+				if (dati.ecopia && props.name === 'core/freeform') { return el(RiquadriClassic, { clientId: props.clientId, classic: res }); }
 				if (!daTradurre(props.name, props.attributes)) { return res; }
 				return el(Fragment, {}, res, el(Riquadro, { clientId: props.clientId, name: props.name }));
 			};

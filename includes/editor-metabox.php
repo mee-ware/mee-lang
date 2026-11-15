@@ -143,6 +143,18 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			echo '</div>';
 		}
 		echo '</div>'; /* griglia */
+
+		/* [15/11/2026] Ordine del titolare: «almeno i testi: le finestre sopra il video, come nell'editor».
+		   La vista del testo della copia per la tela del blocco Classic, con un segno dopo ogni pezzo:
+		   editor-inline-gutenberg.js mette ogni finestra dentro il suo segno. Il segno vive solo qui:
+		   mee_lang_rimonta lavora in memoria, nel contenuto salvato non entra. Senza name: non parte col modulo. */
+		if ( 0 === $fonte_el && function_exists( 'mee_lang_copia_blocchi' ) && ! has_blocks( (string) $post->post_content ) ) {
+			$segni = array();
+			foreach ( mee_lang_segmenti_da_tradurre( (string) $post->post_content ) as $pezzo ) {
+				$segni[ (int) $pezzo['indice'] ] = $pezzo['testo'] . '<span data-mee-lang-pezzo="' . (int) $pezzo['indice'] . '"></span>';
+			}
+			echo '<textarea id="mee-lang-vista-classic" hidden readonly>' . esc_textarea( wpautop( mee_lang_rimonta( (string) $post->post_content, $segni ) ) ) . '</textarea>';
+		}
 	}
 }
 
