@@ -2409,3 +2409,13 @@ msgstr ""
 #: includes/pannello.php
 msgid "Nothing was deleted: the pages in the other languages stay on your site, and the old plugin's data stays in the database as it was."
 msgstr "Er is niets verwijderd: de pagina's in de andere talen blijven op je site staan en de gegevens van de oude plug-in blijven ongewijzigd in de database."
+
+#: includes/pannello.php
+msgid "Each language you add makes a copy of each of your pages, posts and products: %1$s copies, about %2$s minutes of work."
+msgstr "Elke taal die je toevoegt maakt een kopie van elk van je pagina's, berichten en producten: %1$s kopieën, ongeveer %2$s minuten werk."
+
+#: includes/pannello.php
+msgid "With your current content, %s more language runs comfortably."
+msgid_plural "With your current content, up to %s more languages run comfortably."
+msgstr[0] "Met je huidige inhoud werkt nog %s taal probleemloos."
+msgstr[1] "Met je huidige inhoud werken tot %s extra talen probleemloos."

@@ -53,6 +53,7 @@ function mee_lang_carica( $file ) {
    post tradotti, poi la lingua della richiesta, e per ultimo chi stampa nella
    pagina. L'hreflang viene per ultimo perche' usa tutti gli altri. */
 mee_lang_carica( 'lingue.php' );
+mee_lang_carica( 'capacita.php' );
 mee_lang_carica( 'relazioni.php' );
 /* Gli elenchi di pagine del tema (menu) non devono mostrare le copie delle
    altre lingue: elenchi.php si appoggia a relazioni.php per sapere la lingua
