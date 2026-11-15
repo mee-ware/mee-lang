@@ -278,6 +278,9 @@ async function annulla(n) {
         for (const pid of [24886, 20836, 20827]) {
           const n = await finestre(pid, '.mee-lang-inline-classic');
           console.log('CLASSIC ' + pid + ': finestre nella tela ' + n);
+          const aperto = await pagina.locator('button[aria-expanded="true"]').filter({ hasText: /meta box/i }).count().catch(() => 0);
+          console.log('CLASSIC ' + pid + ': pannello Meta Boxes aperto ' + aperto);
+          if (aperto > 0) guasti.push(pid + ': le finestre sono nella tela ma il pannello Meta Boxes e\' rimasto aperto');
           if (n < 1) guasti.push(pid + ': nessuna finestra sotto il blocco Classic');
         }
         const prima = testi(20827);
