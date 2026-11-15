@@ -9,7 +9,7 @@ QUI="$(cd "$(dirname "$0")" && pwd)"
 FUORI="$HOME/Sviluppo_Locale"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-SOLO_PRO=(includes/licenza.php includes/editor-copia.php includes/editor-campi.php includes/traduzione-inline.php assets/js/editor-metabox.js assets/js/editor-inline-gutenberg.js)
+SOLO_PRO=(includes/capacita.php includes/licenza.phpincludes/editor-copia.php includes/editor-campi.php includes/traduzione-inline.php assets/js/editor-metabox.js assets/js/editor-inline-gutenberg.js)
 
 # [13/11/2026] NIENTE ZIP CON CORREZIONI IN SOSPESO (ordine del titolare):
 # prima si finiscono e si committano tutte le modifiche, poi si impacchetta
@@ -48,7 +48,7 @@ for PO in "$QUI"/languages/mee-lang-*.po; do
 	msgfmt -o "$TMP/mee-lang/languages/$L.mo" "$TMP/$L.po"
 done
 cp "$TMP/mee-lang/languages/mee-lang-de_DE.mo" "$TMP/mee-lang/languages/mee-lang-de.mo"
-TRACCE='licenza|mee_lang_license|licence_key|secondary_languages|SOLO-PRO|mee_lang_e_il_pro|lingue_secondarie|MASSIMO_LINGUE|aggiungiLingua|affiancaColonne|mee-lang-affianca|mee_lang_affiancata|free_spento|add-on separato|piano comprato|unlock'
+TRACCE='licenza|mee_lang_capacita|run comfortably|mee_lang_license|licence_key|secondary_languages|SOLO-PRO|mee_lang_e_il_pro|lingue_secondarie|MASSIMO_LINGUE|aggiungiLingua|affiancaColonne|mee-lang-affianca|mee_lang_affiancata|free_spento|add-on separato|piano comprato|unlock'
 if grep -rniE "$TRACCE" --include='*.php' --include='*.js' --include='*.css' --include='*.pot' --include='readme.txt' "$TMP/mee-lang"; then
 	echo "ERRORE: nel Free e' rimasto un pezzo del Pro (righe qui sopra)"
 	exit 1

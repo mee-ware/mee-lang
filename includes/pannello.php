@@ -1083,6 +1083,7 @@ function mee_lang_vista_lingue() {
 				<?php esc_html_e( 'Add language', 'mee-lang' ); ?>
 			</button>
 		</form>
+		<?php /* SOLO-PRO */ ?>
 		<?php $mee_lang_cap = function_exists( 'mee_lang_capacita' ) ? mee_lang_capacita( 1 ) : array(); ?>
 		<?php if ( ! empty( $mee_lang_cap['copie'] ) ) : ?>
 			<p class="mee-lang-nota"><?php echo esc_html( sprintf( /* translators: 1: number of copies, 2: minutes of work. */ __( 'Each language you add makes a copy of each of your pages, posts and products: %1$s copies, about %2$s minutes of work.', 'mee-lang' ), number_format_i18n( $mee_lang_cap['copie'] ), number_format_i18n( $mee_lang_cap['minuti'], 1 ) ) ); ?></p>
@@ -1090,6 +1091,7 @@ function mee_lang_vista_lingue() {
 			<p class="mee-lang-nota"><?php echo esc_html( sprintf( /* translators: %s: number of languages. */ _n( 'With your current content, %s more language runs comfortably.', 'With your current content, up to %s more languages run comfortably.', (int) $mee_lang_cap['lingue_max'], 'mee-lang' ), number_format_i18n( $mee_lang_cap['lingue_max'] ) ) ); ?></p>
 			<?php endif; ?>
 		<?php endif; ?>
+		<?php /* FINE-SOLO-PRO */ ?>
 	<?php endif; ?>
 	<?php
 }
