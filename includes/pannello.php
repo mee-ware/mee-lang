@@ -1657,10 +1657,12 @@ function mee_lang_vista_traduci() {
 				set_transient( 'mee_lang_tabella_non_originali', $non_originali, 10 * MINUTE_IN_SECONDS );
 			}
 		}
+		/* [15/11/2026] Di serie solo i contenuti pubblicati: una bozza non e' ancora sul sito. «Show drafts» le fa vedere (ordine del titolare). */
+		$mostra_bozze = '1' === (string) mee_lang_parametro_get( 'bozze' );
 		$pagine_base  = get_posts(
 			array(
 				'post_type'      => $tipo, // [15/11/2026] un tipo alla volta (Pages, Posts, Products), scelto dalla tendina «What» sopra la tabella
-				'post_status'    => array( 'publish', 'draft', 'private' ),
+				'post_status'    => $mostra_bozze ? array( 'publish', 'private', 'draft' ) : array( 'publish', 'private' ),
 				'posts_per_page' => 100,
 				'orderby'        => 'title',
 				'order'          => 'ASC',
@@ -1699,6 +1701,10 @@ function mee_lang_vista_traduci() {
 									<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
 								<?php endforeach; ?>
 							</select>
+							<label class="mee-lang-nota">
+								<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
+								<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
+							</label>
 						</form>
 					</th>
 					<?php foreach ( $attive as $colonna ) : ?>
@@ -1713,7 +1719,7 @@ function mee_lang_vista_traduci() {
 			<tbody>
 				<?php foreach ( $pagine_base as $pagina ) : ?>
 					<tr>
-						<td><strong><?php echo esc_html( $pagina->post_title ); ?></strong></td>
+						<td><strong><?php echo esc_html( $pagina->post_title ); ?></strong><?php if ( 'draft' === $pagina->post_status ) : ?> <span class="mee-lang-nota"><?php esc_html_e( 'draft', 'mee-lang' ); ?></span><?php endif; ?></td>
 						<?php foreach ( $attive as $colonna ) : ?>
 							<td>
 								<?php

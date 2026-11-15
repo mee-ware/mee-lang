@@ -2402,3 +2402,7 @@ msgid "With your current content, %s more language runs comfortably."
 msgid_plural "With your current content, up to %s more languages run comfortably."
 msgstr[0] "Com o seu conteúdo atual, mais %s idioma funciona sem problemas."
 msgstr[1] "Com o seu conteúdo atual, até mais %s idiomas funcionam sem problemas."
+
+#: includes/pannello.php
+msgid "Show drafts"
+msgstr "Mostrar rascunhos"
