@@ -9,7 +9,7 @@ QUI="$(cd "$(dirname "$0")" && pwd)"
 FUORI="$HOME/Sviluppo_Locale"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-SOLO_PRO=(includes/capacita.php includes/licenza.phpincludes/editor-copia.php includes/editor-campi.php includes/traduzione-inline.php assets/js/editor-metabox.js assets/js/editor-inline-gutenberg.js)
+SOLO_PRO=(includes/capacita.php includes/licenza.php includes/editor-copia.php includes/editor-campi.php includes/traduzione-inline.php assets/js/editor-metabox.js assets/js/editor-inline-gutenberg.js)
 
 # [13/11/2026] NIENTE ZIP CON CORREZIONI IN SOSPESO (ordine del titolare):
 # prima si finiscono e si committano tutte le modifiche, poi si impacchetta
