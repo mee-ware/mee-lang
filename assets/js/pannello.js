@@ -372,6 +372,7 @@
 		}
 	}
 
+	/* SOLO-PRO */
 	/* 7. La STANZA di traduzione a mano: il bottone "Affianca / Impila".
 	   La scelta e' di chi traduce (lo studio dice che l'impilato si segue
 	   meglio, ma con i blocchi lunghi l'affiancato fa vedere tutto insieme),
@@ -442,13 +443,14 @@
 			scrivi( acceso );
 		} );
 	}
+	/* FINE-SOLO-PRO */
 
 	function prepara() {
 		preparaFiltri();
 		preparaContatori();
 		preparaCoda();
 		preparaImpostazioni();
-		preparaStanza();
+		/* SOLO-PRO */ preparaStanza(); /* FINE-SOLO-PRO */
 	}
 
 	if ( 'loading' === document.readyState ) {

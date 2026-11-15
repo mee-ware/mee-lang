@@ -188,17 +188,17 @@ function mee_lang_elenco_archiviato() {
 	return array_values( array_unique( $pulite ) );
 }
 
+/* SOLO-PRO */
 /**
  * Quante lingue di traduzione gestisce il plugin: la lingua del sito piu' queste.
  */
 function mee_lang_lingue_secondarie() {
-	/* SOLO-PRO */
 	if ( function_exists( 'mee_lang_licenza_max_lingue' ) ) {
 		return max( 1, (int) mee_lang_licenza_max_lingue() - 1 );
 	}
-	/* FINE-SOLO-PRO */
 	return 1;
 }
+/* FINE-SOLO-PRO */
 
 /**
  * Perche' una lingua non si puo' aggiungere. Torna '' quando si puo' fare.
@@ -222,10 +222,13 @@ function mee_lang_motivo_rifiuto( $codice, $lingue ) {
 			return 'gia_presente';
 		}
 	}
+	/* SOLO-PRO */
 	if ( count( (array) $lingue ) >= mee_lang_lingue_secondarie() ) {
 		return 'pieno';
 	}
 	return '';
+	/* FINE-SOLO-PRO */
+	return array() !== (array) $lingue ? 'pieno' : '';
 }
 
 /**
@@ -492,7 +495,7 @@ function mee_lang_menu() {
 
 	/* [9/11/2026] Ordine del titolare: la voce «Install Pro» deve stare NEL
 	   menu, come fa Elementor Pro. Un'icona, una riga, porta al prodotto.
-	   [11/11/2026] Con la licenza attiva non compare: il Pro ce l'hai gia'. */
+	   [11/11/2026] Con il Pro attivo non compare: ce l'hai gia'. */
 	$mee_lang_mostra_pro = true;
 	/* SOLO-PRO */ $mee_lang_mostra_pro = ! ( function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva() ); /* FINE-SOLO-PRO */
 	if ( $mee_lang_mostra_pro ) {
@@ -610,12 +613,14 @@ function mee_lang_asset_pannello( $gancio ) {
 			'confermaRemove'   => __( 'Remove this language? The translated pages stay; nothing is deleted.', 'mee-lang' ),
 			'confermaRifai'   => __( 'Redo this page from scratch? The translation you wrote by hand will be lost: the title and text revert to those of the base language.', 'mee-lang' ),
 			'nessunRisultato' => __( 'Nothing found.', 'mee-lang' ),
+			/* SOLO-PRO */
 			/* [9/10/2026] Le due etichette del bottone affianca/impila della
 			   stanza (editor.php). Stanno qui e non nel .js perche' cosi' si
 			   traducono come tutto il resto: nel JavaScript non c'e' italiano
 			   scritto a mano (regola di casa). */
 			'affiancaColonne' => __( 'Side by side', 'mee-lang' ),
 			'impilaColonne'   => __( 'Stacked', 'mee-lang' ),
+			/* FINE-SOLO-PRO */
 			/* I tre messaggi del contatore dei caratteri: li mette il
 			   JavaScript accanto al numerino, cosi' non c'e' nessuna frase
 			   italiana scritta dentro il file .js. */
@@ -2406,8 +2411,6 @@ function mee_lang_vista_impostazioni() {
 	$nome_lingua = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $lingua_tast ) : strtoupper( $lingua_tast );
 	?>
 	<?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'impostazioni' ); } ?>
-	<?php /* [11/11/2026] La licenza e' la PRIMA cosa della scheda, ordine del titolare:
-	   e' quella che si guarda per prima, non una riga in fondo. */ ?>
 	<?php /* SOLO-PRO */ if ( function_exists( 'mee_lang_licenza_campo_html' ) ) { mee_lang_licenza_campo_html(); } /* FINE-SOLO-PRO */ ?>
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-impostazioni">
 		<input type="hidden" name="action" value="mee_lang_salva_impostazioni" />
@@ -2974,7 +2977,7 @@ function mee_lang_vista_importa() {
 		<div class="notice notice-warning inline"><p>
 			<?php
 			/* translators: %s: language codes */
-			printf( esc_html__( 'These languages are not imported in this version: %s. The old plugin is turned off at the end of the import anyway; its data stays.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
+			printf( esc_html__( 'These languages were not imported: %s. This plugin keeps the site language and one translation language. The old plugin is turned off at the end of the import anyway; its data stays.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
 			?>
 		</p></div>
 	<?php endif; ?>
@@ -3825,9 +3828,9 @@ function mee_lang_salva_impostazioni() {
 	$modello = isset( $_POST['mee_lang_modello'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_modello'] ) ) : '';
 	$glossario = isset( $_POST['mee_lang_glossario'] ) ? sanitize_textarea_field( wp_unslash( $_POST['mee_lang_glossario'] ) ) : '';
 
+	/* SOLO-PRO */
 	/* [10/11/2026] La chiave di licenza si salva dallo stesso form delle
 	   impostazioni: se c'e', si valida subito col server (come mee-class). */
-	/* SOLO-PRO */
 	if ( isset( $_POST['mee_lang_licence_key'] ) && function_exists( 'mee_lang_licenza_valida_chiave' ) ) {
 		$chiave_licenza = sanitize_text_field( wp_unslash( $_POST['mee_lang_licence_key'] ) );
 		if ( '' !== $chiave_licenza ) {

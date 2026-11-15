@@ -822,7 +822,7 @@
 /* La scelta "affiancate / impilate" e' una preferenza, non un comando: il
    testo del bottone la racconta (lo cambia il JavaScript), il colore la
    conferma. Niente !important: la classe sta sull'ID, che e' nostro. */
-#mee-lang-affianca[aria-pressed="true"],
+/* SOLO-PRO */ #mee-lang-affianca[aria-pressed="true"], /* FINE-SOLO-PRO */
 .mee-lang-acceso {
 	background: #eff6ff;
 	border-color: #1e40af;
@@ -830,8 +830,8 @@
 	color: #1e40af;
 }
 
-#mee-lang-affianca[aria-pressed="true"]:hover,
-#mee-lang-affianca[aria-pressed="true"]:focus,
+/* SOLO-PRO */ #mee-lang-affianca[aria-pressed="true"]:hover,
+#mee-lang-affianca[aria-pressed="true"]:focus, /* FINE-SOLO-PRO */
 .mee-lang-acceso:hover,
 .mee-lang-acceso:focus {
 	background: #d1fadf;
@@ -964,6 +964,7 @@
 	margin: 24px 0 0;
 }
 
+/* SOLO-PRO */
 /* AFFIANCATO: due colonne uguali con un po' d'aria in mezzo. La classe la
    mette il JavaScript sul form#mee-lang-stanza. */
 .mee-lang-affiancata .mee-lang-blocco-colonne {
@@ -988,12 +989,14 @@
 	margin-top: 0;
 	padding-top: 0;
 }
+/* FINE-SOLO-PRO */
 
 /* Sotto i 782px (il punto di rottura di WordPress) si torna SEMPRE impilati,
    anche con la classe: due colonne strette sul telefono sono illeggibili.
-   Questo blocco viene DOPO le regole .mee-lang-affiancata qui sopra, quindi
+   Questo blocco viene DOPO le regole a due colonne qui sopra, quindi
    le vince senza bisogno di !important. */
 @media screen and (max-width: 782px) {
+	/* SOLO-PRO */
 	/* Le due colonne tornano una sola, e il filo di separazione riappare
 	   perche' senza colonne e' l'unico segno che divide sorgente e campo. */
 	.mee-lang-affiancata .mee-lang-blocco-colonne {
@@ -1009,6 +1012,7 @@
 		margin-top: 12px;
 		padding-top: 12px;
 	}
+	/* FINE-SOLO-PRO */
 
 	/* La barra "Da / A / Cambia": i menu' e il bottone a tutta larghezza,
 	   impilati, dove il pollice arriva senza fatica. */
@@ -1158,6 +1162,7 @@
 	font-weight: 600;
 }
 
+/* SOLO-PRO */
 /* [10/11/2026] Lo stato della licenza si vede a colpo d'occhio: verde attiva,
    rosso non valida, grigio assente. Prima era una riga di testo uguale in tutti e tre i casi. */
 .mee-lang-licenza {
@@ -1183,6 +1188,7 @@
 	background: #f6f7f7;
 	color: #50575e;
 }
+/* FINE-SOLO-PRO */
 
 /* [10/11/2026] La voce doppia sotto il menu resta (serve a WordPress per il
    link giusto) ma non si vede: il menu ha gia' il nome nella voce principale. */

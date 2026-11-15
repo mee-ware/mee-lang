@@ -749,10 +749,6 @@ msgstr ""
 msgid "Questa lingua non e' disponibile: scegline una dall'elenco."
 msgstr ""
 
-#: includes/pannello.php:359
-msgid "Il sito ha gia' la sua lingua e una lingua di traduzione. Altre lingue si aggiungono con l'add-on separato di mee-table.com."
-msgstr ""
-
 #: includes/pannello.php:360
 msgid "Lingua tolta. Le pagine tradotte restano dove sono."
 msgstr ""
@@ -1485,12 +1481,6 @@ msgstr ""
 #: includes/pannello.php:2397
 #, php-format
 msgid "Finché %s è attivo, mee-lang non cambia niente sul sito: fai l'import e lo spegnerà da solo."
-msgstr ""
-
-#. translators: %s: language codes
-#: includes/pannello.php:2413
-#, php-format
-msgid "Il vecchio plugin resta acceso e il sito non cambia: queste lingue non sono in questa versione (si aggiungono con l'add-on separato di mee-table.com): %s."
 msgstr ""
 
 #: includes/pannello.php:2423

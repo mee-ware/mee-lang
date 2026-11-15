@@ -601,6 +601,7 @@ if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 	add_action( 'pre_get_posts', 'mee_lang_admin_filtro_query' );
 }
 
+/* SOLO-PRO */
 if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 	define( 'MEE_LANG_EDITOR_METABOX', true );
 /* [27/10/2026] IL RIQUADRO IN FONDO E' STATO TOLTO: si traduce SOLO coi campi dentro la tela. */
@@ -749,6 +750,7 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 		wp_enqueue_script( 'mee-lang-editor-metabox', mee_lang_url_asset( 'assets/js/editor-metabox.js' ), array(), mee_lang_versione(), true );
 	} );
 }
+/* FINE-SOLO-PRO */
 
 
 /**

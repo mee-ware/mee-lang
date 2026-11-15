@@ -56,11 +56,9 @@ These are the complaints we read every week. mee-lang is built around them.
 
 = Bilingual product and separate Pro plugin =
 
-This free version is a complete bilingual plugin: your site language and one translation language, with every feature described above, WooCommerce included.
+This plugin is a complete bilingual plugin: your site language and one translation language, with every feature described above, WooCommerce included. It has no trial, no time limit, no licence key and no limit on words, pages or automatic translations.
 
-Nothing is missing and nothing is locked: this package is complete for a bilingual site. You can translate a whole book with it if you like: there is no limit on words, pages, pageviews, or automatic translations. There is no trial, no time limit, no licence key and no function waiting to be unlocked.
-
-Sites that need more than one translation language use mee-lang Pro, a separate plugin sold separately. It is installed instead of this one and does not unlock anything in this package. The side-by-side editor belongs to that separate product.
+Sites that need more than one translation language use mee-lang Pro, a different plugin from mee-table.com that is installed instead of this one. This plugin contains none of its code.
 
 = How it works inside (for developers) =
 
