@@ -1512,14 +1512,8 @@ function mee_lang_vista_traduci() {
 			</select>
 		</p>
 
-		<p class="mee-lang-scelta">
-			<label class="mee-lang-etichetta" for="mee-lang-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
-			<select name="mee_lang_tipo" id="mee-lang-cosa" class="mee-lang-select">
-				<?php foreach ( $tipi as $chiave => $dati ) : ?>
-					<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
-				<?php endforeach; ?>
-			</select>
-		</p>
+		<?php /* [15/11/2026] Una tendina sola: il tipo (Pages, Posts, Products) si sceglie sopra la tabella e questo modulo traduce quello. */ ?>
+		<input type="hidden" name="mee_lang_tipo" value="<?php echo esc_attr( $tipo ); ?>" />
 
 		<p class="mee-lang-azione">
 			<label class="mee-lang-azione-automatica" for="mee-lang-automatica">

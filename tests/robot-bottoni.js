@@ -173,9 +173,9 @@ async function annulla(n) {
         if (process.env.MEE_DIAG) console.log('DIAG\n' + require('child_process').execSync('wp eval-file ' + process.env.MEE_DIAG + ' 2>&1', { cwd: process.env.WP_DIR }).toString()); // diagnosi a import fatto, solo se richiesta
         // contratto 10 [15/11/2026]: a import fatto la tabella delle lingue ha UNA riga per pagina e la tendina «What» (Pages, Posts, Products)
         await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate (tabella)');
-        const tab = await pagina.evaluate(() => { const t = [...document.querySelectorAll('.mee-lang-tabella-lingue tbody tr td:first-child strong')].map((e) => e.textContent.trim()); return { righe: t.length, doppie: [...new Set(t.filter((x, i) => t.indexOf(x) !== i))], tendina: !!document.querySelector('#mee-lang-tabella-cosa') }; });
-        if (tab.righe > 0 && tab.doppie.length === 0 && tab.tendina) verde(10, 'tabella delle lingue: ' + tab.righe + ' righe, nessun titolo ripetuto, tendina What presente');
-        else rosso(10, 'tabella delle lingue: ' + tab.righe + ' righe, titoli ripetuti: ' + tab.doppie.slice(0, 5).join(', ') + ', tendina What: ' + (tab.tendina ? 'si' : 'NO'));
+        const tab = await pagina.evaluate(() => { const t = [...document.querySelectorAll('.mee-lang-tabella-lingue tbody tr td:first-child strong')].map((e) => e.textContent.trim()); return { righe: t.length, doppie: [...new Set(t.filter((x, i) => t.indexOf(x) !== i))], tendina: !!document.querySelector('#mee-lang-tabella-cosa'), tendine: document.querySelectorAll('select[name=cosa], select[name=mee_lang_tipo]').length }; });
+        if (tab.righe > 0 && tab.doppie.length === 0 && tab.tendina && tab.tendine === 1) verde(10, 'tabella delle lingue: ' + tab.righe + ' righe, nessun titolo ripetuto, tendina What presente');
+        else rosso(10, 'tabella delle lingue: ' + tab.righe + ' righe, titoli ripetuti: ' + tab.doppie.slice(0, 5).join(', ') + ', tendina What: ' + (tab.tendina ? 'si' : 'NO') + ', tendine di scelta del tipo: ' + tab.tendine + ' (deve essere 1)');
       }
     }
 
