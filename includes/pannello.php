@@ -1634,7 +1634,7 @@ function mee_lang_vista_traduci() {
 	if ( $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 		/* [15/11/2026] Una riga per pagina anche se una copia non ha il meta mee_lang (import non fatto, lingua non tenuta): le copie dichiarate dal vecchio plugin non sono originali. */
-		$non_originali = function_exists( 'get_transient' ) ? get_transient( 'mee_lang_tabella_copie' ) : false;
+		$non_originali = function_exists( 'get_transient' ) ? get_transient( 'mee_lang_tabella_non_originali' ) : false;
 		if ( ! is_array( $non_originali ) ) {
 			$non_originali = array();
 			foreach ( ( function_exists( 'mee_lang_lettore_quanti_gruppi' ) && function_exists( 'mee_lang_lettore_gruppi' ) ) ? (array) $altri_plugin : array() as $fonte_tabella ) {
@@ -1651,8 +1651,16 @@ function mee_lang_vista_traduci() {
 					}
 				}
 			}
+			foreach ( (array) $altri_plugin as $fonte_orfani ) {
+				$da_fonte = function_exists( 'mee_lang_lettore_chiama' ) ? mee_lang_lettore_chiama( (string) $fonte_orfani, 'non_originali' ) : null;
+				foreach ( (array) $da_fonte as $id_orfano ) {
+					if ( (int) $id_orfano > 0 ) {
+						$non_originali[] = (int) $id_orfano;
+					}
+				}
+			}
 			if ( function_exists( 'set_transient' ) ) {
-				set_transient( 'mee_lang_tabella_copie', $non_originali, 10 * MINUTE_IN_SECONDS );
+				set_transient( 'mee_lang_tabella_non_originali', $non_originali, 10 * MINUTE_IN_SECONDS );
 			}
 		}
 		$pagine_base  = get_posts(
@@ -1699,7 +1707,7 @@ function mee_lang_vista_traduci() {
 		<table class="widefat striped mee-lang-tabella-lingue">
 			<thead>
 				<tr>
-					<th><?php esc_html_e( 'Page', 'mee-lang' ); ?></th>
+					<th><?php esc_html_e( 'Title', 'mee-lang' ); ?></th>
 					<?php foreach ( $attive as $colonna ) : ?>
 						<th>
 							<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $colonna ) : strtoupper( $colonna ) ); ?>

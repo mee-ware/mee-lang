@@ -228,6 +228,7 @@ function mee_lang_lettori_funzioni() {
 			'lingue'          => 'mee_lang_wpml_lingue',
 			'base'            => 'mee_lang_wpml_lingua_base',
 			'gruppi'          => 'mee_lang_wpml_gruppi',
+			'non_originali'   => 'mee_lang_wpml_non_originali',
 			'quanti_gruppi'   => 'mee_lang_wpml_quanti_gruppi',
 			'orfani'          => 'mee_lang_wpml_quanti_orfani',
 			'stringhe'        => 'mee_lang_wpml_stringhe',

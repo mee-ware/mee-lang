@@ -439,6 +439,28 @@ function mee_lang_wpml_trids( $da = 0, $quanti = 0 ) {
 }
 
 /**
+ * [15/11/2026] Contenuti che WPML dichiara in una lingua DIVERSA da quella di base, anche se sono soli nel loro gruppo (gli orfani, che i gruppi saltano). Non sono originali: nella tabella delle lingue non devono comparire come pagine a se'.
+ *
+ * @return int[] ID dei contenuti.
+ */
+function mee_lang_wpml_non_originali() {
+	global $wpdb;
+	if ( ! mee_lang_wpml_tabella_esiste( 'icl_translations' ) ) {
+		return array();
+	}
+	$impostazioni = mee_lang_wpml_impostazioni();
+	$base         = isset( $impostazioni['default_language'] ) ? (string) $impostazioni['default_language'] : '';
+	if ( '' === $base ) {
+		return array();
+	}
+	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella costruito col prefisso di WordPress
+	$ids = $wpdb->get_col( $wpdb->prepare( "SELECT element_id FROM {$tabella} WHERE element_type LIKE %s AND language_code <> %s", 'post\_%', $base ) );
+
+	return array_map( 'intval', (array) $ids );
+}
+
+/**
  * Quanti gruppi di post ha WPML (tutti, anche quelli che poi si buttano).
  *
  * @return int
