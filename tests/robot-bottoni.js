@@ -320,7 +320,7 @@ async function annulla(n) {
         const PRIMA = { 274468: 21, 272684: 21, 136437: 8, 63677: 9, 30285: 20, 28068: 11, 22569: 10, 20766: 14, 20752: 16, 20638: 22, 20628: 23 };
         const guasti = [];
         for (const pid of Object.keys(PRIMA)) {
-          const n = await finestre(pid, '.mee-lang-inline-editor');
+          const n = await finestre(pid, '.mee-lang-inline-editor:not(.mee-lang-url)');
           if (n !== PRIMA[pid]) guasti.push(pid + ': ' + n + ' finestre, erano ' + PRIMA[pid]);
         }
         for (const pid of [24886, 20836, 20827]) {
@@ -544,7 +544,7 @@ async function annulla(n) {
           const comparse16d = await apriCopia(prova16d.copia);
           let riga16d = null;
           for (const f of pagina.frames()) {
-            const r = f.locator('.mee-lang-url-chiusa').first();
+            const r = f.locator('.mee-lang-inline-editor.mee-lang-url-chiusa').first();
             if ((await r.count().catch(() => 0)) > 0) { riga16d = r; break; }
           }
           console.log('CONTRATTO16d prova ' + prova16d.copia + ': finestre ' + comparse16d + ', riga URL chiusa ' + !!riga16d);
@@ -575,7 +575,7 @@ async function annulla(n) {
                 const riaperta = await apriCopia(prova16d.copia);
                 let rigaAperta = null;
                 for (const f of pagina.frames()) {
-                  const r = f.locator('.mee-lang-url-aperta').first();
+                  const r = f.locator('.mee-lang-inline-editor.mee-lang-url-aperta').first();
                   if ((await r.count().catch(() => 0)) > 0) { rigaAperta = r; break; }
                 }
                 console.log('CONTRATTO16d riapertura: finestre ' + riaperta + ', riga gia\' aperta ' + !!rigaAperta);
