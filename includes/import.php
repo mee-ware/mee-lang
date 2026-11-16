@@ -1173,6 +1173,13 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 				);
 			}
 
+			/* [16/11/2026] Senza String Translation non ci sono stringhe da
+			   portare: lo si dice invece di tacere, cosi' nessuno cerca un
+			   lavoro che il vecchio plugin non poteva fare. */
+			if ( 'wpml' === (string) $lavoro['fonte'] && function_exists( 'mee_lang_wpml_tabelle_stringhe_presenti' ) && ! mee_lang_wpml_tabelle_stringhe_presenti() ) {
+				$frase .= ' ' . __( '0 strings: String Translation was not active in the old plugin', 'mee-lang' );
+			}
+
 			$avviso = get_option( 'mee_lang_import_avviso_lingua', false );
 			if ( is_array( $avviso ) && ! empty( $avviso['id'] ) ) {
 				$base_lingua = isset( $avviso['lingua'] ) ? (string) $avviso['lingua'] : '';
@@ -1615,6 +1622,20 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 			if ( $salvata ) {
 				$fuori['salvate']++;
 				$accendere[ $a_lingua ] = true;
+				/* [16/11/2026] La frase originale entra subito nell'elenco della
+				   scheda Translate > Strings, come se fosse stata raccolta sulle
+				   pagine. Stesso tetto di stringhe.php: 500 per lingua. */
+				$viste = get_option( 'mee_lang_stringhe_da_tradurre', array() );
+				if ( ! is_array( $viste ) ) {
+					$viste = array();
+				}
+				if ( ! isset( $viste[ $a_lingua ] ) || ! is_array( $viste[ $a_lingua ] ) ) {
+					$viste[ $a_lingua ] = array();
+				}
+				if ( ! isset( $viste[ $a_lingua ][ $originale ] ) && count( $viste[ $a_lingua ] ) < 500 ) {
+					$viste[ $a_lingua ][ $originale ] = true;
+					update_option( 'mee_lang_stringhe_da_tradurre', $viste, false );
+				}
 			} else {
 				$fuori['saltate']++;
 			}

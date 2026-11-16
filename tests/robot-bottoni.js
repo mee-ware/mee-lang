@@ -606,6 +606,54 @@ async function annulla(n) {
         }
         if (guasti.length) rosso(16, guasti.join(' | ')); else verde(16, 'blocco Classic della copia: nessun tasto Preview/Edit, la vista segue il testo scritto, indirizzi non tradotti e [embed] invariato dopo il salvataggio; la riga URL si apre col tasto Translate, si salva con & intatta, si riapre gia\' aperta e torna identica con Same as original');
       }
+      /* 17. [16/11/2026] Scheda Translate > «Strings»: la voce c'e' nella tendina
+         «What», l'elenco mostra le frasi raccolte con un campo per lingua, e il
+         tasto Save scrive la traduzione nella memoria. Si prova solo quello che
+         si vede: una frase, ROBOT-17, e la memoria che la contiene. */
+      if (salta(17)) {} else
+      {
+        const guasti = [];
+        const leggiRaccolte = () => {
+          try { return JSON.parse(php('wp_json_encode(get_option("mee_lang_stringhe_da_tradurre", array()))') || '{}'); } catch (e) { return {}; }
+        };
+        const contaFrasi = (raccolte) => Object.keys(raccolte).reduce((n, l) => n + (raccolte[l] && typeof raccolte[l] === 'object' ? Object.keys(raccolte[l]).length : 0), 0);
+        let raccolte = leggiRaccolte();
+        let quante = contaFrasi(raccolte);
+        if (!quante) {
+          try {
+            const lingua = php('(function(){foreach((array)mee_lang_lingue_attive() as $l){if((string)$l!==(string)mee_lang_lingua_del_sito())return (string)$l;}return "";})()');
+            const links = lingua ? JSON.parse(php('wp_json_encode(array_values(array_map("get_permalink", get_posts(array("post_type"=>array("page","post"),"numberposts"=>3,"post_status"=>"publish","fields"=>"ids","meta_key"=>"mee_lang","meta_value"=>"' + lingua + '")))))') || '[]') : [];
+            for (const u of links) { try { await apri(u, 'pagina tradotta per raccogliere le frasi'); } catch (e) { /* una pagina che non si apre non ferma il contratto */ } }
+          } catch (e) { guasti.push('non sono riuscito a visitare le pagine tradotte: ' + String(e.message).slice(0, 120)); }
+          raccolte = leggiRaccolte();
+          quante = contaFrasi(raccolte);
+        }
+        console.log('CONTRATTO17 frasi raccolte: ' + quante);
+        await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci&cosa=strings', 'scheda Translate (Strings)');
+        const scelta = await pagina.evaluate(() => { const s = document.querySelector('#mee-lang-tabella-cosa'); return s ? { valore: s.value, opzioni: [...s.options].map((o) => o.value) } : null; });
+        console.log('CONTRATTO17 tendina: ' + JSON.stringify(scelta));
+        if (!scelta || !scelta.opzioni.includes('strings')) guasti.push('la tendina What non ha la voce strings');
+        else if (scelta.valore !== 'strings') guasti.push('con cosa=strings la tendina mostra «' + scelta.valore + '»');
+        const righeTabella = await pagina.locator('.mee-lang-tabella-lingue tbody tr').count();
+        const campo = pagina.locator('input[name^="mee_lang_str["]').first();
+        const quantiCampi = await campo.count();
+        console.log('CONTRATTO17 tabella: righe ' + righeTabella + ', campi ' + quantiCampi);
+        if (!quante) guasti.push('nessuna frase raccolta: non c\'e\' niente da mostrare (visitate le pagine tradotte?)');
+        else if (righeTabella < 1 || quantiCampi < 1) guasti.push('la tabella Strings non ha almeno una frase con il campo da tradurre');
+        else {
+          await campo.fill('ROBOT-17');
+          const salva = pagina.locator('button[form="mee-lang-frasi-stringhe"]').first();
+          if ((await salva.count()) < 1) guasti.push('il tasto Save della tabella Strings non c\'e\'');
+          else {
+            await salva.click();
+            await pagina.waitForLoadState('domcontentloaded').catch(() => {});
+            const trovato = await aspetta(async () => 'trovato' === php('(function(){foreach((array)get_option("mee_lang_stringhe_da_tradurre",array()) as $l=>$f){foreach(array_keys((array)$f) as $fr){$r=mee_lang_memoria_cerca((string)$fr,mee_lang_lingua_del_sito(),(string)$l);if(is_array($r)&&false!==strpos((string)$r["tradotto"],"ROBOT-17"))return "trovato";}}return "assente";})()'), 30000, 2000);
+            console.log('CONTRATTO17 memoria: ROBOT-17 ' + (trovato ? 'trovato' : 'assente'));
+            if (!trovato) guasti.push('dopo il salvataggio la memoria non contiene ROBOT-17');
+          }
+        }
+        if (guasti.length) rosso(17, guasti.join(' | ')); else verde(17, 'scheda Translate > Strings: voce nella tendina What, ' + righeTabella + ' righe, ROBOT-17 salvato in memoria');
+      }
       /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
       if (salta(13)) {} else
       {

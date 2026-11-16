@@ -1139,6 +1139,24 @@ function mee_lang_woocommerce_attivo() {
 }
 
 /**
+ * [16/11/2026] Le voci della tendina «What» della scheda Translate: i tipi di
+ * contenuto piu' la voce «Strings» (le frasi di plugin e temi raccolte da
+ * stringhe.php). Non si aggiunge a mee_lang_tipi_contenuto(): «strings» non e'
+ * un post_type e non deve finire negli elenchi, nelle bozze o nella scheda SEO.
+ */
+function mee_lang_tipi_tendina_traduci() {
+	$tipi = mee_lang_tipi_contenuto();
+
+	$tipi['strings'] = array(
+		'nome'  => __( 'Strings', 'mee-lang' ),
+		'uno'   => __( 'string', 'mee-lang' ),
+		'molti' => __( 'strings', 'mee-lang' ),
+	);
+
+	return $tipi;
+}
+
+/**
  * Il tipo di contenuto scelto, se e' uno dei nostri; se no, le Pages.
  */
 function mee_lang_tipo_contenuto_valido( $tipo ) {
@@ -1336,10 +1354,16 @@ function mee_lang_percentuale( $parte, $totale ) {
 function mee_lang_vista_traduci() {
 	$attive = mee_lang_lingue_attive();
 	$sito   = mee_lang_sito();
-	$tipi   = mee_lang_tipi_contenuto();
+	$tipi   = mee_lang_tipi_tendina_traduci();
 
 	$da   = mee_lang_lingua_valida( mee_lang_parametro_get( 'da' ), $sito );
-	$tipo = mee_lang_tipo_contenuto_valido( mee_lang_parametro_get( 'cosa' ) );
+	$tipo = mee_lang_normalizza_codice( mee_lang_parametro_get( 'cosa' ) );
+	if ( ! isset( $tipi[ $tipo ] ) ) {
+		$tipo = 'page';
+	}
+	/* [16/11/2026] «Strings»: le frasi di plugin e temi hanno una tabella loro,
+	   senza conteggio per tipo di contenuto e senza l'elenco «Your content». */
+	$e_stringhe = ( 'strings' === $tipo );
 
 	/* Le lingue in cui si puo' tradurre: tutte le attive tranne la lingua del
 	   sito (l'originale non si traduce in se stesso). */
@@ -1372,7 +1396,7 @@ function mee_lang_vista_traduci() {
 		return;
 	}
 
-	$conteggio = mee_lang_conteggio_traduzioni( $tipo, $a, $da );
+	$conteggio = $e_stringhe ? array( 'tradotte' => 0, 'totali' => 0 ) : mee_lang_conteggio_traduzioni( $tipo, $a, $da );
 	$perc      = mee_lang_percentuale( $conteggio['tradotte'], $conteggio['totali'] );
 	$parola    = ( 1 === $conteggio['tradotte'] ) ? $tipi[ $tipo ]['uno'] : $tipi[ $tipo ]['molti'];
 	$frase     = sprintf(
@@ -1383,13 +1407,15 @@ function mee_lang_vista_traduci() {
 		$conteggio['totali'],
 		mee_lang_nome_tradotto( $a )
 	);
-	$contenuti = mee_lang_contenuti_da_tradurre( $tipo, $da );
+	$contenuti = $e_stringhe ? array() : mee_lang_contenuti_da_tradurre( $tipo, $da );
 	$lavoro    = function_exists( 'mee_lang_coda_in_corso' ) ? mee_lang_coda_in_corso() : false;
 	?>
+	<?php if ( ! $e_stringhe ) : ?>
 	<p class="mee-lang-conteggio"><?php echo esc_html( $frase ); ?></p>
 	<div class="mee-lang-barra" role="presentation">
 		<span class="mee-lang-barra-pieno" style="width:<?php echo (int) $perc; ?>%"></span>
 	</div>
+	<?php endif; ?>
 
 	<?php if ( is_array( $lavoro ) && ! empty( $lavoro['id'] ) ) : ?>
 		<?php
@@ -1480,7 +1506,7 @@ function mee_lang_vista_traduci() {
 	$import_finito   = ( 'finito' === $stato_import );
 	$si_puo_tradurre = empty( $altri_plugin ) || $import_finito;
 	?>
-	<?php if ( ! empty( $si_puo_tradurre ) ) : ?>
+	<?php if ( ! empty( $si_puo_tradurre ) && ! $e_stringhe ) : ?>
 	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-scelte">
 		<input type="hidden" name="action" value="mee_lang_traduci" />
 		<input type="hidden" name="mee_lang_azione" value="tutti" />
@@ -1659,7 +1685,7 @@ function mee_lang_vista_traduci() {
 		}
 		/* [15/11/2026] Di serie solo i contenuti pubblicati: una bozza non e' ancora sul sito. «Show drafts» le fa vedere (ordine del titolare). */
 		$mostra_bozze = '1' === (string) mee_lang_parametro_get( 'bozze' );
-		$pagine_base  = get_posts(
+		$pagine_base  = $e_stringhe ? array() : get_posts(
 			array(
 				'post_type'      => $tipo, // [15/11/2026] un tipo alla volta (Pages, Posts, Products), scelto dalla tendina «What» sopra la tabella
 				'post_status'    => $mostra_bozze ? array( 'publish', 'private', 'draft' ) : array( 'publish', 'private' ),
@@ -1684,10 +1710,25 @@ function mee_lang_vista_traduci() {
 			)
 		);
 		?>
-		<h2 class="mee-lang-titolo"><?php esc_html_e( 'Your pages in every language', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'tabella-lingue' ); } ?></h2>
-		<?php if ( count( $pagine_base ) >= 100 ) : /* [14/11/2026] il tetto di 100 righe si dice, non si nasconde */ ?>
+		<h2 class="mee-lang-titolo"><?php echo esc_html( $e_stringhe ? __( 'Strings', 'mee-lang' ) : __( 'Your pages in every language', 'mee-lang' ) ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'tabella-lingue' ); } ?></h2>
+		<?php if ( ! $e_stringhe && count( $pagine_base ) >= 100 ) : /* [14/11/2026] il tetto di 100 righe si dice, non si nasconde */ ?>
 			<p class="mee-lang-nota"><?php esc_html_e( 'Showing the first 100, in alphabetical order.', 'mee-lang' ); ?></p>
 		<?php endif; ?>
+		<?php
+		/* [16/11/2026] La tabella «Strings» ha un suo modulo: si scrive e si salva
+		   in un colpo solo. Il campo di scelta «What» resta fuori (e' un GET). */
+		$stringhe_da  = $e_stringhe ? max( 0, (int) mee_lang_parametro_get( 'stringhe_da' ) ) : 0;
+		$righe_stringhe = array();
+		if ( $e_stringhe ) {
+			$righe_stringhe = function_exists( 'mee_lang_translate_righe_stringhe' ) ? mee_lang_translate_righe_stringhe( $attive, $stringhe_da ) : array();
+			?>
+			<form id="mee-lang-frasi-stringhe" method="post" action="<?php echo esc_url( $indirizzo ); ?>">
+				<input type="hidden" name="action" value="mee_lang_salva_stringhe" />
+				<?php wp_nonce_field( 'mee_lang_salva_stringhe' ); ?>
+			</form>
+			<?php
+		}
+		?>
 		<table class="widefat striped mee-lang-tabella-lingue">
 			<thead>
 				<tr>
@@ -1713,10 +1754,37 @@ function mee_lang_vista_traduci() {
 							<?php echo ( $colonna === $sito_tabella ) ? '<span class="mee-lang-originale">*</span>' : ''; ?>
 						</th>
 					<?php endforeach; ?>
-					<th class="mee-lang-noindex-col"><input type="checkbox" id="mee-lang-noindex-tutte" /> <label for="mee-lang-noindex-tutte"><?php esc_html_e( 'Noindex', 'mee-lang' ); ?></label></th>
+					<?php if ( ! $e_stringhe ) : ?>
+						<th class="mee-lang-noindex-col"><input type="checkbox" id="mee-lang-noindex-tutte" /> <label for="mee-lang-noindex-tutte"><?php esc_html_e( 'Noindex', 'mee-lang' ); ?></label></th>
+					<?php endif; ?>
 				</tr>
 			</thead>
 			<tbody>
+				<?php if ( $e_stringhe ) : ?>
+					<?php if ( empty( $righe_stringhe ) ) : ?>
+						<tr>
+							<td colspan="<?php echo (int) ( count( $attive ) + 1 ); ?>">
+								<p class="mee-lang-nota"><?php esc_html_e( 'No plugin or theme strings collected yet. Visit your translated pages: the missing ones are collected automatically.', 'mee-lang' ); ?></p>
+							</td>
+						</tr>
+					<?php else : ?>
+						<?php foreach ( $righe_stringhe as $riga_stringa ) : ?>
+							<?php $hash_stringa = md5( (string) $riga_stringa['frase'] ); ?>
+							<tr>
+								<td><strong><?php echo esc_html( (string) $riga_stringa['frase'] ); ?></strong></td>
+								<?php foreach ( $attive as $colonna ) : ?>
+									<td>
+										<?php if ( $colonna === $sito_tabella ) : ?>
+											<span class="mee-lang-punto mee-lang-punto-ok" title="<?php echo esc_attr__( 'original', 'mee-lang' ); ?>">&#9679;</span>
+										<?php else : ?>
+											<input type="text" class="regular-text" form="mee-lang-frasi-stringhe" name="mee_lang_str[<?php echo esc_attr( $hash_stringa ); ?>][<?php echo esc_attr( $colonna ); ?>]" value="<?php echo esc_attr( isset( $riga_stringa['traduzioni'][ $colonna ] ) ? (string) $riga_stringa['traduzioni'][ $colonna ] : '' ); ?>" />
+										<?php endif; ?>
+									</td>
+								<?php endforeach; ?>
+							</tr>
+						<?php endforeach; ?>
+					<?php endif; ?>
+				<?php else : ?>
 				<?php foreach ( $pagine_base as $pagina ) : ?>
 					<tr>
 						<td><strong><?php echo esc_html( $pagina->post_title ); ?></strong><?php if ( 'draft' === $pagina->post_status ) : ?> <span class="mee-lang-nota"><?php esc_html_e( 'draft', 'mee-lang' ); ?></span><?php endif; ?></td>
@@ -1761,17 +1829,59 @@ function mee_lang_vista_traduci() {
 								?>
 							</td>
 						<?php endforeach; ?>
+						<?php if ( ! $e_stringhe ) : ?>
 						<td class="mee-lang-noindex-col">
 							<?php $mee_lang_noindex_on = function_exists( 'get_post_meta' ) && '1' === (string) get_post_meta( (int) $pagina->ID, 'mee_lang_noindex', true ); ?>
 							<input type="checkbox" class="mee-lang-noindex" data-mee-lang-post="<?php echo (int) $pagina->ID; ?>" <?php echo $mee_lang_noindex_on ? 'checked="checked"' : ''; ?> />
 						</td>
+						<?php endif; ?>
 					</tr>
 				<?php endforeach; ?>
+				<?php endif; ?>
 			</tbody>
 		</table>
 		<p class="mee-lang-nota"><?php esc_html_e( '* original', 'mee-lang' ); ?></p>
+		<?php if ( $e_stringhe ) : ?>
+			<?php if ( function_exists( 'mee_lang_traduci_testo' ) ) : ?>
+				<form id="mee-lang-frasi-ai" method="post" action="<?php echo esc_url( $indirizzo ); ?>">
+					<input type="hidden" name="action" value="mee_lang_stringhe_ai" />
+					<input type="hidden" name="mee_lang_lingua" value="<?php echo esc_attr( $a ); ?>" />
+					<input type="hidden" name="stringhe_da" value="<?php echo (int) $stringhe_da; ?>" />
+					<?php wp_nonce_field( 'mee_lang_stringhe_ai' ); ?>
+				</form>
+			<?php endif; ?>
+			<p>
+				<button type="submit" form="mee-lang-frasi-stringhe" class="button button-primary mee-lang-bottone"><?php esc_html_e( 'Save', 'mee-lang' ); ?></button>
+				<?php if ( function_exists( 'mee_lang_traduci_testo' ) ) : ?>
+					<button type="submit" form="mee-lang-frasi-ai" class="button mee-lang-bottone"><?php esc_html_e( 'Translate with AI', 'mee-lang' ); ?></button>
+				<?php endif; ?>
+			</p>
+			<?php
+			$totale_stringhe = function_exists( 'mee_lang_frasi_raccolte' ) ? count( mee_lang_frasi_raccolte( $attive ) ) : 0;
+			$base_stringhe   = add_query_arg(
+				array(
+					'page'   => mee_lang_slug_pannello(),
+					'scheda' => 'traduci',
+					'cosa'   => 'strings',
+					'a'      => $a,
+				),
+				admin_url( 'admin.php' )
+			);
+			if ( $stringhe_da > 0 || ( $stringhe_da + 150 ) < $totale_stringhe ) :
+				?>
+				<p class="mee-lang-nota">
+					<?php if ( $stringhe_da > 0 ) : ?>
+						<a class="button" href="<?php echo esc_url( add_query_arg( 'stringhe_da', max( 0, $stringhe_da - 150 ), $base_stringhe ) ); ?>"><?php esc_html_e( 'Previous', 'mee-lang' ); ?></a>
+					<?php endif; ?>
+					<?php if ( ( $stringhe_da + 150 ) < $totale_stringhe ) : ?>
+						<a class="button" href="<?php echo esc_url( add_query_arg( 'stringhe_da', $stringhe_da + 150, $base_stringhe ) ); ?>"><?php esc_html_e( 'Next', 'mee-lang' ); ?></a>
+					<?php endif; ?>
+				</p>
+			<?php endif; ?>
+		<?php endif; ?>
 	<?php endif; ?>
 
+	<?php if ( ! $e_stringhe ) : ?>
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Your content', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'traduci' ); } ?></h2>
 
 	<?php if ( empty( $contenuti ) ) : ?>
@@ -1856,6 +1966,7 @@ function mee_lang_vista_traduci() {
 				?>
 			</p>
 		<?php endif; ?>
+	<?php endif; ?>
 	<?php endif; ?>
 	<?php
 }
