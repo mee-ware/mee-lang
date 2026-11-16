@@ -19,6 +19,7 @@ const SALVA_DOPO_IMPORT = process.env.SALVA_DOPO_IMPORT === '1';
 const SNAPSHOT_PATH = process.env.SNAPSHOT_PATH || '';
 
 let falliti = 0;
+let t = ''; /* testo dell'ultima scheda Importa aperta: lo usano piu' contratti (1, 4, 5, 6) */
 const rosso = (n, msg) => { falliti++; console.log('ROSSO contratto ' + n + ': ' + msg); };
 const nonProvato = (n, why) => { falliti++; console.log('NON PROVATO contratto ' + n + ': ' + why); };
 const verde = (n, msg) => console.log('VERDE contratto ' + n + ': ' + msg);
@@ -131,7 +132,7 @@ async function annulla(n) {
     } else {
     wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms', 'wp-seo-multilingual']);
     wpRaw(['option', 'delete', 'mee_lang_import_fatto']);
-    let t = await apri(IMPORTA, 'scheda Importa (partenza)');
+    t = await apri(IMPORTA, 'scheda Importa (partenza)');
     const attivi0 = plugAttivi();
     if (!attivi0.includes('sitepress-multilingual-cms')) rosso(1, 'WPML atteso attivo dopo wp plugin activate, trovato spento');
     else verde(1, 'WPML e WPML SEO attivi, opzione cancellata, scheda Importa aperta');
@@ -180,7 +181,7 @@ async function annulla(n) {
         const sp = att.filter((x) => x === 'sitepress-multilingual-cms' || x === 'wp-seo-multilingual' || x === 'woocommerce-multilingual' || x.startsWith('wpml-'));
         if (sp.length) p.push('plugin WPML attesi spenti, ancora attivi: ' + sp.join(', '));
         if (!att.includes('woocommerce')) p.push('woocommerce atteso attivo, trovato spento');
-        const t = await apri(IMPORTA, 'scheda Importa (dopo import)');
+        t = await apri(IMPORTA, 'scheda Importa (dopo import)');
         if (t.includes(T_PROVA)) p.push('la scheda mostra ancora «' + T_PROVA + '»');
         if (t.includes('Import now')) p.push('la scheda mostra ancora «Import now»');
         if (!t.includes('Undo the import')) p.push('«Undo the import» non visibile');
