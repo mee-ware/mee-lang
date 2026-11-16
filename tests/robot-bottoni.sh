@@ -24,20 +24,39 @@ if ! curl -s -o /dev/null --max-time 10 "http://127.0.0.1:$PORTA/wp-login.php"; 
 fi
 curl -s -o /dev/null --max-time 10 "http://127.0.0.1:$PORTA/wp-login.php" || { echo "NON PROVATO: il web non risponde"; exit 2; }
 
+# Controllo stato di partenza (punto 4): se esiste gia' una copia di sicurezza, il database deve essere pulito.
+if [ -f "$T/robot-prima.sql" ]; then
+  MEE_META=$(wp db query "SELECT COUNT(*) FROM wp_postmeta WHERE meta_key='mee_lang'" --skip-column-names 2>/dev/null | tail -1)
+  WPML_ATTIVO=$(wp plugin is-active sitepress-multilingual-cms >/dev/null 2>&1 && echo si || echo no)
+  if [ "$MEE_META" != "0" ] || [ "$WPML_ATTIVO" != "si" ]; then
+    if [ "${RIPARTI_COMUNQUE:-}" != "1" ]; then
+      echo "ATTENZIONE: la copia non e' nello stato di partenza"
+      exit 2
+    fi
+  fi
+fi
+SNAPSHOT="$T/robot-dopo-import.sql"
+if [ -n "${SOLO:-}" ] && { [ ! -f "$SNAPSHOT" ] || [ "$(wc -c < "$SNAPSHOT" 2>/dev/null || echo 0)" -le 1000000 ]; }; then
+  echo "NON PROVATO: manca lo stato salvato dopo l'import: lancia prima SALVA_DOPO_IMPORT=1 bash tests/robot-bottoni.sh (giro completo)"
+  exit 2
+fi
 wp db export $T/robot-prima.sql >$T/robot-export.log 2>&1; [ "$(wc -c < $T/robot-prima.sql 2>/dev/null || echo 0)" -gt 1000000 ] || { echo "NON PROVATO: copia del database fallita (vedi $T/robot-export.log)"; tail -3 $T/robot-export.log; exit 2; }
+if [ -n "${SOLO:-}" ]; then
+  wp db import "$SNAPSHOT" >$T/robot-import-snapshot.log 2>&1 || { echo "NON PROVATO: import dello snapshot fallito (vedi $T/robot-import-snapshot.log)"; tail -3 $T/robot-import-snapshot.log; exit 2; }
+fi
 ripristina() {
   wp db import $T/robot-prima.sql >/dev/null 2>&1 && echo "Database rimesso com'era." || echo "ATTENZIONE: ripristino fallito, copia in $T/robot-prima.sql"
   [ "$WEB_AVVIATO" = 1 ] && kill "$WEB_PID" 2>/dev/null
   [ "$DB_AVVIATO" = 1 ] && pkill -f "mariadbd.*--port=3401" 2>/dev/null
 }
-trap ripristina EXIT
+trap ripristina EXIT INT TERM
 
 ROBOT_PASS=$(openssl rand -hex 12)
 wp user get robot-mee-lang >/dev/null 2>&1 || wp user create robot-mee-lang robot-mee-lang@example.invalid --role=administrator --user_pass="$ROBOT_PASS" >$T/robot-utente.log 2>&1
 wp user get robot-mee-lang >/dev/null 2>&1 || { echo "NON PROVATO: utente robot non creato (vedi $T/robot-utente.log)"; tail -3 $T/robot-utente.log; exit 2; }
 wp user update robot-mee-lang --user_pass="$ROBOT_PASS" >/dev/null 2>&1
 
-NODE_PATH=/Users/test/Sviluppo_Locale/mee-table-fixed/node_modules WP_DIR="$WP_DIR" ROBOT_PASS="$ROBOT_PASS" node /Users/test/Sviluppo_Locale/mee-lang/tests/robot-bottoni.js
+NODE_PATH=/Users/test/Sviluppo_Locale/mee-table-fixed/node_modules WP_DIR="$WP_DIR" ROBOT_PASS="$ROBOT_PASS" SOLO="${SOLO:-}" SALVA_DOPO_IMPORT="${SALVA_DOPO_IMPORT:-}" SNAPSHOT_PATH="$T/robot-dopo-import.sql" node /Users/test/Sviluppo_Locale/mee-lang/tests/robot-bottoni.js
 ESITO=$?
 echo "Esito $ESITO, durata totale $(( $(date +%s) - INIZIO ))s"
 exit $ESITO

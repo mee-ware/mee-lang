@@ -13,11 +13,17 @@ const PASSWORD = process.env.ROBOT_PASS;
 const IMPORTA = BASE + '/wp-admin/admin.php?page=mee-lang&scheda=importa';
 const TESTI_ROSSI = ['Fatal error', 'Warning:', 'Notice:', 'not allowed', 'Internal Server Error'];
 const T_PROVA = 'Let\'s see what would be imported';
+const SOLO_RAW = (process.env.SOLO || '').trim();
+const SOLO = SOLO_RAW ? new Set(SOLO_RAW.split(',').map((s) => parseInt(s.trim(), 10)).filter((n) => n > 0)) : null;
+const SALVA_DOPO_IMPORT = process.env.SALVA_DOPO_IMPORT === '1';
+const SNAPSHOT_PATH = process.env.SNAPSHOT_PATH || '';
 
 let falliti = 0;
 const rosso = (n, msg) => { falliti++; console.log('ROSSO contratto ' + n + ': ' + msg); };
 const nonProvato = (n, why) => { falliti++; console.log('NON PROVATO contratto ' + n + ': ' + why); };
 const verde = (n, msg) => console.log('VERDE contratto ' + n + ': ' + msg);
+const deve = (n) => !SOLO || SOLO.has(n);
+const salta = (n) => { if (SOLO && !SOLO.has(n)) { console.log('SALTATO contratto ' + n); return true; } return false; };
 
 /* WP-CLI: le Deprecated di wp-cli sporcano l'uscita, quindi il valore e' dopo "R=". */
 function wpRaw(args) {
@@ -119,20 +125,26 @@ async function annulla(n) {
     if (pagina.url().includes('wp-login.php')) { console.log('NON PROVATO: login'); await browser.close(); process.exit(2); }
 
     /* 1. Partenza */
+    let undoPendente = false;
+    if (salta(1)) {
+      // contratto 1 saltato
+    } else {
     wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms', 'wp-seo-multilingual']);
     wpRaw(['option', 'delete', 'mee_lang_import_fatto']);
     let t = await apri(IMPORTA, 'scheda Importa (partenza)');
     const attivi0 = plugAttivi();
     if (!attivi0.includes('sitepress-multilingual-cms')) rosso(1, 'WPML atteso attivo dopo wp plugin activate, trovato spento');
     else verde(1, 'WPML e WPML SEO attivi, opzione cancellata, scheda Importa aperta');
-    let undoPendente = false;
-    if (await haBottone('Undo the import')) {
+    if (deve(2) && await haBottone('Undo the import')) {
       await annulla(2);
       await apri(IMPORTA, 'scheda Importa (dopo undo)');
-    } else undoPendente = true;
+    } else { undoPendente = !deve(2) ? false : true; if (!deve(2) && SOLO) salta(2); }
+    }
 
     /* 3. Anteprima */
-    if (!(await haBottone(T_PROVA))) nonProvato(3, 'il bottone «' + T_PROVA + '» non c\'e\'');
+    if (salta(3)) {
+      // saltato
+    } else if (!(await haBottone(T_PROVA))) nonProvato(3, 'il bottone «' + T_PROVA + '» non c\'e\'');
     else {
       await bottone(T_PROVA).click();
       const scatola = pagina.locator('.mee-lang-importa-prova').first();
@@ -145,7 +157,10 @@ async function annulla(n) {
     }
 
     /* 4. Import now */
-    if (!(await haBottone('Import now'))) nonProvato(4, 'il bottone «Import now» non c\'e\'');
+    let importFinitoOk = false;
+    if (salta(4)) {
+      // saltato
+    } else if (!(await haBottone('Import now'))) nonProvato(4, 'il bottone «Import now» non c\'e\'');
     else {
       await bottone('Import now').click();
       await pagina.waitForTimeout(3000);
@@ -169,17 +184,31 @@ async function annulla(n) {
         if (t.includes(T_PROVA)) p.push('la scheda mostra ancora «' + T_PROVA + '»');
         if (t.includes('Import now')) p.push('la scheda mostra ancora «Import now»');
         if (!t.includes('Undo the import')) p.push('«Undo the import» non visibile');
-        if (p.length) p.forEach((x) => rosso(4, x)); else verde(4, 'import finito, WPML spento, woocommerce attivo, scheda pulita, Undo visibile');
+        if (p.length) p.forEach((x) => rosso(4, x)); else { verde(4, 'import finito, WPML spento, woocommerce attivo, scheda pulita, Undo visibile'); importFinitoOk = true; }
+        if (SALVA_DOPO_IMPORT && importFinitoOk && SNAPSHOT_PATH) {
+          try {
+            wpRaw(['db', 'export', SNAPSHOT_PATH]);
+            const st = require('fs').statSync(SNAPSHOT_PATH);
+            console.log('SNAPSHOT dopo l\'import salvato: ' + st.size);
+          } catch (e) {
+            nonProvato(4, 'snapshot dopo import fallito: ' + String(e && e.message ? e.message : e));
+          }
+        }
         if (process.env.MEE_DIAG) console.log('DIAG\n' + require('child_process').execSync('wp eval-file ' + process.env.MEE_DIAG + ' 2>&1', { cwd: process.env.WP_DIR }).toString()); // diagnosi a import fatto, solo se richiesta
         // contratto 10 [15/11/2026]: a import fatto la tabella delle lingue ha UNA riga per pagina e la tendina «What» (Pages, Posts, Products)
+        if (!salta(10)) {
         await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate (tabella)');
         const tab = await pagina.evaluate(() => { const t = [...document.querySelectorAll('.mee-lang-tabella-lingue tbody tr td:first-child strong')].map((e) => e.textContent.trim()); return { righe: t.length, doppie: [...new Set(t.filter((x, i) => t.indexOf(x) !== i))], tendina: !!document.querySelector('#mee-lang-tabella-cosa'), tendine: document.querySelectorAll('select[name=cosa], select[name=mee_lang_tipo]').length }; });
         if (tab.righe > 0 && tab.doppie.length === 0 && tab.tendina && tab.tendine === 1) verde(10, 'tabella delle lingue: ' + tab.righe + ' righe, nessun titolo ripetuto, tendina What presente');
         else rosso(10, 'tabella delle lingue: ' + tab.righe + ' righe, titoli ripetuti: ' + tab.doppie.slice(0, 5).join(', ') + ', tendina What: ' + (tab.tendina ? 'si' : 'NO') + ', tendine di scelta del tipo: ' + tab.tendine + ' (deve essere 1)');
+        }
       }
     }
 
     /* 5. Riaccendo WPML a mano */
+    if (salta(5)) {
+      // saltato
+    } else {
     wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms']);
     t = await apri(IMPORTA, 'scheda Importa (WPML riacceso)');
     const p5 = [];
@@ -187,15 +216,23 @@ async function annulla(n) {
     if (t.includes(T_PROVA)) p5.push('la scheda propone di nuovo «' + T_PROVA + '»');
     if (t.includes('Import now')) p5.push('la scheda mostra «Import now»');
     if (p5.length) p5.forEach((x) => rosso(5, x)); else verde(5, 'WPML riacceso a mano viene rispento, nessuna anteprima, nessun Import now');
+    }
     // contratto 9 [13/11/2026]: nella barra nera il selettore e' un menu a tendina, lingua attuale in vista e le altre dentro
+    if (salta(9)) {
+      // saltato
+    } else {
     await pagina.reload({ waitUntil: 'domcontentloaded', timeout: 120000 }); // nella richiesta di prima WPML era ancora caricato
     const barra = await pagina.evaluate(() => ({ sopra: (document.querySelector('#wp-admin-bar-mee-lang-lingue > .ab-item') || {}).textContent || '', immagini: document.querySelectorAll('#wp-admin-bar-mee-lang-lingue img').length, dentro: [...document.querySelectorAll('#wp-admin-bar-mee-lang-lingue .ab-submenu li')].map((l) => l.textContent.trim()) }));
     // [15/11/2026] «c'e' un'immagine rotta»: la bandierina e' un'emoji, WordPress la cambia in un'immagine che non carica se manca wp-exclude-emoji
     if (barra.immagini > 0) rosso(9, 'barra nera: ' + barra.immagini + ' immagini al posto della bandierina (icona rotta)');
     else if (barra.sopra.trim() && barra.dentro.length >= 1) verde(9, 'barra nera: in vista «' + barra.sopra.trim() + '», dentro ' + barra.dentro.join(', '));
     else rosso(9, 'barra nera: selettore a tendina atteso, trovato in vista «' + barra.sopra.trim() + '» e dentro ' + barra.dentro.length + ' lingue. Dati: ' + php('wp_json_encode(array("altro"=>mee_lang_altro_plugin_attivo(),"attive"=>mee_lang_lingue_attive(),"home"=>(int)get_option("page_on_front"),"links"=>mee_lang_links_traduzioni((int)get_option("page_on_front"))))'));
+    }
 
     /* 6. Pagine nella lingua sbagliata */
+    if (salta(6)) {
+      // saltato
+    } else {
     const haTit = t.includes('Pages in the wrong language');
     if (!haTit) nonProvato(6, 'la sezione «Pages in the wrong language» non c\'e\' (nessuna lingua di traduzione?)');
     else {
@@ -222,11 +259,16 @@ async function annulla(n) {
         if (p.length) p.forEach((x) => rosso(6, x)); else verde(6, carte.length + ' carte controllate, nessuna frase vietata, nessun gruppo di una pagina');
       }
     }
+    }
 
     /* 7. Finestra di traduzione nell'editor (prima dell'Undo: l'Undo toglie i gruppi) */
+    const vuoleEditor = deve(7) || deve(11) || deve(12) || deve(13) || deve(14) || deve(15) || deve(16);
+    if (!vuoleEditor) {
+      salta(7); salta(11); salta(12); salta(13); salta(14); salta(15); salta(16);
+    } else {
     const id = php('(function(){global $wpdb;$t=$wpdb->prefix."icl_translations";$r=$wpdb->get_var("SELECT element_id FROM $t WHERE language_code=\'it\' AND source_language_code=\'en\' AND element_type IN (\'post_page\',\'post_post\') ORDER BY element_id LIMIT 1");return $r?(string)$r:"";})()');
     await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate'); // [14/11/2026] il contratto 8 la legge: niente avvisi PHP nella tabella delle lingue
-    if (!/^\d+$/.test(id)) nonProvato(7, 'nessuna pagina italiana con originale inglese trovata');
+    if (!/^\d+$/.test(id)) { if (deve(7)) nonProvato(7, 'nessuna pagina italiana con originale inglese trovata'); else console.log('NON PROVATO editor: nessuna pagina italiana con originale inglese trovata'); }
     else {
       await apri(BASE + '/wp-admin/post.php?post=' + id + '&action=edit', 'editor pagina ' + id);
       const ok = await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 45000, 1000);
@@ -236,6 +278,7 @@ async function annulla(n) {
         const b = await pagina.locator('#mee-lang-traduzione textarea').first().boundingBox().catch(() => null);
         return !!(b && b.height > 10);
       }, 15000, 1000);
+      if (!deve(7)) { salta(7); } else {
       if (!ok) rosso(7, 'editor della pagina ' + id + ': atteso riquadro #mee-lang-traduzione, non trovato');
       else if (!visto) rosso(7, 'editor della pagina ' + id + ': il riquadro di traduzione c\'e\' ma non si vede (pannello chiuso)');
       else {
@@ -245,6 +288,7 @@ async function annulla(n) {
         // [15/11/2026] «Perche' i meta box stanno sotto e non nell'editor, come volevo?»: il ripiego del pannello non basta, le finestre devono stare DENTRO la tela, sotto i blocchi di testo
         if (dentro > 0) verde(7, 'finestre di traduzione visibili nell\'editor della pagina ' + id + ' (dentro la tela: ' + dentro + ' su ' + blocchi + ' blocchi)');
         else rosso(7, 'editor della pagina ' + id + ': nessuna finestra di traduzione dentro la tela (' + blocchi + ' blocchi): ci sono solo nel pannello Meta Boxes');
+      }
       }
       if (process.env.MEE_EDITOR) {
         const elenco = php('(function(){global $wpdb;$t=$wpdb->prefix."icl_translations";return implode(",",$wpdb->get_col("SELECT t.element_id FROM $t t JOIN {$wpdb->posts} p ON p.ID=t.element_id WHERE t.language_code=\'it\' AND t.source_language_code=\'en\' AND p.post_status IN (\'publish\',\'draft\') AND t.element_type IN (\'post_post\',\'post_page\') ORDER BY t.element_type DESC, t.element_id DESC LIMIT 14"));})()').split(',').filter((x) => /^\d+$/.test(x));
@@ -260,7 +304,9 @@ async function annulla(n) {
         }
       }
       const codicePrima = php('md5(implode("",array_column(array_filter(mee_lang_segmenta(get_post(20827)->post_content),function($s){return "testo"!==$s["tipo"];}),"valore")))'); // [15/11/2026] contratto 12: il codice della copia 20827 prima del salvataggio del contratto 11
-      /* 11. [15/11/2026] «Mostrare finestre con qualsiasi editore»: sotto il blocco Classic ci sono le finestre nella tela, salvano davvero, e dove c'erano gia' il numero non cambia. */
+      /* 11. [15/11/2026] */
+      if (salta(11)) {} else
+      /* «Mostrare finestre con qualsiasi editore»: sotto il blocco Classic ci sono le finestre nella tela, salvano davvero, e dove c'erano gia' il numero non cambia. */
       {
         const finestre = async (pid, sel) => {
           await apri(BASE + '/wp-admin/post.php?post=' + pid + '&action=edit', 'editor ' + pid);
@@ -303,7 +349,9 @@ async function annulla(n) {
         }
         if (guasti.length) rosso(11, guasti.join(' | ')); else verde(11, 'finestre sotto il blocco Classic in 24886, 20836 e 20827; salvataggio di un solo pezzo; invariati gli altri 11');
       }
-      /* 12. [15/11/2026] «almeno i testi: le finestre sopra il video, come nell'editor»: nel blocco Classic ogni finestra sta subito sotto il SUO testo e prima del testo che viene dopo, non tutte in fondo; e il salvataggio del contratto 11 non ha cambiato il codice della copia. */
+      /* 12. [15/11/2026] */
+      if (salta(12)) {} else
+      /* «almeno i testi: le finestre sopra il video, come nell'editor»: nel blocco Classic ogni finestra sta subito sotto il SUO testo e prima del testo che viene dopo, non tutte in fondo; e il salvataggio del contratto 11 non ha cambiato il codice della copia. */
       {
         const ordine = async (pid) => {
           const attesi = JSON.parse(php('wp_json_encode(array_map(function($p){return trim(preg_replace("/\\\\s+/u"," ",html_entity_decode($p["testo"],ENT_QUOTES|ENT_HTML5,"UTF-8")));},mee_lang_segmenti_da_tradurre(get_post(' + pid + ')->post_content)))') || '[]');
@@ -343,7 +391,9 @@ async function annulla(n) {
         if (codiceDopo !== codicePrima) guasti.push('20827: dopo il salvataggio il codice della copia (tag, shortcode) e\' cambiato: il contenuto salvato non deve cambiare');
         if (guasti.length) rosso(12, guasti.join(' | ')); else verde(12, 'blocco Classic: ogni finestra subito sotto il suo testo in 20836, 24886 e 20827; codice della copia 20827 invariato dopo il salvataggio');
       }
-      /* 14. [16/11/2026] «Voglio editare la galleria dell'originale inglese, come faccio se non si vede?»: nell'ORIGINALE il blocco Classic resta quello normale, senza vista di sola lettura e senza finestre sotto il Classic. */
+      /* 14. [16/11/2026] */
+      if (salta(14)) {} else
+      /* «Voglio editare la galleria dell'originale inglese, come faccio se non si vede?»: nell'ORIGINALE il blocco Classic resta quello normale, senza vista di sola lettura e senza finestre sotto il Classic. */
       {
         const base = php('mee_lang_base_id(20827)');
         if (!/^\d+$/.test(base) || String(base) === '20827') nonProvato(14, 'originale di 20827 non trovato (' + base + ')');
@@ -362,7 +412,9 @@ async function annulla(n) {
           else verde(14, 'originale ' + base + ': il blocco Classic resta quello normale (nessuna vista di sola lettura, nessuna finestra sotto il Classic)');
         }
       }
-      /* 15. [16/11/2026] «Dentro Breed ci sono gia' pagine fatte con Elementor»: una copia Elementor vera, con Elementor 4.4.0 attivo, mostra i campi el: nel riquadro e salva UN solo testo senza rompere _elementor_data. */
+      /* 15. [16/11/2026] */
+      if (salta(15)) {} else
+      /* «Dentro Breed ci sono gia' pagine fatte con Elementor»: una copia Elementor vera, con Elementor 4.4.0 attivo, mostra i campi el: nel riquadro e salva UN solo testo senza rompere _elementor_data. */
       {
         const EID = 17663;
         const guasti = [];
@@ -395,7 +447,9 @@ async function annulla(n) {
         }
         if (guasti.length) rosso(15, guasti.join(' | ')); else verde(15, 'copia Elementor ' + EID + ' di Breed con Elementor 4.4.0 attivo: campi el: nel riquadro, un solo testo salvato, _elementor_data ancora valido');
       }
-      /* 16. [16/11/2026] Blocco Classic della copia: niente tasto Preview/Edit (la vista resta sempre), la vista segue quello che si scrive nella finestra, e un pezzo che e' SOLO un indirizzo non si traduce e non cambia dopo il salvataggio. */
+      /* 16. [16/11/2026] */
+      if (salta(16)) {} else
+      /* Blocco Classic della copia: niente tasto Preview/Edit (la vista resta sempre), la vista segue quello che si scrive nella finestra, e un pezzo che e' SOLO un indirizzo non si traduce e non cambia dopo il salvataggio. */
       {
         const guasti = [];
         /* Elementor acceso dal contratto 15: sulla copia 24886 c'e' _elementor_data vecchio e la vista
@@ -545,6 +599,7 @@ async function annulla(n) {
         if (guasti.length) rosso(16, guasti.join(' | ')); else verde(16, 'blocco Classic della copia: nessun tasto Preview/Edit, la vista segue il testo scritto, indirizzi non tradotti e [embed] invariato dopo il salvataggio; la riga URL si apre col tasto Translate, si salva con & intatta, si riapre gia\' aperta e torna identica con Same as original');
       }
       /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
+      if (salta(13)) {} else
       {
         const guasti = [];
         php('update_option("mee_lang_selettore_scritta","sigla")'); // [16/11/2026] come sul sito di Breed: la barra nera scrive la sigla
@@ -575,9 +630,10 @@ async function annulla(n) {
         if (guasti.length) rosso(13, guasti.join(' | ')); else verde(13, 'originale del titolo sotto il titolo della tela; titolo scritto nella tela salvato e non rimesso al vecchio dal riquadro');
       }
     }
+    }
 
     /* Undo rimandato: se all'inizio non c'era nulla da annullare, ora si prova */
-    if (undoPendente) {
+    if (undoPendente && deve(2)) {
       await apri(IMPORTA, 'scheda Importa (per Undo)');
       if (await haBottone('Undo the import')) await annulla(2); else nonProvato(2, 'nessun «Undo the import» disponibile, ne\' all\'inizio ne\' dopo l\'import');
     }
@@ -589,6 +645,6 @@ async function annulla(n) {
   }
   console.log('contratto 8: ' + visitate.size + ' viste scansionate' + (falliti ? '' : ', nessuna frase d\'errore'));
   console.log('CONTRATTI NON VERDI: ' + falliti + ', durata ' + Math.round((Date.now() - inizio) / 1000) + 's');
-  if (!falliti) require('fs').writeFileSync('/Users/test/Sviluppo_Locale/mee-lang/tests/.robot-ok', require('child_process').execSync('git -C /Users/test/Sviluppo_Locale/mee-lang rev-parse HEAD').toString().trim());
+  if (!falliti && !SOLO) require('fs').writeFileSync('/Users/test/Sviluppo_Locale/mee-lang/tests/.robot-ok', require('child_process').execSync('git -C /Users/test/Sviluppo_Locale/mee-lang rev-parse HEAD').toString().trim());
   process.exit(falliti ? 1 : 0);
 })();
