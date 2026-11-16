@@ -23,8 +23,10 @@ fi
 
 # [15/11/2026] NIENTE ZIP SE IL ROBOT NON HA PERCORSO QUESTA VERSIONE (ordine del titolare: «come e' possibile che hai fatto un commit che spaccava le cose»).
 # Il robot (tests/robot-bottoni.sh) apre le pagine vere sulla copia di Breed e scrive il bollino con l'hash del commit solo se tutti i contratti sono verdi.
-if [ "$(cat "$QUI/tests/.robot-ok" 2>/dev/null || true)" != "$(git -C "$QUI" rev-parse HEAD)" ]; then
-	echo "ERRORE: il robot non ha percorso questa versione con tutti i contratti verdi. Lancia: bash tests/robot-bottoni.sh (dopo aver acceso il database di prova), poi rifai lo zip."
+# [16/11/2026] Il cancello sta in cancello-robot.sh: lo stesso codice e' usato qui e nella prova tests/cancello-zip.test.sh.
+# Se dopo il bollino sono cambiati SOLO file di testo, il robot non si rifa.
+. "$QUI/cancello-robot.sh"
+if ! cancello_robot "$QUI"; then
 	exit 1
 fi
 

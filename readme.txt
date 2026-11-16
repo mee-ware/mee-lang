@@ -94,6 +94,8 @@ Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forn
 4. At the end mee-lang deactivates the old plugin by itself, switches on its language switcher and keeps your home page in the site language.
 5. "Undo the import" in the same tab turns the old plugin back on and puts everything back as it was.
 
+When the old plugin's default language differs from the WordPress site language, the import sets the site language to match it, so addresses, the original language and hreflang tags stay exactly as they were; a notice says so at the end, and "Undo the import" puts the setting back.
+
 = New site, no other multilingual plugin =
 
 1. Upload the `mee-lang` folder into `wp-content/plugins`.
@@ -141,8 +143,12 @@ Yes. mee-lang reads the existing translations from WPML, Polylang, TranslatePres
 
 It compares the translation links it found (WPML groups, Polylang translations and mee-lang's own groups) with what the pages actually contain and reports three kinds of problems: pages attached to the wrong translation group, groups where a language is missing, and pages that look untranslated (they show the wrong language). Each finding comes with the reason in one sentence and two choices, "Fix" and "Leave as is"; "Fix all" applies every proposed fix at once. "Fix" rewrites the translation links. It never publishes anything, never deletes the original, and does not send the pages anywhere: the check runs inside your own site.
 
+= Does the import change my site? =
+
+No, pages, addresses and redirects stay as they are. If the old plugin's default language differs from the WordPress site language, the import sets the site language to match it, so the site stays exactly as it was, and a notice says so at the end. "Undo the import" puts the setting back.
+
 == Changelog ==
 
 = 1.0.0 =
 
-First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, Open Graph tags for social previews, per‑page noindex, a wrong‑H1 check, a Google Search Console verification field, a sitemap with all languages, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and untranslated pages, with "Fix" and "Leave as is".
+First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, Open Graph tags for social previews, per‑page noindex, a wrong‑H1 check, a Google Search Console verification field, a sitemap with all languages, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins, and an audit after the import that finds wrong translation links, missing languages and untranslated pages, with "Fix" and "Leave as is". Menus follow the page language in block themes too: a link in the Navigation block that points to a page or an internal link points to the copy in the language being viewed, and stays as it was when that copy is missing or a draft. When the old plugin's default language differs from the WordPress site language, the import sets the site language to match it, so the site stays exactly as it was, and a notice says so at the end; "Undo the import" puts the setting back.
