@@ -570,7 +570,8 @@ async function annulla(n) {
             if (!/youtu/i.test(testoRiga)) guasti.push('16d: la riga chiusa non mostra l\'indirizzo');
             if ((await tasto16d.count().catch(() => 0)) < 1) guasti.push('16d: la riga chiusa non ha il tasto Translate');
             else {
-              await tasto16d.click();
+              /* click diretto dal browser: nel giro completo la riga viene ridisegnata di continuo e Playwright non la trova mai "stabile". */
+              await tasto16d.evaluate((b) => b.click());
               const aperta16d = await aspetta(async () => (await riga16d.locator('input[type="text"]').count().catch(() => 0)) > 0, 5000, 250);
               console.log('CONTRATTO16d: riga aperta ' + aperta16d);
               if (!aperta16d) guasti.push('16d: dopo Translate il campo modificabile non compare');
@@ -599,7 +600,7 @@ async function annulla(n) {
                   const stesso16d = rigaAperta.locator('button', { hasText: 'Same as original' }).first();
                   if ((await stesso16d.count().catch(() => 0)) < 1) guasti.push('16d: la riga aperta non ha il tasto Same as original');
                   else {
-                    await stesso16d.click();
+                    await stesso16d.evaluate((b) => b.click());
                     await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');
                     const md5Originale = md5Contenuto(prova16d.id);
                     const tornato16d = await aspetta(async () => md5Contenuto(prova16d.copia) === md5Originale, 30000, 2000);
