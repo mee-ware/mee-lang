@@ -655,6 +655,9 @@ async function annulla(n) {
           else {
             await salva.evaluate((b) => b.click()); /* click diretto: nel giro completo Playwright non trova il tasto "stabile" */
             await pagina.waitForLoadState('domcontentloaded').catch(() => {});
+            /* il salvataggio fa un reindirizzamento: si aspetta che finisca, se no il contratto dopo (13) trova la pagina ancora in navigazione */
+            await pagina.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+            await pagina.waitForTimeout(1500);
             const trovato = await aspetta(async () => 'trovato' === php('(function(){foreach((array)get_option("mee_lang_stringhe_da_tradurre",array()) as $l=>$f){foreach(array_keys((array)$f) as $fr){$r=mee_lang_memoria_cerca((string)$fr,mee_lang_lingua_del_sito(),(string)$l);if(is_array($r)&&false!==strpos((string)$r["tradotto"],"ROBOT-17"))return "trovato";}}return "assente";})()'), 30000, 2000);
             console.log('CONTRATTO17 memoria: ROBOT-17 ' + (trovato ? 'trovato' : 'assente'));
             if (!trovato) guasti.push('dopo il salvataggio la memoria non contiene ROBOT-17');
