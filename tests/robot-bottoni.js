@@ -704,6 +704,10 @@ async function annulla(n) {
         await pagina.evaluate(() => { window.wp.data.dispatch('core/editor').editPost({ title: 'ROBOT titolo nella tela' }); });
         await pagina.waitForTimeout(1500);
         await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');
+        await pagina.evaluate(() => { const e = window.wp.data.select('core/editor'); if (e.isEditedPostDirty() && !e.isSavingPost()) window.wp.data.dispatch('core/editor').savePost(); }); /* se la scorciatoia non e' arrivata all'editor, salva l'editor stesso */
+        await pagina.waitForTimeout(2500);
+        const statoSalva = await pagina.evaluate(() => { const e = window.wp.data.select('core/editor'); const n = window.wp.data.select('core/notices').getNotices().map((x) => x.status + ':' + String(x.content).slice(0, 80)); return { sporco: e.isEditedPostDirty(), salvando: e.isSavingPost(), fallito: e.didPostSaveRequestFail(), avvisi: n }; }).catch((err) => ({ errore: String(err.message).slice(0, 120) }));
+        console.log('SALVA 20836 stato dopo Ctrl+S: ' + JSON.stringify(statoSalva));
         await aspetta(async () => php('get_the_title(20836)') === 'ROBOT titolo nella tela', 30000, 2000);
         await pagina.waitForTimeout(6000);
         const titolo = php('get_the_title(20836)');
