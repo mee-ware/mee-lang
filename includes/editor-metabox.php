@@ -85,13 +85,40 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 		if ( array() === $blocchi ) {
 			$blocchi = function_exists( 'mee_lang_copia_blocchi' ) ? mee_lang_copia_blocchi( $post_id, $base_id ) : mee_lang_editor_blocchi( $base_id );
 		}
-		if ( array() === $blocchi ) {
+
+		/* [16/11/2026] GLI INDIRIZZI DELLA COPIA.
+		   Un video, un PDF o un link possono avere un indirizzo diverso nella
+		   copia. Il campo vive qui nascosto e la finestra in tela lo mostra
+		   chiuso, con il tasto Translate. Nel riquadro non si vede nessun
+		   campo URL: c'e' un posto solo, la finestra dentro la tela. */
+		$classica  = ( 0 === $fonte_el && function_exists( 'mee_lang_copia_blocchi' ) && ! has_blocks( (string) $post->post_content ) );
+		$url_campi = '';
+		if ( $classica && function_exists( 'mee_lang_url_nel_contenuto_trova' ) ) {
+			$base_post = get_post( $base_id );
+			$url_base  = is_object( $base_post ) ? mee_lang_url_nel_contenuto_trova( (string) $base_post->post_content ) : array();
+			$url_copia = mee_lang_url_nel_contenuto_trova( (string) $post->post_content );
+			foreach ( $url_copia as $indice_url => $url_uno ) {
+				$originale_url = isset( $url_base[ $indice_url ] ) ? (string) $url_base[ $indice_url ]['url'] : '';
+				$corrente_url  = (string) $url_uno['url'];
+				$url_campi    .= '<input type="hidden" name="mee_lang_trad[url-' . (int) $indice_url . ']"'
+					. ' value="' . esc_attr( mee_lang_url_decodifica( $corrente_url ) ) . '"'
+					. ' data-mee-lang-url="' . (int) $indice_url . '"'
+					. ' data-mee-lang-originale="' . esc_attr( mee_lang_url_decodifica( $originale_url ) ) . '"'
+					. ' data-mee-lang-originale-raw="' . esc_attr( rawurlencode( $originale_url ) ) . '"'
+					. ' data-mee-lang-corrente-raw="' . esc_attr( rawurlencode( $corrente_url ) ) . '" />';
+			}
+		}
+
+		if ( array() === $blocchi && '' === $url_campi ) {
 			echo '<p>' . esc_html__( 'Nothing to translate on this page.', 'mee-lang' ) . '</p>';
 			return;
 		}
 
 		wp_nonce_field( 'mee_lang_metabox_salva', 'mee_lang_metabox_nonce' );
 		echo '<p class="description">' . esc_html__( 'The original is on top of each block. Write the translation underneath.', 'mee-lang' ) . '</p>';
+		if ( '' !== $url_campi ) {
+			echo $url_campi; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ogni campo e' gia' passato da esc_attr()
+		}
 
 		/* [9/11/2026] Ordine del titolare: «voglio tradurre davanti alla foto, col
 		   testo sopra, il testo sotto da tradurre». Due colonne: a sinistra
@@ -148,7 +175,7 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 		   La vista del testo della copia per la tela del blocco Classic, con un segno dopo ogni pezzo:
 		   editor-inline-gutenberg.js mette ogni finestra dentro il suo segno. Il segno vive solo qui:
 		   mee_lang_rimonta lavora in memoria, nel contenuto salvato non entra. Senza name: non parte col modulo. */
-		if ( 0 === $fonte_el && function_exists( 'mee_lang_copia_blocchi' ) && ! has_blocks( (string) $post->post_content ) ) {
+		if ( $classica ) {
 			$segni = array();
 			foreach ( mee_lang_segmenti_da_tradurre( (string) $post->post_content ) as $pezzo ) {
 				/* [16/11/2026] Ordine del titolare: "quando io cambio l'italiano la scritta sopra si deve cambiare".

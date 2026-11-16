@@ -201,4 +201,9 @@ meelang_regola( false === strpos( $js_vista, 'mee-lang-classic-apri' ), 'nel blo
 meelang_regola( false !== strpos( meelang_leggi( 'includes/editor-metabox.php' ), 'data-mee-lang-testo' ) && false !== strpos( $js_vista, 'data-mee-lang-testo' ), 'scrivendo nella finestra la vista in alto cambia subito', 'il 16/11/2026' );
 /* [16/11/2026] "i link che cazzo traduciamo? ... un bug pesante": un pezzo che e' solo un URL non si traduce e non cambia. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/segmenti.php' ), 'https?:\\/\\/' ), 'un pezzo che e\' solo un URL non e\' da tradurre', 'il 16/11/2026' );
+/* [16/11/2026] "i link li devi mettere chiusi, si aprono col tasto Translate": la riga URL nasce chiusa, si apre col tasto e torna com'era con Same as original. */
+meelang_regola( false !== strpos( $js_vista, 'mee-lang-url-chiusa' ) && false !== strpos( $js_vista, 'mee-lang-url-aperta' ) && false !== strpos( $js_vista, 'traduciLink' ) && false !== strpos( $js_vista, 'stessoOriginale' ), 'la riga di un indirizzo sta chiusa e si apre solo col tasto Translate', 'il 16/11/2026' );
+/* [16/11/2026] "le finestre in un posto solo": il campo URL vive nascosto nel riquadro e si salva col solito mee_lang_copia_salva, senza un secondo salvataggio. */
+$copia_php = meelang_leggi( 'includes/editor-copia.php' );
+meelang_regola( false !== strpos( $metabox_copia, 'type="hidden" name="mee_lang_trad[url-' ) && false !== strpos( $copia_php, 'mee_lang_url_rimonta' ) && false !== strpos( $copia_php, 'mee_lang_url_cambiato' ), 'l\'indirizzo si cambia dalla finestra in tela, il campo nel riquadro e\' nascosto e si salva con mee_lang_copia_salva', 'il 16/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

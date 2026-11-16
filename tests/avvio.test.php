@@ -83,5 +83,38 @@ ok( 0 === $pos_lingue, 'lingue.php e\' il primo: tutti la chiamano' );
 require_once __DIR__ . '/../includes/hreflang.php';
 ok( function_exists( 'mee_lang_hreflang_tags' ), 'mee_lang_hreflang_tags() esiste: e\' quella che sul sito vero mancava' );
 
+/* 5. Due file non possono definire la stessa funzione. Il 16/11/2026
+   includes/segmenti.php definiva mee_lang_url_trova(), lo stesso nome di
+   includes/url.php ma con un'altra firma: il primo caricamento vinceva e la
+   chiamata dell'editor andava in fatal error. Le prove erano verdi perche'
+   ognuna caricava un file solo. */
+$definizioni = array();
+foreach ( $files as $percorso ) {
+	$token  = token_get_all( (string) file_get_contents( $percorso ) );
+	$quanti = count( $token );
+	for ( $i = 0; $i < $quanti; $i++ ) {
+		if ( ! is_array( $token[ $i ] ) || T_FUNCTION !== $token[ $i ][0] ) {
+			continue;
+		}
+		for ( $j = $i + 1; $j < $quanti; $j++ ) {
+			$t = $token[ $j ];
+			if ( is_array( $t ) && T_WHITESPACE === $t[0] ) { continue; }
+			if ( is_array( $t ) && T_STRING === $t[0] ) {
+				$definizioni[ $t[1] ][] = basename( $percorso );
+			}
+			break;
+		}
+	}
+}
+$doppioni = 0;
+foreach ( $definizioni as $nome => $dove ) {
+	$dove = array_values( array_unique( $dove ) );
+	if ( count( $dove ) > 1 ) {
+		ok( false, 'la funzione ' . $nome . '() e\' definita in due file: ' . implode( ', ', $dove ) );
+		$doppioni++;
+	}
+}
+ok( 0 === $doppioni, 'nessuna funzione definita in due file di includes/' );
+
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );

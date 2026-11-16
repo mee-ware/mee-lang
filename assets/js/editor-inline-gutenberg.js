@@ -33,13 +33,35 @@
 		function daTradurre(nome, attributi) {
 			return !!ATTRIBUTO[nome] && (nome !== 'core/image' || html(attributi && attributi.caption) !== '');
 		}
+		/* [16/11/2026] GLI INDIRIZZI CHE SI POSSONO CAMBIARE PER LINGUA.
+		   Un video, un PDF o un link hanno un indirizzo che puo' essere diverso
+		   nella copia. Non e' testo e non passa dal traduttore: la finestra lo
+		   mostra chiuso e si apre col tasto Translate. */
+		var URL_ATTRIBUTO = { 'core/embed': 'url', 'core/video': 'src', 'core/file': 'href', 'core/button': 'url' };
+		function attributoUrl(nome) { return URL_ATTRIBUTO[nome] || ''; }
+		function haUrl(nome, attributi) {
+			var a = attributoUrl(nome);
+			return !!a && html(attributi && attributi[a]) !== '';
+		}
+		function decodificaUrlRaw(s) {
+			try { return decodeURIComponent(s || ''); } catch (e) { return s || ''; }
+		}
+		function decodificaUrlEntita(s) {
+			return String(s === undefined || s === null ? '' : s)
+				.replace(/&amp;/gi, '&')
+				.replace(/&#0*38;/g, '&')
+				.replace(/&#x0*26;/gi, '&');
+		}
+		function stessoUrl(a, b) {
+			return decodificaUrlEntita(a).trim() === decodificaUrlEntita(b).trim();
+		}
 		var dati = window.meeLangInline || {};
 		var copie = dati.copie || {};
 		var lingue = dati.lingue || [];
 		var corrente = lingue.filter(function (l) { return l.attiva; })[0] || null;
 		var altre = lingue.filter(function (l) { return !l.attiva && copie[l.codice]; });
 
-		var stato = { bersaglio: altre.length ? altre[0].codice : '', extra: [], modifiche: {}, titoli: {} };
+		var stato = { bersaglio: altre.length ? altre[0].codice : '', extra: [], modifiche: {}, url: {}, titoli: {} };
 		/* [31/10/2026] Ordine del titolare: «ne mette due o tre, una finestra sotto l'altra,
 		   possibilmente da scegliere». Con «+ Aggiungi lingua» si aggiungono fino a 3 lingue
 		   sotto ogni blocco (il dibattito di tre modelli: oltre 3 la pagina diventa troppo lunga).
@@ -217,6 +239,84 @@
 			(c ? c.fila : []).forEach(function (x) { if (x.percorso === percorso) { trovato = x.blocco; } });
 			return trovato;
 		}
+		/* Un blocco qualunque della copia, anche se non e' di testo (video, PDF, link). */
+		function bloccoAlPercorso(cod, percorso) {
+			var c = copia(cod);
+			if (!c || !percorso) { return null; }
+			var pezzi = String(percorso).split('.');
+			var lista = c.albero;
+			var b = null;
+			for (var i = 0; i < pezzi.length; i++) {
+				var n = parseInt(pezzi[i], 10);
+				if (!lista || !lista[n]) { return null; }
+				b = lista[n];
+				lista = b.innerBlocks;
+			}
+			return b;
+		}
+		/* Il percorso dell'indirizzo NELLA COPIA. Prima si prova lo stesso posto;
+		   se la copia ha un albero diverso (un video in piu' o in meno), si prende
+		   l'ennesimo blocco dello stesso tipo, non un blocco qualunque. */
+		function percorsoUrlCopia(cod, clientId, nome) {
+			var sel = window.wp.data.select('core/block-editor');
+			var c = copia(cod);
+			if (!sel || !c) { return ''; }
+			var trovato = '';
+			var ordinale = -1;
+			var visti = 0;
+			function cerca(blocchi, prefisso) {
+				var lista = blocchi || [];
+				for (var i = 0; i < lista.length; i++) {
+					var b = lista[i];
+					var p = prefisso === '' ? String(i) : prefisso + '.' + i;
+					if (b.clientId === clientId) { trovato = p; ordinale = visti; return true; }
+					if (b.name === nome) { visti++; }
+					if (cerca(b.innerBlocks, p)) { return true; }
+				}
+				return false;
+			}
+			cerca(sel.getBlocks(), '');
+			if (!trovato) { return ''; }
+			var diretto = bloccoAlPercorso(cod, trovato);
+			if (diretto && diretto.name === nome) { return trovato; }
+			/* Se l'albero e' cambiato, prima si cerca lo STESSO indirizzo:
+			   un video tolto o spostato non deve far cambiare l'indirizzo sbagliato. */
+			var mio = sel.getBlock ? sel.getBlock(clientId) : null;
+			var attr = attributoUrl(nome);
+			var indirizzo = mio && attr ? html(mio.attributes[attr]) : '';
+			if (indirizzo !== '') {
+				var perUrl = '';
+				function cercaUrl(blocchi, prefisso) {
+					var lista = blocchi || [];
+					for (var k = 0; k < lista.length; k++) {
+						var bk = lista[k];
+						var pk = prefisso === '' ? String(k) : prefisso + '.' + k;
+						if (bk.name === nome && stessoUrl(html(bk.attributes[attr]), indirizzo)) { perUrl = pk; return true; }
+						if (cercaUrl(bk.innerBlocks, pk)) { return true; }
+					}
+					return false;
+				}
+				cercaUrl(c.albero, '');
+				if (perUrl) { return perUrl; }
+			}
+			var altrove = '';
+			var conta = 0;
+			function cercaCopia(blocchi, prefisso) {
+				var lista = blocchi || [];
+				for (var i = 0; i < lista.length; i++) {
+					var b = lista[i];
+					var p = prefisso === '' ? String(i) : prefisso + '.' + i;
+					if (b.name === nome) {
+						if (conta === ordinale) { altrove = p; return true; }
+						conta++;
+					}
+					if (cercaCopia(b.innerBlocks, p)) { return true; }
+				}
+				return false;
+			}
+			cercaCopia(c.albero, '');
+			return altrove;
+		}
 
 		/* Stesse misure del riquadro di prima: l'aspetto non cambia. */
 		/* flexBasis 100%: sotto un bottone (i bottoni stanno in una riga flessibile) i riquadri
@@ -240,54 +340,137 @@
 			}));
 		}
 
+		/* [16/11/2026] LA RIGA DI UN INDIRIZZO (video, PDF, link).
+		   Chiusa: si vede l'indirizzo e il tasto Translate. Aperta: il campo
+		   modificabile e il tasto Same as original. Se la copia ha gia' un
+		   indirizzo diverso dall'originale, la riga nasce aperta. */
+		function RigaUrl(props) {
+			var input = props.input || null;
+			var originale = props.originale !== undefined ? html(props.originale) : (input ? (input.getAttribute('data-mee-lang-originale') || '') : '');
+			var originaleRaw = props.originaleRaw !== undefined ? html(props.originaleRaw) : (input ? decodificaUrlRaw(input.getAttribute('data-mee-lang-originale-raw') || '') : originale);
+			var corrente = props.corrente !== undefined ? html(props.corrente) : (input ? html(input.value) : '');
+			var cambiato = !stessoUrl(corrente, originale);
+			var aperta = useState(cambiato);
+			var valore = useState(corrente);
+			function segnala() {
+				try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e) {}
+			}
+			function cambia(e) {
+				var nuovo = e.target.value;
+				valore[1](nuovo);
+				if (input) { input.value = nuovo; }
+				if (props.onChange) { props.onChange(nuovo); }
+				segnala();
+			}
+			function apri() { aperta[1](true); }
+			function stesso() {
+				var attuale = input ? input.value : valore[0];
+				valore[1](originaleRaw);
+				if (input) { input.value = originaleRaw; }
+				var serve = !stessoUrl(attuale, originaleRaw);
+				if (props.onChange && (serve || !dati.ecopia)) { props.onChange(originaleRaw); }
+				aperta[1](false);
+				if (serve) { segnala(); }
+			}
+			var etichetta = props.etichetta || nomeLingua(dati.da || '');
+			var mostrato = valore[0] || originale;
+			return el('div', {
+				className: 'mee-lang-inline-editor mee-lang-url ' + (aperta[0] ? 'mee-lang-url-aperta' : 'mee-lang-url-chiusa'),
+				style: stileRiquadro
+			},
+				el('div', { style: stileEtichetta }, etichetta),
+				aperta[0]
+					? el('div', {},
+						el('div', { style: { fontSize: '12px', color: '#6b7280', marginBottom: '4px' } }, dati.indirizzoWeb || 'Web address (video, file or link): same in every language'),
+						el('input', {
+							type: 'text',
+							value: valore[0],
+							onChange: cambia,
+							style: { width: '100%', fontSize: '13px', fontFamily: 'monospace', wordBreak: 'break-all' }
+						}),
+						el('div', { style: { marginTop: '6px' } },
+							el('button', { type: 'button', className: 'button button-small', onClick: stesso }, dati.stessoOriginale || 'Same as original')
+						)
+					)
+					: el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+						el('div', { style: { flex: '1 1 auto', fontSize: '13px', color: '#6b7280', wordBreak: 'break-all' } }, mostrato),
+						el('button', { type: 'button', className: 'button button-small', onClick: apri }, dati.traduciLink || 'Translate')
+					)
+			);
+		}
+
 		/* Il riquadro di UNA lingua sotto un blocco (sull'originale ce ne possono essere fino a 3). */
 		function unaLingua(cod, clientId, forza) {
 			if (!cod) { return null; }
+			var mio = null;
+			try { mio = window.wp.data.select('core/block-editor').getBlock(clientId); } catch (e) {}
+			var nome = mio ? mio.name : '';
+			var attrTesto = ATTRIBUTO[nome] || '';
+			var attrUrl = attributoUrl(nome);
 			var percorso = abbinamenti(cod)[clientId];
-			var suo = percorso ? bloccoCopia(cod, percorso) : null;
+			var suo = percorso ? bloccoAlPercorso(cod, percorso) : null;
+			if (attrUrl && (!suo || suo.name !== nome)) {
+				percorso = percorsoUrlCopia(cod, clientId, nome);
+				suo = percorso ? bloccoAlPercorso(cod, percorso) : null;
+			}
 			var valore = '';
 			if (stato.modifiche[cod] && stato.modifiche[cod][percorso] !== undefined) {
 				valore = stato.modifiche[cod][percorso];
-			} else if (suo) {
-				valore = html(suo.attributes[ATTRIBUTO[suo.name]]);
+			} else if (suo && attrTesto) {
+				valore = html(suo.attributes[attrTesto]);
 			}
 
 			var propsClientId = clientId;
-			function nomeBlocco() {
-				try {
-					var b = window.wp.data.select('core/block-editor').getBlock(clientId);
-					return b ? b.name : '';
-				} catch (e) { return ''; }
-			}
 			function testoCorrente() {
-				try {
-					var b = window.wp.data.select('core/block-editor').getBlock(clientId);
-					var a = ATTRIBUTO[b.name];
-					return a ? html(b.attributes[a]) : '';
-				} catch (e) { return ''; }
+				return mio && attrTesto ? html(mio.attributes[attrTesto]) : '';
+			}
+			function urlCorrente() {
+				return mio && attrUrl ? html(mio.attributes[attrUrl]) : '';
+			}
+			function urlOriginale() {
+				return suo && attrUrl ? html(suo.attributes[attrUrl]) : urlCorrente();
+			}
+			function urlTradotta() {
+				return stato.url[cod] && stato.url[cod][percorso] !== undefined ? stato.url[cod][percorso] : urlOriginale();
 			}
 			if (dati.ecopia) {
 				/* [9/11/2026] Ordine del titolare: dentro la tela, sotto la foto,
 				   prima l'inglese e sotto l'italiano da scrivere. Prima qui c'era
 				   SOLO l'inglese in sola lettura: mancava il campo. */
-				var attr = ATTRIBUTO[nomeBlocco()];
-				function scriviCopia(nuovoTesto) {
-					if (!attr) { return; }
-					try {
-						window.wp.data.dispatch('core/block-editor').updateBlockAttributes(propsClientId, { [attr]: nuovoTesto });
-					} catch (e) {}
+				var pezzi = [];
+				var testoOk = !!attrTesto && (nome !== 'core/image' || html(mio && mio.attributes.caption) !== '');
+				if (testoOk) {
+					function scriviCopia(nuovoTesto) {
+						try {
+							window.wp.data.dispatch('core/block-editor').updateBlockAttributes(propsClientId, { [attrTesto]: nuovoTesto });
+						} catch (e) {}
+					}
+					pezzi.push(el('div', { key: 'testo', className: 'mee-lang-inline-editor', style: stileRiquadro },
+						el('div', { style: stileEtichetta }, nomeLingua(cod)),
+						el('div', { style: { fontSize: '14px', color: '#374151', marginBottom: '8px' }, dangerouslySetInnerHTML: { __html: valore } }),
+						el('div', { style: stileEtichetta }, nomeLingua(dati.a || 'it')),
+						el('textarea', {
+							value: senzaTag(testoCorrente()),
+							onChange: function (e) { scriviCopia(conFormato(valore, e.target.value)); forza[1](function (n) { return n + 1; }); },
+							rows: 3,
+							style: { width: '100%', fontSize: '14px' }
+						})
+					));
 				}
-				return el('div', { className: 'mee-lang-inline-editor', style: stileRiquadro },
-					el('div', { style: stileEtichetta }, nomeLingua(cod)),
-					el('div', { style: { fontSize: '14px', color: '#374151', marginBottom: '8px' }, dangerouslySetInnerHTML: { __html: valore } }),
-					el('div', { style: stileEtichetta }, nomeLingua(dati.a || 'it')),
-					el('textarea', {
-						value: senzaTag(testoCorrente()),
-						onChange: function (e) { scriviCopia(conFormato(valore, e.target.value)); forza[1](function (n) { return n + 1; }); },
-						rows: 3,
-						style: { width: '100%', fontSize: '14px' }
-					})
-				);
+				if (attrUrl) {
+					pezzi.push(el(RigaUrl, {
+						key: 'url',
+						etichetta: nomeLingua(dati.da),
+						originale: urlOriginale(),
+						originaleRaw: urlOriginale(),
+						corrente: urlCorrente(),
+						onChange: function (nuovo) {
+							try { window.wp.data.dispatch('core/block-editor').updateBlockAttributes(propsClientId, { [attrUrl]: nuovo }); } catch (e) {}
+							forza[1](function (n) { return n + 1; });
+						}
+					}));
+				}
+				return pezzi.length ? el(Fragment, {}, pezzi) : null;
 			}
 			function cambia(nuovo) {
 				if (!percorso) { return; }
@@ -298,14 +481,36 @@
 				   Salva non parte (provato: la traduzione non arrivava alla copia). */
 				try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e) {}
 			}
-			var campo = !percorso
-				? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'This part is missing in the translated page')
-				: (RichText
-					? el(RichText, { tagName: 'div', value: valore, onChange: cambia, placeholder: dati.placeholder || 'Write the translation here', style: stileTesto, identifier: 'mee-lang-traduzione-' + cod })
-					: el('textarea', { value: valore, onChange: function (e) { cambia(e.target.value); }, rows: 3, style: { width: '100%', fontSize: '14px' } }));
-			return el('div', { className: 'mee-lang-inline-editor', style: stileRiquadro },
-				el('div', { style: stileEtichetta }, nomeLingua(cod)),
-				campo
+			function cambiaUrl(nuovo) {
+				if (!percorso) { return; }
+				stato.url[cod] = stato.url[cod] || {};
+				stato.url[cod][percorso] = html(nuovo);
+				forza[1](function (n) { return n + 1; });
+				try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e) {}
+			}
+			var campo = null;
+			if (attrTesto) {
+				campo = !percorso
+					? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'This part is missing in the translated page')
+					: (RichText
+						? el(RichText, { tagName: 'div', value: valore, onChange: cambia, placeholder: dati.placeholder || 'Write the translation here', style: stileTesto, identifier: 'mee-lang-traduzione-' + cod })
+						: el('textarea', { value: valore, onChange: function (e) { cambia(e.target.value); }, rows: 3, style: { width: '100%', fontSize: '14px' } }));
+			}
+			var rigaUrl = attrUrl ? el(RigaUrl, {
+				key: 'url',
+				etichetta: nomeLingua(cod),
+				originale: urlCorrente(),
+				originaleRaw: urlCorrente(),
+				corrente: urlTradotta(),
+				onChange: cambiaUrl
+			}) : null;
+			if (!campo && !rigaUrl) { return null; }
+			return el(Fragment, {},
+				campo ? el('div', { className: 'mee-lang-inline-editor', style: stileRiquadro },
+					el('div', { style: stileEtichetta }, nomeLingua(cod)),
+					campo
+				) : null,
+				rigaUrl
 			);
 		}
 
@@ -341,7 +546,14 @@
 				var suo = piano(a.defaultValue);
 				return solo || (suo !== '' && tela.indexOf(suo) >= 0);
 			});
-			if (!aree.length) { return props.classic; }
+			/* [16/11/2026] Gli indirizzi stanno nella tela come i testi: il campo
+			   vero resta nascosto nel riquadro, la riga lo specchia. */
+			var urlCampi = Array.prototype.filter.call(document.querySelectorAll('#mee-lang-traduzione input[name^="mee_lang_trad[url-"]'), function (input) {
+				var u = input.value;
+				var raw = decodificaUrlRaw(input.getAttribute('data-mee-lang-corrente-raw') || '');
+				return solo || ((u !== '' || raw !== '') && (tela.indexOf(u) >= 0 || (raw !== '' && tela.indexOf(raw) >= 0)));
+			});
+			if (!aree.length && !urlCampi.length) { return props.classic; }
 			var vista = document.getElementById('mee-lang-vista-classic');
 			function numeroPezzo(a) { return (a.name.match(/copia-(\d+)/) || [])[1]; }
 			function finestra(a) {
@@ -363,7 +575,10 @@
 					} })
 				);
 			}
-			if (!vista || !solo || !window.wp.element.createPortal) { return el(Fragment, {}, props.classic, aree.map(finestra)); }
+			function rigaUrl(input) {
+				return el(RigaUrl, { key: input.name, input: input, etichetta: nomeLingua(dati.da) });
+			}
+			if (!vista || !solo || !window.wp.element.createPortal) { return el(Fragment, {}, props.classic, aree.map(finestra), urlCampi.map(rigaUrl)); }
 			/* [16/11/2026] Ordine del titolare: "non capisco cosa vuol dire questo preview edit... non serve a niente,
 			   confonde". Il tasto Preview/Edit non c'e' piu': la vista di sola lettura resta sempre. */
 			return el(Fragment, {},
@@ -373,13 +588,14 @@
 				aree.map(function (a) {
 					var posto = cornice.current && cornice.current.querySelector('[data-mee-lang-pezzo="' + numeroPezzo(a) + '"]');
 					return posto ? window.wp.element.createPortal(finestra(a), posto, a.name) : finestra(a);
-				}));
+				}),
+				urlCampi.map(rigaUrl));
 		}
 		function conCampo(BlockEdit) {
 			return function (props) {
 				var res = el(BlockEdit, props);
 				if (dati.ecopia && props.name === 'core/freeform') { return el(RiquadriClassic, { clientId: props.clientId, classic: res }); }
-				if (!daTradurre(props.name, props.attributes)) { return res; }
+				if (!daTradurre(props.name, props.attributes) && !haUrl(props.name, props.attributes)) { return res; }
 				return el(Fragment, {}, res, el(Riquadro, { clientId: props.clientId, name: props.name }));
 			};
 		}
@@ -388,23 +604,26 @@
 		}
 
 		/* Il salvataggio: quando WordPress ha salvato la pagina, si salvano anche le copie toccate. */
-		function rimetti(blocchi, prefisso, cambi) {
+		function rimetti(blocchi, prefisso, cambi, urls) {
 			return (blocchi || []).map(function (b, i) {
 				var p = prefisso === '' ? String(i) : prefisso + '.' + i;
-				var interni = rimetti(b.innerBlocks, p, cambi);
+				var interni = rimetti(b.innerBlocks, p, cambi, urls);
 				var attr = {};
-				if (cambi[p] !== undefined && ATTRIBUTO[b.name]) { attr[ATTRIBUTO[b.name]] = cambi[p]; }
+				var attrTesto = ATTRIBUTO[b.name];
+				var attrUrl = attributoUrl(b.name);
+				if (cambi && cambi[p] !== undefined && attrTesto) { attr[attrTesto] = cambi[p]; }
+				if (urls && urls[p] !== undefined && urls[p] !== '' && attrUrl && !stessoUrl(urls[p], html(b.attributes[attrUrl]))) { attr[attrUrl] = urls[p]; }
 				return window.wp.blocks.cloneBlock(b, attr, interni);
 			});
 		}
 		function salvaTraduzioni() {
-			var codici = Array.from(new Set(Object.keys(stato.modifiche).concat(Object.keys(stato.titoli))));
+			var codici = Array.from(new Set(Object.keys(stato.modifiche).concat(Object.keys(stato.url || {})).concat(Object.keys(stato.titoli))));
 			if (dati.ecopia || !codici.length || !window.wp.apiFetch) { return; }
 			Promise.all(codici.map(function (cod) {
 				var payload = {};
-				if (stato.modifiche[cod]) {
+				if ((stato.modifiche[cod] && Object.keys(stato.modifiche[cod]).length) || (stato.url[cod] && Object.keys(stato.url[cod]).length)) {
 					var c = copia(cod);
-					payload.content = window.wp.blocks.serialize(rimetti(c.albero, '', stato.modifiche[cod]));
+					payload.content = window.wp.blocks.serialize(rimetti(c.albero, '', stato.modifiche[cod] || {}, stato.url[cod] || {}));
 				}
 				if (stato.titoli[cod] !== undefined) { payload.title = stato.titoli[cod]; }
 				return window.wp.apiFetch({ path: copie[cod].rotta, method: 'POST', data: payload }).then(function () {
@@ -415,6 +634,7 @@
 					}
 					if (payload.title !== undefined) { copie[cod].titolo = payload.title; }
 					delete stato.modifiche[cod];
+					delete stato.url[cod];
 					delete stato.titoli[cod];
 					return cod;
 				});

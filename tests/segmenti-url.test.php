@@ -73,5 +73,37 @@ foreach ( $forme as $nome => $valore ) {
 	ok( false !== strpos( $rimontato, '[embed]' . $valore . '[/embed]' ), 'la riga [embed] e\' ancora quella di prima: ' . $nome );
 }
 
+/* ---------------------------------------------------------------- *
+ * 4. Un indirizzo cambiato apre la riga, uno uguale la lascia chiusa *
+ * ---------------------------------------------------------------- */
+echo "indirizzo cambiato\n";
+
+ok( false === mee_lang_url_cambiato( 'https://x.y/z?a=1&amp;b=2', 'https://x.y/z?a=1&b=2' ), '&amp; e & sono lo stesso indirizzo: la riga resta chiusa' );
+ok( false === mee_lang_url_cambiato( 'https://x.y/z?a=1&#038;b=2', 'https://x.y/z?a=1&b=2' ), '&#038; e & sono lo stesso indirizzo: la riga resta chiusa' );
+ok( false === mee_lang_url_cambiato( '  https://x.y/z  ', 'https://x.y/z' ), 'gli spazi ai lati non contano' );
+ok( false === mee_lang_url_cambiato( '', '' ), 'due indirizzi vuoti sono uguali' );
+ok( true === mee_lang_url_cambiato( 'https://x.y/vecchio', 'https://x.y/nuovo' ), 'due indirizzi diversi aprono la riga' );
+ok( true === mee_lang_url_cambiato( '', 'https://x.y/nuovo' ), 'un originale vuoto e una copia piena aprono la riga' );
+
+/* ---------------------------------------------------------------- *
+ * 5. Gli indirizzi si ritrovano e si rimettono senza toccare il resto *
+ * ---------------------------------------------------------------- */
+echo "indirizzi nel contenuto\n";
+
+$contenuto = "<p>Prima frase</p>\n\n[embed]https://www.youtube.com/watch?v=abc&amp;t=10[/embed]\n\n<a href=\"https://example.com/a?x=1&#038;y=2\">Link</a>\n\n<p>https://example.com/solo?x=1&amp;y=2</p>";
+$trovati   = mee_lang_url_nel_contenuto_trova( $contenuto );
+ok( 3 === count( $trovati ), 'tre indirizzi trovati (trovati ' . count( $trovati ) . ')' );
+ok( isset( $trovati[0] ) && 'https://www.youtube.com/watch?v=abc&amp;t=10' === $trovati[0]['url'], 'il primo indirizzo e\' quello dentro [embed], con &amp; intatta' );
+ok( isset( $trovati[1] ) && 'https://example.com/a?x=1&#038;y=2' === $trovati[1]['url'], 'il secondo indirizzo e\' quello dentro href' );
+ok( isset( $trovati[2] ) && 'https://example.com/solo?x=1&amp;y=2' === $trovati[2]['url'], 'anche un indirizzo da solo in un paragrafo si trova' );
+
+$nuovo    = 'https://example.com/video?x=1&y=2';
+$cambiato = mee_lang_url_rimonta( $contenuto, array( 0 => $nuovo, 2 => $nuovo ) );
+ok( false !== strpos( $cambiato, '[embed]' . $nuovo . '[/embed]' ), 'il nuovo indirizzo entra dentro [embed] con & intatta' );
+ok( false !== strpos( $cambiato, '<p>' . $nuovo . '</p>' ), 'il nuovo indirizzo sostituisce quello da solo nel paragrafo' );
+ok( false === strpos( $cambiato, '&amp;amp;' ), 'il salvataggio non crea &amp;amp;' );
+ok( false !== strpos( $cambiato, 'https://example.com/a?x=1&#038;y=2' ), 'l\'indirizzo che non si tocca resta identico byte per byte' );
+ok( false !== strpos( $cambiato, '<p>Prima frase</p>' ), 'il testo intorno resta identico' );
+
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );

@@ -236,6 +236,35 @@ if ( ! function_exists( 'mee_lang_copia_salva' ) ) {
 				}
 			}
 		}
+
+		/* [16/11/2026] GLI INDIRIZZI (video, PDF, link) SI CAMBIANO PER LINGUA.
+		   Un URL non e' testo e non passa dal traduttore: il campo `url-N` porta
+		   l'indirizzo che l'utente ha scritto nella finestra in tela, e qui si
+		   sostituisce SOLO il numero N. Se il campo e' vuoto o sciolto e'
+		   uguale a quello che c'e' gia', non si tocca: i byte dell'indirizzo
+		   non modificato restano quelli di prima. */
+		$url_correnti = mee_lang_url_nel_contenuto_trova( (string) $copia->post_content );
+		$url_nuove    = array();
+		foreach ( $inseriti as $chiave => $valore ) {
+			if ( 0 !== strpos( (string) $chiave, 'url-' ) ) {
+				continue;
+			}
+			$indice = (int) substr( (string) $chiave, 4 );
+			if ( ! isset( $url_correnti[ $indice ] ) ) {
+				continue;
+			}
+			$nuovo = mee_lang_copia_pulisci( $valore );
+			if ( '' === trim( $nuovo ) || false === mee_lang_url_cambiato( (string) $url_correnti[ $indice ]['url'], $nuovo ) ) {
+				continue;
+			}
+			$url_nuove[ $indice ] = $nuovo;
+		}
+		if ( array() !== $url_nuove ) {
+			$base_contenuto              = isset( $da_scrivere['post_content'] ) ? $da_scrivere['post_content'] : (string) $copia->post_content;
+			$da_scrivere['post_content'] = mee_lang_url_rimonta( $base_contenuto, $url_nuove );
+			$scritti                    += count( $url_nuove );
+		}
+
 		if ( count( $da_scrivere ) > 1 ) {
 			wp_update_post( wp_slash( $da_scrivere ) );
 		}

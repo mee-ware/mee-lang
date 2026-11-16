@@ -732,6 +732,11 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'aggiungiLingua' => __( '+ Add language', 'mee-lang' ),
 			'togliLingua'   => __( 'Remove', 'mee-lang' ),
 			'bottone'       => __( 'Save the translation', 'mee-lang' ),
+			/* [16/11/2026] Le tre frasi della riga URL (video, PDF, link): la riga
+			   sta chiusa, si apre col tasto Translate e torna com'era con Same as original. */
+			'traduciLink'   => __( 'Translate', 'mee-lang' ),
+			'stessoOriginale' => __( 'Same as original', 'mee-lang' ),
+			'indirizzoWeb'  => __( 'Web address (video, file or link): same in every language', 'mee-lang' ),
 			/* [26/10/2026] Dice al JavaScript se siamo su una copia: solo li' si disegnano i campi
 			   sotto i blocchi. Senza questo valore il JavaScript non sa se e' una copia o
 			   l'originale, e non mette mai il campo (controllato: 0 campi anche sulla copia). */

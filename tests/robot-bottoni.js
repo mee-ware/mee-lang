@@ -475,7 +475,74 @@ async function annulla(n) {
             if (dopo16 !== prima16) guasti.push('16c: dopo il salvataggio la riga [embed]...[/embed] non e\' piu\' identica byte per byte');
           }
         }
-        if (guasti.length) rosso(16, guasti.join(' | ')); else verde(16, 'blocco Classic della copia: nessun tasto Preview/Edit, la vista segue il testo scritto, indirizzi non tradotti e [embed] invariato dopo il salvataggio');
+        /* 16d: un indirizzo si cambia SOLO aprendo la sua riga col tasto Translate. */
+        const prova16d = (() => {
+          try {
+            return JSON.parse(php('(function(){$righe=array("Testo originale per il link.","[embed]https://www.youtube.com/watch?v=wHta_9uJhGY&feature=youtu.be[/embed]","Coda originale.");$id=wp_insert_post(array("post_title"=>"ROBOT URL","post_content"=>implode("\\n\\n",$righe),"post_status"=>"publish","post_type"=>"post"),true);if(is_wp_error($id)){return "ERR:".$id->get_error_message();}$copia=mee_lang_crea_traduzione((int)$id,"it");return wp_json_encode(array("id"=>(int)$id,"copia"=>(int)$copia));})()'));
+          } catch (e) { return { errore: String(e.message || e) }; }
+        })();
+        const md5Contenuto = (pid) => php('md5((string)get_post(' + pid + ')->post_content)');
+        const md5SenzaEmbed = (pid) => php('(function(){return md5(preg_replace("/\\[embed\\].*?\\[\\/embed\\]/s","[embed][/embed]",(string)get_post(' + pid + ')->post_content));})()');
+        if (!prova16d || !prova16d.id || !prova16d.copia) guasti.push('16d: originale di prova non creato (' + JSON.stringify(prova16d) + ')');
+        else {
+          const primaSenza16d = md5SenzaEmbed(prova16d.copia);
+          const comparse16d = await apriCopia(prova16d.copia);
+          let riga16d = null;
+          for (const f of pagina.frames()) {
+            const r = f.locator('.mee-lang-url-chiusa').first();
+            if ((await r.count().catch(() => 0)) > 0) { riga16d = r; break; }
+          }
+          console.log('CONTRATTO16d prova ' + prova16d.copia + ': finestre ' + comparse16d + ', riga URL chiusa ' + !!riga16d);
+          if (!comparse16d) guasti.push('16d: le finestre della copia di prova non sono comparse');
+          if (!riga16d) guasti.push('16d: la riga URL chiusa (.mee-lang-url-chiusa) non c\'e\'');
+          else {
+            const testoRiga = (await riga16d.innerText().catch(() => '')) || '';
+            const tasto16d = riga16d.locator('button', { hasText: 'Translate' }).first();
+            if (!/youtu/i.test(testoRiga)) guasti.push('16d: la riga chiusa non mostra l\'indirizzo');
+            if ((await tasto16d.count().catch(() => 0)) < 1) guasti.push('16d: la riga chiusa non ha il tasto Translate');
+            else {
+              await tasto16d.click();
+              const aperta16d = await aspetta(async () => (await riga16d.locator('input[type="text"]').count().catch(() => 0)) > 0, 5000, 250);
+              console.log('CONTRATTO16d: riga aperta ' + aperta16d);
+              if (!aperta16d) guasti.push('16d: dopo Translate il campo modificabile non compare');
+              else {
+                const campoUrl16d = riga16d.locator('input[type="text"]').first();
+                const nuovo16d = 'https://example.com/video?x=1&y=2';
+                await campoUrl16d.fill(nuovo16d);
+                await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');
+                const arrivato16d = await aspetta(async () => php('(string)get_post(' + prova16d.copia + ')->post_content').indexOf(nuovo16d) >= 0, 30000, 2000);
+                const contenuto16d = php('(string)get_post(' + prova16d.copia + ')->post_content');
+                const dopo16d = md5SenzaEmbed(prova16d.copia);
+                console.log('CONTRATTO16d salvataggio: nuovo URL ' + arrivato16d + ', resto identico ' + (dopo16d === primaSenza16d) + ', &amp; nuovo ' + (contenuto16d.indexOf('&amp;y=2') >= 0));
+                if (!arrivato16d) guasti.push('16d: il nuovo indirizzo non e\' arrivato nella copia');
+                if (dopo16d !== primaSenza16d) guasti.push('16d: il resto del contenuto non e\' rimasto identico');
+                if (contenuto16d.indexOf('&amp;y=2') >= 0) guasti.push('16d: il salvataggio ha creato &amp; nell\'indirizzo');
+                const riaperta = await apriCopia(prova16d.copia);
+                let rigaAperta = null;
+                for (const f of pagina.frames()) {
+                  const r = f.locator('.mee-lang-url-aperta').first();
+                  if ((await r.count().catch(() => 0)) > 0) { rigaAperta = r; break; }
+                }
+                console.log('CONTRATTO16d riapertura: finestre ' + riaperta + ', riga gia\' aperta ' + !!rigaAperta);
+                if (!riaperta) guasti.push('16d: le finestre non sono tornate dopo la riapertura');
+                if (!rigaAperta) guasti.push('16d: riaprendo la copia la riga con l\'indirizzo cambiato non e\' gia\' aperta');
+                else {
+                  const stesso16d = rigaAperta.locator('button', { hasText: 'Same as original' }).first();
+                  if ((await stesso16d.count().catch(() => 0)) < 1) guasti.push('16d: la riga aperta non ha il tasto Same as original');
+                  else {
+                    await stesso16d.click();
+                    await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');
+                    const md5Originale = md5Contenuto(prova16d.id);
+                    const tornato16d = await aspetta(async () => md5Contenuto(prova16d.copia) === md5Originale, 30000, 2000);
+                    console.log('CONTRATTO16d Same as original: contenuto identico all\'originale ' + tornato16d);
+                    if (!tornato16d) guasti.push('16d: dopo Same as original la copia non e\' tornata identica all\'originale');
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (guasti.length) rosso(16, guasti.join(' | ')); else verde(16, 'blocco Classic della copia: nessun tasto Preview/Edit, la vista segue il testo scritto, indirizzi non tradotti e [embed] invariato dopo il salvataggio; la riga URL si apre col tasto Translate, si salva con & intatta, si riapre gia\' aperta e torna identica con Same as original');
       }
       /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
       {

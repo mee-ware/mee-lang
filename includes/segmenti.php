@@ -207,6 +207,139 @@ if ( ! function_exists( 'mee_lang_segmenti_da_tradurre' ) ) {
 }
 
 /**
+ * Gli indirizzi che si possono cambiare per lingua, nell'ordine in cui stanno
+ * nel contenuto.
+ *
+ * Un indirizzo non e' testo: non si traduce e non passa dal traduttore. Pero'
+ * un video o un PDF possono avere un indirizzo diverso nella copia, e allora
+ * serve sapere DOVE sta ogni indirizzo per rimetterlo al suo posto senza
+ * toccare il resto. Si guardano i segmenti di `mee_lang_segmenta()`: nei
+ * segmenti di codice (attributi, shortcode, HTML) si prendono tutti gli URL;
+ * nei segmenti di testo solo quelli che sono l'intero segmento, perche' un URL
+ * dentro una frase e' testo e si traduce come prima.
+ *
+ * @param string $contenuto Il contenuto da leggere.
+ * @return array Elenco di `array( 'url' => string, 'segmento' => int, 'inizio' => int )`.
+ *               `inizio` e' la posizione dell'URL nella stringa intera, in byte.
+ */
+if ( ! function_exists( 'mee_lang_url_nel_contenuto_trova' ) ) {
+	function mee_lang_url_nel_contenuto_trova( $contenuto ) {
+		$contenuto = (string) $contenuto;
+		$trovati   = array();
+		$offset    = 0;
+
+		foreach ( mee_lang_segmenta( $contenuto ) as $indice => $segmento ) {
+			$valore = (string) $segmento['valore'];
+
+			if ( 'codice' === $segmento['tipo'] ) {
+				if ( preg_match_all( '~https?://[^\s"\'<>\]\[]+~i', $valore, $url, PREG_OFFSET_CAPTURE ) ) {
+					foreach ( $url[0] as $uno ) {
+						$trovati[] = array(
+							'url'      => (string) $uno[0],
+							'segmento' => (int) $indice,
+							'inizio'   => $offset + (int) $uno[1],
+						);
+					}
+				}
+			} else {
+				$pulito = trim( $valore );
+				if ( '' !== $pulito && 1 === preg_match( '~\Ahttps?://\S+\z~i', $pulito ) ) {
+					$pos = strpos( $valore, $pulito );
+					$trovati[] = array(
+						'url'      => $pulito,
+						'segmento' => (int) $indice,
+						'inizio'   => $offset + ( false === $pos ? 0 : $pos ),
+					);
+				}
+			}
+
+			$offset += strlen( $valore );
+		}
+
+		return $trovati;
+	}
+}
+
+/**
+ * Scioglie le entita' HTML di un indirizzo per confrontarlo con quello scritto
+ * a mano. `&amp;` e `&` sono lo stesso indirizzo: se l'utente non cambia
+ * niente, il salvataggio non deve riscrivere il contenuto.
+ *
+ * @param string $url L'indirizzo come sta nel contenuto o nel campo.
+ * @return string L'indirizzo sciolto.
+ */
+if ( ! function_exists( 'mee_lang_url_decodifica' ) ) {
+	function mee_lang_url_decodifica( $url ) {
+		$url     = (string) $url;
+		$sciolto = html_entity_decode( $url, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return is_string( $sciolto ) ? $sciolto : $url;
+	}
+}
+
+/**
+ * L'indirizzo della copia e' diverso da quello dell'originale?
+ *
+ * Il confronto si fa sulle forme sciolte, non sui byte: un `&amp;` scritto
+ * dall'editor non e' una traduzione. Due indirizzi vuoti sono uguali.
+ *
+ * @param string $originale L'indirizzo dell'originale.
+ * @param string $copia     L'indirizzo della copia.
+ * @return bool
+ */
+if ( ! function_exists( 'mee_lang_url_cambiato' ) ) {
+	function mee_lang_url_cambiato( $originale, $copia ) {
+		return trim( mee_lang_url_decodifica( $originale ) ) !== trim( mee_lang_url_decodifica( $copia ) );
+	}
+}
+
+/**
+ * Rimette gli indirizzi nuovi al loro posto, lasciando identico tutto il resto.
+ *
+ * Le sostituzioni sono indicizzate come `mee_lang_url_nel_contenuto_trova()`: si sostituisce
+ * l'URL numero N con il valore N. Un indirizzo vuoto o uguale all'originale
+ * non si tocca, cosi' i byte di un URL non modificato restano quelli di prima.
+ *
+ * @param string $contenuto    Il contenuto da cambiare.
+ * @param array  $sostituzioni `array( indice => nuovo_url )`.
+ * @return string Il contenuto con gli indirizzi nuovi.
+ */
+if ( ! function_exists( 'mee_lang_url_rimonta' ) ) {
+	function mee_lang_url_rimonta( $contenuto, $sostituzioni ) {
+		$contenuto    = (string) $contenuto;
+		$sostituzioni = is_array( $sostituzioni ) ? $sostituzioni : array();
+
+		if ( array() === $sostituzioni ) {
+			return $contenuto;
+		}
+
+		$trovati = mee_lang_url_nel_contenuto_trova( $contenuto );
+		$fuori   = '';
+		$pos     = 0;
+
+		foreach ( $trovati as $indice => $trovato ) {
+			if ( ! array_key_exists( $indice, $sostituzioni ) ) {
+				continue;
+			}
+
+			$nuovo = $sostituzioni[ $indice ];
+			if ( ! is_string( $nuovo ) || '' === trim( $nuovo ) ) {
+				continue;
+			}
+
+			$inizio = (int) $trovato['inizio'];
+			if ( $inizio < $pos ) {
+				continue;
+			}
+
+			$fuori .= substr( $contenuto, $pos, $inizio - $pos ) . $nuovo;
+			$pos    = $inizio + strlen( (string) $trovato['url'] );
+		}
+
+		return $fuori . substr( $contenuto, $pos );
+	}
+}
+
+/**
  * Vale la pena mandare questo testo a un traduttore?
  *
  * Si scarta (elenco chiuso, non si scarta niente altro):

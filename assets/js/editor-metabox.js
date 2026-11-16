@@ -161,7 +161,7 @@
 		var tela = document.querySelector('iframe[name="editor-canvas"]');
 		var doc = (tela && tela.contentDocument) || document;
 		var campo = document.querySelector('#mee-lang-traduzione');
-		if (!campo || !document.querySelector('#mee-lang-traduzione textarea')) { return; }
+		if (!campo || !document.querySelector('#mee-lang-traduzione textarea, #mee-lang-traduzione input[name^="mee_lang_trad[url-"]')) { return; }
 		if (doc.querySelector('.mee-lang-inline-editor')) {
 			/* [16/11/2026] «Le finestre in un posto solo»: le finestre sono nella tela, il riquadro in fondo le ripeterebbe. Si NASCONDE (i campi restano nella pagina e le finestre li specchiano; il salvataggio e' lo stesso). */
 			campo.style.display = 'none';
