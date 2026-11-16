@@ -343,6 +343,25 @@ async function annulla(n) {
         if (codiceDopo !== codicePrima) guasti.push('20827: dopo il salvataggio il codice della copia (tag, shortcode) e\' cambiato: il contenuto salvato non deve cambiare');
         if (guasti.length) rosso(12, guasti.join(' | ')); else verde(12, 'blocco Classic: ogni finestra subito sotto il suo testo in 20836, 24886 e 20827; codice della copia 20827 invariato dopo il salvataggio');
       }
+      /* 14. [16/11/2026] «Voglio editare la galleria dell'originale inglese, come faccio se non si vede?»: nell'ORIGINALE il blocco Classic resta quello normale, senza vista di sola lettura e senza finestre sotto il Classic. */
+      {
+        const base = php('mee_lang_base_id(20827)');
+        if (!/^\d+$/.test(base) || String(base) === '20827') nonProvato(14, 'originale di 20827 non trovato (' + base + ')');
+        else {
+          await apri(BASE + '/wp-admin/post.php?post=' + base + '&action=edit', 'editor originale ' + base);
+          await pagina.waitForTimeout(12000);
+          let vista = 0, classicWin = 0, classic = 0;
+          for (const f of pagina.frames()) {
+            vista += await f.locator('.mee-lang-vista-classic').count().catch(() => 0);
+            classicWin += await f.locator('.mee-lang-inline-classic').count().catch(() => 0);
+            classic += await f.locator('[data-type="core/freeform"]').count().catch(() => 0);
+          }
+          console.log('ORIGINALE ' + base + ': blocchi Classic ' + classic + ', vista di sola lettura ' + vista + ', finestre sotto il Classic ' + classicWin);
+          if (vista > 0 || classicWin > 0) rosso(14, 'originale ' + base + ': la vista di sola lettura o le finestre del Classic compaiono anche sull\'originale (' + vista + ', ' + classicWin + ')');
+          else if (classic < 1) nonProvato(14, 'originale ' + base + ': nessun blocco Classic nella tela, non si puo\' dire');
+          else verde(14, 'originale ' + base + ': il blocco Classic resta quello normale (nessuna vista di sola lettura, nessuna finestra sotto il Classic)');
+        }
+      }
       /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
       {
         const guasti = [];
