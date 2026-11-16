@@ -263,7 +263,7 @@ async function annulla(n) {
     }
 
     /* 7. Finestra di traduzione nell'editor (prima dell'Undo: l'Undo toglie i gruppi) */
-    const vuoleEditor = deve(7) || deve(11) || deve(12) || deve(13) || deve(14) || deve(15) || deve(16);
+    const vuoleEditor = deve(7) || deve(11) || deve(12) || deve(13) || deve(14) || deve(15) || deve(16) || deve(17);
     if (!vuoleEditor) {
       salta(7); salta(11); salta(12); salta(13); salta(14); salta(15); salta(16);
     } else {
