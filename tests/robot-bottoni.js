@@ -362,6 +362,39 @@ async function annulla(n) {
           else verde(14, 'originale ' + base + ': il blocco Classic resta quello normale (nessuna vista di sola lettura, nessuna finestra sotto il Classic)');
         }
       }
+      /* 15. [16/11/2026] «Dentro Breed ci sono gia' pagine fatte con Elementor»: una copia Elementor vera, con Elementor 4.4.0 attivo, mostra i campi el: nel riquadro e salva UN solo testo senza rompere _elementor_data. */
+      {
+        const EID = 17663;
+        const guasti = [];
+        try { wpRaw(['plugin', 'activate', 'elementor']); } catch (e) { guasti.push('Elementor non si attiva: ' + String(e.message).slice(0, 120)); }
+        const prima = php('get_post_meta(' + EID + ',"_elementor_data",true)');
+        await apri(BASE + '/wp-admin/post.php?post=' + EID + '&action=edit', 'editor Elementor ' + EID);
+        await pagina.waitForTimeout(10000);
+        const vista = await pagina.evaluate(() => {
+          const b = document.getElementById('mee-lang-traduzione');
+          const campi = [...document.querySelectorAll('#mee-lang-traduzione [name^="mee_lang_trad[el"]')];
+          return { visibile: !!(b && (b.offsetWidth || b.offsetHeight)), campi: campi.length, bottone: !!document.querySelector('#elementor-editor-button, .elementor-switch-mode-button, [id*="elementor-edit-mode"]') };
+        });
+        console.log('ELEMENTOR ' + EID + ': riquadro visibile ' + vista.visibile + ', campi el: ' + vista.campi + ', bottone Edit with Elementor ' + vista.bottone);
+        if (!vista.visibile || vista.campi < 1) guasti.push(EID + ': con Elementor il riquadro deve essere visibile e avere campi el: (visibile ' + vista.visibile + ', campi ' + vista.campi + ')');
+        else {
+          await pagina.locator('#mee-lang-traduzione [name^="mee_lang_trad[el"]').first().fill('ROBOT Elementor');
+          const pulsante = pagina.locator('#publish, #save-post').first();
+          if ((await pulsante.count()) > 0) await pulsante.click(); else { await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s'); }
+          await pagina.waitForTimeout(9000);
+          const dopo = php('get_post_meta(' + EID + ',"_elementor_data",true)');
+          const foglie = (x, acc) => { if (typeof x === 'string') acc.push(x); else if (x && typeof x === 'object') Object.values(x).forEach((v) => foglie(v, acc)); return acc; };
+          let a = null, b = null;
+          try { a = foglie(JSON.parse(prima), []); b = foglie(JSON.parse(dopo), []); } catch (e) { guasti.push(EID + ': _elementor_data non e\' piu\' JSON valido dopo il salvataggio'); }
+          if (a && b) {
+            const diversi = a.length === b.length ? a.filter((t, i) => t !== b[i]).length : -1;
+            console.log('ELEMENTOR salvataggio ' + EID + ': stringhe ' + a.length + ' prima, ' + b.length + ' dopo, cambiate ' + diversi + ', testo nuovo presente ' + b.includes('ROBOT Elementor'));
+            if (!b.includes('ROBOT Elementor')) guasti.push(EID + ': il testo scritto nel campo el: non e\' arrivato in _elementor_data');
+            else if (diversi !== 1) guasti.push(EID + ': dopo il salvataggio le stringhe cambiate sono ' + diversi + ' (atteso 1; -1 = numero di stringhe diverso)');
+          }
+        }
+        if (guasti.length) rosso(15, guasti.join(' | ')); else verde(15, 'copia Elementor ' + EID + ' di Breed con Elementor 4.4.0 attivo: campi el: nel riquadro, un solo testo salvato, _elementor_data ancora valido');
+      }
       /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
       {
         const guasti = [];
