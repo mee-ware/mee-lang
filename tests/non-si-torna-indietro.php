@@ -195,4 +195,10 @@ meelang_regola( false !== strpos( $js, "props.name === 'core/freeform'" ) && fal
 /* [15/11/2026] «almeno i testi: le finestre sopra il video, come nell'editor»: nel blocco Classic ogni finestra sta dentro il segno del suo testo, non in fondo. */
 $js_vista = meelang_leggi( 'assets/js/editor-inline-gutenberg.js' );
 meelang_regola( false !== strpos( $js_vista, 'mee-lang-vista-classic' ) && false !== strpos( $js_vista, 'data-mee-lang-pezzo' ) && false !== strpos( meelang_leggi( 'includes/editor-metabox.php' ), 'id="mee-lang-vista-classic"' ), 'nel blocco Classic le finestre stanno sotto il loro testo', 'il 15/11/2026' );
+/* [16/11/2026] "non capisco cosa vuol dire questo preview edit... non serve a niente, confonde": il tasto Preview/Edit non c'e' piu', la vista di sola lettura resta sempre. */
+meelang_regola( false === strpos( $js_vista, 'mee-lang-classic-apri' ), 'nel blocco Classic della copia non c\'e\' piu\' il tasto Preview/Edit: la vista resta sempre', 'il 16/11/2026' );
+/* [16/11/2026] "quando io cambio l'italiano la scritta sopra si deve cambiare": il testo della vista e' in uno span col numero del pezzo e il JS lo aggiorna mentre si scrive. */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/editor-metabox.php' ), 'data-mee-lang-testo' ) && false !== strpos( $js_vista, 'data-mee-lang-testo' ), 'scrivendo nella finestra la vista in alto cambia subito', 'il 16/11/2026' );
+/* [16/11/2026] "i link che cazzo traduciamo? ... un bug pesante": un pezzo che e' solo un URL non si traduce e non cambia. */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/segmenti.php' ), 'https?:\\/\\/' ), 'un pezzo che e\' solo un URL non e\' da tradurre', 'il 16/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

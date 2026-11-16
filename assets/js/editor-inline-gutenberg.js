@@ -320,11 +320,11 @@
 		   posto della tela del Classic c'e' una vista di sola lettura del testo della copia
 		   (#mee-lang-vista-classic, la stampa editor-metabox.php con un segno dopo ogni pezzo) e ogni
 		   finestra sta dentro il suo segno: sotto il suo testo, sopra quello che viene dopo. Il contenuto
-		   salvato non cambia: il blocco resta nell'editor com'e', solo non si disegna; «Edit» lo riapre.
+		   salvato non cambia: il blocco resta nell'editor com'e', solo non si disegna. [16/11/2026] Il
+		   tasto Preview/Edit non c'e' piu': la vista resta sempre e segue quello che si scrive.
 		   Senza vista o senza segno la finestra resta in fondo come prima. */
 		function RiquadriClassic(props) {
 			var forza = useState(0);
-			var aperto = useState(false);
 			var cornice = window.wp.element.useRef(null);
 			/* Il riquadro puo' arrivare dopo la tela: si rilegge una volta. La vista si monta al primo giro: si rilegge subito. */
 			useEffect(function () {
@@ -343,9 +343,10 @@
 			});
 			if (!aree.length) { return props.classic; }
 			var vista = document.getElementById('mee-lang-vista-classic');
-			var i18n = window.wp.i18n;
+			function numeroPezzo(a) { return (a.name.match(/copia-(\d+)/) || [])[1]; }
 			function finestra(a) {
 				var nota = a.getAttribute('data-mee-lang-nota') || '';
+				var n = numeroPezzo(a);
 				return el('div', { key: a.name, className: 'mee-lang-inline-editor mee-lang-inline-classic', style: stileRiquadro },
 					el('div', { style: stileEtichetta }, nomeLingua(dati.da)),
 					el('div', { style: { fontSize: '14px', color: '#374151', marginBottom: '8px' } }, a.getAttribute('data-mee-lang-originale') || ''),
@@ -353,22 +354,24 @@
 					el('div', { style: stileEtichetta }, nomeLingua(dati.a || 'it')),
 					el('textarea', { value: a.value, rows: 3, style: { width: '100%', fontSize: '14px' }, onChange: function (e) {
 						a.value = e.target.value;
-						forza[1](function (n) { return n + 1; });
+						/* [16/11/2026] Ordine del titolare: "quando io cambio l'italiano la scritta sopra si deve cambiare".
+						   Il testo del pezzo nella vista e' dentro uno span [data-mee-lang-testo="N"]: si aggiorna subito. */
+						var segno = n && cornice.current && cornice.current.querySelector('[data-mee-lang-testo="' + n + '"]');
+						if (segno) { segno.innerHTML = e.target.value; }
+						forza[1](function (k) { return k + 1; });
 						try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e2) {}
 					} })
 				);
 			}
 			if (!vista || !solo || !window.wp.element.createPortal) { return el(Fragment, {}, props.classic, aree.map(finestra)); }
+			/* [16/11/2026] Ordine del titolare: "non capisco cosa vuol dire questo preview edit... non serve a niente,
+			   confonde". Il tasto Preview/Edit non c'e' piu': la vista di sola lettura resta sempre. */
 			return el(Fragment, {},
-				el('button', { type: 'button', className: 'components-button is-tertiary mee-lang-classic-apri', onClick: function () { aperto[1](!aperto[0]); } },
-					i18n ? i18n.__(aperto[0] ? 'Preview' : 'Edit') : (aperto[0] ? 'Preview' : 'Edit')),
-				aperto[0] ? props.classic : null,
 				/* I link della vista non devono portare fuori dall'editor. */
 				el('div', { ref: cornice, className: 'mee-lang-vista-classic', onClick: function (e) { if (e.target.closest && e.target.closest('a')) { e.preventDefault(); } },
-					style: { display: aperto[0] ? 'none' : 'block' }, dangerouslySetInnerHTML: { __html: vista.value } }),
+					dangerouslySetInnerHTML: { __html: vista.value } }),
 				aree.map(function (a) {
-					var n = (a.name.match(/copia-(\d+)/) || [])[1];
-					var posto = !aperto[0] && cornice.current && cornice.current.querySelector('[data-mee-lang-pezzo="' + n + '"]');
+					var posto = cornice.current && cornice.current.querySelector('[data-mee-lang-pezzo="' + numeroPezzo(a) + '"]');
 					return posto ? window.wp.element.createPortal(finestra(a), posto, a.name) : finestra(a);
 				}));
 		}

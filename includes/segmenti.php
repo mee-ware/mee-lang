@@ -239,6 +239,18 @@ if ( ! function_exists( 'mee_lang_vale_la_pena' ) ) {
 			return false;
 		}
 
+		/* [16/11/2026] UN INDIRIZZO DA SOLO NON SI TRADUCE.
+		   Ordine del titolare: "i link che cazzo traduciamo? ... un bug pesante". Un pezzo che,
+		   tolti spazi e a capo, e' soltanto un URL `https?://...` non e' testo: resta com'e',
+		   non ha finestra, non entra nei conteggi, e dopo il salvataggio e' identico byte per
+		   byte (non e' nella lista dei pezzi, quindi `mee_lang_rimonta()` non lo tocca). Vale
+		   anche quando nel contenuto l'indirizzo e' scritto con `&amp;` o `&#038;`: dentro non
+		   ci sono spazi, quindi la forma dell'indirizzo non cambia il riconoscimento. Invece un
+		   URL dentro una frase NON e' "solo un URL" e resta un pezzo da tradurre. */
+		if ( 1 === preg_match( '/\Ahttps?:\/\/\S+\z/i', trim( $testo ) ) ) {
+			return false;
+		}
+
 		/* [26/10/2026] IL RIPIEGO DEI VIDEO NON SI TRADUCE.
 		   Ordine del titolare: «qui dentro c'e' scritto "Your browser does not support the video
 		   tag": che cazzo devo tradurre?». E' il testo che il browser mostra solo se non sa

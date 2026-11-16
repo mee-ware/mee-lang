@@ -151,7 +151,10 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 		if ( 0 === $fonte_el && function_exists( 'mee_lang_copia_blocchi' ) && ! has_blocks( (string) $post->post_content ) ) {
 			$segni = array();
 			foreach ( mee_lang_segmenti_da_tradurre( (string) $post->post_content ) as $pezzo ) {
-				$segni[ (int) $pezzo['indice'] ] = $pezzo['testo'] . '<span data-mee-lang-pezzo="' . (int) $pezzo['indice'] . '"></span>';
+				/* [16/11/2026] Ordine del titolare: "quando io cambio l'italiano la scritta sopra si deve cambiare".
+				   Il testo di ogni pezzo sta in uno span con il suo numero: editor-inline-gutenberg.js lo aggiorna
+				   mentre si scrive. Il segno del pezzo resta dopo, per mettere li' la finestra. */
+				$segni[ (int) $pezzo['indice'] ] = '<span data-mee-lang-testo="' . (int) $pezzo['indice'] . '">' . $pezzo['testo'] . '</span><span data-mee-lang-pezzo="' . (int) $pezzo['indice'] . '"></span>';
 			}
 			echo '<textarea id="mee-lang-vista-classic" hidden readonly>' . esc_textarea( wpautop( mee_lang_rimonta( (string) $post->post_content, $segni ) ) ) . '</textarea>';
 		}

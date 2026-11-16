@@ -395,6 +395,88 @@ async function annulla(n) {
         }
         if (guasti.length) rosso(15, guasti.join(' | ')); else verde(15, 'copia Elementor ' + EID + ' di Breed con Elementor 4.4.0 attivo: campi el: nel riquadro, un solo testo salvato, _elementor_data ancora valido');
       }
+      /* 16. [16/11/2026] Blocco Classic della copia: niente tasto Preview/Edit (la vista resta sempre), la vista segue quello che si scrive nella finestra, e un pezzo che e' SOLO un indirizzo non si traduce e non cambia dopo il salvataggio. */
+      {
+        const guasti = [];
+        /* Elementor acceso dal contratto 15: sulla copia 24886 c'e' _elementor_data vecchio e la vista
+           del Classic non si stampa piu'. Qui si misura il Classic, quindi Elementor si spegne. */
+        try { wpRaw(['plugin', 'deactivate', 'elementor']); } catch (e) { guasti.push('Elementor non si spegne: ' + String(e.message).slice(0, 120)); }
+        const apriCopia = async (pid) => {
+          await apri(BASE + '/wp-admin/post.php?post=' + pid + '&action=edit', 'editor ' + pid + ' (classic)');
+          await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 30000, 1000);
+          const comparse = await aspetta(async () => {
+            let n = 0;
+            for (const f of pagina.frames()) n += await f.locator('.mee-lang-inline-classic').count().catch(() => 0);
+            return n > 0;
+          }, 30000, 1500);
+          if (comparse) await pagina.waitForTimeout(2500);
+          return comparse;
+        };
+        /* 16a: il tasto Preview/Edit non deve esistere. */
+        const comparse = await apriCopia(24886);
+        let apriBottoni = 0;
+        for (const f of pagina.frames()) apriBottoni += await f.locator('.mee-lang-classic-apri').count().catch(() => 0);
+        console.log('CONTRATTO16 24886: finestre comparse ' + comparse + ', bottoni Preview/Edit ' + apriBottoni);
+        if (!comparse) guasti.push('16a: le finestre della copia 24886 non sono comparse');
+        else if (apriBottoni !== 0) guasti.push('16a: il tasto Preview/Edit e\' ancora nel DOM (' + apriBottoni + ' bottoni .mee-lang-classic-apri)');
+        /* 16b: scrivendo nella finestra, la vista in alto si aggiorna entro 2 secondi. */
+        let tela = null;
+        let campo16 = null;
+        for (const f of pagina.frames()) {
+          const c = f.locator('.mee-lang-inline-classic textarea').first();
+          if ((await c.count().catch(() => 0)) > 0) { tela = f; campo16 = c; break; }
+        }
+        if (!campo16) guasti.push('16b: nessuna finestra con textarea nella copia 24886');
+        else {
+          const pezzo16 = await campo16.evaluate((e) => { const m = e.closest('[data-mee-lang-pezzo]'); return m ? m.getAttribute('data-mee-lang-pezzo') : ''; }).catch(() => '');
+          await campo16.fill('ROBOT-VIVO');
+          const vivo = await aspetta(async () => tela.evaluate((n) => {
+            const v = document.querySelector('.mee-lang-vista-classic');
+            if (!v) return false;
+            const s = n ? v.querySelector('[data-mee-lang-testo="' + n + '"]') : null;
+            return !!(s && s.textContent.indexOf('ROBOT-VIVO') >= 0);
+          }, pezzo16).catch(() => false), 2000, 250);
+          console.log('CONTRATTO16 24886: pezzo ' + pezzo16 + ', vista aggiornata ' + vivo);
+          if (!vivo) guasti.push('16b: dopo aver scritto ROBOT-VIVO la vista in alto non lo mostra entro 2s nel suo span [data-mee-lang-testo]');
+        }
+        /* 16c: un pezzo che e' solo un URL non e' una finestra e non cambia dopo il salvataggio. */
+        const prova16 = (() => {
+          try {
+            return JSON.parse(php('(function(){$righe=array("Testo originale per prova.","[embed]https://www.youtube.com/watch?v=wHta_9uJhGY&feature=youtu.be[/embed]","[embed]https://www.youtube.com/watch?v=wHta_9uJhGY&amp;feature=youtu.be[/embed]");$id=wp_insert_post(array("post_title"=>"ROBOT EMBED","post_content"=>implode("\\n\\n",$righe),"post_status"=>"publish","post_type"=>"post"),true);if(is_wp_error($id)){return "ERR:".$id->get_error_message();}$copia=mee_lang_crea_traduzione((int)$id,"it");return wp_json_encode(array("id"=>(int)$id,"copia"=>(int)$copia));})()'));
+          } catch (e) { return { errore: String(e.message || e) }; }
+        })();
+        if (!prova16 || !prova16.id || !prova16.copia) guasti.push('16c: originale di prova non creato (' + JSON.stringify(prova16) + ')');
+        else {
+          const md5Embed = (pid) => php('(function(){preg_match_all("/\\[embed\\].*?\\[\\/embed\\]/s",(string)get_post(' + pid + ')->post_content,$m);return md5(implode("|",$m[0]));})()');
+          const prima16 = md5Embed(prova16.copia);
+          const comparse16 = await apriCopia(prova16.copia);
+          let conUrl = 0;
+          let finestre16 = 0;
+          for (const f of pagina.frames()) {
+            finestre16 += await f.locator('.mee-lang-inline-classic').count().catch(() => 0);
+            conUrl += await f.locator('.mee-lang-inline-classic textarea').evaluateAll((as) => as.filter((a) => /youtu/i.test(a.value || '')).length).catch(() => 0);
+          }
+          console.log('CONTRATTO16 prova ' + prova16.copia + ': finestre ' + finestre16 + ', con youtu ' + conUrl);
+          if (!comparse16) guasti.push('16c: le finestre della copia di prova non sono comparse');
+          if (conUrl !== 0) guasti.push('16c: ' + conUrl + ' finestre offrono da tradurre un indirizzo (la textarea contiene youtu)');
+          let campoScrivi = null;
+          for (const f of pagina.frames()) {
+            const c = f.locator('.mee-lang-inline-classic textarea').first();
+            if ((await c.count().catch(() => 0)) > 0) { campoScrivi = c; break; }
+          }
+          if (!campoScrivi) guasti.push('16c: nessuna finestra di testo su cui scrivere');
+          else {
+            await campoScrivi.fill('ROBOT EMBED VIVO');
+            await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');
+            const scritto16 = await aspetta(async () => php('(string)get_post(' + prova16.copia + ')->post_content').indexOf('ROBOT EMBED VIVO') >= 0, 30000, 2000);
+            const dopo16 = md5Embed(prova16.copia);
+            console.log('CONTRATTO16 prova salvataggio: scritto ' + scritto16 + ', embed prima ' + prima16 + ', dopo ' + dopo16);
+            if (!scritto16) guasti.push('16c: il testo scritto in un\'altra finestra non e\' arrivato nella copia');
+            if (dopo16 !== prima16) guasti.push('16c: dopo il salvataggio la riga [embed]...[/embed] non e\' piu\' identica byte per byte');
+          }
+        }
+        if (guasti.length) rosso(16, guasti.join(' | ')); else verde(16, 'blocco Classic della copia: nessun tasto Preview/Edit, la vista segue il testo scritto, indirizzi non tradotti e [embed] invariato dopo il salvataggio');
+      }
       /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
       {
         const guasti = [];
