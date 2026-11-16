@@ -147,6 +147,10 @@ It compares the translation links it found (WPML groups, Polylang translations a
 
 No, pages, addresses and redirects stay as they are. If the old plugin's default language differs from the WordPress site language, the import sets the site language to match it, so the site stays exactly as it was, and a notice says so at the end. "Undo the import" puts the setting back.
 
+= Which language is each plugin or theme sentence in? =
+
+In Translate, choose "Strings": each sentence shows the plugin or theme it comes from and a menu with its language. The language is the one you picked, else the one named by the plugin's own translation files, else a guess among your active languages (common words and letters), else your site language. The sentence's own language has no field to fill. When the plugin already ships a translation for a language, the field is pre-filled (tooltip "from the plugin") and it is saved only when you press Save.
+
 == Changelog ==
 
 = 1.0.0 =
