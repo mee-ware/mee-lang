@@ -129,7 +129,7 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 			}
 			echo '<p style="margin:0 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;color:#6b7280;">' . esc_html( $nome_a ) . '</p>';
 			if ( 'titolo' === (string) $blocco['tipo'] ) {
-				echo '<input type="text" class="widefat" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" value="' . esc_attr( $tradotto ) . '" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '" />';
+				echo '<input type="text" class="widefat" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" value="' . esc_attr( $tradotto ) . '" data-mee-lang-originale="' . esc_attr( $sorgente ) . '" data-mee-lang-nome-da="' . esc_attr( $nome_da ) . '" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '" />';
 			} else {
 				echo '<textarea class="widefat" rows="4" name="mee_lang_trad[' . esc_attr( $chiave ) . ']" data-mee-lang-originale="' . esc_attr( $sorgente ) . '" data-mee-lang-nota="' . esc_attr( $nota ) . '" placeholder="' . esc_attr__( 'Translation', 'mee-lang' ) . '">' . esc_textarea( $tradotto ) . '</textarea>';
 			}

@@ -279,9 +279,9 @@ async function annulla(n) {
         for (const pid of [24886, 20836, 20827]) {
           const n = await finestre(pid, '.mee-lang-inline-classic');
           console.log('CLASSIC ' + pid + ': finestre nella tela ' + n);
-          const aperto = await pagina.locator('button[aria-expanded="true"]').filter({ hasText: /meta box/i }).count().catch(() => 0);
-          console.log('CLASSIC ' + pid + ': pannello Meta Boxes aperto ' + aperto);
-          if (aperto > 0) guasti.push(pid + ': le finestre sono nella tela ma il pannello Meta Boxes e\' rimasto aperto');
+          const visibile = await pagina.locator('#mee-lang-traduzione').evaluate((e) => !!(e.offsetWidth || e.offsetHeight)).catch(() => false);
+          console.log('CLASSIC ' + pid + ': riquadro «Translate this page» visibile ' + visibile);
+          if (visibile) guasti.push(pid + ': le finestre sono nella tela e il riquadro Meta Boxes e\' ancora visibile: doppione');
           if (n < 1) guasti.push(pid + ': nessuna finestra sotto il blocco Classic');
         }
         const prima = testi(20827);
@@ -342,6 +342,25 @@ async function annulla(n) {
         const codiceDopo = php('md5(implode("",array_column(array_filter(mee_lang_segmenta(get_post(20827)->post_content),function($s){return "testo"!==$s["tipo"];}),"valore")))');
         if (codiceDopo !== codicePrima) guasti.push('20827: dopo il salvataggio il codice della copia (tag, shortcode) e\' cambiato: il contenuto salvato non deve cambiare');
         if (guasti.length) rosso(12, guasti.join(' | ')); else verde(12, 'blocco Classic: ogni finestra subito sotto il suo testo in 20836, 24886 e 20827; codice della copia 20827 invariato dopo il salvataggio');
+      }
+      /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
+      {
+        const guasti = [];
+        await apri(BASE + '/wp-admin/post.php?post=20836&action=edit', 'editor 20836 titolo');
+        await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 30000, 1000);
+        await pagina.waitForTimeout(9000);
+        let originale = 0; for (const f of pagina.frames()) originale += await f.locator('.mee-lang-titolo-originale').count().catch(() => 0);
+        console.log('TITOLO 20836: righe con il titolo originale sotto il titolo ' + originale);
+        if (originale !== 1) guasti.push('20836: attesa 1 riga con il titolo originale sotto il titolo della tela, trovate ' + originale);
+        await pagina.evaluate(() => { window.wp.data.dispatch('core/editor').editPost({ title: 'ROBOT titolo nella tela' }); });
+        await pagina.waitForTimeout(1500);
+        await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');
+        await aspetta(async () => php('get_the_title(20836)') === 'ROBOT titolo nella tela', 30000, 2000);
+        await pagina.waitForTimeout(6000);
+        const titolo = php('get_the_title(20836)');
+        console.log('TITOLO 20836 dopo il salvataggio: ' + titolo);
+        if (titolo !== 'ROBOT titolo nella tela') guasti.push('20836: il titolo scritto nella tela non e\' rimasto (' + titolo + ')');
+        if (guasti.length) rosso(13, guasti.join(' | ')); else verde(13, 'originale del titolo sotto il titolo della tela; titolo scritto nella tela salvato e non rimesso al vecchio dal riquadro');
       }
     }
 

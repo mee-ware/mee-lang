@@ -160,15 +160,19 @@
 	[1500, 3000, 5000, 8000, 12000].forEach(function (ms) { setTimeout(function () {
 		var tela = document.querySelector('iframe[name="editor-canvas"]');
 		var doc = (tela && tela.contentDocument) || document;
-		if (!document.querySelector('#mee-lang-traduzione textarea')) { return; }
-		var pannello = function (aperto) { return Array.prototype.find.call(document.querySelectorAll('button[aria-expanded="' + aperto + '"]'), function (b) { return /meta box/i.test(b.textContent || ''); }); };
+		var campo = document.querySelector('#mee-lang-traduzione');
+		if (!campo || !document.querySelector('#mee-lang-traduzione textarea')) { return; }
 		if (doc.querySelector('.mee-lang-inline-editor')) {
-			/* [15/11/2026] «Le finestre non stanno nell'editor, e' tutto nel meta box»: se le finestre sono nella tela il pannello in fondo le ripete e le copre (WordPress lo ricorda aperto). Si chiude una volta; i campi restano nella pagina e le finestre li specchiano. */
-			if (!window.meeLangPannelloChiuso && pannello('true')) { window.meeLangPannelloChiuso = true; pannello('true').click(); }
+			/* [16/11/2026] «Le finestre in un posto solo»: le finestre sono nella tela, il riquadro in fondo le ripeterebbe. Si NASCONDE (i campi restano nella pagina e le finestre li specchiano; il salvataggio e' lo stesso). */
+			campo.style.display = 'none';
 			return;
 		}
-		/* Senza finestre nella tela (dopo 8 secondi) il pannello si apre: e' l'unico posto dei campi. */
-		if (ms >= 8000 && pannello('false')) { pannello('false').click(); }
+		/* Senza finestre nella tela (dopo 8 secondi) il riquadro resta visibile e il pannello si apre: e' l'unico posto dei campi. */
+		campo.style.display = '';
+		if (ms >= 8000) {
+			var chiuso = Array.prototype.find.call(document.querySelectorAll('button[aria-expanded="false"]'), function (b) { return /meta box/i.test(b.textContent || ''); });
+			if (chiuso) { chiuso.click(); }
+		}
 	}, ms); });
 
 }());

@@ -509,6 +509,34 @@
 		/* Si riprova per qualche secondo: al domReady le preferenze dell'utente non sono ancora
 		   caricate e il pannello tornava chiuso (misurato su Breed, pagina 7596). */
 		[300, 1500, 3000, 6000].forEach(function (ms) { setTimeout(apriPannelloLingua, ms); setTimeout(agganciaBarra, ms); });
+		/* [16/11/2026] «Le finestre in un posto solo»: il riquadro «Translate this page» si nasconde quando le finestre sono nella tela, quindi il titolo si traduce nel titolo della tela e l'originale si mostra sotto. */
+		function titoloNelRiquadro() { return document.querySelector('#mee-lang-traduzione input[name="mee_lang_trad[titolo]"]'); }
+		function sincronizzaTitolo() {
+			try {
+				var campo = titoloNelRiquadro();
+				if (!campo) { return; }
+				var t = window.wp.data.select('core/editor').getEditedPostAttribute('title');
+				if (typeof t === 'string' && campo.value !== t) { campo.value = t; }
+			} catch (e) { /* mai rompere l'editor */ }
+		}
+		function mostraTitoloOriginale() {
+			try {
+				var campo = titoloNelRiquadro();
+				var tela = document.querySelector('iframe[name="editor-canvas"]');
+				var doc = (tela && tela.contentDocument) || document;
+				var titolo = doc.querySelector('.editor-post-title, .wp-block-post-title');
+				if (!campo || !titolo || doc.querySelector('.mee-lang-titolo-originale')) { return; }
+				var riga = doc.createElement('div');
+				riga.className = 'mee-lang-titolo-originale';
+				riga.style.cssText = 'font-size:13px;color:#6b7280;margin:4px 0 12px;';
+				riga.textContent = (campo.getAttribute('data-mee-lang-nome-da') || '') + ': ' + (campo.getAttribute('data-mee-lang-originale') || '');
+				(titolo.closest('.edit-post-visual-editor__post-title-wrapper') || titolo.parentNode).appendChild(riga);
+			} catch (e) { /* mai rompere l'editor */ }
+		}
+		if (dati.ecopia) {
+			try { window.wp.data.subscribe(sincronizzaTitolo); } catch (e) { /* niente */ }
+			setInterval(mostraTitoloOriginale, 1500);
+		}
 	} catch (e) {
 		/* Se il nostro codice fallisce, l'editor deve continuare a funzionare. */
 	}
