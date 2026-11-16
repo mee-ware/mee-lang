@@ -180,7 +180,7 @@ async function annulla(n) {
         const sp = att.filter((x) => x === 'sitepress-multilingual-cms' || x === 'wp-seo-multilingual' || x === 'woocommerce-multilingual' || x.startsWith('wpml-'));
         if (sp.length) p.push('plugin WPML attesi spenti, ancora attivi: ' + sp.join(', '));
         if (!att.includes('woocommerce')) p.push('woocommerce atteso attivo, trovato spento');
-        t = await apri(IMPORTA, 'scheda Importa (dopo import)');
+        const t = await apri(IMPORTA, 'scheda Importa (dopo import)');
         if (t.includes(T_PROVA)) p.push('la scheda mostra ancora «' + T_PROVA + '»');
         if (t.includes('Import now')) p.push('la scheda mostra ancora «Import now»');
         if (!t.includes('Undo the import')) p.push('«Undo the import» non visibile');

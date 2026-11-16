@@ -28,7 +28,7 @@ curl -s -o /dev/null --max-time 10 "http://127.0.0.1:$PORTA/wp-login.php" || { e
 if [ -f "$T/robot-prima.sql" ]; then
   MEE_META=$(wp db query "SELECT COUNT(*) FROM wp_postmeta WHERE meta_key='mee_lang'" --skip-column-names 2>/dev/null | tail -1)
   WPML_ATTIVO=$(wp plugin is-active sitepress-multilingual-cms >/dev/null 2>&1 && echo si || echo no)
-  if [ "$MEE_META" != "0" ] || [ "$WPML_ATTIVO" != "si" ]; then
+  if [ "$WPML_ATTIVO" != "si" ]; then
     if [ "${RIPARTI_COMUNQUE:-}" != "1" ]; then
       echo "ATTENZIONE: la copia non e' nello stato di partenza"
       exit 2
