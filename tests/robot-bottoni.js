@@ -552,6 +552,12 @@ async function annulla(n) {
           if (!riga16d) guasti.push('16d: la riga URL chiusa (.mee-lang-url-chiusa) non c\'e\'');
           else {
             const testoRiga = (await riga16d.innerText().catch(() => '')) || '';
+            /* Su un articolo nuovo Gutenberg apre una finestra (guida/modelli) che copre i tasti: si chiude prima di cliccare. */
+            for (let i = 0; i < 3; i++) {
+              if ((await pagina.locator('.components-modal__screen-overlay').count().catch(() => 0)) < 1) break;
+              await pagina.keyboard.press('Escape').catch(() => {});
+              await pagina.waitForTimeout(500);
+            }
             const tasto16d = riga16d.locator('button', { hasText: 'Translate' }).first();
             if (!/youtu/i.test(testoRiga)) guasti.push('16d: la riga chiusa non mostra l\'indirizzo');
             if ((await tasto16d.count().catch(() => 0)) < 1) guasti.push('16d: la riga chiusa non ha il tasto Translate');
