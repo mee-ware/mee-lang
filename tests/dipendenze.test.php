@@ -60,6 +60,18 @@ function file_progetto( $radice ) {
 	return $out;
 }
 
+/* Una fetta "file#comune" o "file#N" (N da 1 a 17): il file deve esistere. */
+function fetta_valida( $g, $radice ) {
+	$parti = explode( '#', $g, 2 );
+	if ( ! is_file( $radice . '/' . $parti[0] ) ) {
+		return false;
+	}
+	if ( 'comune' === $parti[1] ) {
+		return true;
+	}
+	return ctype_digit( $parti[1] ) && (int) $parti[1] >= 1 && (int) $parti[1] <= 17;
+}
+
 function glob_espandi( $g, $files ) {
 	$re  = glob_regex( $g );
 	$out = array();
@@ -105,6 +117,12 @@ foreach ( $mappa as $chiave => $globs ) {
 			$morti[] = $chiave . ' (glob vuoto)';
 			continue;
 		}
+		if ( false !== strpos( $g, '#' ) ) {
+			if ( ! fetta_valida( $g, $radice ) ) {
+				$morti[] = $chiave . ': ' . $g . ' (fetta non valida)';
+			}
+			continue;
+		}
 		if ( ! glob_espandi( $g, $files ) ) {
 			$morti[] = $chiave . ': ' . $g;
 		}
@@ -131,6 +149,10 @@ foreach ( $mappa as $chiave => $globs ) {
 		$da_guardare = array_merge( $da_guardare, $mappa['_comuni'] );
 	}
 	foreach ( $da_guardare as $g ) {
+		if ( false !== strpos( $g, '#' ) ) {
+			$coperti[ substr( $g, 0, strpos( $g, '#' ) ) ] = true;
+			continue;
+		}
 		foreach ( glob_espandi( $g, $files ) as $f ) {
 			$coperti[ $f ] = true;
 		}
@@ -156,6 +178,24 @@ sort( $scoperti );
 ok( ! $scoperti, 'ogni file di includes/ e assets/ e\' catturato da robot:* o php:tutte (' . count( $tracciati ) . ' file tracciati)' );
 foreach ( $scoperti as $f ) {
 	echo "       scoperto: $f\n";
+}
+
+/* (d) ogni contratto 1-17 ha il suo marcatore nel JS, o e' conservativo (informazione, non errore). */
+echo "== le fette di tests/robot-bottoni.js ==\n";
+$righe_js = is_readable( $radice . '/tests/robot-bottoni.js' ) ? explode( "\n", (string) file_get_contents( $radice . '/tests/robot-bottoni.js' ) ) : array();
+ok( ! empty( $righe_js ), 'tests/robot-bottoni.js e\' leggibile' );
+$con_marcatore = array();
+foreach ( $righe_js as $riga ) {
+	if ( preg_match( '#^\s*(/\*\s*|//\s*contratto\s+)([0-9]+)[.\s\[]#', $riga, $m ) ) {
+		$con_marcatore[ (int) $m[2] ] = true;
+	}
+}
+for ( $n = 1; $n <= 17; $n++ ) {
+	if ( isset( $con_marcatore[ $n ] ) ) {
+		ok( true, "marcatore del contratto $n trovato" );
+	} else {
+		ok( true, "contratto $n senza marcatore: fetta conservativa (tutto il file)" );
+	}
 }
 
 echo "\n" . ( 0 === $ko ? "TUTTO VERDE\n" : "$ko prove SBAGLIATE\n" );

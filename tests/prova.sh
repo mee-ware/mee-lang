@@ -2,10 +2,12 @@
 # tests/prova.sh - un solo comando per tutte le prove di mee-lang.
 # 1. Calcola l'impronta dei file che ogni prova guarda (tests/dipendenze.json).
 # 2. Se l'impronta e' la stessa di una prova gia' verde, la salta (cache in tests/.cache/).
-# 3. Altrimenti rifa solo le prove cambiate; i robot in UNA chiamata SOLO=...
+# 3. Altrimenti rifa solo le prove cambiate: o UN giro completo del robot (se cambia
+#    lo stato dopo l'import), o UNA chiamata SOLO=... con i soli contratti da rifare. Mai tutti e due.
 # 4. Si lancia UNA volta, a fine lavoro: bash tests/prova.sh
 # 5. I modelli che scrivono i test NON devono lanciare il robot: lo lancia Claude.
-# 6. --solo-elenco dice cosa rifarebbe senza lanciare niente.
+# 6. --solo-elenco dice cosa rifarebbe (e quale MODO) senza lanciare niente.
+# 7. PROVA_IMPRONTE=1 con --solo-elenco stampa le impronte (la usa tests/cache.test.php).
 set -u
 QUI="$(cd "$(dirname "$0")/.." && pwd)"
 MAPPA="${PROVA_MAPPA:-$QUI/tests/dipendenze.json}"
@@ -51,9 +53,14 @@ globs_prova() {
 CHIAVI=" $(chiavi_mappa | tr '\n' ' ') "
 
 # Bash 3.2 (quello di macOS) non ha globstar: i glob "cartella/**" si espandono con find.
+# Un glob "file#comune" o "file#N" e' una fetta di file: si tiene se il file esiste.
 espandi_glob() {
 	local g="$1" base f
 	case "$g" in
+		*'#'*)
+			[ -f "${g%%#*}" ] && printf '%s\n' "$g"
+			return 0
+			;;
 		*'**'*)
 			base="${g%%\*\**}"
 			base="${base%/}"
@@ -76,9 +83,43 @@ files_prova() {
 	done < <(globs_prova "$1") | LC_ALL=C sort -u
 }
 
+# Impronta di una fetta di robot-bottoni.js: "file#comune" o "file#N".
+# Il contratto N va dal suo marcatore (/* N. ... oppure // contratto N ...) fino alla riga
+# prima del marcatore successivo. Una riga "    }" chiude la fetta: la coda finale del robot
+# resta comune (cosi' una modifica alla coda rifa tutti i contratti). Un contratto senza
+# marcatore ha come fetta tutto il file (conservativo). Le righe senza fetta sono comuni.
+hash_pezzo() {
+	local f="${1%%#*}" parte="${1#*#}"
+	if [ ! -f "$f" ]; then
+		printf 'mancante:%s\n' "$1"
+		return 0
+	fi
+	grep -nE '^[[:space:]]*(/\*[[:space:]]*|//[[:space:]]*contratto[[:space:]]+)[0-9]+[.[:space:]\[]' "$f" \
+		| sed -E 's/^([0-9]+):[[:space:]]*(\/\*[[:space:]]*|\/\/[[:space:]]*contratto[[:space:]]+)([0-9]+).*/\1 \3/' \
+		> "$LAVORO/marcatori.txt"
+	if [ "$parte" != comune ] && ! awk -v n="$parte" '$2 == n { t = 1 } END { exit !t }' "$LAVORO/marcatori.txt"; then
+		git hash-object -- "$f"
+		return 0
+	fi
+	awk -v parte="$parte" '
+		BEGIN { cur = "comune"; p = 0 }
+		NR == FNR { if ($1 != "") { k++; ln[k] = $1 + 0; nn[k] = $2 } next }
+		{
+			if (p < k && FNR == ln[p + 1]) { p++; cur = nn[p] }
+			else if ($0 ~ /^    \}[ \t]*$/) { cur = "comune" }
+			if (cur == parte) print
+		}
+	' "$LAVORO/marcatori.txt" "$f" | git hash-object --stdin
+}
+
 impronta_prova() {
 	{
-		files_prova "$1" | tr '\n' '\0' | xargs -0 -r git hash-object -- 2>/dev/null
+		files_prova "$1" | while IFS= read -r g; do
+			case "$g" in
+				*'#'*) hash_pezzo "$g" ;;
+				*) printf '%s\0' "$g" | xargs -0 -r git hash-object -- 2>/dev/null ;;
+			esac
+		done
 		printf '%s\n' "$1"
 	} | shasum -a 1 | awk '{print $1}'
 }
@@ -147,6 +188,33 @@ if ha_chiave dump:import; then
 	valuta_prova dump:import
 fi
 
+# Robot: il giro completo serve se cambia lo stato dopo l'import (i contratti 1,3,4,5,6
+# partono dallo stato PRIMA dell'import, e dump:import lo rigenera). Altrimenti SOLO=<da rifare>.
+FULL_ROBOT=0
+if ha_chiave dump:import && [ "$(stato_di dump:import)" = RIFARE ]; then
+	FULL_ROBOT=1
+fi
+for n in 1 3 4 5 6; do
+	if ha_chiave "robot:$n" && [ "$(stato_di "robot:$n")" = RIFARE ]; then
+		FULL_ROBOT=1
+	fi
+done
+
+ROBOT_RIFARE=()
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do
+	p="robot:$n"
+	ha_chiave "$p" || continue
+	[ "$(stato_di "$p")" = RIFARE ] && ROBOT_RIFARE+=("$n")
+done
+
+if [ "$FULL_ROBOT" = 1 ]; then
+	MODO="giro completo"
+elif [ "${#ROBOT_RIFARE[@]}" -gt 0 ]; then
+	MODO="SOLO=$(IFS=,; printf '%s' "${ROBOT_RIFARE[*]}")"
+else
+	MODO="niente da rifare"
+fi
+
 if [ "$ELENCO" = 1 ]; then
 	for p in "${PROVE[@]}"; do
 		if [ "$(stato_di "$p")" = PASSATA ]; then
@@ -155,21 +223,14 @@ if [ "$ELENCO" = 1 ]; then
 			printf '%s: RIFARE\n' "$p"
 		fi
 	done
+	if [ "${PROVA_IMPRONTE:-}" = 1 ]; then
+		for p in "${PROVE[@]}"; do
+			printf 'IMPRONTA %s %s\n' "$p" "$(impronta_salvata "$p")"
+		done
+	fi
+	printf 'MODO: %s\n' "$MODO"
 	exit 0
 fi
-
-# Giro completo del robot: serve quando lo stato dopo l'import e' da rifare.
-FULL_ROBOT=0
-if ha_chiave dump:import && [ "$(stato_di dump:import)" = RIFARE ]; then
-	FULL_ROBOT=1
-fi
-
-ROBOT_RIFARE=()
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do
-	p="robot:$n"
-	ha_chiave "$p" || continue
-	[ "$(stato_di "$p")" = RIFARE ] && ROBOT_RIFARE+=("$n")
-done
 
 contratto_verde() {
 	local n="$1" log="$2"
@@ -180,7 +241,7 @@ contratto_verde() {
 	fi
 }
 
-# 1. Dump dopo l'import: giro completo, che rimette anche il bollino dei robot.
+# 1. Giro completo del robot dopo l'import: valuta tutti i contratti dalle sue righe.
 if [ "$FULL_ROBOT" = 1 ]; then
 	LOG="$LAVORO/robot-completo.log"
 	SALVA_DOPO_IMPORT=1 bash tests/robot-bottoni.sh 2>&1 | tee "$LOG"
@@ -219,7 +280,7 @@ if [ "$(stato_di php:tutte)" = RIFARE ]; then
 	fi
 fi
 
-# 3. Robot: una sola chiamata SOLO=<numeri da rifare>.
+# 3. Robot: una sola chiamata SOLO=<numeri da rifare> (solo se non c'e' il giro completo).
 if [ "$FULL_ROBOT" = 0 ] && [ "${#ROBOT_RIFARE[@]}" -gt 0 ]; then
 	LISTA="$(IFS=,; printf '%s' "${ROBOT_RIFARE[*]}")"
 	LOG="$LAVORO/robot-solo.log"

@@ -19,7 +19,8 @@
     "includes/woocommerce.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#1",
     "tests/robot-bottoni.sh"
   ],
   "robot:2": [
@@ -32,7 +33,8 @@
     "includes/relazioni.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#2",
     "tests/robot-bottoni.sh"
   ],
   "robot:3": [
@@ -43,7 +45,8 @@
     "includes/attivazione.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#3",
     "tests/robot-bottoni.sh"
   ],
   "robot:4": [
@@ -60,7 +63,8 @@
     "includes/coda.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#4",
     "tests/robot-bottoni.sh"
   ],
   "robot:5": [
@@ -70,7 +74,8 @@
     "includes/attivazione.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#5",
     "tests/robot-bottoni.sh"
   ],
   "robot:6": [
@@ -83,7 +88,8 @@
     "assets/js/controllo-gruppi.js",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#6",
     "tests/robot-bottoni.sh"
   ],
   "robot:7": [
@@ -96,13 +102,15 @@
     "assets/js/editor-*.js",
     "assets/css/contesto.css",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#7",
     "tests/robot-bottoni.sh"
   ],
   "robot:8": [
     "includes/**",
     "assets/**",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#8",
     "tests/robot-bottoni.sh"
   ],
   "robot:9": [
@@ -111,7 +119,8 @@
     "includes/lingue.php",
     "assets/css/selettore.css",
     "assets/js/editor-lingua.js",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#9",
     "tests/robot-bottoni.sh"
   ],
   "robot:10": [
@@ -123,7 +132,8 @@
     "includes/elenchi.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#10",
     "tests/robot-bottoni.sh"
   ],
   "robot:11": [
@@ -135,7 +145,8 @@
     "assets/js/editor-*.js",
     "assets/css/contesto.css",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#11",
     "tests/robot-bottoni.sh"
   ],
   "robot:12": [
@@ -147,7 +158,8 @@
     "assets/js/editor-*.js",
     "assets/css/contesto.css",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#12",
     "tests/robot-bottoni.sh"
   ],
   "robot:13": [
@@ -161,7 +173,8 @@
     "assets/js/editor-*.js",
     "assets/css/selettore.css",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#13",
     "tests/robot-bottoni.sh"
   ],
   "robot:14": [
@@ -173,7 +186,8 @@
     "includes/segmenti.php",
     "assets/js/editor-*.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#14",
     "tests/robot-bottoni.sh"
   ],
   "robot:15": [
@@ -183,7 +197,8 @@
     "includes/segmenti.php",
     "assets/js/editor-*.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#15",
     "tests/robot-bottoni.sh"
   ],
   "robot:16": [
@@ -196,7 +211,8 @@
     "includes/url.php",
     "assets/js/editor-*.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#16",
     "tests/robot-bottoni.sh"
   ],
   "robot:17": [
@@ -207,7 +223,8 @@
     "includes/lingue.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
-    "tests/robot-bottoni.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#17",
     "tests/robot-bottoni.sh"
   ],
   "php:tutte": [
@@ -241,6 +258,10 @@
     "includes/lingue.php",
     "includes/relazioni.php",
     "includes/lingua-corrente.php",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#1",
+    "tests/robot-bottoni.js#3",
+    "tests/robot-bottoni.js#4",
     "tests/robot-bottoni.sh"
   ]
 }
