@@ -133,7 +133,7 @@ async function annulla(n) {
     if (pagina.url().includes('wp-login.php')) { console.log('NON PROVATO: login'); await browser.close(); process.exit(2); }
 
     /* 1. Partenza */
-    let undoPendente = false;
+    let undoPendente = !!SOLO && deve(2); /* con SOLO il contratto 1 e' saltato e non lo imposta: lo stato salvato e' gia' dopo l'import, l'Undo si fa in fondo */
     if (salta(1)) {
       // contratto 1 saltato
     } else {
