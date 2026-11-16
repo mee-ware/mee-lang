@@ -437,7 +437,9 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 		return;
 	}
 	$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $codice ) : '';
-	$nome     = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : strtoupper( $codice );
+	/* [16/11/2026] Stessa impostazione del selettore nel resto del backend: con «sigla» si scrive il codice minuscolo (it), non il nome per esteso. */
+	$sigla    = 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' );
+	$nome     = $sigla ? $codice : ( function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : strtoupper( $codice ) );
 	$barra->add_node( array(
 		'id'    => 'mee-lang-bandiera',
 		'title' => ( '' !== $bandiera ? '<span class="wp-exclude-emoji">' . esc_html( $bandiera ) . '</span> ' : '' ) . esc_html( $nome ),
@@ -466,7 +468,7 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 			continue;
 		}
 		$b = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $cod ) : '';
-		$n = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $cod ) : strtoupper( $cod );
+		$n = $sigla ? $cod : ( function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $cod ) : strtoupper( $cod ) );
 		$barra->add_node( array(
 			'parent' => 'mee-lang-bandiera',
 			'id'     => 'mee-lang-bandiera-' . sanitize_key( $cod ),

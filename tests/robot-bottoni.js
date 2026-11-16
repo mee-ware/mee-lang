@@ -365,12 +365,23 @@ async function annulla(n) {
       /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
       {
         const guasti = [];
+        php('update_option("mee_lang_selettore_scritta","sigla")'); // [16/11/2026] come sul sito di Breed: la barra nera scrive la sigla
         await apri(BASE + '/wp-admin/post.php?post=20836&action=edit', 'editor 20836 titolo');
         await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 30000, 1000);
         await pagina.waitForTimeout(9000);
         let originale = 0; for (const f of pagina.frames()) originale += await f.locator('.mee-lang-titolo-originale').count().catch(() => 0);
         console.log('TITOLO 20836: righe con il titolo originale sotto il titolo ' + originale);
         if (originale !== 1) guasti.push('20836: attesa 1 riga con il titolo originale sotto il titolo della tela, trovate ' + originale);
+        // [16/11/2026] «Grafica uniforme»: l'originale del titolo ha la stessa etichetta delle finestre (bandierina + nome) e la barra nera scrive la sigla minuscola, non il nome per esteso
+        const grafica = await pagina.evaluate(() => {
+          const d = (document.querySelector('iframe[name="editor-canvas"]') || {}).contentDocument || document;
+          const r = d.querySelector('.mee-lang-titolo-originale');
+          const barra = document.querySelector('#wp-admin-bar-mee-lang-bandiera > .ab-item');
+          return { etichetta: r && r.children[0] ? r.children[0].textContent : '', barra: barra ? barra.textContent.trim() : '' };
+        });
+        console.log('GRAFICA 20836: etichetta del titolo «' + grafica.etichetta + '», barra nera «' + grafica.barra + '»');
+        if (!(/[\u{1F1E6}-\u{1F1FF}]/u.test(grafica.etichetta) && /english/i.test(grafica.etichetta))) guasti.push('20836: l\'originale del titolo non ha bandierina e nome come le finestre («' + grafica.etichetta + '»)');
+        if (!/^\S+\s+it$/.test(grafica.barra)) guasti.push('20836: la barra nera dovrebbe dire la sigla minuscola (bandierina + it), dice «' + grafica.barra + '»');
         await pagina.evaluate(() => { window.wp.data.dispatch('core/editor').editPost({ title: 'ROBOT titolo nella tela' }); });
         await pagina.waitForTimeout(1500);
         await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');

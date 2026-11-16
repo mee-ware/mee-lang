@@ -528,8 +528,15 @@
 				if (!campo || !titolo || doc.querySelector('.mee-lang-titolo-originale')) { return; }
 				var riga = doc.createElement('div');
 				riga.className = 'mee-lang-titolo-originale';
-				riga.style.cssText = 'font-size:13px;color:#6b7280;margin:4px 0 12px;';
-				riga.textContent = (campo.getAttribute('data-mee-lang-nome-da') || '') + ': ' + (campo.getAttribute('data-mee-lang-originale') || '');
+				riga.style.cssText = 'margin:4px 0 14px;';
+				var etichetta = doc.createElement('div');
+				etichetta.style.cssText = 'font-size:11px;color:#6b7280;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;';
+				etichetta.textContent = nomeLingua(dati.da);
+				var testoOriginale = doc.createElement('div');
+				testoOriginale.style.cssText = 'font-size:14px;color:#374151;';
+				testoOriginale.textContent = campo.getAttribute('data-mee-lang-originale') || '';
+				riga.appendChild(etichetta);
+				riga.appendChild(testoOriginale);
 				(titolo.closest('.edit-post-visual-editor__post-title-wrapper') || titolo.parentNode).appendChild(riga);
 			} catch (e) { /* mai rompere l'editor */ }
 		}
