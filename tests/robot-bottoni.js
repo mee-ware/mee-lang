@@ -646,10 +646,21 @@ async function annulla(n) {
         const campo = pagina.locator('input[name^="mee_lang_str["]').first();
         const quantiCampi = await campo.count();
         console.log('CONTRATTO17 tabella: righe ' + righeTabella + ', campi ' + quantiCampi);
-        /* [16/11/2026] «dice English ma sono tutte parole italiane»: la prima colonna e' il testo come scritto nel plugin, non una lingua. */
-        const intestazione17 = await pagina.evaluate(() => { const th = document.querySelectorAll('.mee-lang-tabella-lingue thead th'); return th.length > 1 ? th[1].innerText.trim() : ''; }).catch(() => '');
-        console.log('CONTRATTO17 intestazione della colonna originale: ' + intestazione17);
-        if (!/^Original text/i.test(intestazione17)) guasti.push('17: la prima colonna delle frasi dice ' + intestazione17 + ' invece di Original text');
+        /* [16/11/2026] la lingua vera di ogni frase: nessuna colonna dice Original text; ogni riga ha il suo menu della lingua e nessun campo nella lingua scelta. */
+        const esame17 = await pagina.evaluate(() => {
+          const teste = [...document.querySelectorAll('.mee-lang-tabella-lingue thead th')].map((t) => t.innerText.trim());
+          const righe = [...document.querySelectorAll('.mee-lang-tabella-lingue tbody tr')].filter((r) => r.querySelector('select.mee-lang-lingua-frase'));
+          let campoNellaSua = 0;
+          for (const r of righe) {
+            const lingua = r.querySelector('select.mee-lang-lingua-frase').value;
+            if (r.querySelector('input[name$="][' + lingua + ']"]')) campoNellaSua++;
+          }
+          return { teste, righe: righe.length, campoNellaSua };
+        }).catch(() => ({ teste: [], righe: 0, campoNellaSua: 0 }));
+        console.log('CONTRATTO17 righe con menu lingua: ' + esame17.righe + ', campi nella lingua della frase: ' + esame17.campoNellaSua + ', teste: ' + esame17.teste.join('/'));
+        if (esame17.teste.some((t) => /original text/i.test(t))) guasti.push('17: una colonna dice ancora Original text');
+        if (esame17.righe < 1) guasti.push('17: nessuna riga ha il menu della lingua della frase');
+        if (esame17.campoNellaSua > 0) guasti.push('17: ' + esame17.campoNellaSua + ' righe hanno un campo nella lingua della frase stessa');
         if (!quante) guasti.push('nessuna frase raccolta: non c\'e\' niente da mostrare (visitate le pagine tradotte?)');
         else if (righeTabella < 1 || quantiCampi < 1) guasti.push('la tabella Strings non ha almeno una frase con il campo da tradurre');
         else {
@@ -662,7 +673,7 @@ async function annulla(n) {
             /* il salvataggio fa un reindirizzamento: si aspetta che finisca, se no il contratto dopo (13) trova la pagina ancora in navigazione */
             await pagina.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
             await pagina.waitForTimeout(1500);
-            const trovato = await aspetta(async () => 'trovato' === php('(function(){foreach((array)get_option("mee_lang_stringhe_da_tradurre",array()) as $l=>$f){foreach(array_keys((array)$f) as $fr){$r=mee_lang_memoria_cerca((string)$fr,mee_lang_lingua_del_sito(),(string)$l);if(is_array($r)&&false!==strpos((string)$r["tradotto"],"ROBOT-17"))return "trovato";}}return "assente";})()'), 30000, 2000);
+            const trovato = await aspetta(async () => 'trovato' === php('(function(){foreach((array)get_option("mee_lang_stringhe_da_tradurre",array()) as $l=>$f){foreach(array_keys((array)$f) as $fr){$r=mee_lang_memoria_cerca((string)$fr,mee_lang_stringa_lingua((string)$fr,mee_lang_lingue_attive(),mee_lang_lingua_del_sito()),(string)$l);if(is_array($r)&&false!==strpos((string)$r["tradotto"],"ROBOT-17"))return "trovato";}}return "assente";})()'), 30000, 2000);
             console.log('CONTRATTO17 memoria: ROBOT-17 ' + (trovato ? 'trovato' : 'assente'));
             if (!trovato) guasti.push('dopo il salvataggio la memoria non contiene ROBOT-17');
           }

@@ -100,6 +100,7 @@ function mee_lang_stringhe_traduci( $tradotto, $originale, $dominio ) {
 			}
 		}
 		mee_lang_stringhe_viste( $lingua, $tradotto );
+		mee_lang_stringa_dominio_visto( $tradotto, $dominio );
 		return $tradotto;
 	}
 
@@ -124,6 +125,7 @@ function mee_lang_stringhe_traduci( $tradotto, $originale, $dominio ) {
 
 	// 7. Se non trovato, aggiungi all'elenco statico
 	mee_lang_stringhe_viste( $lingua, $tradotto );
+	mee_lang_stringa_dominio_visto( $tradotto, $dominio );
 
 	return $tradotto;
 }
@@ -162,6 +164,21 @@ function mee_lang_stringhe_salva_viste() {
 
 	if ( $modificato ) {
 		update_option( 'mee_lang_stringhe_da_tradurre', $salvate, false );
+	}
+
+	$domini = get_option( 'mee_lang_stringhe_dominio', array() );
+	if ( ! is_array( $domini ) ) {
+		$domini = array();
+	}
+	$nuovi = false;
+	foreach ( mee_lang_stringa_dominio_visto() as $testo => $dom ) {
+		if ( ! isset( $domini[ $testo ] ) && count( $domini ) < 2000 ) {
+			$domini[ $testo ] = $dom;
+			$nuovi            = true;
+		}
+	}
+	if ( $nuovi ) {
+		update_option( 'mee_lang_stringhe_dominio', $domini, false );
 	}
 }
 
@@ -209,11 +226,11 @@ if ( ! function_exists( 'mee_lang_frasi_raccolte' ) ) {
  * @return string Testo tradotto, stringa vuota se non c'e'.
  */
 if ( ! function_exists( 'mee_lang_stringa_in_memoria' ) ) {
-	function mee_lang_stringa_in_memoria( $frase, $lingua, $sito ) {
+	function mee_lang_stringa_in_memoria( $frase, $lingua, $sito, $origine_frase = '' ) {
 		if ( ! function_exists( 'mee_lang_memoria_cerca' ) ) {
 			return '';
 		}
-		foreach ( array( (string) $sito, 'en' ) as $origine ) {
+		foreach ( array_unique( array( (string) $origine_frase, (string) $sito, 'en' ) ) as $origine ) {
 			if ( '' === $origine ) {
 				continue;
 			}
@@ -243,13 +260,29 @@ if ( ! function_exists( 'mee_lang_translate_righe_stringhe' ) ) {
 		$righe  = array();
 
 		foreach ( $pagina as $frase ) {
+			$info       = mee_lang_stringa_lingua_info( $frase, $lingue, $sito );
 			$traduzioni = array();
+			$dal_plugin = array();
 			foreach ( $lingue as $lingua ) {
-				$traduzioni[ $lingua ] = mee_lang_stringa_in_memoria( $frase, $lingua, $sito );
+				if ( $lingua === $info['lingua'] ) {
+					continue;
+				}
+				$testo = mee_lang_stringa_in_memoria( $frase, $lingua, $sito, $info['lingua'] );
+				if ( '' === $testo ) {
+					$testo = mee_lang_stringa_dal_plugin( $frase, $lingua );
+					if ( '' !== $testo ) {
+						$dal_plugin[ $lingua ] = true;
+					}
+				}
+				$traduzioni[ $lingua ] = $testo;
 			}
 			$righe[] = array(
 				'frase'      => (string) $frase,
+				'dominio'    => mee_lang_stringa_dominio( $frase ),
+				'lingua'     => $info['lingua'],
+				'fonte'      => $info['fonte'],
 				'traduzioni' => $traduzioni,
+				'dal_plugin' => $dal_plugin,
 			);
 		}
 
@@ -271,7 +304,7 @@ if ( ! function_exists( 'mee_lang_translate_righe_stringhe' ) ) {
  * @return int
  */
 if ( ! function_exists( 'mee_lang_salva_stringhe' ) ) {
-	function mee_lang_salva_stringhe( $inviate, $attive, $sito ) {
+	function mee_lang_salva_stringhe( $inviate, $attive, $sito, $scelte = array() ) {
 		$attive = array_map( 'strtolower', (array) $attive );
 		$mappa  = array();
 		foreach ( mee_lang_frasi_raccolte( $attive ) as $frase ) {
@@ -279,21 +312,32 @@ if ( ! function_exists( 'mee_lang_salva_stringhe' ) ) {
 		}
 
 		$salvate = 0;
-		foreach ( (array) $inviate as $hash => $per_lingua ) {
+		$tutti = (array) $inviate + array_fill_keys( array_keys( (array) $scelte ), array() );
+		foreach ( $tutti as $hash => $per_lingua ) {
 			if ( ! is_array( $per_lingua ) || ! isset( $mappa[ (string) $hash ] ) ) {
 				continue;
 			}
 			$frase = $mappa[ (string) $hash ];
+				$scelta = isset( $scelte[ (string) $hash ] ) ? strtolower( (string) $scelte[ (string) $hash ] ) : '';
+				if ( in_array( $scelta, $attive, true ) ) {
+					$gia = get_option( 'mee_lang_stringhe_lingua', array() );
+					$gia = is_array( $gia ) ? $gia : array();
+					if ( ! isset( $gia[ (string) $hash ] ) || $gia[ (string) $hash ] !== $scelta ) {
+						$gia[ (string) $hash ] = $scelta;
+						update_option( 'mee_lang_stringhe_lingua', $gia, false );
+					}
+				}
+				$origine = mee_lang_stringa_lingua( $frase, $attive, $sito );
 			foreach ( $per_lingua as $lingua => $testo ) {
 				$lingua = strtolower( (string) $lingua );
 				$testo  = is_scalar( $testo ) ? trim( function_exists( 'sanitize_text_field' ) ? sanitize_text_field( (string) $testo ) : (string) $testo ) : '';
-				if ( '' === $testo || ! in_array( $lingua, $attive, true ) || $lingua === (string) $sito ) {
+				if ( '' === $testo || ! in_array( $lingua, $attive, true ) || $lingua === $origine ) {
 					continue;
 				}
-				if ( mee_lang_stringa_in_memoria( $frase, $lingua, $sito ) === $testo ) {
+				if ( mee_lang_stringa_in_memoria( $frase, $lingua, $sito, $origine ) === $testo ) {
 					continue;
 				}
-				if ( function_exists( 'mee_lang_memoria_salva_a_mano' ) && mee_lang_memoria_salva_a_mano( $frase, (string) $sito, $lingua, $testo ) ) {
+				if ( function_exists( 'mee_lang_memoria_salva_a_mano' ) && mee_lang_memoria_salva_a_mano( $frase, $origine, $lingua, $testo ) ) {
 					$salvate++;
 				}
 			}
@@ -316,7 +360,8 @@ if ( ! function_exists( 'mee_lang_salva_stringhe_azione' ) ) {
 		$sito    = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		$attive  = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 		$inviate = ( isset( $_POST['mee_lang_str'] ) && is_array( $_POST['mee_lang_str'] ) ) ? wp_unslash( $_POST['mee_lang_str'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ogni valore passa da sanitize_text_field in mee_lang_salva_stringhe()
-		mee_lang_salva_stringhe( $inviate, $attive, $sito );
+		$scelte = ( isset( $_POST['mee_lang_str_lingua'] ) && is_array( $_POST['mee_lang_str_lingua'] ) ) ? array_map( 'sanitize_key', wp_unslash( $_POST['mee_lang_str_lingua'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		mee_lang_salva_stringhe( $inviate, $attive, $sito, $scelte );
 
 		if ( function_exists( 'mee_lang_torna_al_pannello' ) ) {
 			mee_lang_torna_al_pannello( 'traduci', 'stringhe_salvate', array( 'cosa' => 'strings' ) );

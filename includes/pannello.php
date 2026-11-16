@@ -1750,12 +1750,8 @@ function mee_lang_vista_traduci() {
 					</th>
 					<?php foreach ( $attive as $colonna ) : ?>
 						<th>
-							<?php if ( $e_stringhe && $colonna === $sito_tabella ) : /* le frasi dei plugin sono scritte nella lingua del codice del plugin, non per forza in quella del sito */ ?>
-								<?php esc_html_e( 'Original text', 'mee-lang' ); ?>
-							<?php else : ?>
-								<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $colonna ) : strtoupper( $colonna ) ); ?>
-								<?php echo ( $colonna === $sito_tabella ) ? '<span class="mee-lang-originale">*</span>' : ''; ?>
-							<?php endif; ?>
+							<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $colonna ) : strtoupper( $colonna ) ); ?>
+							<?php echo ( ! $e_stringhe && $colonna === $sito_tabella ) ? '<span class="mee-lang-originale">*</span>' : ''; ?>
 						</th>
 					<?php endforeach; ?>
 					<?php if ( ! $e_stringhe ) : ?>
@@ -1775,13 +1771,23 @@ function mee_lang_vista_traduci() {
 						<?php foreach ( $righe_stringhe as $riga_stringa ) : ?>
 							<?php $hash_stringa = md5( (string) $riga_stringa['frase'] ); ?>
 							<tr>
-								<td><strong><?php echo esc_html( (string) $riga_stringa['frase'] ); ?></strong></td>
+								<td>
+									<strong><?php echo esc_html( (string) $riga_stringa['frase'] ); ?></strong>
+									<?php if ( '' !== (string) $riga_stringa['dominio'] ) : ?>
+										<br /><span class="mee-lang-nota"><?php echo esc_html( (string) $riga_stringa['dominio'] ); ?></span>
+									<?php endif; ?>
+									<br /><select form="mee-lang-frasi-stringhe" name="mee_lang_str_lingua[<?php echo esc_attr( $hash_stringa ); ?>]" class="mee-lang-select mee-lang-lingua-frase" title="<?php echo esc_attr( (string) $riga_stringa['fonte'] ); ?>">
+										<?php foreach ( $attive as $opzione ) : ?>
+											<option value="<?php echo esc_attr( $opzione ); ?>" <?php selected( $opzione, (string) $riga_stringa['lingua'] ); ?>><?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $opzione ) : strtoupper( $opzione ) ); ?></option>
+										<?php endforeach; ?>
+									</select>
+								</td>
 								<?php foreach ( $attive as $colonna ) : ?>
 									<td>
-										<?php if ( $colonna === $sito_tabella ) : ?>
+										<?php if ( $colonna === (string) $riga_stringa['lingua'] ) : ?>
 											<span class="mee-lang-punto mee-lang-punto-ok" title="<?php echo esc_attr__( 'original', 'mee-lang' ); ?>">&#9679;</span>
 										<?php else : ?>
-											<input type="text" class="regular-text" form="mee-lang-frasi-stringhe" name="mee_lang_str[<?php echo esc_attr( $hash_stringa ); ?>][<?php echo esc_attr( $colonna ); ?>]" value="<?php echo esc_attr( isset( $riga_stringa['traduzioni'][ $colonna ] ) ? (string) $riga_stringa['traduzioni'][ $colonna ] : '' ); ?>" />
+											<input type="text" class="regular-text" form="mee-lang-frasi-stringhe" name="mee_lang_str[<?php echo esc_attr( $hash_stringa ); ?>][<?php echo esc_attr( $colonna ); ?>]" value="<?php echo esc_attr( isset( $riga_stringa['traduzioni'][ $colonna ] ) ? (string) $riga_stringa['traduzioni'][ $colonna ] : '' ); ?>" <?php echo ! empty( $riga_stringa['dal_plugin'][ $colonna ] ) ? 'data-fonte="plugin" title="' . esc_attr__( 'from the plugin', 'mee-lang' ) . '"' : ''; ?> />
 										<?php endif; ?>
 									</td>
 								<?php endforeach; ?>

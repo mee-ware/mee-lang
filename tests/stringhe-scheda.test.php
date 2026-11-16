@@ -84,6 +84,9 @@ if ( ! function_exists( 'mee_lang_memoria_salva_a_mano' ) ) {
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/relazioni.php';
 require __DIR__ . '/../includes/stringhe.php';
+foreach ( array( 'parole', 'dominio', 'cartella', 'catalogo', 'punti', 'info', 'esito' ) as $mee_lang_pezzo ) {
+	require __DIR__ . '/../includes/stringhe-lingua-' . $mee_lang_pezzo . '.php';
+}
 require __DIR__ . '/../includes/pannello.php';
 
 $ko = 0;
@@ -108,13 +111,13 @@ $GLOBALS['__opzioni']['mee_lang_stringhe_da_tradurre'] = array( 'ko' => array( '
 $righe = mee_lang_translate_righe_stringhe( array( 'ko', 'it' ) );
 ok( 1 === count( $righe ), 'una frase raccolta per il coreano torna come una riga' );
 ok( isset( $righe[0]['frase'] ) && 'Add to cart' === $righe[0]['frase'], 'la riga porta la frase originale' );
-ok( isset( $righe[0]['traduzioni'] ) && 2 === count( $righe[0]['traduzioni'] ), 'e una traduzione per ognuna delle due lingue' );
+ok( isset( $righe[0]['traduzioni'] ) && 1 === count( $righe[0]['traduzioni'] ), 'e nessun campo nella lingua della frase: ne resta uno solo (la lingua della frase non si traduce in se stessa)' );
 
 echo "\nla traduzione gia' in memoria si vede\n";
 mee_lang_memoria_salva_a_mano( 'Add to cart', 'it', 'ko', 'Aggiungi al carrello' );
 $righe = mee_lang_translate_righe_stringhe( array( 'ko', 'it' ) );
 ok( 'Aggiungi al carrello' === $righe[0]['traduzioni']['ko'], 'dopo il salvataggio la riga mostra la traduzione coreana' );
-ok( '' === $righe[0]['traduzioni']['it'], 'e la lingua del sito resta vuota (non si traduce in se stessa)' );
+ok( ! isset( $righe[0]['traduzioni']['it'] ), 'e la lingua della frase non ha il campo (non si traduce in se stessa)' );
 
 echo "\n150 per pagina, con l'offset\n";
 $finte = array();

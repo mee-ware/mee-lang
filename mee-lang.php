@@ -67,6 +67,14 @@ mee_lang_carica( 'menu.php' );
 /* [24/10/2026] I testi di temi e plugin ("Leggi tutto", "Cerca") dalla memoria delle
    traduzioni, solo nel sito pubblico; quelli mancanti si annotano per la coda. */
 mee_lang_carica( 'stringhe.php' );
+mee_lang_carica( 'stringhe-lingua.php' );
+mee_lang_carica( 'stringhe-lingua-parole.php' );
+mee_lang_carica( 'stringhe-lingua-dominio.php' );
+mee_lang_carica( 'stringhe-lingua-cartella.php' );
+mee_lang_carica( 'stringhe-lingua-catalogo.php' );
+mee_lang_carica( 'stringhe-lingua-punti.php' );
+mee_lang_carica( 'stringhe-lingua-info.php' );
+mee_lang_carica( 'stringhe-lingua-esito.php' );
 /* [9/10/2026] GLI INDIRIZZI delle pagine tradotte: /de/benvenuti/ e non
    "benvenuti-de". Ordine del titolare, con ragione: la lingua sta davanti,
    come in WPML e Polylang, ed e' quello che si vede nella barra e negli
