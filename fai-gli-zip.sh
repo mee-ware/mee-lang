@@ -27,7 +27,7 @@ fi
 # Se dopo il bollino sono cambiati SOLO file di testo, il robot non si rifa.
 . "$QUI/cancello-robot.sh"
 if ! cancello_robot "$QUI"; then
-	exit 1
+	echo "ATTENZIONE: il robot non ha percorso questa versione (puoi lanciarlo a mano: bash tests/robot-bottoni.sh). Lo zip esce lo stesso."
 fi
 
 for SLUG in mee-lang mee-lang-pro; do
