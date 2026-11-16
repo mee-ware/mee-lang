@@ -551,9 +551,9 @@ async function annulla(n) {
           const comparse16d = await apriCopia(prova16d.copia);
           let riga16d = null;
           for (const f of pagina.frames()) {
-            const r = f.locator('.mee-lang-inline-editor.mee-lang-url-chiusa').first();
-            /* la riga cambia classe (chiusa -> aperta) quando si preme Translate: dopo averla trovata chiusa la si segue con la classe che non cambia */
-            if ((await r.count().catch(() => 0)) > 0) { riga16d = f.locator('.mee-lang-inline-editor.mee-lang-url').first(); break; }
+            const r = f.locator('.mee-lang-inline-editor.mee-lang-url-chiusa:visible').first();
+            /* la riga cambia classe (chiusa -> aperta) quando si preme Translate: dopo averla trovata chiusa la si segue con la classe che non cambia. Solo righe VISIBILI: nel riquadro nascosto ce n'e' una uguale. */
+            if ((await r.count().catch(() => 0)) > 0) { riga16d = f.locator('.mee-lang-inline-editor.mee-lang-url:visible').first(); break; }
           }
           console.log('CONTRATTO16d prova ' + prova16d.copia + ': finestre ' + comparse16d + ', riga URL chiusa ' + !!riga16d);
           if (!comparse16d) guasti.push('16d: le finestre della copia di prova non sono comparse');
