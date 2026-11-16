@@ -646,6 +646,10 @@ async function annulla(n) {
         const campo = pagina.locator('input[name^="mee_lang_str["]').first();
         const quantiCampi = await campo.count();
         console.log('CONTRATTO17 tabella: righe ' + righeTabella + ', campi ' + quantiCampi);
+        /* [16/11/2026] «dice English ma sono tutte parole italiane»: la prima colonna e' il testo come scritto nel plugin, non una lingua. */
+        const intestazione17 = await pagina.evaluate(() => { const th = document.querySelectorAll('.mee-lang-tabella-lingue thead th'); return th.length > 1 ? th[1].innerText.trim() : ''; }).catch(() => '');
+        console.log('CONTRATTO17 intestazione della colonna originale: ' + intestazione17);
+        if (!/^Original text/i.test(intestazione17)) guasti.push('17: la prima colonna delle frasi dice ' + intestazione17 + ' invece di Original text');
         if (!quante) guasti.push('nessuna frase raccolta: non c\'e\' niente da mostrare (visitate le pagine tradotte?)');
         else if (righeTabella < 1 || quantiCampi < 1) guasti.push('la tabella Strings non ha almeno una frase con il campo da tradurre');
         else {

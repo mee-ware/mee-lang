@@ -1750,8 +1750,12 @@ function mee_lang_vista_traduci() {
 					</th>
 					<?php foreach ( $attive as $colonna ) : ?>
 						<th>
-							<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $colonna ) : strtoupper( $colonna ) ); ?>
-							<?php echo ( $colonna === $sito_tabella ) ? '<span class="mee-lang-originale">*</span>' : ''; ?>
+							<?php if ( $e_stringhe && $colonna === $sito_tabella ) : /* le frasi dei plugin sono scritte nella lingua del codice del plugin, non per forza in quella del sito */ ?>
+								<?php esc_html_e( 'Original text', 'mee-lang' ); ?>
+							<?php else : ?>
+								<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $colonna ) : strtoupper( $colonna ) ); ?>
+								<?php echo ( $colonna === $sito_tabella ) ? '<span class="mee-lang-originale">*</span>' : ''; ?>
+							<?php endif; ?>
 						</th>
 					<?php endforeach; ?>
 					<?php if ( ! $e_stringhe ) : ?>
