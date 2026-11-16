@@ -51,7 +51,11 @@ async function testo() {
 async function scansiona(dove) {
   let t = await testo();
   /* Le frasi raccolte nella tabella «Strings» sono contenuto del sito (anche «not allowed» di WordPress), non messaggi d'errore del plugin: non si scansionano. */
-  const frasi = await pagina.evaluate(() => { const f = document.getElementById('mee-lang-frasi-stringhe'); return f ? f.innerText : ''; }).catch(() => '');
+  const frasi = await pagina.evaluate(() => {
+    if (!document.getElementById('mee-lang-frasi-stringhe')) { return ''; }
+    const corpo = document.querySelector('.mee-lang-tabella-lingue tbody');
+    return corpo ? corpo.innerText : '';
+  }).catch(() => '');
   if (frasi) t = t.split(frasi).join('');
   for (const f of TESTI_ROSSI) {
     if (t.includes(f) && !/wp-content\/plugins\/(?!mee-lang)[^\s]*\.php/.test(t.slice(t.indexOf(f), t.indexOf(f) + 400))) rosso(8, dove + ' dice «' + f + '»: ...' + t.slice(Math.max(0, t.indexOf(f) - 40), t.indexOf(f) + 200).replace(/\n/g, ' ') + '...');
