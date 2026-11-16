@@ -218,6 +218,10 @@ if ( class_exists( 'WooCommerce' ) && function_exists( 'mee_lang_woo_crea_traduz
 if os.environ.get('WOO', '1') == '1':
     steps.append({"step": "runPHP", "code": woo})
 
+# EXTRA_PHP=/percorso/file.php: un passo in piu' a fine blueprint (per le prove su temi a blocchi, 16/11/2026).
+if os.environ.get('EXTRA_PHP'):
+    steps.append({"step": "runPHP", "code": open(os.environ['EXTRA_PHP']).read()})
+
 json.dump({"landingPage": "/chi-siamo/", "login": True, "steps": steps}, open(sys.argv[1], 'w'))
 PY
 
