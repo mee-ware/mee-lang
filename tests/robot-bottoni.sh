@@ -10,6 +10,14 @@ export PATH="/usr/local/bin:$PATH"
 cd "$WP_DIR" || { echo "NON PROVATO: manca $WP_DIR"; exit 2; }
 [ "$(wp option get siteurl 2>/dev/null | tail -1)" = "http://127.0.0.1:$PORTA" ] || { echo "NON PROVATO: siteurl non e' la copia locale"; exit 2; }
 
+# Lucchetto: se resta dopo un robot interrotto, il prossimo giro ripristina da solo.
+LUCCHETTO="$T/.in-corso"
+SPORCO_INTERROTTO=0
+[ -f "$LUCCHETTO" ] && SPORCO_INTERROTTO=1
+mkdir -p "$T"
+: > "$LUCCHETTO"
+trap 'rm -f "$LUCCHETTO"' EXIT INT TERM
+
 DB_AVVIATO=0; WEB_AVVIATO=0
 if ! nc -z 127.0.0.1 3401 >/dev/null 2>&1; then
   /opt/homebrew/opt/mariadb/bin/mariadbd --no-defaults --datadir=$T/db --port=3401 --bind-address=127.0.0.1 --socket=$T/m.sock --log-error=$T/db.err >/dev/null 2>&1 &
@@ -24,13 +32,35 @@ if ! curl -s -o /dev/null --max-time 10 "http://127.0.0.1:$PORTA/wp-login.php"; 
 fi
 curl -s -o /dev/null --max-time 10 "http://127.0.0.1:$PORTA/wp-login.php" || { echo "NON PROVATO: il web non risponde"; exit 2; }
 
-# Controllo stato di partenza (punto 4): se esiste gia' una copia di sicurezza, il database deve essere pulito.
-if [ -f "$T/robot-prima.sql" ]; then
-  MEE_META=$(wp db query "SELECT COUNT(*) FROM wp_postmeta WHERE meta_key='mee_lang'" --skip-column-names 2>/dev/null | tail -1)
+# Controllo stato di partenza (punto 4): se il lucchetto c'e', la copia era
+# rimasta sporca dopo un robot interrotto e si ripristina da sola; se il
+# lucchetto NON c'e' e WPML non e' attivo (e non e' un SOLO), si rifiuta come prima.
+RIPRISTINA_DB=1
+ripristina() {
+  if [ "$RIPRISTINA_DB" = 1 ]; then
+    wp db import $T/robot-prima.sql >/dev/null 2>&1 && echo "Database rimesso com'era." || echo "ATTENZIONE: ripristino fallito, copia in $T/robot-prima.sql"
+  fi
+  rm -f "$LUCCHETTO"
+  [ "$WEB_AVVIATO" = 1 ] && kill "$WEB_PID" 2>/dev/null
+  [ "$DB_AVVIATO" = 1 ] && pkill -f "mariadbd.*--port=3401" 2>/dev/null
+}
+trap ripristina EXIT INT TERM
+
+if [ "$SPORCO_INTERROTTO" = 1 ]; then
+  RIPRISTINATO=0
+  if [ -f "$T/robot-prima.sql" ] && [ "$(wc -c < "$T/robot-prima.sql" 2>/dev/null || echo 0)" -gt 1000000 ]; then
+    wp db import "$T/robot-prima.sql" >/dev/null 2>&1 && RIPRISTINATO=1
+  elif [ -f "$T/robot-dopo-import.sql" ] && [ "$(wc -c < "$T/robot-dopo-import.sql" 2>/dev/null || echo 0)" -gt 1000000 ]; then
+    wp db import "$T/robot-dopo-import.sql" >/dev/null 2>&1 && RIPRISTINATO=1
+  fi
+  [ "$RIPRISTINATO" = 1 ] || { echo "NON PROVATO: la copia era sporca e non c'e' un dump da cui ripristinare"; exit 2; }
+  echo "RIPRISTINO: la copia era rimasta sporca dopo un robot interrotto"
+elif [ -f "$T/robot-prima.sql" ]; then
   WPML_ATTIVO=$(wp plugin is-active sitepress-multilingual-cms >/dev/null 2>&1 && echo si || echo no)
-  if [ "$WPML_ATTIVO" != "si" ]; then
+  if [ -z "${SOLO:-}" ] && [ "$WPML_ATTIVO" != "si" ]; then
     if [ "${RIPARTI_COMUNQUE:-}" != "1" ]; then
       echo "ATTENZIONE: la copia non e' nello stato di partenza"
+      RIPRISTINA_DB=0
       exit 2
     fi
   fi
@@ -44,12 +74,6 @@ wp db export $T/robot-prima.sql >$T/robot-export.log 2>&1; [ "$(wc -c < $T/robot
 if [ -n "${SOLO:-}" ]; then
   wp db import "$SNAPSHOT" >$T/robot-import-snapshot.log 2>&1 || { echo "NON PROVATO: import dello snapshot fallito (vedi $T/robot-import-snapshot.log)"; tail -3 $T/robot-import-snapshot.log; exit 2; }
 fi
-ripristina() {
-  wp db import $T/robot-prima.sql >/dev/null 2>&1 && echo "Database rimesso com'era." || echo "ATTENZIONE: ripristino fallito, copia in $T/robot-prima.sql"
-  [ "$WEB_AVVIATO" = 1 ] && kill "$WEB_PID" 2>/dev/null
-  [ "$DB_AVVIATO" = 1 ] && pkill -f "mariadbd.*--port=3401" 2>/dev/null
-}
-trap ripristina EXIT INT TERM
 
 ROBOT_PASS=$(openssl rand -hex 12)
 wp user get robot-mee-lang >/dev/null 2>&1 || wp user create robot-mee-lang robot-mee-lang@example.invalid --role=administrator --user_pass="$ROBOT_PASS" >$T/robot-utente.log 2>&1

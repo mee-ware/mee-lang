@@ -7,6 +7,8 @@ vendor/
 *.bak
 *.tmp
 tests/_tmp*
+tests/.cache/
+tests/_tmp-breed-woo/.in-corso
 .orig
 *.orig
 *.po~
