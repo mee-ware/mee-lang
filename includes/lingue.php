@@ -101,6 +101,26 @@ function mee_lang_locale_varianti() {
 }
 
 /**
+ * Da un locale WordPress al codice mee-lang: it_IT => it, pt_BR => pt-br.
+ *
+ * [16/11/2026] La conversione sta in un posto solo: la usano la lingua del
+ * sito e l'import quando deve confrontare la lingua del vecchio plugin con
+ * l'impostazione di WordPress.
+ *
+ * @param string $locale Locale WordPress (per esempio it_IT).
+ * @return string Codice mee-lang (per esempio it).
+ */
+function mee_lang_lingua_da_locale( $locale ) {
+	$locale = str_replace( '-', '_', (string) $locale );
+	$varianti = mee_lang_locale_varianti();
+	if ( isset( $varianti[ $locale ] ) ) {
+		return (string) $varianti[ $locale ];
+	}
+	$pezzi = explode( '_', $locale );
+	return strtolower( (string) $pezzi[0] );
+}
+
+/**
  * La lingua del sito: il codice hreflang che WordPress ha davvero.
  *
  * it_IT => it, de_DE => de, pt_BR => pt-br (vedi mee_lang_locale_varianti).
@@ -116,13 +136,7 @@ function mee_lang_lingua_del_sito() {
 			$locale = 'en_US';
 		}
 	}
-	$locale = str_replace( '-', '_', $locale );
-	$varianti = mee_lang_locale_varianti();
-	if ( isset( $varianti[ $locale ] ) ) {
-		return (string) $varianti[ $locale ];
-	}
-	$pezzi = explode( '_', $locale );
-	return strtolower( (string) $pezzi[0] );
+	return mee_lang_lingua_da_locale( $locale );
 }
 
 /**

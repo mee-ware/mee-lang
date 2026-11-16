@@ -1041,7 +1041,6 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 			return array();
 		}
 
-		$mappa  = mee_lang_import_mappa_confermata( $fonte, $opzioni );
 		$lavoro = array(
 			'id'               => uniqid( 'imp_', true ),
 			'fonte'            => $fonte,
@@ -1063,6 +1062,14 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 			'stringhe_saltate' => 0,
 		);
 		$lavoro = mee_lang_import_normalizza( $lavoro );
+
+		/* [16/11/2026] La lingua predefinita del vecchio plugin diventa la lingua
+		   del sito PRIMA di calcolare e salvare le lingue: a import finito il
+		   vecchio plugin si spegne, get_locale() torna all'inglese e mee-lang
+		   scambierebbe l'originale per inglese. */
+		mee_lang_import_allinea_lingua_sito( $lavoro['id'], $fonte );
+
+		$mappa = mee_lang_import_mappa_confermata( $fonte, $opzioni );
 
 		update_option( 'mee_lang_import_lingue_escluse', array(), false );
 
@@ -1145,28 +1152,46 @@ if ( ! function_exists( 'mee_lang_import_frase_stato' ) ) {
 
 		if ( 'finito' === $lavoro['stato'] ) {
 			if ( $lavoro['falliti'] > 0 ) {
-				return sprintf(
+				$frase = sprintf(
 					/* translators: 1: gruppi importati, 2: gruppi saltati. */
 					__( 'Done: %1$d groups imported, %2$d skipped. The skipped groups had no valid pages.', 'mee-lang' ),
 					(int) $lavoro['fatti'],
 					(int) $lavoro['falliti']
 				);
-			}
-
-			if ( $lavoro['copie_fatte'] > 0 ) {
-				return sprintf(
+			} elseif ( $lavoro['copie_fatte'] > 0 ) {
+				$frase = sprintf(
 					/* translators: %d: pagine tradotte create dalle traduzioni importate. */
 					__( 'Done: %d translated pages created from your translations, with the same status as the originals. They are already on your site.', 'mee-lang' ),
 					(int) $lavoro['copie_fatte']
 				);
+			} else {
+				$frase = sprintf(
+					/* translators: 1: gruppi importati, 2: stringhe importate. */
+					__( 'Done: %1$d groups imported, %2$d strings. Your translations now belong to mee-lang.', 'mee-lang' ),
+					(int) $lavoro['fatti'],
+					(int) $lavoro['stringhe_salvate']
+				);
 			}
 
-			return sprintf(
-				/* translators: 1: gruppi importati, 2: stringhe importate. */
-				__( 'Done: %1$d groups imported, %2$d strings. Your translations now belong to mee-lang.', 'mee-lang' ),
-				(int) $lavoro['fatti'],
-				(int) $lavoro['stringhe_salvate']
-			);
+			$avviso = get_option( 'mee_lang_import_avviso_lingua', false );
+			if ( is_array( $avviso ) && ! empty( $avviso['id'] ) ) {
+				$base_lingua = isset( $avviso['lingua'] ) ? (string) $avviso['lingua'] : '';
+				if ( '' !== $base_lingua && function_exists( 'mee_lang_nome_nativo' ) ) {
+					$nome_lingua = mee_lang_nome_nativo( $base_lingua );
+				} else {
+					$nome_lingua = $base_lingua;
+				}
+				if ( '' === $nome_lingua ) {
+					$nome_lingua = $base_lingua;
+				}
+				$frase .= ' ' . sprintf(
+					/* translators: %s: language name. */
+					__( 'Your site stays exactly as it was: its language setting now matches the one in your old plugin (%s), so nothing changes for your visitors. "Undo the import" puts it back.', 'mee-lang' ),
+					$nome_lingua
+				);
+			}
+
+			return $frase;
 		}
 
 		if ( 'copie' === $lavoro['fase'] ) {
@@ -2077,6 +2102,123 @@ if ( ! function_exists( 'mee_lang_import_ricorda_prima' ) ) {
 }
 
 /**
+ * Allinea la lingua del sito alla lingua predefinita del vecchio plugin.
+ *
+ * Il vecchio plugin puo' avere una lingua predefinita diversa da quella di
+ * WordPress: per esempio WPML in italiano con "Lingua del sito" vuota (che vuol
+ * dire inglese). Mentre il plugin e' acceso get_locale() risponde it_IT e
+ * l'import funziona; quando si spegne torna en_US e mee-lang scambierebbe
+ * l'originale per inglese. Qui la lingua predefinita del vecchio plugin si
+ * scrive in WPLANG, e il valore di prima si ricorda: l'annulla lo rimette
+ * com'era.
+ *
+ * @param string $id    L'id del lavoro.
+ * @param string $fonte 'wpml' | 'polylang'.
+ * @return void
+ */
+if ( ! function_exists( 'mee_lang_import_allinea_lingua_sito' ) ) {
+	function mee_lang_import_allinea_lingua_sito( $id, $fonte ) {
+		$id = (string) $id;
+		if ( '' === $id ) {
+			return;
+		}
+		if ( ! function_exists( 'mee_lang_lettore_lingua_base' ) || ! function_exists( 'mee_lang_lingua_da_locale' ) || ! function_exists( 'mee_lang_lingue_base' ) ) {
+			return;
+		}
+		if ( ! function_exists( 'get_option' ) || ! function_exists( 'update_option' ) || ! function_exists( 'add_filter' ) || ! function_exists( 'remove_filter' ) ) {
+			return;
+		}
+
+		$base = (string) mee_lang_lettore_lingua_base( $fonte );
+		if ( '' === $base ) {
+			return;
+		}
+
+		$locali = (array) mee_lang_lingue_base();
+		if ( ! isset( $locali[ $base ] ) ) {
+			return;
+		}
+
+		/* [16/11/2026] Il confronto si fa con l'IMPOSTAZIONE di WordPress, non
+		   con get_locale(): mentre WPML e' acceso get_locale() risponde it_IT
+		   anche se "Lingua del sito" e' vuota (cioe' inglese). */
+		$impostato = defined( 'WPLANG' ) ? (string) WPLANG : (string) get_option( 'WPLANG', '' );
+		if ( '' === $impostato ) {
+			$impostato = 'en_US';
+		}
+		if ( $base === (string) mee_lang_lingua_da_locale( $impostato ) ) {
+			return;
+		}
+		/* Se la costante WPLANG e' scritta in wp-config non si puo' cambiare:
+		   non si tocca. */
+		if ( defined( 'WPLANG' ) ) {
+			return;
+		}
+
+		$locale = (string) $locali[ $base ];
+		/* L'inglese di serie di WordPress e' WPLANG vuoto: se la tabella dice
+		   en_GB si scrive vuoto, se no si cambierebbe la variante del sito. */
+		if ( 'en' === $base && 'en_GB' === $locale ) {
+			$locale = '';
+		}
+
+		mee_lang_import_ricorda_prima( $id, array( 'WPLANG' ) );
+		$prima = (string) get_option( 'WPLANG', '' );
+
+		/* [16/11/2026] update_option('WPLANG') da solo NON scrive se il
+		   pacchetto lingua non e' installato: sanitize_option() rimette il
+		   valore vecchio. Prima si prova a scaricarlo, senza mai far fallire
+		   l'import (niente rete o niente permessi: si va avanti lo stesso). */
+		if ( '' !== $locale ) {
+			if ( ! function_exists( 'wp_download_language_pack' ) && defined( 'ABSPATH' ) ) {
+				foreach ( array( 'wp-admin/includes/translation-install.php', 'wp-admin/includes/file.php', 'wp-admin/includes/misc.php' ) as $file ) {
+					if ( file_exists( ABSPATH . $file ) ) {
+						require_once ABSPATH . $file;
+					}
+				}
+			}
+			if ( function_exists( 'wp_download_language_pack' ) ) {
+				try {
+					@wp_download_language_pack( $locale ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- il download non deve fermare l'import
+				} catch ( \Throwable $e ) {
+					unset( $e );
+				}
+			}
+		}
+
+		/* La scrittura aggira il controllo del pacchetto lingua SOLO per
+		   questa option: e' l'unico modo di far restare la lingua del sito
+		   anche quando il pacchetto non si e' potuto scaricare. */
+		$tieni = static function ( $valore, $opzione, $originale ) {
+			unset( $valore, $opzione );
+			return $originale;
+		};
+		add_filter( 'sanitize_option_WPLANG', $tieni, 10, 3 );
+		update_option( 'WPLANG', $locale );
+		remove_filter( 'sanitize_option_WPLANG', $tieni, 10 );
+
+		/* Se anche cosi' non e' stato scritto non si lascia lo stato a meta':
+		   si rimette il valore di prima con la stessa tecnica. */
+		if ( (string) get_option( 'WPLANG', '' ) === $locale ) {
+			update_option(
+				'mee_lang_import_avviso_lingua',
+				array(
+					'id'     => $id,
+					'lingua' => $base,
+					'locale' => $locale,
+					'prima'  => $prima,
+				),
+				false
+			);
+		} else {
+			add_filter( 'sanitize_option_WPLANG', $tieni, 10, 3 );
+			update_option( 'WPLANG', $prima );
+			remove_filter( 'sanitize_option_WPLANG', $tieni, 10 );
+		}
+	}
+}
+
+/**
  * ANNULLA L'IMPORT: toglie **solo i nostri tre meta** dai post registrati in
  * quel lavoro.
  *
@@ -2180,6 +2322,8 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		$lingue = mee_lang_import_lingue_leggi();
 		unset( $lingue[ $id ] );
 		update_option( 'mee_lang_import_lingue', $lingue );
+
+		delete_option( 'mee_lang_import_avviso_lingua' );
 
 		/* Il vecchio plugin spento a fine import si riaccende, SEMPRE: l'annulla
 		   riporta il sito com'era. Se il bottone punta a un lavoro diverso da
