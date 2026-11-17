@@ -126,16 +126,15 @@ function mee_lang_lingua_da_locale( $locale ) {
  * it_IT => it, de_DE => de, pt_BR => pt-br (vedi mee_lang_locale_varianti).
  */
 function mee_lang_lingua_del_sito() {
-	/* [17/11/2026] La lingua del SITO viene dalle Impostazioni (WPLANG), MAI dal locale
-	   corrente: get_locale() cambia con switch_to_locale e nell'amministrazione, e con la
-	   lingua sbagliata la tabella scambia i collegamenti fra le pagine (Breed: Madureira
-	   finiva su «six Turkish artists»). WPLANG, poi opzione, poi get_locale, poi inglese. */
-	$locale = defined( 'WPLANG' ) ? (string) WPLANG : ( function_exists( 'get_option' ) ? (string) get_option( 'WPLANG', '' ) : '' );
-	if ( '' === $locale && function_exists( 'get_locale' ) ) {
-		$locale = (string) get_locale();
-	}
-	if ( '' === $locale ) {
-		$locale = 'en_US';
+	$locale = (string) get_locale();
+	/* [30/10/2026] Il locale cambia per la pagina (switch_to_locale, solo se il pacchetto
+	   lingua e' installato): la lingua del SITO e' quella delle Impostazioni, non quella di
+	   chi guarda. Come WordPress: costante WPLANG, poi opzione, poi inglese. */
+	if ( function_exists( 'is_locale_switched' ) && ( isset( $GLOBALS['wp_locale_switcher'] ) || ! class_exists( 'WP_Locale_Switcher' ) ) && is_locale_switched() ) {
+		$locale = defined( 'WPLANG' ) ? (string) WPLANG : (string) get_option( 'WPLANG', '' );
+		if ( '' === $locale ) {
+			$locale = 'en_US';
+		}
 	}
 	return mee_lang_lingua_da_locale( $locale );
 }
