@@ -42,6 +42,16 @@ if ( ! function_exists( 'mee_lang_stringa_lingua_info' ) ) {
 			}
 		}
 
+		if ( '' !== $dominio && in_array( 'en', $attive, true ) ) {
+			foreach ( $attive as $altra ) {
+				if ( 'en' !== $altra && '' !== mee_lang_stringa_dal_plugin( $frase, $altra ) ) {
+					return array(
+						'lingua' => 'en',
+						'fonte'  => 'catalogo',
+					);
+				}
+			}
+		}
 		$punti = mee_lang_stringa_punti( $frase, $attive );
 		arsort( $punti );
 		$migliori = array_keys( $punti );

@@ -45,5 +45,10 @@ foreach ( array( 'Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Aggiungi pagi
 }
 $r = mee_lang_stringa_lingua_info( 'Add page', $att, 'it' );
 ok( 'en' === $r['lingua'], 'Add page e inglese anche se il sito e italiano (dice ' . $r['lingua'] . ')' );
+unset( $GLOBALS['__opzioni']['mee_lang_stringhe_lingua'] );
+$r = mee_lang_stringa_lingua_info( 'No categories', $att, 'en' );
+ok( 'en' === $r['lingua'], 'No categories e inglese (dice ' . $r['lingua'] . ')' );
+$r = mee_lang_stringa_lingua_info( 'Nessuna categoria', $att, 'en' );
+ok( 'it' === $r['lingua'], 'Nessuna categoria e italiano (dice ' . $r['lingua'] . ')' );
 echo $ko ? "\n$ko prove ROSSE\n" : "\nTUTTO VERDE\n";
 exit( $ko ? 1 : 0 );
