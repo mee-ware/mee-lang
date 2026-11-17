@@ -212,4 +212,8 @@ meelang_regola( false !== strpos( meelang_leggi( 'includes/import.php' ), '$sito
 meelang_regola( false !== strpos( meelang_leggi( 'includes/attivazione.php' ), "add_action( 'admin_init', 'mee_lang_import_ripara_home' );" ) && false !== strpos( meelang_leggi( 'includes/import.php' ), 'function mee_lang_import_ripara_home' ), 'dopo un import il plugin ripara da solo la home spostata sulla lingua sbagliata', 'il 17/11/2026' );
 /* [17/11/2026] Breed: «ho solo cliccato nel link e basta, non ho tradotto una parola»: il clic su To translate creava una copia italiana. Ora i due link che creano chiedono conferma. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ), 'return confirm(' ) && false !== strpos( meelang_leggi( 'includes/admin-usabilita.php' ), 'return confirm(' ), 'il clic su To translate chiede conferma prima di creare una copia', 'il 17/11/2026' );
+/* [17/11/2026] Breed: le copie finite nel cestino restavano nel gruppo e il trattino portava a un errore. Una copia nel cestino conta come assente. */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/pannello.php' ), '\'trash\' === get_post_status( $id )' ) && false !== strpos( meelang_leggi( 'includes/relazioni.php' ), '\'trash\' !== get_post_status( (int) $gruppo[ $lingua ] )' ), 'una copia nel cestino conta come assente', 'il 17/11/2026' );
+/* [17/11/2026] Breed: tutte le letture del gruppo passano da mee_lang_gruppo(), che scarta le copie nel cestino. */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/relazioni.php' ), '\'trash\' === get_post_status( $id )' ), 'mee_lang_gruppo scarta le copie nel cestino', 'il 17/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

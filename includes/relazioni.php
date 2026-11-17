@@ -114,6 +114,10 @@ function mee_lang_gruppo( $post_id ) {
 		if ( '' === $lingua || $id <= 0 ) {
 			continue;
 		}
+		/* [17/11/2026] Una copia nel cestino non e' una copia (Breed: il trattino portava a "You cannot edit this item because it is in the Trash"). Il meta resta: se la copia torna dal cestino rientra da sola nel gruppo. */
+		if ( function_exists( 'get_post_status' ) && 'trash' === get_post_status( $id ) ) {
+			continue;
+		}
 		$pulito[ $lingua ] = $id;
 	}
 
@@ -314,7 +318,7 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	/* Se la traduzione c'e' gia' nel gruppo non si crea un doppione.
 	   Un ID morto (post cancellato) non conta come traduzione: se no la
 	   lingua resterebbe senza pagina per sempre. */
-	if ( isset( $gruppo[ $lingua ] ) && (int) $gruppo[ $lingua ] > 0 && get_post( (int) $gruppo[ $lingua ] ) ) {
+	if ( isset( $gruppo[ $lingua ] ) && (int) $gruppo[ $lingua ] > 0 && get_post( (int) $gruppo[ $lingua ] ) && 'trash' !== get_post_status( (int) $gruppo[ $lingua ] ) ) {
 		return 0;
 	}
 

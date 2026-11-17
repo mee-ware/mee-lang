@@ -1269,7 +1269,12 @@ function mee_lang_id_copia( $post_id, $lingua ) {
 	if ( ! is_array( $gruppo ) || ! isset( $gruppo[ $lingua ] ) ) {
 		return 0;
 	}
-	return (int) $gruppo[ $lingua ];
+	$id = (int) $gruppo[ $lingua ];
+	/* [17/11/2026] Una copia nel cestino non e' una copia: il trattino portava a "You cannot edit this item because it is in the Trash". */
+	if ( $id > 0 && function_exists( 'get_post_status' ) && 'trash' === get_post_status( $id ) ) {
+		return 0;
+	}
+	return $id;
 }
 
 /**
