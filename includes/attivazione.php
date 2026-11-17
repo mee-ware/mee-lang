@@ -33,6 +33,7 @@ register_deactivation_hook( $mee_lang_file_plugin, 'mee_lang_disattiva' );
    option, niente di piu'. Nessuna migrazione distruttiva. */
 add_action( 'admin_init', 'mee_lang_aggiorna_se_serve' );
 add_action( 'admin_init', 'mee_lang_import_automatico_se_serve' );
+add_action( 'admin_init', 'mee_lang_import_ripara_home' );
 /* SOLO-PRO */
 /* [12/11/2026] Se Free e Pro sono attivi insieme, il Free si spegne da solo e
    resta il Pro; l'avviso che lo dice compare una volta sola. */

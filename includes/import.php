@@ -2488,3 +2488,22 @@ if ( ! function_exists( 'mee_lang_import_pulisci' ) ) {
 		return $tolti;
 	}
 }
+
+/* [17/11/2026] Breed: un import fatto col codice vecchio aveva spostato la home sulla copia nella lingua del pannello (italiano) invece che nella lingua del sito. Una volta sola, dopo un import: se la pagina iniziale non e' nella lingua del sito e nel suo gruppo c'e' la sorella pubblicata nella lingua del sito, si punta a quella. Il cliente non deve toccare niente. */
+if ( ! function_exists( 'mee_lang_import_ripara_home' ) ) {
+	function mee_lang_import_ripara_home() {
+		if ( array() === (array) get_option( 'mee_lang_import_fatto', array() ) || get_option( 'mee_lang_home_riparata' ) ) {
+			return;
+		}
+		update_option( 'mee_lang_home_riparata', 1, false );
+		$sito = (string) mee_lang_lingua_del_sito();
+		foreach ( array( 'page_on_front', 'page_for_posts' ) as $opzione ) {
+			$attuale = (int) get_option( $opzione );
+			$gruppo  = $attuale > 0 ? mee_lang_gruppo( $attuale ) : array();
+			$giusta  = isset( $gruppo[ $sito ] ) ? (int) $gruppo[ $sito ] : 0;
+			if ( $giusta > 0 && $giusta !== $attuale && 'publish' === get_post_status( $giusta ) ) {
+				update_option( $opzione, $giusta );
+			}
+		}
+	}
+}
