@@ -438,7 +438,7 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 	}
 	$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $codice ) : '';
 	/* [16/11/2026] Stessa impostazione del selettore nel resto del backend: con «sigla» si scrive il codice minuscolo (it), non il nome per esteso. */
-	$sigla    = 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' );
+	$sigla    = true; /* [17/11/2026] ordine del titolare: la barra nera dice sempre la sigla (nl, en), mai il nome per esteso. */
 	$nome     = $sigla ? $codice : ( function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : strtoupper( $codice ) );
 	$barra->add_node( array(
 		'id'    => 'mee-lang-bandiera',

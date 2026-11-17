@@ -270,7 +270,7 @@ async function annulla(n) {
     }
 
     /* 7. Finestra di traduzione nell'editor (prima dell'Undo: l'Undo toglie i gruppi) */
-    const vuoleEditor = deve(7) || deve(11) || deve(12) || deve(13) || deve(14) || deve(15) || deve(16) || deve(17) || deve(18);
+    const vuoleEditor = deve(7) || deve(11) || deve(12) || deve(13) || deve(14) || deve(15) || deve(16) || deve(17) || deve(18) || deve(19) || deve(20);
     if (!vuoleEditor) {
       salta(7); salta(11); salta(12); salta(13); salta(14); salta(15); salta(16);
     } else {
@@ -691,6 +691,64 @@ async function annulla(n) {
         }
         if (guasti.length) rosso(17, guasti.join(' | ')); else verde(17, 'scheda Translate > Strings: voce nella tendina What, ' + righeTabella + ' righe, ROBOT-17 salvato in memoria');
       }
+      /* 20. [17/11/2026] Originale a blocchi con la copia ancora in un solo blocco Classic: le finestre della lingua ci sono lo stesso e nessun errore JavaScript. */
+      if (salta(20)) {} else
+      {
+        const guasti = [];
+        const coppia = php('(function(){$ids=get_posts(array("post_type"=>array("page","post"),"post_status"=>"publish","numberposts"=>400,"fields"=>"ids"));foreach($ids as $id){$g=mee_lang_gruppo($id);if(count($g)<2){continue;}foreach($g as $cod=>$cid){if((int)$cid===(int)$id){continue;}$a=0;foreach(parse_blocks((string)get_post_field("post_content",$cid)) as $b){if($b["blockName"]==="core/paragraph"){$a++;}}$c=0;foreach(parse_blocks((string)get_post_field("post_content",$id)) as $b){if($b["blockName"]==="core/paragraph"){$c++;}}if($a>=3&&$c>=3){return $id.",".$cid.",".$cod;}}}return ",,";})()').split(',');
+        const salvato = coppia[0] ? php('base64_encode((string)get_post_field("post_content",' + coppia[1] + '))') : '';
+        const errori = [];
+        pagina.on('pageerror', (e) => errori.push(String(e.message).slice(0, 160)));
+        if (!coppia[0]) { nonProvato(20, 'nessuna pagina con gruppo mee-lang e copia con almeno 3 paragrafi'); } else try {
+          php('(function(){$h="";foreach(parse_blocks((string)get_post_field("post_content",' + coppia[1] + ')) as $b){$h.=render_block($b)."\\n\\n";}wp_update_post(array("ID"=>' + coppia[1] + ',"post_content"=>$h));return "ok";})()');
+          await apri(BASE + '/wp-admin/post.php?post=' + coppia[0] + '&action=edit', 'editor originale con copia Classic ' + coppia[0]);
+          await pagina.waitForTimeout(10000);
+          let finestre = 0; let campi = 0;
+          for (const f of pagina.frames()) {
+            finestre += await f.locator('.mee-lang-inline-editor, .mee-lang-inline-classic').count().catch(() => 0);
+            campi += await f.locator('.mee-lang-inline-editor [contenteditable="true"], .mee-lang-inline-classic textarea').count().catch(() => 0);
+          }
+          console.log('CONTRATTO20 pagina ' + coppia[0] + ' con copia Classic ' + coppia[1] + ': finestre ' + finestre + ', campi scrivibili ' + campi + ', errori JS ' + errori.length + ' ' + errori.join(' | '));
+          await pagina.screenshot({ path: '/tmp/robot-20.png' }).catch(() => {});
+          if (finestre < 1) guasti.push('20: nessuna finestra sotto i blocchi');
+          if (errori.length) guasti.push('20: errori JavaScript: ' + errori.join(' | '));
+        } finally {
+          php('(function(){wp_update_post(array("ID"=>' + coppia[1] + ',"post_content"=>base64_decode("' + salvato + '")));return "ok";})()');
+        }
+        if (!coppia[0]) {} else if (guasti.length) rosso(20, guasti.join(' | ')); else verde(20, 'copia Classic: finestre presenti e nessun errore JS');
+      }
+      /* 19. [17/11/2026] Un blocco Classic con una galleria nell'originale: il bottone Convert to blocks c'e', e dopo la conversione si vedono le foto. */
+      if (salta(19)) {} else
+      {
+        const guasti = [];
+        const idc = php('(function(){$ids=get_posts(array("post_type"=>array("post","page"),"post_status"=>"publish","numberposts"=>300,"fields"=>"ids"));foreach($ids as $id){$c=(string)get_post_field("post_content",$id);if(false===strpos($c,"<!-- wp:")&&false!==strpos($c,"[gallery")){return $id;}}return 0;})()');
+        if (!/^[1-9]\d*$/.test(idc)) { nonProvato(19, 'nessuna pagina Classic con una galleria'); } else {
+          await apri(BASE + '/wp-admin/post.php?post=' + idc + '&action=edit', 'editor Classic con galleria ' + idc);
+          await pagina.waitForTimeout(9000);
+          await pagina.evaluate(() => { try { window.wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); } catch (e) {} });
+          await pagina.keyboard.press('Escape');
+          let trovato = false;
+          for (const f of pagina.frames()) {
+            const b = f.locator('[data-type="core/freeform"]').first();
+            if ((await b.count().catch(() => 0)) > 0) { await b.click({ position: { x: 30, y: 10 }, force: true }).catch(() => {}); trovato = true; break; }
+          }
+          await pagina.waitForTimeout(2000);
+          await pagina.screenshot({ path: '/tmp/robot-19-prima.png' }).catch(() => {});
+          const conv = pagina.getByRole('button', { name: /convert to blocks/i });
+          const nConv = await conv.count();
+          console.log('CONTRATTO19 pagina ' + idc + ': blocco Classic ' + trovato + ', bottoni Convert to blocks ' + nConv);
+          if (!nConv) guasti.push('19: nel blocco Classic non c e il bottone Convert to blocks');
+          else {
+            await conv.first().click({ force: true });
+            await pagina.waitForTimeout(7000);
+            let foto = 0; for (const f of pagina.frames()) foto += await f.locator('.wp-block-gallery img, .wp-block-image img, [data-type="core/gallery"] img, [data-type="core/image"] img').count().catch(() => 0);
+            await pagina.screenshot({ path: '/tmp/robot-19-dopo.png' }).catch(() => {});
+            console.log('CONTRATTO19 foto dopo la conversione: ' + foto);
+            if (foto < 1) guasti.push('19: dopo Convert to blocks non si vede nessuna foto');
+          }
+          if (guasti.length) rosso(19, guasti.join(' | ')); else verde(19, 'blocco Classic: Convert to blocks c\'e\' e si vedono le foto');
+        }
+      }
       /* 18. [17/11/2026] Un blocco della pagina senza compagno nella copia: la finestra della lingua e' scrivibile e al salvataggio il blocco entra nella copia. */
       if (salta(18)) {} else
       {
@@ -738,7 +796,7 @@ async function annulla(n) {
       if (salta(13)) {} else
       {
         const guasti = [];
-        php('update_option("mee_lang_selettore_scritta","sigla")'); // [16/11/2026] come sul sito di Breed: la barra nera scrive la sigla
+        php('update_option("mee_lang_selettore_scritta","nome")'); // [17/11/2026] impostazione sul nome intero: la barra nera dell'editor dice lo stesso la sigla
         await apri(BASE + '/wp-admin/post.php?post=20836&action=edit', 'editor 20836 titolo');
         await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 30000, 1000);
         await pagina.waitForTimeout(9000);

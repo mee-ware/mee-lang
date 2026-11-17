@@ -201,7 +201,7 @@ for n in 1 3 4 5 6; do
 done
 
 ROBOT_RIFARE=()
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
 	p="robot:$n"
 	ha_chiave "$p" || continue
 	[ "$(stato_di "$p")" = RIFARE ] && ROBOT_RIFARE+=("$n")
@@ -245,7 +245,7 @@ contratto_verde() {
 if [ "$FULL_ROBOT" = 1 ]; then
 	LOG="$LAVORO/robot-completo.log"
 	SALVA_DOPO_IMPORT=1 bash tests/robot-bottoni.sh 2>&1 | tee "$LOG"
-	for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do
+	for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
 		p="robot:$n"
 		ha_chiave "$p" || continue
 		if contratto_verde "$n" "$LOG"; then
@@ -353,7 +353,7 @@ fi
 
 # 6. Bollino del robot: solo con tutte le prove robot verdi e l'albero pulito.
 TUTTI_ROBOT=1
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
 	p="robot:$n"
 	ha_chiave "$p" || continue
 	case "$(stato_di "$p")" in

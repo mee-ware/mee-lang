@@ -5,7 +5,7 @@
  * (a) ogni file di includes/ e assets/ e' catturato da almeno una chiave
  *     robot:* o da php:tutte: un file nuovo senza padrone non puo' passare;
  * (b) ogni glob della mappa cattura almeno un file (niente pattern morti);
- * (c) il JSON e' valido e ogni contratto 1-18 ha la sua chiave.
+ * (c) il JSON e' valido e ogni contratto 1-20 ha la sua chiave.
  *
  * Se un file nuovo non e' coperto, la prova fallisce ELENCANDOLO.
  */
@@ -60,7 +60,7 @@ function file_progetto( $radice ) {
 	return $out;
 }
 
-/* Una fetta "file#comune" o "file#N" (N da 1 a 17): il file deve esistere. */
+/* Una fetta "file#comune" o "file#N" (N da 1 a 19): il file deve esistere. */
 function fetta_valida( $g, $radice ) {
 	$parti = explode( '#', $g, 2 );
 	if ( ! is_file( $radice . '/' . $parti[0] ) ) {
@@ -69,7 +69,7 @@ function fetta_valida( $g, $radice ) {
 	if ( 'comune' === $parti[1] ) {
 		return true;
 	}
-	return ctype_digit( $parti[1] ) && (int) $parti[1] >= 1 && (int) $parti[1] <= 18;
+	return ctype_digit( $parti[1] ) && (int) $parti[1] >= 1 && (int) $parti[1] <= 20;
 }
 
 function glob_espandi( $g, $files ) {
@@ -93,9 +93,9 @@ if ( ! is_array( $mappa ) ) {
 	exit( 1 );
 }
 
-/* (c) ogni contratto 1-18 ha la sua chiave. */
+/* (c) ogni contratto 1-20 ha la sua chiave. */
 $mancanti = array();
-for ( $n = 1; $n <= 18; $n++ ) {
+for ( $n = 1; $n <= 20; $n++ ) {
 	if ( ! array_key_exists( 'robot:' . $n, $mappa ) ) {
 		$mancanti[] = 'robot:' . $n;
 	}
@@ -180,7 +180,7 @@ foreach ( $scoperti as $f ) {
 	echo "       scoperto: $f\n";
 }
 
-/* (d) ogni contratto 1-18 ha il suo marcatore nel JS, o e' conservativo (informazione, non errore). */
+/* (d) ogni contratto 1-20 ha il suo marcatore nel JS, o e' conservativo (informazione, non errore). */
 echo "== le fette di tests/robot-bottoni.js ==\n";
 $righe_js = is_readable( $radice . '/tests/robot-bottoni.js' ) ? explode( "\n", (string) file_get_contents( $radice . '/tests/robot-bottoni.js' ) ) : array();
 ok( ! empty( $righe_js ), 'tests/robot-bottoni.js e\' leggibile' );
@@ -190,7 +190,7 @@ foreach ( $righe_js as $riga ) {
 		$con_marcatore[ (int) $m[2] ] = true;
 	}
 }
-for ( $n = 1; $n <= 18; $n++ ) {
+for ( $n = 1; $n <= 20; $n++ ) {
 	if ( isset( $con_marcatore[ $n ] ) ) {
 		ok( true, "marcatore del contratto $n trovato" );
 	} else {
