@@ -1890,10 +1890,16 @@ if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 		   dopo l'import «/» apriva l'inglese col testo italiano. Si punta alla sorella nella lingua
 		   del sito; l'annulla rimette il valore di prima. */
 		$prima = array();
+		/* [17/11/2026] Il vecchio plugin e' ancora agganciato in questa richiesta: get_locale()
+		   dice la lingua del pannello (Breed: it_IT, la home e' finita sulla copia italiana 7596).
+		   La lingua del sito e' la base del vecchio plugin, come in mee_lang_import_allinea_lingua_sito(). */
+		$sito = function_exists( 'mee_lang_lettore_lingua_base' ) ? (string) mee_lang_lettore_lingua_base( $fonte ) : '';
+		if ( '' === $sito ) {
+			$sito = (string) mee_lang_lingua_del_sito();
+		}
 		foreach ( array( 'page_on_front', 'page_for_posts' ) as $opzione ) {
 			$attuale = (int) get_option( $opzione );
 			$gruppo  = $attuale > 0 ? mee_lang_gruppo( $attuale ) : array();
-			$sito    = (string) mee_lang_lingua_del_sito();
 			$giusta  = isset( $gruppo[ $sito ] ) ? (int) $gruppo[ $sito ] : 0;
 			if ( $giusta > 0 && $giusta !== $attuale && 'publish' === get_post_status( $giusta ) ) {
 				$prima[ $opzione ] = $attuale;

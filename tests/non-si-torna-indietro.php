@@ -206,4 +206,6 @@ meelang_regola( false !== strpos( $js_vista, 'mee-lang-url-chiusa' ) && false !=
 /* [16/11/2026] "le finestre in un posto solo": il campo URL vive nascosto nel riquadro e si salva col solito mee_lang_copia_salva, senza un secondo salvataggio. */
 $copia_php = meelang_leggi( 'includes/editor-copia.php' );
 meelang_regola( false !== strpos( $metabox_copia, 'type="hidden" name="mee_lang_trad[url-' ) && false !== strpos( $copia_php, 'mee_lang_url_rimonta' ) && false !== strpos( $copia_php, 'mee_lang_url_cambiato' ), 'l\'indirizzo si cambia dalla finestra in tela, il campo nel riquadro e\' nascosto e si salva con mee_lang_copia_salva', 'il 16/11/2026' );
+/* [17/11/2026] Breed: dopo l'import la home (la radice /) rispondeva in italiano: la lingua del sito, a fine import, e' la base del vecchio plugin e non get_locale() (che dice la lingua del pannello finche' il vecchio plugin e' agganciato). */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/import.php' ), '$sito = function_exists( \'mee_lang_lettore_lingua_base\' ) ? (string) mee_lang_lettore_lingua_base( $fonte )' ), 'a fine import la home segue la lingua base del vecchio plugin, non get_locale()', 'il 17/11/2026' );
 exit( $errori > 0 ? 1 : 0 );
