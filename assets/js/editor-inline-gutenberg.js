@@ -567,6 +567,13 @@
 			});
 			if (!aree.length && !urlCampi.length) { return props.classic; }
 			var vista = document.getElementById('mee-lang-vista-classic');
+			function converti() {
+				try {
+					var nuovi = window.wp.blocks.rawHandler({ HTML: window.wp.blocks.serialize(blocco) });
+					window.wp.data.dispatch('core/block-editor').replaceBlocks(props.clientId, nuovi);
+				} catch (e) {}
+			}
+			var tastoConverti = el('p', { key: 'converti', className: 'mee-lang-converti', style: { margin: '8px 0' } }, el('button', { type: 'button', className: 'button', onClick: converti }, window.wp.i18n.__('Convert to blocks')));
 			function numeroPezzo(a) { return (a.name.match(/copia-(\d+)/) || [])[1]; }
 			function finestra(a) {
 				var nota = a.getAttribute('data-mee-lang-nota') || '';
@@ -594,6 +601,7 @@
 			/* [16/11/2026] Ordine del titolare: "non capisco cosa vuol dire questo preview edit... non serve a niente,
 			   confonde". Il tasto Preview/Edit non c'e' piu': la vista di sola lettura resta sempre. */
 			return el(Fragment, {},
+				tastoConverti,
 				/* I link della vista non devono portare fuori dall'editor. */
 				el('div', { ref: cornice, className: 'mee-lang-vista-classic', onClick: function (e) { if (e.target.closest && e.target.closest('a')) { e.preventDefault(); } },
 					dangerouslySetInnerHTML: { __html: vista.value } }),

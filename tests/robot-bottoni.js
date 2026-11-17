@@ -712,6 +712,21 @@ async function annulla(n) {
           await pagina.screenshot({ path: '/tmp/robot-20.png' }).catch(() => {});
           if (finestre < 1) guasti.push('20: nessuna finestra sotto i blocchi');
           if (errori.length) guasti.push('20: errori JavaScript: ' + errori.join(' | '));
+          await apri(BASE + '/wp-admin/post.php?post=' + coppia[1] + '&action=edit', 'editor della copia Classic ' + coppia[1]);
+          await pagina.waitForTimeout(10000);
+          await pagina.evaluate(() => { try { window.wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); } catch (e) {} });
+          await pagina.keyboard.press('Escape');
+          let bottone20 = 0; let tasto20 = null; for (const f of pagina.frames()) { const t = f.locator('.mee-lang-converti button'); const n = await t.count().catch(() => 0); if (n > 0 && !tasto20) { tasto20 = t.first(); } bottone20 += n; }
+          console.log('CONTRATTO20 bottone Convert to blocks nella copia: ' + bottone20);
+          await pagina.screenshot({ path: '/tmp/robot-20-copia.png' }).catch(() => {});
+          if (bottone20 < 1) guasti.push('20: la copia con un solo blocco Classic non ha il bottone Convert to blocks');
+          else {
+            await tasto20.click({ force: true });
+            await pagina.waitForTimeout(5000);
+            let blocchi20 = 0; for (const f of pagina.frames()) blocchi20 += await f.locator('[data-type="core/paragraph"], [data-type="core/heading"]').count().catch(() => 0);
+            console.log('CONTRATTO20 blocchi di testo dopo la conversione: ' + blocchi20);
+            if (blocchi20 < 1) guasti.push('20: dopo Convert to blocks non ci sono blocchi di testo');
+          }
         } finally {
           php('(function(){wp_update_post(array("ID"=>' + coppia[1] + ',"post_content"=>base64_decode("' + salvato + '")));return "ok";})()');
         }
@@ -721,7 +736,7 @@ async function annulla(n) {
       if (salta(19)) {} else
       {
         const guasti = [];
-        const idc = php('(function(){$ids=get_posts(array("post_type"=>array("post","page"),"post_status"=>"publish","numberposts"=>300,"fields"=>"ids"));foreach($ids as $id){$c=(string)get_post_field("post_content",$id);if(false===strpos($c,"<!-- wp:")&&false!==strpos($c,"[gallery")){return $id;}}return 0;})()');
+        const idc = php('(function(){$ids=get_posts(array("post_type"=>array("post","page"),"post_status"=>"publish","numberposts"=>300,"fields"=>"ids"));foreach(array(1,0) as $sc){foreach($ids as $id){$c=(string)get_post_field("post_content",$id);if(false===strpos($c,"<!-- wp:")&&false!==strpos($c,"[gallery")){if($sc&&(int)mee_lang_base_id($id)===(int)$id){continue;}return $id;}}}return 0;})()');
         if (!/^[1-9]\d*$/.test(idc)) { nonProvato(19, 'nessuna pagina Classic con una galleria'); } else {
           await apri(BASE + '/wp-admin/post.php?post=' + idc + '&action=edit', 'editor Classic con galleria ' + idc);
           await pagina.waitForTimeout(9000);
@@ -734,7 +749,8 @@ async function annulla(n) {
           }
           await pagina.waitForTimeout(2000);
           await pagina.screenshot({ path: '/tmp/robot-19-prima.png' }).catch(() => {});
-          const conv = pagina.getByRole('button', { name: /convert to blocks/i });
+          const conv = pagina.locator('button', { hasText: /convert to blocks/i });
+          await conv.first().waitFor({ timeout: 10000 }).catch(() => {});
           const nConv = await conv.count();
           console.log('CONTRATTO19 pagina ' + idc + ': blocco Classic ' + trovato + ', bottoni Convert to blocks ' + nConv);
           if (!nConv) guasti.push('19: nel blocco Classic non c e il bottone Convert to blocks');
