@@ -182,7 +182,8 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 			echo '<span class="mee-lang-traduzione-voce">';
 			echo '<strong class="mee-lang-traduzione-nome">' . esc_html( $nome ) . '</strong>: ';
 			if ( '' !== $link ) {
-				echo '<a href="' . esc_url( $link ) . '" class="mee-lang-traduzione-link">' . esc_html( $stato_testo ) . '</a>';
+				$conferma = ( $esiste && $id_voce > 0 ) ? '' : ' onclick="return confirm(\'' . esc_js( __( 'Create the draft copy in this language? If you press Cancel nothing is created.', 'mee-lang' ) ) . '\');"'; // [17/11/2026] un clic non crea copie senza conferma
+				echo '<a href="' . esc_url( $link ) . '" class="mee-lang-traduzione-link"' . $conferma . '>' . esc_html( $stato_testo ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $conferma e' gia' escapato con esc_js
 			} else {
 				echo '<span class="mee-lang-traduzione-stato">' . esc_html( $stato_testo ) . '</span>';
 			}

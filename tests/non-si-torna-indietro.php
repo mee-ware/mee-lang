@@ -210,4 +210,6 @@ meelang_regola( false !== strpos( $metabox_copia, 'type="hidden" name="mee_lang_
 meelang_regola( false !== strpos( meelang_leggi( 'includes/import.php' ), '$sito = function_exists( \'mee_lang_lettore_lingua_base\' ) ? (string) mee_lang_lettore_lingua_base( $fonte )' ), 'a fine import la home segue la lingua base del vecchio plugin, non get_locale()', 'il 17/11/2026' );
 /* [17/11/2026] Breed: la home spostata male da un import vecchio la ripara il plugin da solo, il cliente non cambia niente nelle impostazioni. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/attivazione.php' ), "add_action( 'admin_init', 'mee_lang_import_ripara_home' );" ) && false !== strpos( meelang_leggi( 'includes/import.php' ), 'function mee_lang_import_ripara_home' ), 'dopo un import il plugin ripara da solo la home spostata sulla lingua sbagliata', 'il 17/11/2026' );
+/* [17/11/2026] Breed: «ho solo cliccato nel link e basta, non ho tradotto una parola»: il clic su To translate creava una copia italiana. Ora i due link che creano chiedono conferma. */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ), 'return confirm(' ) && false !== strpos( meelang_leggi( 'includes/admin-usabilita.php' ), 'return confirm(' ), 'il clic su To translate chiede conferma prima di creare una copia', 'il 17/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

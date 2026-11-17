@@ -125,7 +125,7 @@ function mee_lang_admin_usabilita_box( $post ) {
 			} else {
 				if ( function_exists( 'mee_lang_crea_e_apri_url' ) ) {
 					$link = mee_lang_crea_e_apri_url( $base_id, $codice );
-					if ( $link ) { echo '<a href="' . esc_url( $link ) . '">' . esc_html( $label ) . '</a> '; }
+					if ( $link ) { echo '<a href="' . esc_url( $link ) . '" onclick="return confirm(\'' . esc_js( __( 'Create the draft copy in this language? If you press Cancel nothing is created.', 'mee-lang' ) ) . '\');">' . esc_html( $label ) . '</a> '; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- onclick escapato con esc_js
 				} else {
 					echo esc_html( $label ) . ' ';
 				}
