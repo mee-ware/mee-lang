@@ -1718,39 +1718,37 @@ function mee_lang_vista_traduci() {
 			<?php
 		}
 		?>
-		<?php /* [17/11/2026] La tendina del tipo torna SOPRA la tabella, come prima: la prima colonna
-		   torna a chiamarsi Title, e le lingue stanno tutte accanto all'elenco con l'asterisco
-		   sull'originale. Ordine del titolare: cosi' era prima e cosi' deve restare. */ ?>
-		<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
-			<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
-			<input type="hidden" name="scheda" value="traduci" />
-			<label class="mee-lang-per-lettori" for="mee-lang-tabella-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
-			<select name="cosa" id="mee-lang-tabella-cosa" class="mee-lang-select" onchange="this.form.submit()">
-				<?php foreach ( $tipi as $chiave => $dati ) : ?>
-					<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
-				<?php endforeach; ?>
-			</select>
-			<?php if ( ! $e_stringhe ) : ?>
-				<label class="mee-lang-nota">
-					<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
-					<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
-				</label>
-			<?php else : ?>
-				<label class="mee-lang-per-lettori" for="mee-lang-tabella-dominio"><?php esc_html_e( 'Plugin', 'mee-lang' ); ?></label>
-				<select name="dominio" id="mee-lang-tabella-dominio" class="mee-lang-select" onchange="this.form.submit()">
-					<option value=""><?php esc_html_e( 'All plugins and themes', 'mee-lang' ); ?></option>
-					<?php foreach ( $domini_scelta as $d_codice => $d_quante ) : ?>
-						<?php if ( '' !== (string) $d_codice ) : ?>
-							<option value="<?php echo esc_attr( (string) $d_codice ); ?>" <?php selected( (string) $d_codice, $dominio_scelto ); ?>><?php echo esc_html( mee_lang_dominio_nome( (string) $d_codice ) . ' (' . (int) $d_quante . ')' ); ?></option>
-						<?php endif; ?>
-					<?php endforeach; ?>
-				</select>
-			<?php endif; ?>
-		</form>
 		<table class="widefat striped mee-lang-tabella-lingue">
 			<thead>
 				<tr>
-					<th><?php esc_html_e( 'Title', 'mee-lang' ); ?></th>
+					<th>
+						<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
+							<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
+							<input type="hidden" name="scheda" value="traduci" />
+							<label class="mee-lang-per-lettori" for="mee-lang-tabella-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
+							<select name="cosa" id="mee-lang-tabella-cosa" class="mee-lang-select" onchange="this.form.submit()">
+								<?php foreach ( $tipi as $chiave => $dati ) : ?>
+									<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<?php if ( ! $e_stringhe ) : ?>
+								<label class="mee-lang-nota">
+									<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
+									<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
+								</label>
+							<?php else : ?>
+								<label class="mee-lang-per-lettori" for="mee-lang-tabella-dominio"><?php esc_html_e( 'Plugin', 'mee-lang' ); ?></label>
+								<select name="dominio" id="mee-lang-tabella-dominio" class="mee-lang-select" onchange="this.form.submit()">
+									<option value=""><?php esc_html_e( 'All plugins and themes', 'mee-lang' ); ?></option>
+									<?php foreach ( $domini_scelta as $d_codice => $d_quante ) : ?>
+										<?php if ( '' !== (string) $d_codice ) : ?>
+											<option value="<?php echo esc_attr( (string) $d_codice ); ?>" <?php selected( (string) $d_codice, $dominio_scelto ); ?>><?php echo esc_html( mee_lang_dominio_nome( (string) $d_codice ) . ' (' . (int) $d_quante . ')' ); ?></option>
+										<?php endif; ?>
+									<?php endforeach; ?>
+								</select>
+							<?php endif; ?>
+						</form>
+					</th>
 					<?php foreach ( $attive as $colonna ) : ?>
 						<th>
 							<?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $colonna ) : strtoupper( $colonna ) ); ?>
