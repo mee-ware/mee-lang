@@ -90,7 +90,8 @@
 		function aggiornaBarra() {
 			if (dati.ecopia || !corrente) { return; }
 			var voce = document.querySelector('#wp-admin-bar-mee-lang-bandiera > .ab-item');
-			if (voce) { voce.textContent = nomeLingua(stato.bersaglio || corrente.codice); }
+			var figlia = document.querySelector('#wp-admin-bar-mee-lang-bandiera-' + (stato.bersaglio || corrente.codice) + ' > a');
+			if (voce && figlia) { voce.innerHTML = figlia.innerHTML; }
 		}
 		function agganciaBarra() {
 			if (dati.ecopia || !corrente) { return; }
@@ -569,9 +570,12 @@
 			var vista = document.getElementById('mee-lang-vista-classic');
 			function converti() {
 				try {
-					var nuovi = window.wp.blocks.rawHandler({ HTML: window.wp.blocks.serialize(blocco) });
+					/* Lo shortcode [gallery] deve stare su una riga sua, se no WordPress lo lascia testo (regola di wp.blocks.rawHandler). */
+					var contenuto = window.wp.blocks.serialize(blocco).replace(/\s*(\[gallery[^\]]*\])\s*/g, '\n\n$1\n\n');
+					var nuovi = window.wp.blocks.rawHandler({ HTML: contenuto });
+					if (!nuovi || !nuovi.length) { return; }
 					window.wp.data.dispatch('core/block-editor').replaceBlocks(props.clientId, nuovi);
-				} catch (e) {}
+				} catch (e) { if (window.console) { window.console.error('mee-lang: conversione in blocchi non riuscita', e); } }
 			}
 			var tastoConverti = el('p', { key: 'converti', className: 'mee-lang-converti', style: { margin: '8px 0' } }, el('button', { type: 'button', className: 'button', onClick: converti }, window.wp.i18n.__('Convert to blocks')));
 			function numeroPezzo(a) { return (a.name.match(/copia-(\d+)/) || [])[1]; }

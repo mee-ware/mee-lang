@@ -695,6 +695,7 @@ async function annulla(n) {
       if (salta(20)) {} else
       {
         const guasti = [];
+        try { wpRaw(['plugin', 'deactivate', 'elementor']); } catch (e) { /* Elementor non e' installato o e' gia' spento */ }
         const coppia = php('(function(){$ids=get_posts(array("post_type"=>array("page","post"),"post_status"=>"publish","numberposts"=>400,"fields"=>"ids"));foreach($ids as $id){$g=mee_lang_gruppo($id);if(count($g)<2){continue;}foreach($g as $cod=>$cid){if((int)$cid===(int)$id){continue;}$a=0;foreach(parse_blocks((string)get_post_field("post_content",$cid)) as $b){if($b["blockName"]==="core/paragraph"){$a++;}}$c=0;foreach(parse_blocks((string)get_post_field("post_content",$id)) as $b){if($b["blockName"]==="core/paragraph"){$c++;}}if($a>=3&&$c>=3){return $id.",".$cid.",".$cod;}}}return ",,";})()').split(',');
         const salvato = coppia[0] ? php('base64_encode((string)get_post_field("post_content",' + coppia[1] + '))') : '';
         const errori = [];
@@ -736,6 +737,7 @@ async function annulla(n) {
       if (salta(19)) {} else
       {
         const guasti = [];
+        try { wpRaw(['plugin', 'deactivate', 'elementor']); } catch (e) { /* Elementor non e' installato o e' gia' spento */ }
         const idc = php('(function(){$ids=get_posts(array("post_type"=>array("post","page"),"post_status"=>"publish","numberposts"=>300,"fields"=>"ids"));foreach(array(1,0) as $sc){foreach($ids as $id){$c=(string)get_post_field("post_content",$id);if(false===strpos($c,"<!-- wp:")&&false!==strpos($c,"[gallery")){if($sc&&(int)mee_lang_base_id($id)===(int)$id){continue;}return $id;}}}return 0;})()');
         if (!/^[1-9]\d*$/.test(idc)) { nonProvato(19, 'nessuna pagina Classic con una galleria'); } else {
           await apri(BASE + '/wp-admin/post.php?post=' + idc + '&action=edit', 'editor Classic con galleria ' + idc);
@@ -777,6 +779,7 @@ async function annulla(n) {
         const salvato = coppia[0] ? php('base64_encode((string)get_post_field("post_content",' + copiaId + '))') : '';
         if (!coppia[0]) { nonProvato(18, 'nessuna pagina con gruppo mee-lang e copia con almeno 3 paragrafi'); } else try {
           php('(function(){$b=parse_blocks((string)get_post_field("post_content",' + copiaId + '));for($i=count($b)-1;$i>=0;$i--){if($b[$i]["blockName"]==="core/paragraph"){array_splice($b,$i,1);break;}}wp_update_post(array("ID"=>' + copiaId + ',"post_content"=>serialize_blocks($b)));return "ok";})()');
+          php('update_option("mee_lang_selettore_scritta","sigla")');
           await apri(BASE + '/wp-admin/post.php?post=' + baseId + '&action=edit', 'editor della pagina originale ' + baseId);
           await aspetta(async () => (await pagina.locator('.mee-lang-inline-editor').count()) > 0, 30000, 1000);
           await pagina.waitForTimeout(9000);
@@ -797,6 +800,9 @@ async function annulla(n) {
           const diag18 = [];
           for (const f of pagina.frames()) { diag18.push(await f.evaluate(() => [...document.querySelectorAll('.mee-lang-inline-editor')].map((s) => (s.innerText || '').replace(/\s+/g, ' ').slice(0, 60) + '|ce=' + s.querySelectorAll('[contenteditable]').length).join(' ## ')).catch(() => '')); }
           console.log('CONTRATTO18 scatole: ' + diag18.join(' || '));
+          const barra18 = await pagina.evaluate(() => { const v = document.querySelector('#wp-admin-bar-mee-lang-bandiera > .ab-item'); return v ? v.textContent.trim() : ''; });
+          console.log('CONTRATTO18 barra nera: ' + barra18);
+          if (!/^(\S+\s)?[a-z]{2,3}$/.test(barra18)) guasti.push('18: la barra nera non dice la sigla (en, it, nl): ' + barra18);
           console.log('CONTRATTO18 campo scrivibile trovato: ' + scritto);
           if (!scritto) guasti.push('18: nessuna finestra scrivibile per il blocco senza compagno');
           await pagina.waitForTimeout(1000);
@@ -813,7 +819,7 @@ async function annulla(n) {
       if (salta(13)) {} else
       {
         const guasti = [];
-        php('update_option("mee_lang_selettore_scritta","nome")'); // [17/11/2026] impostazione sul nome intero: la barra nera dell'editor dice lo stesso la sigla
+        php('update_option("mee_lang_selettore_scritta","sigla")'); // [17/11/2026] Impostazione Code (nl): la barra nera dell'editor dice la sigla
         await apri(BASE + '/wp-admin/post.php?post=20836&action=edit', 'editor 20836 titolo');
         await aspetta(async () => (await pagina.locator('#mee-lang-traduzione').count()) > 0, 30000, 1000);
         await pagina.waitForTimeout(9000);
