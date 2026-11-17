@@ -383,7 +383,7 @@ for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
 		*) TUTTI_ROBOT=0 ;;
 	esac
 done
-if [ "$TUTTI_ROBOT" = 1 ] && [ -z "$(git status --porcelain 2>/dev/null)" ]; then
+if [ "$TUTTI_ROBOT" = 1 ] && [ -z "$(git status --porcelain 2>/dev/null | grep -v 'aider.chat.history.md')" ]; then
 	git rev-parse HEAD > tests/.robot-ok 2>/dev/null || true
 fi
 
