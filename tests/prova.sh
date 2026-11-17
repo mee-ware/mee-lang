@@ -197,6 +197,19 @@ if ha_chiave dump:import; then
 	valuta_prova dump:import
 fi
 
+# [17/11/2026] --adotta "<chiavi>" "<motivo>": registra come verdi, con le impronte di ADESSO, prove gia' passate su
+# questo stesso codice (esito visto, non rifatto). Serve a ricostruire la cache dopo un cambio di mappa senza rifare il giro.
+if [ "${1:-}" = "--adotta" ]; then
+	motivo="${3:?serve il motivo: quale giro, quale commit}"
+	for p in $2; do
+		imp="$(impronta_salvata "$p")"
+		[ -n "$imp" ] || { echo "ADOTTA: $p non ha impronta (chiave sconosciuta)"; continue; }
+		printf '%s|verde|%s (adottato: %s)\n' "$imp" "$(date -Iseconds)" "$motivo" > "$(file_cache "$p")"
+		echo "ADOTTATA: $p"
+	done
+	exit 0
+fi
+
 # Robot: il giro completo serve se cambia lo stato dopo l'import (i contratti 1,3,4,5,6
 # partono dallo stato PRIMA dell'import, e dump:import lo rigenera). Altrimenti SOLO=<da rifare>.
 FULL_ROBOT=0
