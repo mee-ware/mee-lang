@@ -702,6 +702,7 @@ async function annulla(n) {
         pagina.on('pageerror', (e) => errori.push(String(e.message).slice(0, 160)));
         if (!coppia[0]) { nonProvato(20, 'nessuna pagina con gruppo mee-lang e copia con almeno 3 paragrafi'); } else try {
           php('(function(){$h="";foreach(parse_blocks((string)get_post_field("post_content",' + coppia[1] + ')) as $b){$h.=render_block($b)."\\n\\n";}wp_update_post(array("ID"=>' + coppia[1] + ',"post_content"=>$h));return "ok";})()');
+          php('(function(){$c=(string)get_post_field("post_content",' + coppia[1] + ');wp_update_post(array("ID"=>' + coppia[1] + ',"post_content"=>$c."Prima [gallery ids=1,2,3] dopo"));return "ok";})()');
           await apri(BASE + '/wp-admin/post.php?post=' + coppia[0] + '&action=edit', 'editor originale con copia Classic ' + coppia[0]);
           await pagina.waitForTimeout(10000);
           let finestre = 0; let campi = 0;
@@ -726,6 +727,9 @@ async function annulla(n) {
             await aspetta(async () => { let n = 0; for (const f of pagina.frames()) n += await f.locator('[data-type="core/paragraph"], [data-type="core/heading"]').count().catch(() => 0); return n >= 1; }, 40000, 2000);
             let blocchi20 = 0; for (const f of pagina.frames()) blocchi20 += await f.locator('[data-type="core/paragraph"], [data-type="core/heading"]').count().catch(() => 0);
             console.log('CONTRATTO20 blocchi di testo dopo la conversione: ' + blocchi20);
+            let gal20 = 0; let testo20 = 0; for (const f of pagina.frames()) { gal20 += await f.locator('[data-type="core/gallery"]').count().catch(() => 0); testo20 += await f.locator('[data-type="core/paragraph"]:has-text("[gallery")').count().catch(() => 0); }
+            console.log('CONTRATTO20 galleria dopo la conversione: blocchi Gallery ' + gal20 + ', paragrafi con [gallery ' + testo20);
+            if (gal20 < 1 || testo20 > 0) guasti.push('20: la galleria scritta dentro una frase non e\' diventata un blocco Gallery');
             if (blocchi20 < 1) guasti.push('20: dopo Convert to blocks non ci sono blocchi di testo');
           }
         } finally {
@@ -738,7 +742,7 @@ async function annulla(n) {
       {
         const guasti = [];
         try { wpRaw(['plugin', 'deactivate', 'elementor']); } catch (e) { /* Elementor non e' installato o e' gia' spento */ }
-        const idc = php('(function(){$ids=get_posts(array("post_type"=>array("post","page"),"post_status"=>"publish","numberposts"=>300,"fields"=>"ids"));foreach(array(1,0) as $sc){foreach($ids as $id){$c=(string)get_post_field("post_content",$id);if(false===strpos($c,"<!-- wp:")&&false!==strpos($c,"[gallery")){if($sc&&(int)mee_lang_base_id($id)===(int)$id){continue;}return $id;}}}return 0;})()');
+        const idc = php('(function(){$ids=get_posts(array("post_type"=>array("post","page"),"post_status"=>"publish","numberposts"=>300,"fields"=>"ids"));array_unshift($ids,1182);foreach(array(1,0) as $sc){foreach($ids as $id){$c=(string)get_post_field("post_content",$id);if(false===strpos($c,"<!-- wp:")&&false!==strpos($c,"[gallery")){if($sc&&(int)mee_lang_base_id($id)===(int)$id){continue;}return $id;}}}return 0;})()');
         if (!/^[1-9]\d*$/.test(idc)) { nonProvato(19, 'nessuna pagina Classic con una galleria'); } else {
           await apri(BASE + '/wp-admin/post.php?post=' + idc + '&action=edit', 'editor Classic con galleria ' + idc);
           await pagina.waitForTimeout(9000);
@@ -763,6 +767,9 @@ async function annulla(n) {
             let foto = 0; for (const f of pagina.frames()) foto += await f.locator('.wp-block-gallery img, .wp-block-image img, [data-type="core/gallery"] img, [data-type="core/image"] img').count().catch(() => 0);
             await pagina.screenshot({ path: '/tmp/robot-19-dopo.png' }).catch(() => {});
             console.log('CONTRATTO19 foto dopo la conversione: ' + foto);
+            let testoGalleria = 0; let bloccoGalleria = 0; for (const f of pagina.frames()) { testoGalleria += await f.locator('[data-type="core/paragraph"]:has-text("[gallery")').count().catch(() => 0); bloccoGalleria += await f.locator('[data-type="core/gallery"]').count().catch(() => 0); }
+            console.log('CONTRATTO19 galleria: blocchi Gallery ' + bloccoGalleria + ', paragrafi con il testo [gallery ' + testoGalleria);
+            if (testoGalleria > 0) guasti.push('19: la galleria e\' diventata testo ([gallery ...] in un paragrafo) invece di un blocco Gallery con le foto');
             if (foto < 1) guasti.push('19: dopo Convert to blocks non si vede nessuna foto');
           }
           if (guasti.length) rosso(19, guasti.join(' | ')); else verde(19, 'blocco Classic: Convert to blocks c\'e\' e si vedono le foto');
