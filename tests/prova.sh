@@ -288,7 +288,7 @@ fi
 # 2. Prove PHP (5 secondi: una chiave sola).
 if [ "$(stato_di php:tutte)" = RIFARE ]; then
 	PHP_ROSSO=0
-	for t in tests/*.test.php; do
+	for t in tests/*.test.php tests/non-si-torna-indietro.php; do
 		if ! php "$t" >/dev/null 2>&1; then
 			echo "ROSSO $t"
 			PHP_ROSSO=1

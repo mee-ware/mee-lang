@@ -71,7 +71,7 @@ meelang_regola( false !== strpos( $ux, 'This page is not linked to an original p
 meelang_regola( false !== strpos( $ux, 'mee_lang_crea_e_apri_url' ) && false !== strpos( $ux, 'To translate' ) && false !== strpos( $php, 'font-size:12px' ), 'dall’editor una lingua mancante crea la copia e apre l’editor normale (13/11, ordine del titolare), con etichette da 12px', 'il 27/10/2026' );
 
 /* [27/10/2026] «Io ero nel bandierino italiano, quindi lassopra deve andare la bandierina italiana». */
-meelang_regola( false !== strpos( $js, "voce.textContent = nomeLingua(stato.bersaglio || corrente.codice)" ), 'sull\'originale la bandiera in alto e\' la lingua dei riquadri', 'il 27/10/2026' );
+meelang_regola( false !== strpos( $js, "voce.innerHTML = figlia.innerHTML" ), 'sull\'originale la bandiera in alto e\' la lingua dei riquadri', 'il 27/10/2026' );
 
 /* [27/10/2026] «perché è sparito l'inglese»: nel menu in alto ci sono tutte le lingue. */
 meelang_regola( false === strpos( $php, "if ( \$id <= 0 || \$id === \$post_id ) {\n\t\t\tcontinue;\n\t\t}\n\t\t\$link = get_edit_post_link( \$id, 'raw' );\n\t\tif ( ! \$link )" ), 'nel menu in alto c\'e\' anche la lingua della pagina aperta', 'il 27/10/2026' );

@@ -52,8 +52,31 @@ if ( ! function_exists( 'mee_lang_metabox_html' ) ) {
 	function mee_lang_metabox_html( $post ) {
 		$post_id = is_object( $post ) && isset( $post->ID ) ? (int) $post->ID : 0;
 		$base_id = mee_lang_metabox_originale( $post_id );
-		if ( $base_id <= 0 || ! function_exists( 'mee_lang_editor_blocchi' ) ) {
+		if ( $base_id <= 0 ) {
 			echo '<p>' . esc_html__( 'This page is the original: there is nothing to translate here.', 'mee-lang' ) . '</p>';
+			$righe = '';
+			if ( function_exists( 'mee_lang_copia_blocchi' ) && function_exists( 'mee_lang_gruppo' ) && ! has_blocks( (string) $post->post_content ) ) {
+				foreach ( (array) mee_lang_gruppo( $post_id ) as $cod => $copia_id ) {
+					$copia_id = (int) $copia_id;
+					$cod      = sanitize_key( (string) $cod );
+					if ( $copia_id <= 0 || $copia_id === $post_id || '' === $cod ) {
+						continue;
+					}
+					foreach ( mee_lang_copia_blocchi( $copia_id, $post_id ) as $b ) {
+						if ( 'contenuto' !== $b['tipo'] ) {
+							continue;
+						}
+						$righe .= '<textarea data-name="mee_lang_trad_copie[' . esc_attr( $cod ) . '][' . esc_attr( $b['chiave'] ) . ']" data-mee-lang-codice="' . esc_attr( $cod ) . '" data-mee-lang-originale="' . esc_attr( $b['sorgente'] ) . '">' . esc_textarea( $b['tradotto'] ) . '</textarea>';
+					}
+				}
+			}
+			if ( '' !== $righe ) {
+				wp_nonce_field( 'mee_lang_metabox_salva', 'mee_lang_metabox_nonce' );
+				echo '<div hidden>' . $righe . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- gia' esc_attr ed esc_textarea
+			}
+			return;
+		}
+		if ( ! function_exists( 'mee_lang_editor_blocchi' ) ) {
 			return;
 		}
 		/* [9/11/2026] Pagine Elementor: il testo sta dentro _elementor_data, non
@@ -205,6 +228,28 @@ if ( ! function_exists( 'mee_lang_metabox_salva' ) ) {
 			return;
 		}
 		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		if ( isset( $_POST['mee_lang_trad_copie'] ) && is_array( $_POST['mee_lang_trad_copie'] ) && mee_lang_metabox_originale( $post_id ) <= 0 && function_exists( 'mee_lang_copia_salva' ) && function_exists( 'mee_lang_gruppo' ) ) {
+			$gruppo = array_change_key_case( (array) mee_lang_gruppo( $post_id ) );
+			$da     = (string) mee_lang_lingua_del_post( $post_id );
+			remove_action( 'save_post', 'mee_lang_metabox_salva', 10 );
+			foreach ( (array) wp_unslash( $_POST['mee_lang_trad_copie'] ) as $cod => $campi ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanificato qui sotto
+				$cod      = sanitize_key( (string) $cod );
+				$copia_id = isset( $gruppo[ $cod ] ) ? (int) $gruppo[ $cod ] : 0;
+				if ( $copia_id <= 0 || $copia_id === $post_id || ! is_array( $campi ) || ! current_user_can( 'edit_post', $copia_id ) ) {
+					continue;
+				}
+				$inseriti = array();
+				foreach ( $campi as $k => $v ) {
+					$k = sanitize_key( (string) $k );
+					if ( 0 === strpos( $k, 'copia-' ) ) {
+						$inseriti[ $k ] = sanitize_textarea_field( (string) $v );
+					}
+				}
+				mee_lang_copia_salva( $copia_id, $post_id, $inseriti, $da, $cod );
+			}
+			add_action( 'save_post', 'mee_lang_metabox_salva', 10, 2 );
 			return;
 		}
 		if ( ! isset( $_POST['mee_lang_trad'] ) || ! is_array( $_POST['mee_lang_trad'] ) ) {

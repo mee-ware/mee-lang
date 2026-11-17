@@ -69,7 +69,7 @@
 		var MASSIMO_LINGUE = 3;
 		try { stato.extra = JSON.parse(window.localStorage.getItem('meeLangExtra') || '[]') || []; } catch (e) { stato.extra = []; }
 		function codiciVisibili() {
-			if (!stato.bersaglio) { return []; } // bandiera dell'originale scelta: niente riquadri, come prima
+			if (!stato.bersaglio) { return altre.map(function (l) { return l.codice; }).slice(0, MASSIMO_LINGUE); } // voce della lingua dell'originale: si vedono le finestre di tutte le copie
 			var visti = {};
 			return [stato.bersaglio].concat(stato.extra).filter(function (c) {
 				var ok = c && !visti[c] && altre.some(function (l) { return l.codice === c; });
@@ -499,7 +499,7 @@
 			var campoNuovo = nome === 'core/image'
 				? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'This part is missing in the translated page')
 				: (RichText
-					? el(RichText, { tagName: 'div', value: valoreNuovo, onChange: cambiaNuovo, placeholder: dati.manca || 'This part is missing in the translated page: write it here', style: stileTesto, identifier: 'mee-lang-nuovo-' + cod })
+					? el(RichText, { tagName: 'div', value: valoreNuovo, onChange: cambiaNuovo, placeholder: dati.placeholder || 'Write the translation here', style: stileTesto, identifier: 'mee-lang-nuovo-' + cod })
 					: el('textarea', { value: valoreNuovo, onChange: function (e) { cambiaNuovo(e.target.value); }, rows: 3, style: { width: '100%', fontSize: '14px' } }));
 			var campo = null;
 			if (attrTesto) {
@@ -550,13 +550,21 @@
 				var t = setTimeout(function () { forza[1](function (n) { return n + 1; }); }, 1500);
 				return function () { clearTimeout(t); };
 			}, []);
+			useEffect(function () {
+				var f = function () { forza[1](function (n) { return n + 1; }); };
+				ascoltatori.push(f);
+				return function () { ascoltatori = ascoltatori.filter(function (x) { return x !== f; }); };
+			}, []);
 			var sel = window.wp.data.select('core/block-editor');
 			var blocco = sel.getBlock(props.clientId);
 			var tela = piano(html(blocco && blocco.attributes.content));
 			/* Un blocco solo nella pagina: i campi sono tutti suoi. Se no, solo quelli il cui testo sta in questo blocco. */
 			var solo = sel.getBlocks().length === 1;
-			var aree = Array.prototype.filter.call(document.querySelectorAll('#mee-lang-traduzione textarea[name^="mee_lang_trad[copia-"]'), function (a) {
-				var suo = piano(a.defaultValue);
+			var dove = dati.ecopia ? '#mee-lang-traduzione textarea[name^="mee_lang_trad[copia-"]' : '#mee-lang-traduzione textarea[data-name^="mee_lang_trad_copie["]';
+			var visibili = codiciVisibili();
+			var aree = Array.prototype.filter.call(document.querySelectorAll(dove), function (a) {
+				if (!dati.ecopia && visibili.indexOf(a.getAttribute('data-mee-lang-codice')) < 0) { return false; }
+				var suo = piano(dati.ecopia ? a.defaultValue : (a.getAttribute('data-mee-lang-originale') || ''));
 				return solo || (suo !== '' && tela.indexOf(suo) >= 0);
 			});
 			/* [16/11/2026] Gli indirizzi stanno nella tela come i testi: il campo
@@ -586,9 +594,10 @@
 					el('div', { style: stileEtichetta }, nomeLingua(dati.da)),
 					el('div', { style: { fontSize: '14px', color: '#374151', marginBottom: '8px' } }, a.getAttribute('data-mee-lang-originale') || ''),
 					nota ? el('div', { style: { fontSize: '12px', color: '#6b7280', marginBottom: '8px' } }, nota) : null,
-					el('div', { style: stileEtichetta }, nomeLingua(dati.a || 'it')),
+					el('div', { style: stileEtichetta }, nomeLingua(a.getAttribute('data-mee-lang-codice') || dati.a || 'it')),
 					el('textarea', { value: a.value, rows: 3, style: { width: '100%', fontSize: '14px' }, onChange: function (e) {
 						a.value = e.target.value;
+						if (a.getAttribute('data-name')) { a.name = a.getAttribute('data-name'); }
 						/* [16/11/2026] Ordine del titolare: "quando io cambio l'italiano la scritta sopra si deve cambiare".
 						   Il testo del pezzo nella vista e' dentro uno span [data-mee-lang-testo="N"]: si aggiorna subito. */
 						var segno = n && cornice.current && cornice.current.querySelector('[data-mee-lang-testo="' + n + '"]');
@@ -618,7 +627,7 @@
 		function conCampo(BlockEdit) {
 			return function (props) {
 				var res = el(BlockEdit, props);
-				if (dati.ecopia && props.name === 'core/freeform') { return el(RiquadriClassic, { clientId: props.clientId, classic: res }); }
+				if (props.name === 'core/freeform') { return el(RiquadriClassic, { clientId: props.clientId, classic: res }); }
 				if (!daTradurre(props.name, props.attributes) && !haUrl(props.name, props.attributes)) { return res; }
 				return el(Fragment, {}, res, el(Riquadro, { clientId: props.clientId, name: props.name }));
 			};
