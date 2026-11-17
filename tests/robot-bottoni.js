@@ -722,7 +722,7 @@ async function annulla(n) {
           if (bottone20 < 1) guasti.push('20: la copia con un solo blocco Classic non ha il bottone Convert to blocks');
           else {
             await tasto20.click({ force: true });
-            await pagina.waitForTimeout(5000);
+            await aspetta(async () => { let n = 0; for (const f of pagina.frames()) n += await f.locator('[data-type="core/paragraph"], [data-type="core/heading"]').count().catch(() => 0); return n >= 1; }, 40000, 2000);
             let blocchi20 = 0; for (const f of pagina.frames()) blocchi20 += await f.locator('[data-type="core/paragraph"], [data-type="core/heading"]').count().catch(() => 0);
             console.log('CONTRATTO20 blocchi di testo dopo la conversione: ' + blocchi20);
             if (blocchi20 < 1) guasti.push('20: dopo Convert to blocks non ci sono blocchi di testo');
@@ -750,7 +750,8 @@ async function annulla(n) {
           await pagina.waitForTimeout(2000);
           await pagina.screenshot({ path: '/tmp/robot-19-prima.png' }).catch(() => {});
           const conv = pagina.locator('button', { hasText: /convert to blocks/i });
-          await conv.first().waitFor({ timeout: 10000 }).catch(() => {});
+          const trovaBottone = async () => { for (const f of pagina.frames()) { const b = f.locator('[data-type="core/freeform"]').first(); if ((await b.count().catch(() => 0)) > 0) { await b.click({ position: { x: 30, y: 10 }, force: true }).catch(() => {}); break; } } return (await conv.count()) > 0; };
+          await aspetta(trovaBottone, 40000, 3000);
           const nConv = await conv.count();
           console.log('CONTRATTO19 pagina ' + idc + ': blocco Classic ' + trovato + ', bottoni Convert to blocks ' + nConv);
           if (!nConv) guasti.push('19: nel blocco Classic non c e il bottone Convert to blocks');
