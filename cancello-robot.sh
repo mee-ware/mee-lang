@@ -30,13 +30,13 @@ cancello_robot() {
 
 	# Bollino assente o hash che non esiste: non c'e' niente da confrontare.
 	if [ -z "$b" ] || ! git -C "$qui" cat-file -e "$b^{commit}" 2>/dev/null; then
-		echo "ERRORE: il robot non ha percorso questa versione con tutti i contratti verdi. Lancia: bash tests/robot-bottoni.sh (dopo aver acceso il database di prova), poi rifai lo zip."
+		echo "ERRORE: il robot non ha percorso questa versione con tutti i contratti verdi. Lancia: bash tests/prova.sh (rifa solo i contratti toccati, mai il giro intero), poi rifai lo zip."
 		return 1
 	fi
 
 	# Bollino su un altro ramo: quella versione non e' questa.
 	if ! git -C "$qui" merge-base --is-ancestor "$b" "$head" 2>/dev/null; then
-		echo "ERRORE: il bollino del robot ($(git -C "$qui" rev-parse --short "$b" 2>/dev/null)) non e' un antenato di HEAD: non ha percorso questa versione. Lancia: bash tests/robot-bottoni.sh (dopo aver acceso il database di prova), poi rifai lo zip."
+		echo "ERRORE: il bollino del robot ($(git -C "$qui" rev-parse --short "$b" 2>/dev/null)) non e' un antenato di HEAD: non ha percorso questa versione. Lancia: bash tests/prova.sh (rifa solo i contratti toccati, mai il giro intero), poi rifai lo zip."
 		return 1
 	fi
 
@@ -53,7 +53,7 @@ cancello_robot() {
 	done <<< "$cambiati"
 
 	if [ -n "$primo_codice" ]; then
-		echo "ERRORE: dopo il bollino del robot ($(git -C "$qui" rev-parse --short "$b" 2>/dev/null)) e' cambiato un file di codice: $primo_codice. Lancia: bash tests/robot-bottoni.sh (dopo aver acceso il database di prova), poi rifai lo zip."
+		echo "ERRORE: dopo il bollino del robot ($(git -C "$qui" rev-parse --short "$b" 2>/dev/null)) e' cambiato un file di codice: $primo_codice. Lancia: bash tests/prova.sh (rifa solo i contratti toccati, mai il giro intero), poi rifai lo zip."
 		return 1
 	fi
 
