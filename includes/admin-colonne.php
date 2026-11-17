@@ -473,7 +473,7 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 			'parent' => 'mee-lang-bandiera',
 			'id'     => 'mee-lang-bandiera-' . sanitize_key( $cod ),
 			'title'  => ( '' !== $b ? '<span class="wp-exclude-emoji">' . esc_html( $b ) . '</span> ' : '' ) . esc_html( $n ),
-			'href'   => ( $id === $post_id ) ? false : $link,
+			'href'   => ( $id === $post_id ) ? '#' : $link,
 		) );
 	}
 }
