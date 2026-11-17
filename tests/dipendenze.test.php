@@ -69,7 +69,8 @@ function fetta_valida( $g, $radice ) {
 	if ( 'comune' === $parti[1] ) {
 		return true;
 	}
-	return ctype_digit( $parti[1] ) && (int) $parti[1] >= 1 && (int) $parti[1] <= 20;
+	/* [17/11/2026] fetta per funzione di un file PHP: file#senza:funzione1,funzione2 oppure file#solo:funzione */
+	return 0 === strpos( $parti[1], 'senza:' ) || 0 === strpos( $parti[1], 'solo:' ) || ( ctype_digit( $parti[1] ) && (int) $parti[1] >= 1 && (int) $parti[1] <= 20 );
 }
 
 function glob_espandi( $g, $files ) {

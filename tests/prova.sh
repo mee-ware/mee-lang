@@ -94,6 +94,15 @@ hash_pezzo() {
 		printf 'mancante:%s\n' "$1"
 		return 0
 	fi
+	case "$parte" in
+		senza:*|solo:*)
+			awk -v modo="${parte%%:*}" -v nomi="${parte#*:}" 'BEGIN { n = split(nomi, a, ","); for (i = 1; i <= n; i++) lista[a[i]] = 1 }
+				{ if (!dentro && $0 ~ /^function [A-Za-z0-9_]+\(/) { nome = substr($0, 10); sub(/\(.*/, "", nome); dentro = 1; scelta = (nome in lista) }
+				  if (modo == "solo") { if (dentro && scelta) print } else { if (!(dentro && scelta)) print }
+				  if (dentro && $0 == "}") dentro = 0 }' "$f" | git hash-object --stdin
+			return 0
+			;;
+	esac
 	grep -nE '^[[:space:]]*(/\*[[:space:]]*|//[[:space:]]*contratto[[:space:]]+)[0-9]+[.[:space:]\[]' "$f" \
 		| sed -E 's/^([0-9]+):[[:space:]]*(\/\*[[:space:]]*|\/\/[[:space:]]*contratto[[:space:]]+)([0-9]+).*/\1 \3/' \
 		> "$LAVORO/marcatori.txt"
