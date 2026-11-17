@@ -673,6 +673,8 @@ async function annulla(n) {
         if (!quante) guasti.push('nessuna frase raccolta: non c\'e\' niente da mostrare (visitate le pagine tradotte?)');
         else if (righeTabella < 1 || quantiCampi < 1) guasti.push('la tabella Strings non ha almeno una frase con il campo da tradurre');
         else {
+          const nome17 = (await campo.getAttribute('name')) || '';
+          const m17 = /\[([0-9a-f]{32})\]\[([a-z_-]+)\]/.exec(nome17);
           await campo.fill('ROBOT-17');
           const salva = pagina.locator('button[form="mee-lang-frasi-stringhe"]').first();
           if ((await salva.count()) < 1) guasti.push('il tasto Save della tabella Strings non c\'e\'');
@@ -682,7 +684,7 @@ async function annulla(n) {
             /* il salvataggio fa un reindirizzamento: si aspetta che finisca, se no il contratto dopo (13) trova la pagina ancora in navigazione */
             await pagina.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
             await pagina.waitForTimeout(1500);
-            const trovato = await aspetta(async () => 'trovato' === php('(function(){foreach((array)get_option("mee_lang_stringhe_da_tradurre",array()) as $l=>$f){foreach(array_keys((array)$f) as $fr){$r=mee_lang_memoria_cerca((string)$fr,mee_lang_stringa_lingua((string)$fr,mee_lang_lingue_attive(),mee_lang_lingua_del_sito()),(string)$l);if(is_array($r)&&false!==strpos((string)$r["tradotto"],"ROBOT-17"))return "trovato";}}return "assente";})()'), 30000, 2000);
+            const trovato = await aspetta(async () => 'trovato' === php('(function(){$h="' + (m17 ? m17[1] : '') + '";$t="' + (m17 ? m17[2] : '') + '";foreach(mee_lang_frasi_raccolte(mee_lang_lingue_attive()) as $fr){if(md5($fr)!==$h){continue;}$r=mee_lang_memoria_cerca((string)$fr,mee_lang_stringa_lingua((string)$fr,mee_lang_lingue_attive(),mee_lang_lingua_del_sito()),$t);return (is_array($r)&&false!==strpos((string)$r["tradotto"],"ROBOT-17"))?"trovato":"assente";}return "assente";})()'), 30000, 2000);
             console.log('CONTRATTO17 memoria: ROBOT-17 ' + (trovato ? 'trovato' : 'assente'));
             if (!trovato) guasti.push('dopo il salvataggio la memoria non contiene ROBOT-17');
           }
@@ -714,7 +716,7 @@ async function annulla(n) {
               const c = caselle.nth(i);
               const vuota = ((await c.innerText().catch(() => 'x')).trim() === '');
               const scatola = await c.locator('xpath=ancestor::*[contains(@class,"mee-lang-inline-editor")][1]').innerText().catch(() => '');
-              if (vuota && scatola.toLowerCase().includes(String(nomeNativo).toLowerCase())) { await c.click(); await pagina.keyboard.type('ROBOT-18'); scritto = true; }
+              if (vuota && scatola.toLowerCase().includes(String(nomeNativo).toLowerCase())) { await pagina.keyboard.press('Escape'); await c.focus(); await pagina.keyboard.type('ROBOT-18'); scritto = true; }
             }
           }
           const diag18 = [];
