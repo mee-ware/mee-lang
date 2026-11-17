@@ -1512,11 +1512,31 @@ function mee_lang_vista_traduci() {
 		<input type="hidden" name="mee_lang_azione" value="tutti" />
 		<?php wp_nonce_field( 'mee_lang_traduci' ); ?>
 
-		<?php /* [17/11/2026] Ordine del titolare: via le tendine From e To dalla scheda Translate.
-		   La tabella delle lingue sotto mostra gia' tutte le lingue accanto all'elenco delle pagine,
-		   con l'asterisco sull'originale. Qui restano solo i valori, senza scelta a vista. */ ?>
-		<input type="hidden" name="mee_lang_da" value="<?php echo esc_attr( $da ); ?>" />
-		<input type="hidden" name="mee_lang_lingua" value="<?php echo esc_attr( $a ); ?>" />
+		<p class="mee-lang-scelta">
+			<label class="mee-lang-etichetta" for="mee-lang-da"><?php esc_html_e( 'From', 'mee-lang' ); ?></label>
+			<select name="mee_lang_da" id="mee-lang-da" class="mee-lang-select">
+				<?php foreach ( $attive as $codice ) : ?>
+					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $da ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</p>
+
+		<p class="mee-lang-scelta">
+			<label class="mee-lang-etichetta" for="mee-lang-a"><?php esc_html_e( 'To', 'mee-lang' ); ?></label>
+			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select">
+				<?php
+				/* [11/11/2026] Ordine del titolare: «from English to English» deve
+				   essere impossibile. La lingua di arrivo non puo' essere quella di
+				   partenza, quindi qui l'opzione non c'e' proprio. */
+				foreach ( $destinazioni as $codice ) :
+					if ( $codice === $da ) {
+						continue;
+					}
+					?>
+					<option value="<?php echo esc_attr( $codice ); ?>" <?php selected( $codice, $a ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</p>
 
 		<?php /* [15/11/2026] Una tendina sola: il tipo (Pages, Posts, Products) si sceglie sopra la tabella e questo modulo traduce quello. */ ?>
 		<input type="hidden" name="mee_lang_tipo" value="<?php echo esc_attr( $tipo ); ?>" />
