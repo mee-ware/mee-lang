@@ -11,7 +11,7 @@
 
 define( 'ABSPATH', __DIR__ . '/' );
 
-$GLOBALS['__opzioni'] = array();
+$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT' );
 $GLOBALS['__locale']  = 'it_IT';
 
 if ( ! function_exists( 'get_option' ) ) { function get_option( $n, $d = false ) { return $GLOBALS['__opzioni'][ $n ] ?? $d; } }
@@ -25,11 +25,11 @@ function ok( $cond, $desc ) { global $ko; if ( $cond ) { echo "  ok   $desc\n"; 
 
 /* --- lingua del sito --- */
 ok( mee_lang_lingua_del_sito() === 'it', 'it_IT diventa it' );
-$GLOBALS['__locale'] = 'pt_BR';
+$GLOBALS['__opzioni']['WPLANG'] = 'pt_BR';
 ok( mee_lang_lingua_del_sito() === 'pt-br', 'pt_BR diventa pt-br (minuscolo, trattino)' );
-$GLOBALS['__locale'] = 'de_DE';
+$GLOBALS['__opzioni']['WPLANG'] = 'de_DE';
 ok( mee_lang_lingua_del_sito() === 'de', 'de_DE diventa de' );
-$GLOBALS['__locale'] = 'it_IT';
+$GLOBALS['__opzioni']['WPLANG'] = 'it_IT';
 
 /* --- elenco --- */
 $disp = mee_lang_lingue_disponibili();
@@ -83,7 +83,7 @@ $GLOBALS['__cambiato'] = true;
 if ( ! function_exists( 'is_locale_switched' ) ) { function is_locale_switched() { return (bool) $GLOBALS['__cambiato']; } }
 ok( mee_lang_lingua_del_sito() === 'it', 'a locale cambiato per la pagina la lingua del sito resta quella di WPLANG (it)' );
 $GLOBALS['__cambiato'] = false;
-ok( mee_lang_lingua_del_sito() === 'de', 'a locale non cambiato vale get_locale() com\'e\'' );
+ok( mee_lang_lingua_del_sito() === 'it', 'a locale non cambiato la lingua del sito resta WPLANG (it), non il locale' );
 $GLOBALS['__cambiato'] = true;
 $GLOBALS['__opzioni']['WPLANG'] = '';
 ok( mee_lang_lingua_del_sito() === 'en', 'WPLANG vuoto = inglese, come fa WordPress' );

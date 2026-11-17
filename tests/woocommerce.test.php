@@ -25,7 +25,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 class WooCommerce {}
 
 $GLOBALS['__locale']         = 'it_IT';
-$GLOBALS['__opzioni']        = array( 'mee_lang_woocommerce' => 1 );
+$GLOBALS['__opzioni']        = array( 'WPLANG' => 'it_IT', 'mee_lang_woocommerce' => 1 );
 $GLOBALS['__post']           = array();
 $GLOBALS['__meta']           = array();
 $GLOBALS['__prossimo_id']    = 500;

@@ -31,7 +31,7 @@
 define( 'ABSPATH', __DIR__ . '/' );
 
 $GLOBALS['__locale']         = 'it_IT';
-$GLOBALS['__opzioni']        = array();
+$GLOBALS['__opzioni']        = array( 'WPLANG' => 'it_IT' );
 $GLOBALS['__post']           = array();
 $GLOBALS['__meta']           = array();
 $GLOBALS['__permalink_base'] = 'https://sito.test';
@@ -509,11 +509,11 @@ echo "\n-- 16. la lingua della pagina --\n";
    esiste: le foto sono di tutte le lingue), quindi la catena di
    mee_lang_lingua_corrente() arriva fino alla lingua del sito. */
 $GLOBALS['__corrente_id'] = 301;
-$GLOBALS['__locale']      = 'de_DE';
+$GLOBALS['__opzioni']['WPLANG'] = 'de_DE';
 ok( 'de' === mee_lang_seo_lingua_corrente(), 'senza lingua sul post vale la lingua del sito (tedesco)' );
 ok( 'Ueber uns' === mee_lang_seo_titolo( 201 ), 'il titolo senza lingua usa quella della pagina' );
 ok( 'Die Halle von innen' === mee_lang_alt_immagine( 301 ), 'e anche l\'alt' );
-$GLOBALS['__locale'] = 'it_IT';
+$GLOBALS['__opzioni']['WPLANG'] = 'it_IT';
 
 /* E con la lingua del sito italiana l'alt ripiega sul campo nativo di
    WordPress: e' il caso di chi gli alt li ha gia' scritti in italiano.

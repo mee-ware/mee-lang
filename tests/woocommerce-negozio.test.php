@@ -45,6 +45,7 @@ class Ordine_finto {
 
 $GLOBALS['__locale']      = 'it_IT';
 $GLOBALS['__opzioni']     = array(
+	'WPLANG'               => 'it_IT',
 	'mee_lang_woocommerce' => 1,
 	'mee_lang_lingue'      => array( 'de', 'fr' ),
 );

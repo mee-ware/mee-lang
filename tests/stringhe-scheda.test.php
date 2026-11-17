@@ -11,7 +11,7 @@
 
 define( 'ABSPATH', __DIR__ . '/' );
 
-$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'it', 'ko' ) );
+$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT', 'mee_lang_lingue' => array( 'it', 'ko' ) );
 $GLOBALS['__memoria'] = array();
 $GLOBALS['__scritture'] = array();
 $GLOBALS['__filtri'] = array();
