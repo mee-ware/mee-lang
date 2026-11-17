@@ -17,7 +17,7 @@ if ( ! function_exists( 'mee_lang_stringa_parole' ) ) {
 				. 'annulla cerca aggiungi modifica elimina chiudi apri tutto tutti nessuno domenica lunedi '
 				. 'martedi mercoledi giovedi venerdi sabato gennaio febbraio marzo aprile maggio giugno '
 				. 'luglio agosto settembre ottobre novembre dicembre oggi ieri domani ora data nome prezzo '
-				. 'carrello pagamento ordine',
+				. 'carrello pagamento ordine nuovo nuova nuovi nuove articolo articoli pagina pagine dom lun mar mer gio ven sab gen feb apr mag giu lug ago set ott nov dic',
 			'en' => 'the a an of to in on at for with and or but not that this these those is are be was '
 				. 'were your you my our from by as it its add edit delete save cancel search close open all '
 				. 'none select choose read more next previous back home page post posts comment comments '

@@ -1719,8 +1719,17 @@ function mee_lang_vista_traduci() {
 		   in un colpo solo. Il campo di scelta «What» resta fuori (e' un GET). */
 		$stringhe_da  = $e_stringhe ? max( 0, (int) mee_lang_parametro_get( 'stringhe_da' ) ) : 0;
 		$righe_stringhe = array();
+		$dominio_prec   = null;
+		$dominio_scelto = $e_stringhe ? sanitize_text_field( (string) mee_lang_parametro_get( 'dominio' ) ) : '';
+		$domini_scelta  = array();
+		if ( $e_stringhe && function_exists( 'mee_lang_frasi_per_dominio' ) ) {
+			foreach ( mee_lang_frasi_per_dominio( $attive ) as $frase_d ) {
+				$d_codice                   = mee_lang_stringa_dominio( $frase_d );
+				$domini_scelta[ $d_codice ] = isset( $domini_scelta[ $d_codice ] ) ? $domini_scelta[ $d_codice ] + 1 : 1;
+			}
+		}
 		if ( $e_stringhe ) {
-			$righe_stringhe = function_exists( 'mee_lang_translate_righe_stringhe' ) ? mee_lang_translate_righe_stringhe( $attive, $stringhe_da ) : array();
+			$righe_stringhe = function_exists( 'mee_lang_translate_righe_stringhe' ) ? mee_lang_translate_righe_stringhe( $attive, $stringhe_da, $dominio_scelto ) : array();
 			?>
 			<form id="mee-lang-frasi-stringhe" method="post" action="<?php echo esc_url( $indirizzo ); ?>">
 				<input type="hidden" name="action" value="mee_lang_salva_stringhe" />
@@ -1742,10 +1751,22 @@ function mee_lang_vista_traduci() {
 									<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
 								<?php endforeach; ?>
 							</select>
-							<label class="mee-lang-nota">
-								<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
-								<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
-							</label>
+							<?php if ( ! $e_stringhe ) : ?>
+								<label class="mee-lang-nota">
+									<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
+									<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
+								</label>
+							<?php else : ?>
+								<label class="mee-lang-per-lettori" for="mee-lang-tabella-dominio"><?php esc_html_e( 'Plugin', 'mee-lang' ); ?></label>
+								<select name="dominio" id="mee-lang-tabella-dominio" class="mee-lang-select" onchange="this.form.submit()">
+									<option value=""><?php esc_html_e( 'All plugins and themes', 'mee-lang' ); ?></option>
+									<?php foreach ( $domini_scelta as $d_codice => $d_quante ) : ?>
+										<?php if ( '' !== (string) $d_codice ) : ?>
+											<option value="<?php echo esc_attr( (string) $d_codice ); ?>" <?php selected( (string) $d_codice, $dominio_scelto ); ?>><?php echo esc_html( mee_lang_dominio_nome( (string) $d_codice ) . ' (' . (int) $d_quante . ')' ); ?></option>
+										<?php endif; ?>
+									<?php endforeach; ?>
+								</select>
+							<?php endif; ?>
 						</form>
 					</th>
 					<?php foreach ( $attive as $colonna ) : ?>
@@ -1769,6 +1790,10 @@ function mee_lang_vista_traduci() {
 						</tr>
 					<?php else : ?>
 						<?php foreach ( $righe_stringhe as $riga_stringa ) : ?>
+							<?php if ( $dominio_prec !== (string) $riga_stringa['dominio'] ) : ?>
+								<?php $dominio_prec = (string) $riga_stringa['dominio']; ?>
+								<tr class="mee-lang-sezione"><th colspan="<?php echo (int) ( count( $attive ) + 1 ); ?>"><?php echo esc_html( '' === $dominio_prec ? __( 'Other', 'mee-lang' ) : mee_lang_dominio_nome( $dominio_prec ) ); ?></th></tr>
+							<?php endif; ?>
 							<?php $hash_stringa = md5( (string) $riga_stringa['frase'] ); ?>
 							<tr>
 								<td>
@@ -1776,7 +1801,7 @@ function mee_lang_vista_traduci() {
 									<?php if ( '' !== (string) $riga_stringa['dominio'] ) : ?>
 										<br /><span class="mee-lang-nota"><?php echo esc_html( (string) $riga_stringa['dominio'] ); ?></span>
 									<?php endif; ?>
-									<br /><select form="mee-lang-frasi-stringhe" name="mee_lang_str_lingua[<?php echo esc_attr( $hash_stringa ); ?>]" class="mee-lang-select mee-lang-lingua-frase" title="<?php echo esc_attr( (string) $riga_stringa['fonte'] ); ?>">
+									<br /><select form="mee-lang-frasi-stringhe" name="mee_lang_str_lingua[<?php echo esc_attr( $hash_stringa ); ?>]" class="mee-lang-select mee-lang-lingua-frase" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit();" title="<?php echo esc_attr( (string) $riga_stringa['fonte'] ); ?>">
 										<?php foreach ( $attive as $opzione ) : ?>
 											<option value="<?php echo esc_attr( $opzione ); ?>" <?php selected( $opzione, (string) $riga_stringa['lingua'] ); ?>><?php echo esc_html( function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $opzione ) : strtoupper( $opzione ) ); ?></option>
 										<?php endforeach; ?>
@@ -1867,13 +1892,14 @@ function mee_lang_vista_traduci() {
 				<?php endif; ?>
 			</p>
 			<?php
-			$totale_stringhe = function_exists( 'mee_lang_frasi_raccolte' ) ? count( mee_lang_frasi_raccolte( $attive ) ) : 0;
+			$totale_stringhe = function_exists( 'mee_lang_frasi_per_dominio' ) ? count( mee_lang_frasi_per_dominio( $attive, $dominio_scelto ) ) : 0;
 			$base_stringhe   = add_query_arg(
 				array(
 					'page'   => mee_lang_slug_pannello(),
 					'scheda' => 'traduci',
 					'cosa'   => 'strings',
 					'a'      => $a,
+					'dominio' => $dominio_scelto,
 				),
 				admin_url( 'admin.php' )
 			);

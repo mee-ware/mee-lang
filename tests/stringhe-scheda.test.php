@@ -27,6 +27,17 @@ if ( ! function_exists( 'update_option' ) ) {
 		return true;
 	}
 }
+if ( ! function_exists( 'get_transient' ) ) {
+	/* Finto: dice che l'indice dei plugin e' gia' stato fatto, cosi' la prova non legge cataloghi. */
+	function get_transient( $nome ) {
+		return true;
+	}
+}
+if ( ! function_exists( 'set_transient' ) ) {
+	function set_transient( $nome, $valore, $durata = 0 ) {
+		return true;
+	}
+}
 if ( ! function_exists( 'get_locale' ) ) {
 	function get_locale() {
 		return 'it_IT';
@@ -84,7 +95,7 @@ if ( ! function_exists( 'mee_lang_memoria_salva_a_mano' ) ) {
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/relazioni.php';
 require __DIR__ . '/../includes/stringhe.php';
-foreach ( array( 'parole', 'dominio', 'cartella', 'catalogo', 'punti', 'info', 'esito' ) as $mee_lang_pezzo ) {
+foreach ( array( 'parole', 'dominio', 'cartella', 'catalogo', 'punti', 'info', 'esito', 'attivi', 'indice', 'gruppi' ) as $mee_lang_pezzo ) {
 	require __DIR__ . '/../includes/stringhe-lingua-' . $mee_lang_pezzo . '.php';
 }
 require __DIR__ . '/../includes/pannello.php';

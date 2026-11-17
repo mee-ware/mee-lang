@@ -75,6 +75,9 @@ mee_lang_carica( 'stringhe-lingua-catalogo.php' );
 mee_lang_carica( 'stringhe-lingua-punti.php' );
 mee_lang_carica( 'stringhe-lingua-info.php' );
 mee_lang_carica( 'stringhe-lingua-esito.php' );
+mee_lang_carica( 'stringhe-lingua-attivi.php' );
+mee_lang_carica( 'stringhe-lingua-indice.php' );
+mee_lang_carica( 'stringhe-lingua-gruppi.php' );
 /* [9/10/2026] GLI INDIRIZZI delle pagine tradotte: /de/benvenuti/ e non
    "benvenuti-de". Ordine del titolare, con ragione: la lingua sta davanti,
    come in WPML e Polylang, ed e' quello che si vede nella barra e negli

@@ -252,10 +252,10 @@ if ( ! function_exists( 'mee_lang_stringa_in_memoria' ) ) {
  * @return array array( array( 'frase' => ..., 'traduzioni' => array( lingua => testo ) ) ).
  */
 if ( ! function_exists( 'mee_lang_translate_righe_stringhe' ) ) {
-	function mee_lang_translate_righe_stringhe( $lingue, $da = 0 ) {
+	function mee_lang_translate_righe_stringhe( $lingue, $da = 0, $dominio = '' ) {
 		$lingue = array_values( array_unique( array_map( 'strtolower', array_map( 'trim', (array) $lingue ) ) ) );
 		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
-		$tutte  = mee_lang_frasi_raccolte( $lingue );
+		$tutte  = mee_lang_frasi_per_dominio( $lingue, $dominio );
 		$pagina = array_slice( $tutte, max( 0, (int) $da ), 150 );
 		$righe  = array();
 

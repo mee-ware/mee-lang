@@ -91,7 +91,7 @@ require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/relazioni.php';
 require __DIR__ . '/../includes/lingua-corrente.php';
 require __DIR__ . '/../includes/stringhe.php';
-foreach ( array( 'parole', 'dominio', 'cartella', 'catalogo', 'punti', 'info', 'esito' ) as $mee_lang_pezzo ) {
+foreach ( array( 'parole', 'dominio', 'cartella', 'catalogo', 'punti', 'info', 'esito', 'attivi', 'indice', 'gruppi' ) as $mee_lang_pezzo ) {
 	require __DIR__ . '/../includes/stringhe-lingua-' . $mee_lang_pezzo . '.php';
 }
 

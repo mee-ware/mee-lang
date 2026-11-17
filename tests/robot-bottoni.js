@@ -661,6 +661,15 @@ async function annulla(n) {
         if (esame17.teste.some((t) => /original text/i.test(t))) guasti.push('17: una colonna dice ancora Original text');
         if (esame17.righe < 1) guasti.push('17: nessuna riga ha il menu della lingua della frase');
         if (esame17.campoNellaSua > 0) guasti.push('17: ' + esame17.campoNellaSua + ' righe hanno un campo nella lingua della frase stessa');
+        const extra17 = await pagina.evaluate(() => ({ bozze: !!document.querySelector('.mee-lang-tabella-lingue input[name="bozze"]'), tendina: !!document.querySelector('#mee-lang-tabella-dominio'), sezioni: document.querySelectorAll('tr.mee-lang-sezione').length }));
+        const lingueIt = php('implode(",",array_map(function($f){return mee_lang_stringa_lingua($f,mee_lang_lingue_attive(),mee_lang_lingua_del_sito());},array("Dom","Lun","Aggiungi pagina","Nuova pagina","Nuovo articolo")))');
+        const conDominio = php('count(array_filter(array_map("mee_lang_stringa_dominio",mee_lang_frasi_raccolte(mee_lang_lingue_attive()))))');
+        console.log('CONTRATTO17 bozze ' + extra17.bozze + ', tendina plugin ' + extra17.tendina + ', sezioni ' + extra17.sezioni + ', lingue: ' + lingueIt + ', frasi con plugin: ' + conDominio);
+        if (extra17.bozze) guasti.push('17: la casella Show drafts compare su Strings');
+        if (!extra17.tendina) guasti.push('17: manca la tendina del plugin');
+        if (extra17.sezioni < 1) guasti.push('17: la tabella non e divisa per plugin');
+        if (lingueIt !== 'it,it,it,it,it') guasti.push('17: abbreviazioni e frasi italiane non riconosciute: ' + lingueIt);
+        if (!(parseInt(conDominio, 10) > 0)) guasti.push('17: nessuna frase ha il plugin');
         if (!quante) guasti.push('nessuna frase raccolta: non c\'e\' niente da mostrare (visitate le pagine tradotte?)');
         else if (righeTabella < 1 || quantiCampi < 1) guasti.push('la tabella Strings non ha almeno una frase con il campo da tradurre');
         else {

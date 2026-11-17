@@ -4,7 +4,7 @@ $GLOBALS['__opzioni'] = array();
 function get_option( $n, $d = false ) {
 	return isset( $GLOBALS['__opzioni'][ $n ] ) ? $GLOBALS['__opzioni'][ $n ] : $d;
 }
-foreach ( array( 'parole', 'dominio', 'cartella', 'catalogo', 'punti', 'info', 'esito' ) as $p ) {
+foreach ( array( 'parole', 'dominio', 'cartella', 'catalogo', 'punti', 'info', 'esito', 'attivi', 'indice', 'gruppi' ) as $p ) {
 	require __DIR__ . '/../includes/stringhe-lingua-' . $p . '.php';
 }
 $ko = 0;
@@ -37,5 +37,13 @@ mee_lang_stringa_dominio_visto( 'Close', 'altro' );
 $v = mee_lang_stringa_dominio_visto();
 ok( isset( $v['Close'] ) && 'tema-a' === $v['Close'], 'il dominio visto si ricorda e tiene il primo' );
 ok( '' === mee_lang_stringa_dal_plugin( 'domenica', 'it' ), 'nessun catalogo trovato: nessuna traduzione dal plugin' );
+echo "\nabbreviazioni e frasi corte italiane (lingue attive en, it, nl, sito en)\n";
+foreach ( array( 'Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Aggiungi pagina', 'Modifica pagina', 'Nuovo articolo', 'Nuova pagina' ) as $mee_frase ) {
+	unset( $GLOBALS['__opzioni']['mee_lang_stringhe_lingua'] );
+	$r = mee_lang_stringa_lingua_info( $mee_frase, $att, 'en' );
+	ok( 'it' === $r['lingua'], $mee_frase . ' e italiano (dice ' . $r['lingua'] . ')' );
+}
+$r = mee_lang_stringa_lingua_info( 'Add page', $att, 'it' );
+ok( 'en' === $r['lingua'], 'Add page e inglese anche se il sito e italiano (dice ' . $r['lingua'] . ')' );
 echo $ko ? "\n$ko prove ROSSE\n" : "\nTUTTO VERDE\n";
 exit( $ko ? 1 : 0 );

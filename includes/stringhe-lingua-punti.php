@@ -35,15 +35,20 @@ if ( ! function_exists( 'mee_lang_stringa_punti' ) ) {
 		$piano     = function_exists( 'remove_accents' ) ? remove_accents( $minuscolo ) : $minuscolo;
 		$parole    = preg_split( '/[^a-z]+/', $piano, -1, PREG_SPLIT_NO_EMPTY );
 		$elenchi   = mee_lang_stringa_parole();
-		$punti     = array();
+		$punti  = array();
+		$liste  = array();
+		$quante = array();
 		foreach ( (array) $attive as $lingua ) {
 			$punti[ $lingua ] = 0;
-			if ( isset( $elenchi[ $lingua ] ) ) {
-				$lista = array_flip( explode( ' ', $elenchi[ $lingua ] ) );
-				foreach ( (array) $parole as $parola ) {
-					if ( isset( $lista[ $parola ] ) ) {
-						++$punti[ $lingua ];
-					}
+			$liste[ $lingua ] = isset( $elenchi[ $lingua ] ) ? array_flip( explode( ' ', $elenchi[ $lingua ] ) ) : array();
+			foreach ( array_keys( $liste[ $lingua ] ) as $parola ) {
+				$quante[ $parola ] = isset( $quante[ $parola ] ) ? $quante[ $parola ] + 1 : 1;
+			}
+		}
+		foreach ( $liste as $lingua => $lista ) {
+			foreach ( (array) $parole as $parola ) {
+				if ( isset( $lista[ $parola ] ) ) {
+					$punti[ $lingua ] += ( 1 === $quante[ $parola ] ) ? 3 : 1;
 				}
 			}
 		}
