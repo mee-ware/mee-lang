@@ -1606,7 +1606,7 @@ function mee_lang_vista_traduci() {
 
 	<?php
 	/* [28/10/2026] Le bozze tradotte da rivedere e pubblicare (bozze.php). */
-	if ( function_exists( 'mee_lang_bozze_vista' ) ) {
+	if ( function_exists( 'mee_lang_bozze_vista' ) && empty( $e_stringhe ) ) {
 		mee_lang_bozze_vista();
 	}
 	?>

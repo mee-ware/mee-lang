@@ -270,7 +270,7 @@ async function annulla(n) {
     }
 
     /* 7. Finestra di traduzione nell'editor (prima dell'Undo: l'Undo toglie i gruppi) */
-    const vuoleEditor = deve(7) || deve(11) || deve(12) || deve(13) || deve(14) || deve(15) || deve(16) || deve(17);
+    const vuoleEditor = deve(7) || deve(11) || deve(12) || deve(13) || deve(14) || deve(15) || deve(16) || deve(17) || deve(18);
     if (!vuoleEditor) {
       salta(7); salta(11); salta(12); salta(13); salta(14); salta(15); salta(16);
     } else {
@@ -688,6 +688,49 @@ async function annulla(n) {
           }
         }
         if (guasti.length) rosso(17, guasti.join(' | ')); else verde(17, 'scheda Translate > Strings: voce nella tendina What, ' + righeTabella + ' righe, ROBOT-17 salvato in memoria');
+      }
+      /* 18. [17/11/2026] Un blocco della pagina senza compagno nella copia: la finestra della lingua e' scrivibile e al salvataggio il blocco entra nella copia. */
+      if (salta(18)) {} else
+      {
+        const guasti = [];
+        const coppia = php('(function(){$ids=get_posts(array("post_type"=>array("page","post"),"post_status"=>"publish","numberposts"=>400,"fields"=>"ids"));foreach($ids as $id){$g=mee_lang_gruppo($id);if(count($g)<2){continue;}foreach($g as $cod=>$cid){if((int)$cid===(int)$id){continue;}$a=0;foreach(parse_blocks((string)get_post_field("post_content",$cid)) as $b){if($b["blockName"]==="core/paragraph"){$a++;}}$c=0;foreach(parse_blocks((string)get_post_field("post_content",$id)) as $b){if($b["blockName"]==="core/paragraph"){$c++;}}if($a>=3&&$c>=3){return $id.",".$cid.",".$cod;}}}return ",,";})()').split(',');
+        const baseId = coppia[0];
+        const copiaId = coppia[1];
+        const nomeNativo = coppia[0] ? php('mee_lang_nome_nativo("' + coppia[2] + '")') : '';
+        const salvato = coppia[0] ? php('base64_encode((string)get_post_field("post_content",' + copiaId + '))') : '';
+        if (!coppia[0]) { nonProvato(18, 'nessuna pagina con gruppo mee-lang e copia con almeno 3 paragrafi'); } else try {
+          php('(function(){$b=parse_blocks((string)get_post_field("post_content",' + copiaId + '));for($i=count($b)-1;$i>=0;$i--){if($b[$i]["blockName"]==="core/paragraph"){array_splice($b,$i,1);break;}}wp_update_post(array("ID"=>' + copiaId + ',"post_content"=>serialize_blocks($b)));return "ok";})()');
+          await apri(BASE + '/wp-admin/post.php?post=' + baseId + '&action=edit', 'editor della pagina originale ' + baseId);
+          await aspetta(async () => (await pagina.locator('.mee-lang-inline-editor').count()) > 0, 30000, 1000);
+          await pagina.waitForTimeout(9000);
+          await pagina.evaluate(() => { try { window.wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); } catch (e) {} });
+          await pagina.keyboard.press('Escape');
+          await pagina.waitForTimeout(800);
+          let scritto = false;
+          for (const f of pagina.frames()) {
+            const caselle = f.locator('.mee-lang-inline-editor [contenteditable="true"]');
+            const n = await caselle.count().catch(() => 0);
+            for (let i = n - 1; i >= 0 && !scritto; i--) {
+              const c = caselle.nth(i);
+              const vuota = ((await c.innerText().catch(() => 'x')).trim() === '');
+              const scatola = await c.locator('xpath=ancestor::*[contains(@class,"mee-lang-inline-editor")][1]').innerText().catch(() => '');
+              if (vuota && scatola.toLowerCase().includes(String(nomeNativo).toLowerCase())) { await c.click(); await pagina.keyboard.type('ROBOT-18'); scritto = true; }
+            }
+          }
+          const diag18 = [];
+          for (const f of pagina.frames()) { diag18.push(await f.evaluate(() => [...document.querySelectorAll('.mee-lang-inline-editor')].map((s) => (s.innerText || '').replace(/\s+/g, ' ').slice(0, 60) + '|ce=' + s.querySelectorAll('[contenteditable]').length).join(' ## ')).catch(() => '')); }
+          console.log('CONTRATTO18 scatole: ' + diag18.join(' || '));
+          console.log('CONTRATTO18 campo scrivibile trovato: ' + scritto);
+          if (!scritto) guasti.push('18: nessuna finestra scrivibile per il blocco senza compagno');
+          await pagina.waitForTimeout(1000);
+          await pagina.evaluate(() => { const e = window.wp.data.select('core/editor'); if (!e.isSavingPost()) window.wp.data.dispatch('core/editor').savePost(); });
+          const dentro = await aspetta(async () => php('strpos((string)get_post_field("post_content",' + copiaId + '),"ROBOT-18")!==false?"si":"no"') === 'si', 40000, 2000);
+          console.log('CONTRATTO18 testo nella copia: ' + (dentro ? 'si' : 'no'));
+          if (scritto && !dentro) guasti.push('18: il testo scritto nella finestra non e entrato nella copia');
+        } finally {
+          php('(function(){wp_update_post(array("ID"=>' + copiaId + ',"post_content"=>base64_decode("' + salvato + '")));return "ok";})()');
+        }
+        if (!coppia[0]) {} else if (guasti.length) rosso(18, guasti.join(' | ')); else verde(18, 'blocco senza compagno: campo scrivibile e testo salvato nella copia');
       }
       /* 13. [16/11/2026] «Le finestre in un posto solo»: sotto il titolo della tela c'e' l'originale; un titolo scritto nella tela si salva e il riquadro (nascosto) non lo rimette al valore vecchio. */
       if (salta(13)) {} else

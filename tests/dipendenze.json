@@ -238,6 +238,15 @@
     "tests/robot-bottoni.js#17",
     "tests/robot-bottoni.sh"
   ],
+  "robot:18": [
+    "includes/editor-campi.php",
+    "includes/editor.php",
+    "includes/lingue.php",
+    "assets/js/editor-inline-gutenberg.js",
+    "tests/robot-bottoni.js#comune",
+    "tests/robot-bottoni.js#18",
+    "tests/robot-bottoni.sh"
+  ],
   "php:tutte": [
     "includes/**",
     "assets/**",

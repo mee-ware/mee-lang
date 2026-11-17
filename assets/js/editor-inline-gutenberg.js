@@ -61,7 +61,7 @@
 		var corrente = lingue.filter(function (l) { return l.attiva; })[0] || null;
 		var altre = lingue.filter(function (l) { return !l.attiva && copie[l.codice]; });
 
-		var stato = { bersaglio: altre.length ? altre[0].codice : '', extra: [], modifiche: {}, url: {}, titoli: {} };
+		var stato = { bersaglio: altre.length ? altre[0].codice : '', extra: [], modifiche: {}, nuovi: {}, url: {}, titoli: {} };
 		/* [31/10/2026] Ordine del titolare: «ne mette due o tre, una finestra sotto l'altra,
 		   possibilmente da scegliere». Con «+ Aggiungi lingua» si aggiungono fino a 3 lingue
 		   sotto ogni blocco (il dibattito di tre modelli: oltre 3 la pagina diventa troppo lunga).
@@ -488,10 +488,22 @@
 				forza[1](function (n) { return n + 1; });
 				try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e) {}
 			}
+			var valoreNuovo = stato.nuovi[cod] && stato.nuovi[cod][clientId] ? stato.nuovi[cod][clientId].testo : '';
+			function cambiaNuovo(nuovo) {
+				stato.nuovi[cod] = stato.nuovi[cod] || {};
+				stato.nuovi[cod][clientId] = { nome: nome, attr: attrTesto, testo: html(nuovo) };
+				forza[1](function (n) { return n + 1; });
+				try { window.wp.data.dispatch('core/editor').editPost({ meeLangTocco: Date.now() }); } catch (e) {}
+			}
+			var campoNuovo = nome === 'core/image'
+				? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'This part is missing in the translated page')
+				: (RichText
+					? el(RichText, { tagName: 'div', value: valoreNuovo, onChange: cambiaNuovo, placeholder: dati.manca || 'This part is missing in the translated page: write it here', style: stileTesto, identifier: 'mee-lang-nuovo-' + cod })
+					: el('textarea', { value: valoreNuovo, onChange: function (e) { cambiaNuovo(e.target.value); }, rows: 3, style: { width: '100%', fontSize: '14px' } }));
 			var campo = null;
 			if (attrTesto) {
 				campo = !percorso
-					? el('div', { style: { fontSize: '14px', color: '#6b7280' } }, dati.manca || 'This part is missing in the translated page')
+					? campoNuovo
 					: (RichText
 						? el(RichText, { tagName: 'div', value: valore, onChange: cambia, placeholder: dati.placeholder || 'Write the translation here', style: stileTesto, identifier: 'mee-lang-traduzione-' + cod })
 						: el('textarea', { value: valore, onChange: function (e) { cambia(e.target.value); }, rows: 3, style: { width: '100%', fontSize: '14px' } }));
@@ -616,14 +628,36 @@
 				return window.wp.blocks.cloneBlock(b, attr, interni);
 			});
 		}
+		function aggiungiNuovi(albero, cod) {
+			var nuovi = stato.nuovi[cod] || {};
+			var miei = inFila(window.wp.data.select('core/block-editor').getBlocks(), '', []);
+			var mappa = abbinamenti(cod);
+			var fuori = albero.slice();
+			var dopo = -1;
+			var aggiunti = 0;
+			miei.forEach(function (x) {
+				var id = x.blocco.clientId;
+				if (mappa[id]) {
+					dopo = Math.max(dopo, parseInt(String(mappa[id]).split('.')[0], 10) + aggiunti);
+				} else if (nuovi[id] && nuovi[id].testo !== '' && nuovi[id].nome !== 'core/image') {
+					var attr = {};
+					attr[nuovi[id].attr] = nuovi[id].testo;
+					dopo++;
+					aggiunti++;
+					fuori.splice(dopo, 0, window.wp.blocks.createBlock(nuovi[id].nome, attr));
+				}
+			});
+			return fuori;
+		}
+
 		function salvaTraduzioni() {
-			var codici = Array.from(new Set(Object.keys(stato.modifiche).concat(Object.keys(stato.url || {})).concat(Object.keys(stato.titoli))));
+			var codici = Array.from(new Set(Object.keys(stato.modifiche).concat(Object.keys(stato.nuovi || {})).concat(Object.keys(stato.url || {})).concat(Object.keys(stato.titoli))));
 			if (dati.ecopia || !codici.length || !window.wp.apiFetch) { return; }
 			Promise.all(codici.map(function (cod) {
 				var payload = {};
-				if ((stato.modifiche[cod] && Object.keys(stato.modifiche[cod]).length) || (stato.url[cod] && Object.keys(stato.url[cod]).length)) {
+				if ((stato.modifiche[cod] && Object.keys(stato.modifiche[cod]).length) || (stato.nuovi[cod] && Object.keys(stato.nuovi[cod]).length) || (stato.url[cod] && Object.keys(stato.url[cod]).length)) {
 					var c = copia(cod);
-					payload.content = window.wp.blocks.serialize(rimetti(c.albero, '', stato.modifiche[cod] || {}, stato.url[cod] || {}));
+					payload.content = window.wp.blocks.serialize(aggiungiNuovi(rimetti(c.albero, '', stato.modifiche[cod] || {}, stato.url[cod] || {}), cod));
 				}
 				if (stato.titoli[cod] !== undefined) { payload.title = stato.titoli[cod]; }
 				return window.wp.apiFetch({ path: copie[cod].rotta, method: 'POST', data: payload }).then(function () {
@@ -634,6 +668,7 @@
 					}
 					if (payload.title !== undefined) { copie[cod].titolo = payload.title; }
 					delete stato.modifiche[cod];
+					delete stato.nuovi[cod];
 					delete stato.url[cod];
 					delete stato.titoli[cod];
 					return cod;
