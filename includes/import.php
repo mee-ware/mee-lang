@@ -2163,7 +2163,7 @@ if ( ! function_exists( 'mee_lang_import_allinea_lingua_sito' ) ) {
 		/* [16/11/2026] Il confronto si fa con l'IMPOSTAZIONE di WordPress, non
 		   con get_locale(): mentre WPML e' acceso get_locale() risponde it_IT
 		   anche se "Lingua del sito" e' vuota (cioe' inglese). */
-		$impostato = defined( 'WPLANG' ) ? (string) WPLANG : (string) get_option( 'WPLANG', '' );
+		$impostato = function_exists( 'mee_lang_wplang_impostato' ) ? mee_lang_wplang_impostato() : (string) get_option( 'WPLANG', '' );
 		if ( '' === $impostato ) {
 			$impostato = 'en_US';
 		}

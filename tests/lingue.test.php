@@ -88,5 +88,12 @@ $GLOBALS['__cambiato'] = true;
 $GLOBALS['__opzioni']['WPLANG'] = '';
 ok( mee_lang_lingua_del_sito() === 'en', 'WPLANG vuoto = inglese, come fa WordPress' );
 
+/* [17/11/2026] Costante vecchia nl_NL in wp-config + opzione vuota (inglese): vince l'opzione, come WordPress. */
+define( 'WPLANG', 'nl_NL' );
+$GLOBALS['__opzioni']['WPLANG'] = '';
+ok( mee_lang_lingua_del_sito() === 'en', 'costante nl_NL con opzione vuota: la lingua del sito e inglese' );
+unset( $GLOBALS['__opzioni']['WPLANG'] );
+ok( mee_lang_lingua_del_sito() === 'nl', 'costante nl_NL senza opzione: la lingua del sito e olandese' );
+
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );

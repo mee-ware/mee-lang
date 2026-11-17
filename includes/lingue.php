@@ -120,6 +120,15 @@ function mee_lang_lingua_da_locale( $locale ) {
 	return strtolower( (string) $pezzi[0] );
 }
 
+function mee_lang_wplang_impostato() {
+	/* Come get_locale() di WordPress: l'OPZIONE (anche vuota = inglese) vince sulla costante. */
+	$opzione = get_option( 'WPLANG' );
+	if ( false !== $opzione ) {
+		return (string) $opzione;
+	}
+	return defined( 'WPLANG' ) ? (string) WPLANG : '';
+}
+
 /**
  * La lingua del sito: il codice hreflang che WordPress ha davvero.
  *
@@ -131,7 +140,7 @@ function mee_lang_lingua_del_sito() {
 	   lingua e' installato): la lingua del SITO e' quella delle Impostazioni, non quella di
 	   chi guarda. Come WordPress: costante WPLANG, poi opzione, poi inglese. */
 	if ( function_exists( 'is_locale_switched' ) && ( isset( $GLOBALS['wp_locale_switcher'] ) || ! class_exists( 'WP_Locale_Switcher' ) ) && is_locale_switched() ) {
-		$locale = defined( 'WPLANG' ) ? (string) WPLANG : (string) get_option( 'WPLANG', '' );
+		$locale = mee_lang_wplang_impostato();
 		if ( '' === $locale ) {
 			$locale = 'en_US';
 		}
