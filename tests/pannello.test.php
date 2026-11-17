@@ -26,7 +26,7 @@ if ( ! defined( 'DAY_IN_SECONDS' ) ) {
  * WordPress finto (solo quello che serve)
  * ---------------------------------------------------------------------- */
 
-$GLOBALS['__opzioni']     = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni']     = array();
 $GLOBALS['__locale']      = 'it_IT';
 $GLOBALS['__filtri']      = array();
 $GLOBALS['__azioni']      = array();
@@ -466,7 +466,7 @@ ok( in_array( array( dirname( __DIR__ ) . '/mee-lang.php', 'mee_lang_disattiva' 
  * mee_lang_aggiungi_lingua
  * ---------------------------------------------------------------------- */
 
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni'] = array();
 
 ok( mee_lang_aggiungi_lingua( 'de', array( 'en' ) ) === array( 'en', 'de' ), 'aggiunge una lingua all\'elenco' );
 ok( mee_lang_aggiungi_lingua( 'de', array( 'en', 'de' ) ) === array( 'en', 'de' ), 'non aggiunge un doppione' );
@@ -569,7 +569,7 @@ ok( mee_lang_servizio_scelto() === 'deepl', 'il servizio scelto si legge dall\'o
 $GLOBALS['__opzioni']['mee_lang_fornitore'] = 'pippo';
 ok( mee_lang_servizio_scelto() === 'manuale', 'un servizio inventato torna al lavoro a mano' );
 
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni'] = array();
 ok( mee_lang_servizio_scelto() === 'manuale', 'senza scelte si parte dal lavoro a mano' );
 
 $tipi = mee_lang_tipi_contenuto();
@@ -597,17 +597,17 @@ ok( mee_lang_percentuale( 20, 12 ) === 100, 'piu\' tradotte che contenuti non sf
  * Attivazione, disattivazione, versione
  * ---------------------------------------------------------------------- */
 
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni'] = array();
 mee_lang_attiva();
 ok( get_option( 'mee_lang_version' ) === MEE_LANG_VERSION, 'l\'attivazione scrive la versione' );
 ok( get_option( 'mee_lang_lingue' ) === array(), 'l\'attivazione crea l\'elenco lingue vuoto' );
 
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni'] = array();
 $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de' );
 mee_lang_attiva();
 ok( get_option( 'mee_lang_lingue' ) === array( 'de' ), 'l\'attivazione NON cancella le lingue gia\' scelte' );
 
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni'] = array();
 ok( mee_lang_versione_installata() === '', 'senza option la versione installata e\' vuota' );
 ok( mee_lang_aggiorna_se_serve() === true, 'versione diversa: si aggiorna' );
 ok( get_option( 'mee_lang_version' ) === MEE_LANG_VERSION, 'dopo l\'aggiornamento la versione e\' quella giusta' );
@@ -823,7 +823,7 @@ echo "\n--- lo stato della copia (mee_lang_stato_gruppo) ---\n";
 
 /* La lingua del sito e' l'italiano, le attive sono de e fr: e' il mondo delle
    prove qui sotto. */
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT', 'mee_lang_lingue' => array( 'de', 'fr' ) );
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'de', 'fr' ) );
 
 /* Il doppio di relazioni.php chiama la sua funzione: se il pannello non la
    chiamasse mai, queste prove non avrebbero senso. */
@@ -870,7 +870,7 @@ mee_lang_doppio_prepara();
 $sorgente_prova = __DIR__ . '/pannello-relazioni-doppio.php';
 $riga_furba     = "<?php\n"
 	. "define( 'ABSPATH', __DIR__ . '/' );\n"
-	. "\$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT', 'mee_lang_lingue' => array( 'de' ) );\n"
+	. "\$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'de' ) );\n"
 	. "function sanitize_key( \$k ) { return preg_replace( '/[^a-z0-9_\\-]/', '', strtolower( (string) \$k ) ); }\n"
 	. "function sanitize_text_field( \$t ) { return trim( (string) \$t ); }\n"
 	. "function esc_html( \$t ) { return (string) \$t; }\n"
@@ -1130,7 +1130,7 @@ ok( '' === trim( $html ), 'un esito inventato non stampa niente' );
 
 /* E un esito nostro non diventa HTML: se dentro c'e' roba strana, esce scritta. */
 $_GET = array( 'mee_lang_esito' => 'niente' );
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni'] = array();
 ob_start();
 mee_lang_stampa_esito();
 $html = ob_get_clean();
@@ -1223,7 +1223,7 @@ ok( ! function_exists( 'mee_lang_seo_righe' ) && ! function_exists( 'mee_lang_se
 
 echo "\n--- senza il motore SEO: la scheda si vede, i campi sono spenti, nessuno muore ---\n";
 
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT', 'mee_lang_lingue' => array( 'de' ) );
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'de' ) );
 $GLOBALS['__puo']     = true;
 
 /* Tutte e quattro le schede, una per una: se una funzione di WordPress
@@ -1339,7 +1339,7 @@ ok( strpos( $html, 'mee-lang-pill-aggiornare' ) !== false && strpos( $html, 'de:
 
 echo "\n--- l'elenco, la riga che si apre, i campi ---\n";
 
-$GLOBALS['__opzioni']   = array( 'WPLANG' => 'it_IT', 'mee_lang_lingue' => array( 'de' ) );
+$GLOBALS['__opzioni']   = array( 'mee_lang_lingue' => array( 'de' ) );
 $GLOBALS['__puo']       = true;
 $GLOBALS['__seo_righe'] = array(
 	array(
@@ -1925,7 +1925,7 @@ ok( false !== strpos( $pagina_imp, 'mee_lang_vista_importa' ), 'la pagina del pa
 
 echo "\n--- senza i lettori: la scheda lo dice e non promette niente ---\n";
 
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT', 'mee_lang_lingue' => array( 'de' ) );
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'de' ) );
 $_GET                 = array( 'scheda' => 'importa' );
 
 ob_start();
@@ -2042,7 +2042,7 @@ $GLOBALS['__lettori_finti'] = array(
 
 echo "\n--- con WPML presente: i numeri, il preventivo e il bottone ---\n";
 
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT', 'mee_lang_lingue' => array( 'de' ) );
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'de' ) );
 $GLOBALS['__opzioni']['mee_lang_import'] = array();
 $_GET = array( 'scheda' => 'importa' );
 
@@ -2103,7 +2103,7 @@ echo "\n--- le pagine che restano fuori se non si conferma niente ---\n";
 
 /* Con delle pagine dietro le lingue che non riconosciamo: si dice QUANTE
    restano fuori, e non si promette che arrivino lo stesso. */
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT', 'mee_lang_lingue' => array( 'de' ), 'mee_lang_import' => array() );
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'de' ), 'mee_lang_import' => array() );
 $_GET                 = array( 'scheda' => 'importa' );
 $GLOBALS['__lettori_finti']['wpml']['ignote_post'] = 5;
 

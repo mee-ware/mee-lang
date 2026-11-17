@@ -78,7 +78,7 @@ $GLOBALS['__memoria'] = array(
 	'Search|en|de'      => 'Suchen',
 	'Order notes|en|en' => 'Notes about your order',
 );
-$GLOBALS['__opzioni'] = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni'] = array();
 if ( ! function_exists( 'mee_lang_memoria_cerca' ) ) {
 	function mee_lang_memoria_cerca( $originale, $da, $a ) {
 		$k = $originale . '|' . $da . '|' . $a;

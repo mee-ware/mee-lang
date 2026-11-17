@@ -21,7 +21,7 @@ if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return 
 define( 'ABSPATH', __DIR__ . '/' );
 
 $GLOBALS['__locale']        = 'it_IT';
-$GLOBALS['__opzioni']       = array( 'WPLANG' => 'it_IT' );
+$GLOBALS['__opzioni']       = array();
 $GLOBALS['__post']          = array();
 $GLOBALS['__meta']          = array();
 $GLOBALS['__filtri']        = array();
