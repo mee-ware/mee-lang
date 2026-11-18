@@ -218,4 +218,6 @@ meelang_regola( false !== strpos( meelang_leggi( 'includes/pannello.php' ), '\'t
 meelang_regola( false !== strpos( meelang_leggi( 'includes/relazioni.php' ), '\'trash\' === get_post_status( $id )' ), 'mee_lang_gruppo scarta le copie nel cestino', 'il 17/11/2026' );
 /* [18/11/2026] il titolare: togli tutte le stringhe WPML dal codice. Il selettore usa solo classi nostre (mee-lang-ls-*), cosi' il CSS vecchio del sito scritto per WPML non lo tocca. */
 meelang_regola( false === stripos( meelang_leggi( 'includes/selettore.php' ), 'wpml-ls' ) && false !== strpos( meelang_leggi( 'includes/selettore.php' ), 'mee-lang-ls-native' ), 'il selettore non usa nessuna classe WPML', 'il 18/11/2026' );
+/* [18/11/2026] Breed: il trattino rosso della tabella Languages creava una copia italiana con un solo clic. Ora chiede conferma come il link To translate. */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/pannello.php' ), 'mee-lang-punto-manca" title="\' . esc_attr__( \'not translated: translate it now\', \'mee-lang\' ) . \'" onclick="return confirm(' ), 'il trattino della tabella Languages chiede conferma prima di creare una copia', 'il 18/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

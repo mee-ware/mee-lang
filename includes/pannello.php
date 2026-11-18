@@ -1860,7 +1860,8 @@ function mee_lang_vista_traduci() {
 										if ( '' !== $mee_lang_nonce_copia ) {
 											echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( $mee_lang_nonce_copia ) . '" />';
 										}
-										echo '<button type="submit" class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated: translate it now', 'mee-lang' ) . '">&mdash;</button>';
+										/* [18/11/2026] un clic non crea copie senza conferma: con Annulla non si crea niente. */
+										echo '<button type="submit" class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated: translate it now', 'mee-lang' ) . '" onclick="return confirm(\'' . esc_js( __( 'Create the draft copy in this language? If you press Cancel nothing is created.', 'mee-lang' ) ) . '\');">&mdash;</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- onclick escapato con esc_js
 										echo '</form>';
 									} else {
 										echo '<span class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated', 'mee-lang' ) . '">&mdash;</span>';
