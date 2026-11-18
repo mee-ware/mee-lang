@@ -22,3 +22,11 @@ Corrections after the review of 6 November 2026
 6. JSON-LD printed only with wp_json_encode().
 7. Activation: the cache table no longer uses the zero default date rejected by strict MySQL, and the database version is recorded only when the table really exists.
 8. Interface translations are no longer loaded with load_plugin_textdomain. The package ships the .mo files and the .pot, as in our already approved mee-table package; no .po files are included.
+
+Corrections found on a real site after the previous upload (18 November 2026)
+9. Site language: the saved WPLANG option wins over the WPLANG constant, as WordPress core get_locale() does. Before, a leftover constant could make the site answer in the wrong language.
+10. Import: the front page is moved to the copy in the base language of the old plugin, not in the language of the admin panel. An import already done is repaired once, on the next admin load; no other setting is touched.
+11. A link or button that would create a translated copy now asks for confirmation; with Cancel nothing is created.
+12. A translated copy that is in the Trash no longer counts as a copy: the translation table shows it as missing and a new one can be created. If the copy is restored from the Trash it rejoins its group by itself.
+13. The language selector kept after an import no longer uses the class names of another plugin: it uses its own classes (mee-lang-ls-*).
+Checks on this package: Plugin Check 0 errors and 27 warnings; readme validator: no problems; 77 PHP test files pass.
