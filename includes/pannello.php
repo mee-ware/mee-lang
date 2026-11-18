@@ -435,7 +435,7 @@ function mee_lang_messaggi_esito() {
 		'bozze_niente'      => __( 'I published nothing.', 'mee-lang' ),
 		'bozze_cambiate'    => __( 'The drafts changed while you were deciding: I published nothing. Check the numbers and try again.', 'mee-lang' ),
 		'bozze_finite'      => __( 'Page published. There are no more drafts to review in this language.', 'mee-lang' ),
-		'import_niente'     => __( 'There was nothing to import: choose your languages in "Languages".', 'mee-lang' ),
+		'import_niente'     => __( 'There was nothing to import: add a language in "Languages".', 'mee-lang' ),
 	);
 }
 
@@ -713,8 +713,10 @@ function mee_lang_page_pannello() {
 			}
 		);
 		if ( array() === $altre_ora ) {
+			$mee_lang_primo_passo = __( 'First step: import the language.', 'mee-lang' );
+			/* SOLO-PRO */ $mee_lang_primo_passo = __( 'First step: import the languages.', 'mee-lang' ); /* FINE-SOLO-PRO */
 			echo '<div class="notice notice-info inline" style="margin:12px 0;"><p><strong>'
-				. esc_html__( 'First step: import the languages.', 'mee-lang' )
+				. esc_html( $mee_lang_primo_passo )
 				. '</strong> '
 				. esc_html__( 'Until you import, there is nothing to translate or fix.', 'mee-lang' )
 				. ' <a class="button button-primary" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'importa' ), admin_url( 'admin.php' ) ) ) . '">'
@@ -807,7 +809,7 @@ function mee_lang_testata( $scheda = '' ) {
 	}
 	echo '</ul>';
 
-	$mee_lang_titolo = __( 'mee-lang: site languages', 'mee-lang' );
+	$mee_lang_titolo = __( 'mee-lang: site language', 'mee-lang' );
 	/* SOLO-PRO */ $mee_lang_titolo = mee_lang_e_il_pro() ? __( 'mee-lang Pro: site languages', 'mee-lang' ) : $mee_lang_titolo; /* FINE-SOLO-PRO */
 	echo '<h1 class="mee-lang-titolo-page">' . esc_html( $mee_lang_titolo ) . '</h1>';
 	/* Il punto interrogativo porta al passo della guida della scheda aperta. */
@@ -1024,11 +1026,10 @@ function mee_lang_vista_lingue() {
 	?>
 	<p class="mee-lang-spiega">
 		<?php
-		printf(
-			/* translators: %s: the name of the site language, for example English. */
-			esc_html__( 'The site language is %s. Add the languages you want to translate your site into.', 'mee-lang' ),
-			esc_html( mee_lang_nome_tradotto( mee_lang_sito() ) )
-		);
+		/* translators: %s: the name of the site language, for example English. */
+		$mee_lang_frase_aggiungi = __( 'The site language is %s. Add the language you want to translate your site into.', 'mee-lang' );
+		/* SOLO-PRO */ /* translators: %s: the name of the site language, for example English. */ $mee_lang_frase_aggiungi = __( 'The site language is %s. Add the languages you want to translate your site into.', 'mee-lang' ); /* FINE-SOLO-PRO */
+		echo esc_html( sprintf( $mee_lang_frase_aggiungi, mee_lang_nome_tradotto( mee_lang_sito() ) ) );
 		?>
 	</p>
 
@@ -3165,7 +3166,7 @@ function mee_lang_vista_importa() {
 		<p class="mee-lang-spiega"><?php esc_html_e( 'Nothing was deleted: the pages in the other languages stay on your site, and the old plugin\'s data stays in the database as it was.', 'mee-lang' ); ?></p>
 	<?php elseif ( array() === $presenti ) : ?>
 		<p class="mee-lang-spiega">
-			<?php esc_html_e( 'I didn\'t find any other multilingual plugin on this site. There\'s nothing to import: you choose the languages in «Languages».', 'mee-lang' ); ?>
+			<?php esc_html_e( 'I didn\'t find any other multilingual plugin on this site. There\'s nothing to import: you add a language in «Languages».', 'mee-lang' ); ?>
 		</p>
 	<?php else : ?>
 		<p class="mee-lang-importa-riassunto">
@@ -3214,7 +3215,7 @@ function mee_lang_vista_importa() {
 		<div class="notice notice-warning inline"><p>
 			<?php
 			/* translators: %s: language codes */
-			printf( esc_html__( 'These languages were not imported: %s. This plugin keeps the site language and one translation language. The old plugin is turned off at the end of the import anyway; its data stays.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
+			printf( esc_html__( 'These languages were not imported: %s. mee-lang works with the site language and one translation language. The pages in these languages are not deleted: they stay in WordPress, but mee-lang does not connect or show them as translations. The old plugin is turned off at the end of the import; its data stays.', 'mee-lang' ), esc_html( implode( ', ', mee_lang_import_lingue_escluse() ) ) );
 			?>
 		</p></div>
 	<?php endif; ?>
@@ -3313,8 +3314,8 @@ foreach ( is_array( $mee_lang_trovate ) ? $mee_lang_trovate : array() as $mee_la
 ?>
 <?php if ( count( $mee_lang_candidate ) > 1 ) : ?>
 	<fieldset class="mee-lang-importa-lingue">
-		<legend class="mee-lang-etichetta"><?php esc_html_e( 'Translation language to keep', 'mee-lang' ); ?></legend>
-		<p class="mee-lang-nota"><?php esc_html_e( 'This plugin keeps the site language and one translation language. Choose the one you keep: the other languages are not imported.', 'mee-lang' ); ?></p>
+		<legend class="mee-lang-etichetta"><?php esc_html_e( 'Language to import', 'mee-lang' ); ?></legend>
+		<p class="mee-lang-nota"><?php esc_html_e( 'mee-lang is a bilingual plugin: it works with your site language and one translation language. Choose the language to import. The pages in your other languages are not deleted: they stay in WordPress, but mee-lang does not connect or show them as translations.', 'mee-lang' ); ?></p>
 		<p class="mee-lang-scelta">
 			<select name="mee_lang_tieni" id="mee-lang-tieni-<?php echo esc_attr( $codice ); ?>" class="mee-lang-select">
 				<?php foreach ( $mee_lang_candidate as $mee_lang_cod => $mee_lang_nome ) : ?>

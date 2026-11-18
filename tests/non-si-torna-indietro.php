@@ -225,4 +225,7 @@ meelang_regola( false !== strpos( meelang_leggi( 'includes/bozze.php' ), 'mee-la
 /* [18/11/2026] Il titolare: elenco drafts con il selettore come nell'editor di WordPress, Review, Publish e Delete sulle pagine scelte. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/bozze.php' ), 'name="mee_lang_ids[]"' ) && false !== strpos( meelang_leggi( 'includes/bozze.php' ), 'function mee_lang_bozze_scelte_azione' ) && false !== strpos( meelang_leggi( 'includes/bozze.php' ), 'function mee_lang_bozze_tabelle' ) && false !== strpos( meelang_leggi( 'includes/pannello.php' ), 'mee_lang_bozze_tabelle(' ) && false !== strpos( meelang_leggi( 'includes/bozze.php' ), 'mee-lang-bozze-elenco' ) && false !== strpos( meelang_leggi( 'assets/js/pannello.js' ), 'data-mee-lang-seleziona-tutte' ), 'le bozze si scelgono con le caselle e si pubblicano o si cestinano', 'il 18/11/2026' );
 
+/* [18/11/2026] Il titolare: il Free e' bilingue, dice una lingua e non lingue; l'import chiede quale lingua importare. */
+$pannello_free = preg_replace( '/\/\* SOLO-PRO \*\/.*?\/\* FINE-SOLO-PRO \*\//s', '', meelang_leggi( 'includes/pannello.php' ) );
+meelang_regola( false === strpos( $pannello_free, 'Add the languages you want' ) && false !== strpos( $pannello_free, 'Add the language you want' ) && false !== strpos( $pannello_free, 'Language to import' ), 'nel Free si parla di una lingua sola e l\'import chiede quale lingua importare', 'il 18/11/2026' );
 exit( $errori > 0 ? 1 : 0 );
