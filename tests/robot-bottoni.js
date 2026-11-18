@@ -415,9 +415,11 @@ async function annulla(n) {
             classic += await f.locator('[data-type="core/freeform"]').count().catch(() => 0);
           }
           console.log('ORIGINALE ' + base + ': blocchi Classic ' + classic + ', vista di sola lettura ' + vista + ', finestre sotto il Classic ' + classicWin);
-          if (vista > 0 || classicWin > 0) rosso(14, 'originale ' + base + ': la vista di sola lettura o le finestre del Classic compaiono anche sull\'originale (' + vista + ', ' + classicWin + ')');
+          /* [18/11/2026] Dal 17/11 (478b0a5) l'originale ha le finestre sotto il Classic: resta vietata solo la vista di sola lettura. */
+          if (vista > 0) rosso(14, 'originale ' + base + ': la vista di sola lettura compare anche sull\'originale (' + vista + ')');
           else if (classic < 1) nonProvato(14, 'originale ' + base + ': nessun blocco Classic nella tela, non si puo\' dire');
-          else verde(14, 'originale ' + base + ': il blocco Classic resta quello normale (nessuna vista di sola lettura, nessuna finestra sotto il Classic)');
+          else if (classicWin < 1) rosso(14, 'originale ' + base + ': nessuna finestra di traduzione sotto il Classic (ordine del 17/11)');
+          else verde(14, 'originale ' + base + ': il Classic resta modificabile (nessuna vista di sola lettura) e sotto ci sono le finestre di traduzione (' + classicWin + ')');
         }
       }
       /* 15. [16/11/2026] */
