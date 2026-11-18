@@ -1060,3 +1060,13 @@ if ( ! function_exists( 'mee_lang_scollega_pagina' ) ) {
 		return mee_lang_scollega( $id_pagina );
 	}
 }
+
+// Stesso slug ammesso in lingue diverse, come faceva WPML: senza, WordPress mette "-2" al salvataggio (Breed, 18/11/2026).
+function mee_lang_slug_per_lingua( $prima, $slug, $id, $stato, $tipo ) {
+	global $wpdb;
+	$lingua = mee_lang_lingua_del_post( $id );
+	if ( null !== $prima || '' === $lingua || '' === (string) $slug ) { return $prima; }
+	$altri = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'mee_lang' WHERE p.post_name = %s AND p.post_type = %s AND p.ID <> %d AND p.post_status NOT IN ('trash','auto-draft','inherit') AND ( m.meta_value IS NULL OR m.meta_value = %s )", $slug, $tipo, (int) $id, $lingua ) );
+	return 0 === $altri ? $slug : null;
+}
+add_filter( 'pre_wp_unique_post_slug', 'mee_lang_slug_per_lingua', 10, 5 );
