@@ -23,7 +23,8 @@ function mee_lang_hreflang_tags( $languages, $translations, $default_lang ) {
         }
     }
 
-    if ( isset( $translations[ $default_lang ] ) && ! ( function_exists( 'get_option' ) && get_option( 'mee_lang_senza_x_default' ) ) ) {
+    /* [18/11/2026] x-default sempre: Google lo raccomanda per chi non ha una lingua corrispondente. Prima l'import da WPML lo spegneva. */
+    if ( isset( $translations[ $default_lang ] ) ) {
         $result .= '<link rel="alternate" hreflang="x-default" href="' . esc_url( $translations[ $default_lang ] ) . '" />' . "\n";
     }
 

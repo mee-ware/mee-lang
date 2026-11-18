@@ -1476,7 +1476,6 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 			if ( array() !== $termini_soli ) {
 				mee_lang_import_registra_toccati( $lavoro['id'], array(), $termini_soli );
 			}
-			update_option( 'mee_lang_senza_x_default', 1 ); /* come WPML su questo sito: hreflang uguali a prima */
 		}
 		/* Le lingue che ci sono a import finito: l'annulla toglie solo quelle che l'import ha aggiunto,
 		   non quelle che l'utente accende dopo. */

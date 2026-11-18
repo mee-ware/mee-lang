@@ -47,5 +47,10 @@ $tre = mee_lang_hreflang_tags(
 );
 ok( substr_count( $tre, 'rel="alternate"' ) === 4, 'tre lingue: quattro tag (en, it, fr, x-default)' );
 
+// [18/11/2026] Ordine del titolare: «se serve e ci conviene, facciamolo». x-default esce SEMPRE (Google lo raccomanda), anche con la vecchia opzione dell'import da WPML accesa.
+if ( ! function_exists( 'get_option' ) ) { function get_option( $nome, $predefinito = false ) { return 'mee_lang_senza_x_default' === $nome ? 1 : $predefinito; } }
+$sempre = mee_lang_hreflang_tags( array( 'en', 'it' ), array( 'en' => 'https://s/', 'it' => 'https://s/it/' ), 'en' );
+ok( false !== strpos( $sempre, 'hreflang="x-default"' ), 'x-default esce anche con la vecchia opzione senza_x_default accesa' );
+
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );
