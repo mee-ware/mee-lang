@@ -72,12 +72,12 @@ echo "\n--- nel menu con opzione ---\n";
 $GLOBALS['__option']['mee_lang_selettore_nel_menu'] = 1;
 $args = (object) array( 'theme_location' => 'primary', 'menu_id' => 'm1' );
 $uscita = mee_lang_selettore_nel_menu( '<ul><li>Home</li></ul>', $args );
-ok( false !== strpos( $uscita, 'wpml-ls-item-en' ), 'classe wpml-ls-item-en presente' );
-ok( false !== strpos( $uscita, 'wpml-ls-native' ), 'classe wpml-ls-native presente' );
+ok( false !== strpos( $uscita, 'mee-lang-ls-item-en' ), 'classe mee-lang-ls-item-en presente' );
+ok( false !== strpos( $uscita, 'mee-lang-ls-native' ), 'classe mee-lang-ls-native presente' );
 ok( false !== strpos( $uscita, 'aria-current="page"' ), 'lingua attiva e un a con aria-current' );
 ok( false !== strpos( $uscita, '<a ' ), 'lingua attiva e un a' );
 
-echo "\n--- senza opzione nessun wpml-ls ---\n";
+echo "\n--- senza opzione nessun mee-lang-ls ---\n";
 unset( $GLOBALS['__option']['mee_lang_selettore_come_prima'] );
 $GLOBALS['__links'] = array(
     'it' => 'https://sito.test/chi-siamo/',
@@ -85,7 +85,7 @@ $GLOBALS['__links'] = array(
 );
 $args2 = (object) array( 'theme_location' => 'primary', 'menu_id' => 'm2' );
 $uscita2 = mee_lang_selettore_nel_menu( '<ul><li>Home</li></ul>', $args2 );
-ok( false === strpos( $uscita2, 'wpml-ls' ), 'senza opzione nessun testo wpml-ls' );
+ok( false === strpos( $uscita2, 'mee-lang-ls' ), 'senza opzione nessun testo mee-lang-ls' );
 
 echo "\n";
 if ( 0 === $ko ) { echo "TUTTO VERDE\n"; exit( 0 ); }

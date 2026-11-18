@@ -458,16 +458,16 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 				$url    = esc_url( (string) $voce['url'] );
 				$nome   = esc_html( (string) $voce['nome'] );
 				$attiva = ! empty( $voce['attiva'] );
-				$classe = 'menu-item wpml-ls-item wpml-ls-item-' . $codice . ' wpml-ls-menu-item';
+				$classe = 'menu-item mee-lang-ls-item mee-lang-ls-item-' . $codice . ' mee-lang-ls-menu-item';
 				if ( $attiva ) {
-					$classe .= ' wpml-ls-current-language';
+					$classe .= ' mee-lang-ls-current-language';
 				}
 				$flag = '';
 				if ( $bandiere && '' !== (string) $voce['bandiera'] ) {
 					$flag = '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span>';
 				}
 				$aria = $attiva ? ' aria-current="page"' : '';
-				$extra .= '<li class="' . esc_attr( $classe ) . '"><a href="' . $url . '" class="menu-link" hreflang="' . $cc . '" lang="' . $cc . '"' . $aria . '>' . $flag . '<span class="wpml-ls-native" style="display:inline" lang="' . $cc . '">' . $nome . '</span></a></li>';
+				$extra .= '<li class="' . esc_attr( $classe ) . '"><a href="' . $url . '" class="menu-link" hreflang="' . $cc . '" lang="' . $cc . '"' . $aria . '>' . $flag . '<span class="mee-lang-ls-native" lang="' . $cc . '">' . $nome . '</span></a></li>';
 			}
 
 			$fatti[ $istanza ] = true;
@@ -640,14 +640,4 @@ if ( ! function_exists( 'mee_lang_selettore_nel_footer' ) ) {
 	add_action( 'wp_footer', 'mee_lang_selettore_nel_footer' );
 }
 
-/* [18/11/2026] Breed: il CSS del tema/sito scritto per WPML nascondeva le nostre lettere (.wpml-ls-native display none) e ne stampava altre maiuscole con ::after. Nel selettore "come prima" si vede sempre il testo del plugin: il ::after delle voci nostre si spegne. */
-if ( ! function_exists( 'mee_lang_selettore_stile_voci_nostre' ) ) {
-	function mee_lang_selettore_stile_voci_nostre() {
-		$come_prima = get_option( 'mee_lang_selettore_come_prima', array() );
-		if ( ! is_array( $come_prima ) || empty( $come_prima ) ) {
-			return;
-		}
-		echo '<style id="mee-lang-selettore-voci">li.wpml-ls-menu-item > a::after{content:none !important}</style>' . "\n";
-	}
-	add_action( 'wp_head', 'mee_lang_selettore_stile_voci_nostre', 99 );
-}
+

@@ -216,6 +216,6 @@ meelang_regola( false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ),
 meelang_regola( false !== strpos( meelang_leggi( 'includes/pannello.php' ), '\'trash\' === get_post_status( $id )' ) && false !== strpos( meelang_leggi( 'includes/relazioni.php' ), '\'trash\' !== get_post_status( (int) $gruppo[ $lingua ] )' ), 'una copia nel cestino conta come assente', 'il 17/11/2026' );
 /* [17/11/2026] Breed: tutte le letture del gruppo passano da mee_lang_gruppo(), che scarta le copie nel cestino. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/relazioni.php' ), '\'trash\' === get_post_status( $id )' ), 'mee_lang_gruppo scarta le copie nel cestino', 'il 17/11/2026' );
-/* [18/11/2026] il titolare: io vorrei vedere le lettere piccole di mee-lang. Nel selettore come prima le lettere sono quelle del plugin, il CSS vecchio del sito non le nasconde ne' le sostituisce. */
-meelang_regola( false !== strpos( meelang_leggi( 'includes/selettore.php' ), 'class="wpml-ls-native" style="display:inline"' ) && false !== strpos( meelang_leggi( 'includes/selettore.php' ), 'li.wpml-ls-menu-item > a::after{content:none !important}' ), 'nel selettore come prima si vedono le lettere del plugin', 'il 18/11/2026' );
+/* [18/11/2026] il titolare: togli tutte le stringhe WPML dal codice. Il selettore usa solo classi nostre (mee-lang-ls-*), cosi' il CSS vecchio del sito scritto per WPML non lo tocca. */
+meelang_regola( false === stripos( meelang_leggi( 'includes/selettore.php' ), 'wpml-ls' ) && false !== strpos( meelang_leggi( 'includes/selettore.php' ), 'mee-lang-ls-native' ), 'il selettore non usa nessuna classe WPML', 'il 18/11/2026' );
 exit( $errori > 0 ? 1 : 0 );
