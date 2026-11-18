@@ -268,112 +268,46 @@ function mee_lang_bozze_conta( $elenco ) {
 }
 
 /**
- * La sezione «Le bozze da rivedere» della scheda Traduci: una riga per lingua con i
- * numeri, i due bottoni di pubblicazione (ognuno con la sua conferma) e «10 a caso».
+ * Dopo una traduzione di massa: quante bozze aspettano in quella lingua, con Review (apre la tabella delle bozze) e Publish all.
  */
-function mee_lang_bozze_vista() {
-	$sito = function_exists( 'mee_lang_sito' ) ? mee_lang_sito() : '';
-	$righe = array();
-	foreach ( mee_lang_lingue_attive() as $codice ) {
-		if ( $codice === $sito ) {
-			continue;
-		}
-		$elenco = mee_lang_bozze_elenco( $codice );
-		if ( empty( $elenco ) ) {
-			continue;
-		}
-		$righe[ $codice ] = $elenco;
-	}
-	if ( empty( $righe ) ) {
+function mee_lang_bozze_avviso_fine( $lingua ) {
+	$lingua = mee_lang_normalizza_codice( $lingua );
+	if ( '' === $lingua || $lingua === mee_lang_sito() ) {
 		return;
 	}
-	$indirizzo = admin_url( 'admin-post.php' );
-	$caso      = mee_lang_normalizza_codice( mee_lang_parametro_get( 'mee_lang_caso' ) );
+	$quante = count( mee_lang_bozze_elenco( $lingua, false ) );
+	if ( $quante <= 0 ) {
+		return;
+	}
+	$nome     = mee_lang_nome_tradotto( $lingua );
+	$conferma = sprintf(
+		/* translators: 1: quante pagine, 2: nome della lingua. */
+		_n( 'You are about to publish %1$d draft in %2$s. It goes live for everyone right away. Continue?', 'You are about to publish %1$d drafts in %2$s. They go live for everyone right away. Continue?', $quante, 'mee-lang' ),
+		$quante,
+		$nome
+	);
 	?>
-	<h2 class="mee-lang-titolo" id="mee-lang-bozze"><?php esc_html_e( 'Drafts to review', 'mee-lang' ); ?></h2>
-	<p class="mee-lang-nota"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide. Imported pages keep the status they had in the old plugin. Clean means I found nothing missing or still in the source language; the ones to review are for you to read again.', 'mee-lang' ); ?></p>
-	<?php foreach ( $righe as $codice => $elenco ) : ?>
-		<?php
-		$conto  = mee_lang_bozze_conta( $elenco );
-		$nome   = mee_lang_nome_tradotto( $codice );
-		$tutte  = count( $elenco );
-		$pulite = $conto['pulita'];
-		?>
-		<div class="mee-lang-bozze-lingua" data-mee-lang-bozze="<?php echo esc_attr( $codice ); ?>">
-			<p>
-				<strong><?php echo esc_html( $nome ); ?></strong>:
-				<span data-mee-lang-bozze-totale="<?php echo (int) $tutte; ?>"><?php
-				echo esc_html( sprintf(
-					/* translators: %d: numero di bozze tradotte. */
-					_n( '%d translated draft', '%d translated drafts', $tutte, 'mee-lang' ),
-					$tutte
-				) );
-				?></span>,
-				<span data-mee-lang-bozze-pulite="<?php echo (int) $pulite; ?>"><?php
-				echo esc_html( sprintf(
-					/* translators: %d: bozze senza problemi trovati. */
-					_n( '%d clean', '%d clean', $pulite, 'mee-lang' ),
-					$pulite
-				) );
-				?></span>,
-				<span data-mee-lang-bozze-guardare="<?php echo (int) $conto['da_guardare']; ?>"><?php
-				echo esc_html( sprintf(
-					/* translators: %d: bozze da rileggere. */
-					_n( '%d to review', '%d to review', $conto['da_guardare'], 'mee-lang' ),
-					$conto['da_guardare']
-				) );
-				?></span>
-			</p>
-			<div class="mee-lang-bozze-bottoni">
-				<?php foreach ( array( 'pulite' => $pulite, 'tutte' => $tutte ) as $quali => $quante ) : ?>
-					<?php
-					if ( $quante <= 0 ) {
-						continue;
-					}
-					$conferma = sprintf(
-						/* translators: 1: quante pagine, 2: nome della lingua. */
-						_n( 'You are about to publish %1$d draft in %2$s. It goes live for everyone right away. Continue?', 'You are about to publish %1$d drafts in %2$s. They go live for everyone right away. Continue?', $quante, 'mee-lang' ),
-						$quante,
-						$nome
-					);
-					$testo = ( 'pulite' === $quali )
-						/* translators: %d: quante bozze pulite. */
-						? sprintf( __( 'Publish all the clean drafts (%d)', 'mee-lang' ), $quante )
-						/* translators: %d: quante bozze in tutto. */
-						: sprintf( __( 'Publish all the drafts (%d)', 'mee-lang' ), $quante );
-					?>
-					<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
-						<input type="hidden" name="action" value="mee_lang_bozze_pubblica" />
-						<input type="hidden" name="mee_lang_lingua" value="<?php echo esc_attr( $codice ); ?>" />
-						<input type="hidden" name="mee_lang_quali" value="<?php echo esc_attr( $quali ); ?>" />
-						<input type="hidden" name="mee_lang_attese" value="<?php echo (int) $quante; ?>" />
-						<?php wp_nonce_field( 'mee_lang_bozze_pubblica' ); ?>
-						<button type="submit" class="button mee-lang-bottone<?php echo ( 'pulite' === $quali ) ? ' button-primary' : ''; ?>"
-							data-mee-lang-bozze-pubblica="<?php echo esc_attr( $quali ); ?>"
-							data-mee-lang-conferma="<?php echo esc_attr( $conferma ); ?>"><?php echo esc_html( $testo ); ?></button>
-					</form>
-				<?php endforeach; ?>
-				<a class="button mee-lang-bottone" data-mee-lang-bozze-caso="<?php echo esc_attr( $codice ); ?>"
-					href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'a' => $codice, 'mee_lang_caso' => $codice ), admin_url( 'admin.php' ) ) . '#mee-lang-bozze' ); ?>"><?php esc_html_e( 'Show me 10 at random', 'mee-lang' ); ?></a>
-			</div>
-			<?php if ( $caso === $codice ) : ?>
-				<?php
-				$a_caso = $elenco;
-				shuffle( $a_caso );
-				$a_caso = array_slice( $a_caso, 0, 10 );
-				?>
-				<ol class="mee-lang-bozze-caso" data-mee-lang-bozze-caso-elenco="<?php echo esc_attr( $codice ); ?>">
-					<?php foreach ( $a_caso as $voce ) : ?>
-						<?php $titolo = get_the_title( $voce['id'] ); ?>
-						<li>
-							<a href="<?php echo esc_url( get_edit_post_link( $voce['id'], 'raw' ) ); ?>"><?php echo esc_html( '' === $titolo ? __( '(no title)', 'mee-lang' ) : $titolo ); ?></a>
-							<?php echo ( 'pulita' === $voce['stato'] ) ? '' : '<span class="mee-lang-pill mee-lang-pill-aggiornare">' . esc_html__( 'to review', 'mee-lang' ) . '</span>'; ?>
-						</li>
-					<?php endforeach; ?>
-				</ol>
-			<?php endif; ?>
-		</div>
-	<?php endforeach; ?>
+	<div class="notice notice-info inline" id="mee-lang-bozze-avviso">
+		<p><?php
+		echo esc_html( sprintf(
+			/* translators: 1: quante bozze, 2: nome della lingua. */
+			_n( '%1$d translated draft in %2$s is waiting for you.', '%1$d translated drafts in %2$s are waiting for you.', $quante, 'mee-lang' ),
+			$quante,
+			$nome
+		) );
+		?></p>
+		<p>
+			<a class="button" href="<?php echo esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'bozze' => 1 ), admin_url( 'admin.php' ) ) . '#mee-lang-bozze' ); ?>"><?php esc_html_e( 'Review the drafts', 'mee-lang' ); ?></a>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mee-lang-inline">
+				<input type="hidden" name="action" value="mee_lang_bozze_pubblica" />
+				<input type="hidden" name="mee_lang_lingua" value="<?php echo esc_attr( $lingua ); ?>" />
+				<input type="hidden" name="mee_lang_quali" value="tutte" />
+				<input type="hidden" name="mee_lang_attese" value="<?php echo (int) $quante; ?>" />
+				<?php wp_nonce_field( 'mee_lang_bozze_pubblica' ); ?>
+				<button type="submit" class="button mee-lang-bottone" data-mee-lang-conferma="<?php echo esc_attr( $conferma ); ?>"><?php echo esc_html( sprintf( __( 'Publish all the drafts (%d)', 'mee-lang' ), $quante ) ); ?></button>
+			</form>
+		</p>
+	</div>
 	<?php
 }
 
@@ -648,21 +582,34 @@ function mee_lang_rivedi_pagine_azione() {
 }
 
 /**
- * Le tabelle delle bozze tradotte, una per lingua, con le caselle come nella tabella degli articoli di WordPress:
+ * Le tabelle delle bozze tradotte, una per lingua, filtrate per tipo di contenuto e (se scelta) per lingua, con le caselle come nella tabella degli articoli di WordPress:
  * Review (apre la pagina), Publish e Delete (cestino) sulle pagine scelte. Si mostrano solo se l'utente spunta Show drafts.
  */
-function mee_lang_bozze_tabelle() {
+function mee_lang_bozze_tabelle( $tipo = '', $lingua_filtro = '' ) {
+	?>
+	<p class="mee-lang-nota" id="mee-lang-bozze"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide. Imported pages keep the status they had in the old plugin.', 'mee-lang' ); ?></p>
+	<?php
 	$sito = function_exists( 'mee_lang_sito' ) ? mee_lang_sito() : '';
 	foreach ( mee_lang_lingue_attive() as $codice ) {
-		if ( $codice === $sito ) {
+		if ( $codice === $sito || ( '' !== $lingua_filtro && $codice !== $lingua_filtro ) ) {
 			continue;
 		}
 		$elenco = mee_lang_bozze_elenco( $codice );
+		if ( '' !== $tipo ) {
+			$elenco = array_values(
+				array_filter(
+					$elenco,
+					function ( $voce_filtro ) use ( $tipo ) {
+						return get_post_type( $voce_filtro['id'] ) === $tipo;
+					}
+				)
+			);
+		}
 		if ( empty( $elenco ) ) {
 			continue;
 		}
 		?>
-		<h3 class="mee-lang-titolo"><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></h3>
+		<h3 class="mee-lang-titolo" id="mee-lang-bozze-<?php echo esc_attr( $codice ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></h3>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mee-lang-bozze-modulo">
 			<input type="hidden" name="action" value="mee_lang_bozze_scelte" />
 			<input type="hidden" name="mee_lang_lingua" value="<?php echo esc_attr( $codice ); ?>" />

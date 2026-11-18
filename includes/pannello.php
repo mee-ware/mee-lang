@@ -1465,6 +1465,11 @@ function mee_lang_vista_traduci() {
 				</a>
 			</p>
 		</div>
+		<?php
+		if ( 'finito' === ( isset( $lavoro['stato'] ) ? $lavoro['stato'] : '' ) && function_exists( 'mee_lang_bozze_avviso_fine' ) ) {
+			mee_lang_bozze_avviso_fine( $lavoro['lingua'] );
+		}
+		?>
 	<?php endif; ?>
 
 	<?php
@@ -1611,13 +1616,6 @@ function mee_lang_vista_traduci() {
 
 
 	<?php
-	/* [28/10/2026] Le bozze tradotte da rivedere e pubblicare (bozze.php). */
-	if ( function_exists( 'mee_lang_bozze_vista' ) && empty( $e_stringhe ) ) {
-		mee_lang_bozze_vista();
-	}
-	?>
-
-	<?php
 	/* [11/11/2026] Ordine del titolare: la tabella come WPML. Le lingue in
 	   colonna, l'asterisco sulla lingua ORIGINARIA, e per ogni pagina la spunta
 	   se e' tradotta o il collegamento per tradurla. */
@@ -1751,6 +1749,7 @@ function mee_lang_vista_traduci() {
 						<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte mee-lang-seo-scelte">
 							<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
 							<input type="hidden" name="scheda" value="traduci" />
+							<?php if ( $mostra_bozze ) : ?><input type="hidden" name="bozze" value="1" /><?php endif; ?>
 							<label class="mee-lang-per-lettori" for="mee-lang-tabella-cosa"><?php esc_html_e( 'What', 'mee-lang' ); ?></label>
 							<select name="cosa" id="mee-lang-tabella-cosa" class="mee-lang-select" onchange="this.form.submit()">
 								<?php foreach ( $tipi as $chiave => $dati ) : ?>
@@ -1878,6 +1877,7 @@ function mee_lang_vista_traduci() {
 			</tbody>
 		</table>
 		<?php if ( ! $e_stringhe ) : ?>
+			<?php $lingua_bozze = mee_lang_normalizza_codice( mee_lang_parametro_get( 'lingua_bozze' ) ); ?>
 			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte">
 				<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
 				<input type="hidden" name="scheda" value="traduci" />
@@ -1886,10 +1886,21 @@ function mee_lang_vista_traduci() {
 					<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
 					<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
 				</label>
+				<?php if ( $mostra_bozze ) : ?>
+					<label class="mee-lang-per-lettori" for="mee-lang-bozze-lingua"><?php esc_html_e( 'Language', 'mee-lang' ); ?></label>
+					<select name="lingua_bozze" id="mee-lang-bozze-lingua" class="mee-lang-select" onchange="this.form.submit()">
+						<option value=""><?php esc_html_e( 'All languages', 'mee-lang' ); ?></option>
+						<?php foreach ( mee_lang_lingue_attive() as $cod_bozze ) : ?>
+							<?php if ( $cod_bozze !== mee_lang_sito() ) : ?>
+								<option value="<?php echo esc_attr( $cod_bozze ); ?>" <?php selected( $cod_bozze, $lingua_bozze ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $cod_bozze ) ); ?></option>
+							<?php endif; ?>
+						<?php endforeach; ?>
+					</select>
+				<?php endif; ?>
 			</form>
 			<?php
 			if ( $mostra_bozze && function_exists( 'mee_lang_bozze_tabelle' ) ) {
-				mee_lang_bozze_tabelle();
+				mee_lang_bozze_tabelle( $tipo, $lingua_bozze );
 			}
 			?>
 		<?php endif; ?>

@@ -115,15 +115,14 @@ $leggi   = function ( $f ) use ( $radice ) { return (string) file_get_contents( 
 $pannello = $leggi( 'includes/pannello.php' );
 ok( false !== strpos( $pannello, 'name="mee_lang_quando_pronta"' ) && false !== strpos( $pannello, 'Keep the page as a draft' ) && false !== strpos( $pannello, 'Publish the page right away' ), 'le Impostazioni hanno la scelta «Quando la traduzione dell\'AI e\' pronta»' );
 ok( false !== strpos( $pannello, "update_option( 'mee_lang_quando_pronta'" ) && false !== strpos( $pannello, "'subito' === sanitize_key( wp_unslash( \$_POST['mee_lang_quando_pronta'] )" ), 'il salvataggio scrive «subito» solo se arriva «subito»' );
-ok( false !== strpos( $pannello, 'mee_lang_bozze_vista()' ), 'la scheda Traduci mostra le bozze' );
+ok( false !== strpos( $pannello, 'mee_lang_bozze_avviso_fine(' ), 'la scheda Traduci mostra l\'avviso delle bozze a fine traduzione' );
 ok( false !== strpos( $leggi( 'includes/coda.php' ), 'mee_lang_bozze_dopo_traduzione( $copia_id )' ), 'la coda chiede a bozze.php cosa fare dopo aver tradotto' );
 ok( false !== strpos( $leggi( 'includes/admin-colonne.php' ), 'mee_lang_bozze_bottone_avanti( $post_id )' ), 'l\'editor ha il tasto «pubblica e passa alla prossima»' );
 ok( false !== strpos( $leggi( 'mee-lang.php' ), "mee_lang_carica( 'bozze.php' )" ), 'il plugin carica bozze.php' );
 $bozze = $leggi( 'includes/bozze.php' );
-foreach ( array( 'Publish all the clean drafts (%d)', 'Publish all the drafts (%d)', 'Show me 10 at random', 'OK, publish and go to the next one' ) as $frase ) {
+foreach ( array( 'Publish all the drafts (%d)', 'Review the drafts', 'OK, publish and go to the next one' ) as $frase ) {
 	ok( false !== strpos( $bozze, $frase ), 'c\'e\' la frase «' . $frase . '»' );
 }
-ok( false !== strpos( $bozze, 'array_slice( $a_caso, 0, 10 )' ), '«a caso» ne mostra 10' );
 ok( false !== strpos( $bozze, 'count( $da_fare ) !== $attese' ), 'il numero confermato deve combaciare con quello di adesso' );
 ok( false !== strpos( $bozze, "'pulita' === \$voce['stato']" ), '«pubblica le pulite» lascia in bozza le da guardare' );
 ok( false !== strpos( $bozze, "'mee_lang_esito'  => 'bozze_rivedute'" ) && false !== strpos( $bozze, '\'mee_lang_quante\' => $fatte' ), '«Controlla le pagine»: il redirect porta esito bozze_rivedute e quante' );
