@@ -438,6 +438,39 @@ function mee_lang_alt_salva( $attachment_id, $lingua, $testo ) {
 	return (bool) update_post_meta( $attachment_id, mee_lang_meta_alt_immagine(), $salvati );
 }
 
+add_action( 'rest_api_init', 'mee_lang_alt_rotta_registra' );
+
+function mee_lang_alt_rotta_registra() {
+	register_rest_route(
+		'mee-lang/v1',
+		'/alt/(?P<id>\d+)',
+		array(
+			'methods'             => 'POST',
+			'callback'            => 'mee_lang_alt_rotta_scrivi',
+			'permission_callback' => 'mee_lang_alt_rotta_permesso',
+			'args'                => array(
+				'lingua' => array( 'type' => 'string', 'required' => true ),
+				'alt'    => array( 'type' => 'string', 'required' => true ),
+			),
+		)
+	);
+}
+
+function mee_lang_alt_rotta_permesso( $richiesta ) {
+	$id = (int) $richiesta['id'];
+	return 'attachment' === get_post_type( $id ) && current_user_can( 'edit_post', $id );
+}
+
+function mee_lang_alt_rotta_scrivi( $richiesta ) {
+	$id     = (int) $richiesta['id'];
+	$lingua = mee_lang_seo_lingua_pulita( $richiesta['lingua'] );
+	if ( ! mee_lang_seo_lingua_vera( $lingua ) ) {
+		return new WP_Error( 'mee_lang_alt_lingua', 'Unknown language.', array( 'status' => 400 ) );
+	}
+	mee_lang_alt_salva( $id, $lingua, $richiesta['alt'] );
+	return rest_ensure_response( array( 'id' => $id, 'lingua' => $lingua, 'alt' => mee_lang_alt_immagine( $id, $lingua ) ) );
+}
+
 /* -------------------------------------------------------------------------
  * Quello che esce nella pagina (il motore vero)
  * ---------------------------------------------------------------------- */

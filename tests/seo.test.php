@@ -524,5 +524,20 @@ $GLOBALS['__corrente_id'] = 301;
 ok( 'La sala del ristorante' === mee_lang_alt_immagine( 301 ), 'in italiano l\'alt ripiega su quello di WordPress' );
 ok( '' === mee_lang_alt_immagine( 301, 'en' ), 'ma in inglese, se non c\'e\' il nostro, resta vuoto (niente italiano sotto un\'altra lingua)' );
 
+/* La rotta REST degli alt scrive UNA lingua senza cancellare le altre. */
+if ( ! function_exists( 'rest_ensure_response' ) ) { function rest_ensure_response( $r ) { return $r; } }
+if ( ! class_exists( 'WP_Error' ) ) {
+	class WP_Error {
+		public $stato = 0;
+		public function __construct( $c = '', $m = '', $d = array() ) { $this->stato = isset( $d['status'] ) ? $d['status'] : 0; }
+	}
+}
+$GLOBALS['__meta'][301]['mee_lang_alt'][0] = array( 'it' => 'Sala' );
+$risposta = mee_lang_alt_rotta_scrivi( array( 'id' => 301, 'lingua' => 'en', 'alt' => 'Dining room' ) );
+ok( is_array( $risposta ) && 'Dining room' === $risposta['alt'], 'la rotta REST scrive l\'alt in inglese e lo restituisce' );
+ok( 'Sala' === mee_lang_alt_immagine( 301, 'it' ), 'e l\'alt italiano resta com\'era' );
+$errore = mee_lang_alt_rotta_scrivi( array( 'id' => 301, 'lingua' => 'xx', 'alt' => 'No' ) );
+ok( $errore instanceof WP_Error && 400 === $errore->stato, 'una lingua inventata e\' rifiutata con 400' );
+
 echo $ko === 0 ? "\nTUTTO VERDE\n" : "\n$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );
