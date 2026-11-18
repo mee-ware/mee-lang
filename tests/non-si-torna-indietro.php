@@ -220,4 +220,6 @@ meelang_regola( false !== strpos( meelang_leggi( 'includes/relazioni.php' ), '\'
 meelang_regola( false === stripos( meelang_leggi( 'includes/selettore.php' ), 'wpml-ls' ) && false !== strpos( meelang_leggi( 'includes/selettore.php' ), 'mee-lang-ls-native' ), 'il selettore non usa nessuna classe WPML', 'il 18/11/2026' );
 /* [18/11/2026] Breed: il trattino rosso della tabella Languages creava una copia italiana con un solo clic. Ora chiede conferma come il link To translate. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/pannello.php' ), 'mee-lang-punto-manca" title="\' . esc_attr__( \'not translated: translate it now\', \'mee-lang\' ) . \'" onclick="return confirm(' ), 'il trattino della tabella Languages chiede conferma prima di creare una copia', 'il 18/11/2026' );
+/* [18/11/2026] Breed: "quando dice publish all the drafts non so quali sono queste bozze, prima fammele vedere": l'elenco di tutte le bozze si vede sempre, prima dei pulsanti. */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/bozze.php' ), 'mee-lang-bozze-elenco' ) && false !== strpos( meelang_leggi( 'includes/bozze.php' ), 'Show me 10 at random' ), 'le bozze da rivedere si vedono tutte in elenco e il tasto dieci a caso resta', 'il 18/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

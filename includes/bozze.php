@@ -323,6 +323,15 @@ function mee_lang_bozze_vista() {
 				) );
 				?></span>
 			</p>
+			<ul class="mee-lang-bozze-elenco">
+				<?php foreach ( $elenco as $voce_elenco ) : ?>
+					<?php $titolo_elenco = get_the_title( $voce_elenco['id'] ); ?>
+					<li>
+						<a href="<?php echo esc_url( get_edit_post_link( $voce_elenco['id'], 'raw' ) ); ?>"><?php echo esc_html( '' === $titolo_elenco ? __( '(no title)', 'mee-lang' ) : $titolo_elenco ); ?></a>
+						<?php echo ( 'pulita' === $voce_elenco['stato'] ) ? '<span class="mee-lang-pill">' . esc_html__( 'clean', 'mee-lang' ) . '</span>' : '<span class="mee-lang-pill mee-lang-pill-aggiornare">' . esc_html__( 'to review', 'mee-lang' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- testi gia' escapati con esc_html__ ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
 			<div class="mee-lang-bozze-bottoni">
 				<?php foreach ( array( 'pulite' => $pulite, 'tutte' => $tutte ) as $quali => $quante ) : ?>
 					<?php
