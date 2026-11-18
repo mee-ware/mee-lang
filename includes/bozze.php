@@ -286,6 +286,8 @@ function mee_lang_bozze_avviso_fine( $lingua ) {
 		$quante,
 		$nome
 	);
+	/* translators: %d: quante bozze in tutto. */
+	$testo_bottone = sprintf( __( 'Publish all the drafts (%d)', 'mee-lang' ), $quante );
 	?>
 	<div class="notice notice-info inline" id="mee-lang-bozze-avviso">
 		<p><?php
@@ -304,7 +306,7 @@ function mee_lang_bozze_avviso_fine( $lingua ) {
 				<input type="hidden" name="mee_lang_quali" value="tutte" />
 				<input type="hidden" name="mee_lang_attese" value="<?php echo (int) $quante; ?>" />
 				<?php wp_nonce_field( 'mee_lang_bozze_pubblica' ); ?>
-				<button type="submit" class="button mee-lang-bottone" data-mee-lang-conferma="<?php echo esc_attr( $conferma ); ?>"><?php echo esc_html( sprintf( __( 'Publish all the drafts (%d)', 'mee-lang' ), $quante ) ); ?></button>
+				<button type="submit" class="button mee-lang-bottone" data-mee-lang-conferma="<?php echo esc_attr( $conferma ); ?>"><?php echo esc_html( $testo_bottone ); ?></button>
 			</form>
 		</p>
 	</div>
