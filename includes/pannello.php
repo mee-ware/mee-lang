@@ -431,6 +431,7 @@ function mee_lang_messaggi_esito() {
 		'import_annullato'  => __( 'Import cancelled: I only removed mee-lang data. The other plugin\'s pages and translations stay where they are.', 'mee-lang' ),
 		/* [28/10/2026] Le bozze tradotte: pubblicare in blocco, sempre per scelta dell'utente. */
 		'bozze_pubblicate'  => __( 'Drafts published.', 'mee-lang' ),
+		'bozze_cestinate'   => __( 'Drafts moved to the Trash.', 'mee-lang' ),
 		'bozze_niente'      => __( 'I published nothing.', 'mee-lang' ),
 		'bozze_cambiate'    => __( 'The drafts changed while you were deciding: I published nothing. Check the numbers and try again.', 'mee-lang' ),
 		'bozze_finite'      => __( 'Page published. There are no more drafts to review in this language.', 'mee-lang' ),
@@ -1003,7 +1004,7 @@ function mee_lang_stampa_esito() {
 		$frase = sprintf( _n( 'Files uploaded: %d string saved.', 'Files uploaded: %d strings saved.', $quante, 'mee-lang' ), $quante );
 	}
 
-	$bene   = in_array( $esito, array( 'aggiunta', 'tolta', 'salvate', 'tradotta', 'aggiornata', 'rifatta', 'seo_salvato', 'alt_salvato', 'import_avviato', 'import_annullato', 'bozze_pubblicate', 'bozze_finite', 'salvato', 'accodato', 'bozze_rivedute', 'weglot_caricato', 'coda', 'copie', 'import_fermato', 'coda_ferma' ), true );
+	$bene   = in_array( $esito, array( 'aggiunta', 'tolta', 'salvate', 'tradotta', 'aggiornata', 'rifatta', 'seo_salvato', 'alt_salvato', 'import_avviato', 'import_annullato', 'bozze_pubblicate', 'bozze_cestinate', 'bozze_finite', 'salvato', 'accodato', 'bozze_rivedute', 'weglot_caricato', 'coda', 'copie', 'import_fermato', 'coda_ferma' ), true );
 	$classe = $bene ? 'notice-success' : 'notice-warning';
 	echo '<div class="notice ' . esc_attr( $classe ) . ' is-dismissible"><p>' . esc_html( $frase ) . '</p></div>';
 }
@@ -1693,7 +1694,7 @@ function mee_lang_vista_traduci() {
 		$pagine_base  = $e_stringhe ? array() : get_posts(
 			array(
 				'post_type'      => $tipo, // [15/11/2026] un tipo alla volta (Pages, Posts, Products), scelto dalla tendina «What» sopra la tabella
-				'post_status'    => $mostra_bozze ? array( 'publish', 'private', 'draft' ) : array( 'publish', 'private' ),
+				'post_status'    => array( 'publish', 'private' ),
 				'posts_per_page' => 100,
 				'orderby'        => 'title',
 				'order'          => 'ASC',
@@ -1756,12 +1757,7 @@ function mee_lang_vista_traduci() {
 									<option value="<?php echo esc_attr( $chiave ); ?>" <?php selected( $chiave, $tipo ); ?>><?php echo esc_html( $dati['nome'] ); ?></option>
 								<?php endforeach; ?>
 							</select>
-							<?php if ( ! $e_stringhe ) : ?>
-								<label class="mee-lang-nota">
-									<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
-									<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
-								</label>
-							<?php else : ?>
+							<?php if ( $e_stringhe ) : ?>
 								<label class="mee-lang-per-lettori" for="mee-lang-tabella-dominio"><?php esc_html_e( 'Plugin', 'mee-lang' ); ?></label>
 								<select name="dominio" id="mee-lang-tabella-dominio" class="mee-lang-select" onchange="this.form.submit()">
 									<option value=""><?php esc_html_e( 'All plugins and themes', 'mee-lang' ); ?></option>
@@ -1881,6 +1877,22 @@ function mee_lang_vista_traduci() {
 				<?php endif; ?>
 			</tbody>
 		</table>
+		<?php if ( ! $e_stringhe ) : ?>
+			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte">
+				<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
+				<input type="hidden" name="scheda" value="traduci" />
+				<input type="hidden" name="cosa" value="<?php echo esc_attr( $tipo ); ?>" />
+				<label>
+					<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
+					<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
+				</label>
+			</form>
+			<?php
+			if ( $mostra_bozze && function_exists( 'mee_lang_bozze_tabelle' ) ) {
+				mee_lang_bozze_tabelle();
+			}
+			?>
+		<?php endif; ?>
 		<p class="mee-lang-nota"><?php esc_html_e( '* original', 'mee-lang' ); ?></p>
 		<?php if ( $e_stringhe ) : ?>
 			<?php if ( function_exists( 'mee_lang_traduci_testo' ) ) : ?>

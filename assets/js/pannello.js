@@ -46,6 +46,22 @@
 		}
 	} );
 
+	/* Seleziona tutte le bozze dell'elenco, come nella tabella degli articoli di WordPress. */
+	document.addEventListener( 'change', function ( evento ) {
+		var comando = evento.target;
+		if ( ! comando || 'function' !== typeof comando.hasAttribute || ! comando.hasAttribute( 'data-mee-lang-seleziona-tutte' ) ) {
+			return;
+		}
+		var tabella = comando.closest( 'table' );
+		if ( ! tabella ) {
+			return;
+		}
+		var scelte = tabella.querySelectorAll( 'input[name=\"mee_lang_ids[]\"]' );
+		for ( var i = 0; i < scelte.length; i++ ) {
+			scelte[ i ].checked = comando.checked;
+		}
+	} );
+
 	/* --- 3. Filtro di ricerca sugli elenchi di contenuti ----------------- */
 
 	function collegaFiltro( cerca, elenco, vuoto ) {

@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'admin_post_mee_lang_bozze_pubblica', 'mee_lang_bozze_pubblica_azione' );
+add_action( 'admin_post_mee_lang_bozze_scelte', 'mee_lang_bozze_scelte_azione' );
 add_action( 'admin_post_mee_lang_bozze_avanti', 'mee_lang_bozze_avanti_azione' );
 add_action( 'admin_post_mee_lang_rivedi_pagine', 'mee_lang_rivedi_pagine_azione' );
 
@@ -323,15 +324,6 @@ function mee_lang_bozze_vista() {
 				) );
 				?></span>
 			</p>
-			<ul class="mee-lang-bozze-elenco">
-				<?php foreach ( $elenco as $voce_elenco ) : ?>
-					<?php $titolo_elenco = get_the_title( $voce_elenco['id'] ); ?>
-					<li>
-						<a href="<?php echo esc_url( get_edit_post_link( $voce_elenco['id'], 'raw' ) ); ?>"><?php echo esc_html( '' === $titolo_elenco ? __( '(no title)', 'mee-lang' ) : $titolo_elenco ); ?></a>
-						<?php echo ( 'pulita' === $voce_elenco['stato'] ) ? '<span class="mee-lang-pill">' . esc_html__( 'clean', 'mee-lang' ) . '</span>' : '<span class="mee-lang-pill mee-lang-pill-aggiornare">' . esc_html__( 'to review', 'mee-lang' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- testi gia' escapati con esc_html__ ?>
-					</li>
-				<?php endforeach; ?>
-			</ul>
 			<div class="mee-lang-bozze-bottoni">
 				<?php foreach ( array( 'pulite' => $pulite, 'tutte' => $tutte ) as $quali => $quante ) : ?>
 					<?php
@@ -653,4 +645,93 @@ function mee_lang_rivedi_pagine_azione() {
 		)
 	);
 	exit;
+}
+
+/**
+ * Le tabelle delle bozze tradotte, una per lingua, con le caselle come nella tabella degli articoli di WordPress:
+ * Review (apre la pagina), Publish e Delete (cestino) sulle pagine scelte. Si mostrano solo se l'utente spunta Show drafts.
+ */
+function mee_lang_bozze_tabelle() {
+	$sito = function_exists( 'mee_lang_sito' ) ? mee_lang_sito() : '';
+	foreach ( mee_lang_lingue_attive() as $codice ) {
+		if ( $codice === $sito ) {
+			continue;
+		}
+		$elenco = mee_lang_bozze_elenco( $codice );
+		if ( empty( $elenco ) ) {
+			continue;
+		}
+		?>
+		<h3 class="mee-lang-titolo"><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></h3>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mee-lang-bozze-modulo">
+			<input type="hidden" name="action" value="mee_lang_bozze_scelte" />
+			<input type="hidden" name="mee_lang_lingua" value="<?php echo esc_attr( $codice ); ?>" />
+			<?php wp_nonce_field( 'mee_lang_bozze_scelte' ); ?>
+			<table class="widefat striped mee-lang-bozze-elenco">
+				<thead>
+					<tr>
+						<td class="check-column"><input type="checkbox" data-mee-lang-seleziona-tutte="1" aria-label="<?php esc_attr_e( 'Select all', 'mee-lang' ); ?>" /></td>
+						<th><?php esc_html_e( 'Title', 'mee-lang' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'mee-lang' ); ?></th>
+						<th><?php esc_html_e( 'Review', 'mee-lang' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $elenco as $voce ) : ?>
+						<?php $titolo = get_the_title( $voce['id'] ); ?>
+						<tr>
+							<th scope="row" class="check-column"><input type="checkbox" name="mee_lang_ids[]" value="<?php echo (int) $voce['id']; ?>" /></th>
+							<td><?php echo esc_html( '' === $titolo ? __( '(no title)', 'mee-lang' ) : $titolo ); ?></td>
+							<td><strong><?php esc_html_e( 'Draft', 'mee-lang' ); ?></strong> <?php echo ( 'pulita' === $voce['stato'] ) ? '<span class="mee-lang-pill">' . esc_html__( 'clean', 'mee-lang' ) . '</span>' : '<span class="mee-lang-pill mee-lang-pill-aggiornare">' . esc_html__( 'to review', 'mee-lang' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- testi gia' escapati con esc_html__ ?></td>
+							<td><a href="<?php echo esc_url( get_edit_post_link( $voce['id'], 'raw' ) ); ?>"><?php esc_html_e( 'Review', 'mee-lang' ); ?></a></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+			<p>
+				<button type="submit" name="mee_lang_operazione" value="pubblica" class="button button-primary mee-lang-bottone" data-mee-lang-conferma="<?php echo esc_attr__( 'Publish the selected drafts? They go live for everyone right away.', 'mee-lang' ); ?>"><?php esc_html_e( 'Publish selected', 'mee-lang' ); ?></button>
+				<button type="submit" name="mee_lang_operazione" value="cestina" class="button mee-lang-bottone" data-mee-lang-conferma="<?php echo esc_attr__( 'Move the selected drafts to the Trash? You can restore them from the Trash.', 'mee-lang' ); ?>"><?php esc_html_e( 'Delete selected', 'mee-lang' ); ?></button>
+			</p>
+		</form>
+		<?php
+	}
+}
+
+/**
+ * Publish / Delete sulle bozze scelte con le caselle. Delete = cestino (si ripristina), mai cancellazione definitiva.
+ * Si agisce solo sulle copie che sono davvero bozze tradotte di quella lingua.
+ */
+function mee_lang_bozze_scelte_azione() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), 403 );
+	}
+	check_admin_referer( 'mee_lang_bozze_scelte' );
+
+	$lingua  = mee_lang_lingua_valida( isset( $_POST['mee_lang_lingua'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_lingua'] ) ) : '' );
+	$cestina = isset( $_POST['mee_lang_operazione'] ) && 'cestina' === sanitize_text_field( wp_unslash( $_POST['mee_lang_operazione'] ) );
+	$scelti  = isset( $_POST['mee_lang_ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['mee_lang_ids'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ogni valore passa da absint
+	if ( '' === $lingua || $lingua === mee_lang_sito() ) {
+		mee_lang_torna_al_pannello( 'traduci', 'bozze_niente', array( 'a' => $lingua ) );
+	}
+
+	$ammessi = array();
+	foreach ( mee_lang_bozze_elenco( $lingua ) as $voce ) {
+		$ammessi[] = (int) $voce['id'];
+	}
+	$scelti = array_values( array_intersect( $scelti, $ammessi ) );
+	if ( array() === $scelti ) {
+		mee_lang_torna_al_pannello( 'traduci', 'bozze_niente', array( 'a' => $lingua ) );
+	}
+
+	$fatte = 0;
+	foreach ( $scelti as $id ) {
+		if ( $cestina ) {
+			if ( current_user_can( 'delete_post', $id ) && mee_lang_elimina_traduzione( $id ) ) {
+				$fatte++;
+			}
+		} elseif ( mee_lang_bozze_pubblica( $id ) ) {
+			$fatte++;
+		}
+	}
+	mee_lang_torna_al_pannello( 'traduci', $cestina ? 'bozze_cestinate' : ( $fatte > 0 ? 'bozze_pubblicate' : 'bozze_niente' ), array( 'a' => $lingua, 'mee_lang_quante' => $fatte ) );
 }
