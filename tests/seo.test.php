@@ -539,5 +539,16 @@ ok( 'Sala' === mee_lang_alt_immagine( 301, 'it' ), 'e l\'alt italiano resta com\
 $errore = mee_lang_alt_rotta_scrivi( array( 'id' => 301, 'lingua' => 'xx', 'alt' => 'No' ) );
 ok( $errore instanceof WP_Error && 400 === $errore->stato, 'una lingua inventata e\' rifiutata con 400' );
 
+/* La rotta REST del SEO scrive titolo e descrizione di UNA lingua e non cancella il resto. */
+$GLOBALS['__meta'][302]['mee_lang_seo'][0] = array( 'it' => array( 'titolo' => 'Ciao', 'descrizione' => 'Descr it' ) );
+$r1 = mee_lang_seo_rotta_scrivi( array( 'id' => 302, 'lingua' => 'en', 'titolo' => 'Hello', 'descrizione' => 'Descr en' ) );
+ok( is_array( $r1 ) && 'Hello' === $r1['titolo'] && 'Descr en' === $r1['descrizione'], 'la rotta REST del SEO scrive titolo e descrizione in inglese' );
+$r2 = mee_lang_seo_rotta_scrivi( array( 'id' => 302, 'lingua' => 'en', 'titolo' => 'Hello 2' ) );
+ok( 'Hello 2' === $r2['titolo'] && 'Descr en' === $r2['descrizione'], 'scrivendo solo il titolo la descrizione resta com\'era' );
+$tt = mee_lang_seo_leggi( 302, 'it' );
+ok( 'Ciao' === $tt['titolo'] && 'Descr it' === $tt['descrizione'], 'e il SEO italiano resta intatto' );
+$e2 = mee_lang_seo_rotta_scrivi( array( 'id' => 302, 'lingua' => 'xx', 'titolo' => 'No' ) );
+ok( $e2 instanceof WP_Error && 400 === $e2->stato, 'una lingua inventata e\' rifiutata con 400 anche sul SEO' );
+
 echo $ko === 0 ? "\nTUTTO VERDE\n" : "\n$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );

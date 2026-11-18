@@ -232,4 +232,6 @@ meelang_regola( false === strpos( $pannello_free, 'Add the languages you want' )
 meelang_regola( false !== strpos( meelang_leggi( 'includes/relazioni.php' ), "add_filter( 'pre_wp_unique_post_slug'" ), 'lo stesso slug resta in lingue diverse, niente -2 al salvataggio', 'il 18/11/2026' );
 /* [18/11/2026] Il titolare: WP Agent deve poter scrivere gli alt di ogni lingua; rotta REST POST /mee-lang/v1/alt/{id}. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/seo.php' ), "register_rest_route(\n\t\t'mee-lang/v1',\n\t\t'/alt/(?P<id>\\d+)'" ) && false !== strpos( meelang_leggi( 'includes/seo.php' ), 'function mee_lang_alt_rotta_scrivi' ), 'gli alt di ogni lingua si scrivono dalla rotta REST /mee-lang/v1/alt/{id}', 'il 18/11/2026' );
+/* [18/11/2026] Il titolare: anche titolo SEO e meta description di ogni lingua devono essere scrivibili da WP Agent come l'alt. */
+meelang_regola( false !== strpos( meelang_leggi( 'includes/seo.php' ), "'/seo/(?P<id>\\d+)'" ) && false !== strpos( meelang_leggi( 'includes/seo.php' ), 'function mee_lang_seo_rotta_scrivi' ), 'titolo SEO e descrizione di ogni lingua si scrivono dalla rotta REST /mee-lang/v1/seo/{id}', 'il 18/11/2026' );
 exit( $errori > 0 ? 1 : 0 );
