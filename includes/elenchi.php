@@ -248,6 +248,10 @@ if ( ! function_exists( 'mee_lang_termini_slug_nella_lingua' ) ) {
 		if ( ( function_exists( 'is_admin' ) && is_admin() ) || empty( $argomenti['slug'] ) || ! empty( $argomenti['number'] ) || 'none' !== ( $argomenti['orderby'] ?? '' ) ) {
 			return $argomenti;
 		}
+		/* [19/11/2026] Categorie e tag unici: lo slug resta quello, in ogni lingua. */
+		if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && array() !== (array) $tassonomie && ! array_filter( (array) $tassonomie, 'mee_lang_tassonomia_traducibile' ) ) {
+			return $argomenti;
+		}
 		$lingua = (string) mee_lang_lingua_corrente();
 		if ( '' === $lingua ) {
 			return $argomenti;
@@ -285,6 +289,10 @@ if ( ! function_exists( 'mee_lang_termini_stesso_slug' ) ) {
 	function mee_lang_termini_stesso_slug( $clausole, $tassonomie, $argomenti ) {
 		global $wpdb;
 		if ( ( function_exists( 'is_admin' ) && is_admin() ) || empty( $argomenti['slug'] ) || ! empty( $argomenti['number'] ) || 'none' !== ( $argomenti['orderby'] ?? '' ) ) {
+			return $clausole;
+		}
+		/* [19/11/2026] Categorie e tag unici: lo slug resta quello, in ogni lingua. */
+		if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && array() !== (array) $tassonomie && ! array_filter( (array) $tassonomie, 'mee_lang_tassonomia_traducibile' ) ) {
 			return $clausole;
 		}
 		$lingua = (string) mee_lang_lingua_corrente();

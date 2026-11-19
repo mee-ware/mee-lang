@@ -426,6 +426,20 @@ if ( ! function_exists( 'mee_lang_tassonomie_termini' ) ) {
 }
 
 /**
+ * [19/11/2026] Ordine del titolare: «La categoria e' unica e va applicata a tutte le lingue.»
+ * Come «Not translatable» di WPML: una tassonomia non traducibile ha UN termine per tutte le
+ * lingue, e il plugin non lo sostituisce, non lo rimappa e non lo copia. Di serie category e
+ * post_tag; l'opzione mee_lang_tassonomie_non_traducibili cambia l'elenco. product_cat e
+ * product_tag restano tradotte (decisione separata).
+ */
+if ( ! function_exists( 'mee_lang_tassonomia_traducibile' ) ) {
+	function mee_lang_tassonomia_traducibile( $tassonomia ) {
+		$fisse = function_exists( 'get_option' ) ? get_option( 'mee_lang_tassonomie_non_traducibili', array( 'category', 'post_tag' ) ) : array( 'category', 'post_tag' );
+		return ! in_array( (string) $tassonomia, (array) $fisse, true );
+	}
+}
+
+/**
  * L'ID del termine di un gruppo nella lingua chiesta, solo se esiste davvero.
  */
 if ( ! function_exists( 'mee_lang_termine_in_lingua' ) ) {
@@ -454,6 +468,15 @@ if ( ! function_exists( 'mee_lang_filtra_termini_per_lingua' ) ) {
 			if ( $id <= 0 ) {
 				continue;
 			}
+			$tassonomia = is_object( $termine ) && isset( $termine->taxonomy ) ? (string) $termine->taxonomy : '';
+			if ( '' === $tassonomia && function_exists( 'get_term' ) ) {
+				$intero     = get_term( $id );
+				$tassonomia = $intero && ! is_wp_error( $intero ) && isset( $intero->taxonomy ) ? (string) $intero->taxonomy : '';
+			}
+			if ( '' !== $tassonomia && ! mee_lang_tassonomia_traducibile( $tassonomia ) ) {
+				$fuori[] = $termine;
+				continue;
+			}
 			$meta_lingua = mee_lang_woo_lingua_del_termine( $id );
 			if ( '' !== $meta_lingua && $meta_lingua !== $lingua ) {
 				$id = mee_lang_termine_in_lingua( $id, $lingua );
@@ -477,6 +500,10 @@ if ( ! function_exists( 'mee_lang_term_link' ) ) {
 	function mee_lang_term_link( $url, $term, $tassonomia = '' ) {
 		$id = is_object( $term ) && isset( $term->term_id ) ? (int) $term->term_id : (int) $term;
 		$lingua = $id > 0 ? mee_lang_woo_lingua_del_termine( $id ) : '';
+		/* [19/11/2026] Categoria unica: il link segue la lingua che si sta guardando (/nl/2026/). */
+		if ( '' !== (string) $tassonomia && ! mee_lang_tassonomia_traducibile( $tassonomia ) ) {
+			$lingua = ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_lingua_corrente' ) ? '' : (string) mee_lang_lingua_corrente();
+		}
 		if ( '' === $lingua || ! function_exists( 'mee_lang_lingua_del_sito' ) || $lingua === mee_lang_lingua_del_sito() ) {
 			return $url;
 		}
@@ -489,6 +516,9 @@ if ( ! function_exists( 'mee_lang_term_link' ) ) {
 		$percorso = ltrim( (string) $parti['path'], '/' );
 		if ( '' !== $base && 0 === strpos( $percorso, $base . '/' ) ) {
 			$percorso = substr( $percorso, strlen( $base ) + 1 );
+		}
+		if ( 0 === strpos( $percorso, $lingua . '/' ) ) {
+			return $url;
 		}
 		$nuovo = trailingslashit( home_url() ) . $lingua . '/' . $percorso;
 		return trailingslashit( $nuovo );

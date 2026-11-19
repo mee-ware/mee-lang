@@ -5,7 +5,7 @@ if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return 
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 $GLOBALS['__term_meta'] = array();
-$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'it', 'nl' ) );
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'it', 'nl' ), 'mee_lang_tassonomie_non_traducibili' => array() ); /* [19/11/2026] qui si prova la strada delle categorie TRADUCIBILI: quelle uniche stanno in categorie-uniche.test.php */
 $GLOBALS['wp_query'] = array();
 $GLOBALS['__terms'] = array(
 	101 => (object) array( 'term_id' => 101, 'taxonomy' => 'category', 'slug' => 'news' ),

@@ -1,0 +1,196 @@
+<?php
+if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
+/** [19/11/2026] Categorie e tag unici in tutte le lingue (ordine del titolare). Stesso WordPress finto di termini.test.php. */
+
+define( 'ABSPATH', __DIR__ . '/' );
+define( 'ARRAY_A', 'ARRAY_A' );
+$GLOBALS['__term_meta'] = array();
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'it', 'nl' ) );
+$GLOBALS['wp_query'] = array();
+$GLOBALS['__terms'] = array(
+	101 => (object) array( 'term_id' => 101, 'taxonomy' => 'category', 'slug' => 'news' ),
+	201 => (object) array( 'term_id' => 201, 'taxonomy' => 'category', 'slug' => 'notizie' ),
+	1   => (object) array( 'term_id' => 1, 'taxonomy' => 'category', 'slug' => 'uncategorized', 'name' => 'Uncategorized' ),
+	291 => (object) array( 'term_id' => 291, 'taxonomy' => 'category', 'slug' => 'non-categorizzato', 'name' => 'Non categorizzato' ),
+	292 => (object) array( 'term_id' => 292, 'taxonomy' => 'category', 'slug' => 'geen-onderdeel-van-een-categorie', 'name' => 'Geen onderdeel van een categorie' ),
+	23  => (object) array( 'term_id' => 23, 'taxonomy' => 'category', 'slug' => 'upcoming', 'name' => 'Upcoming' ),
+	309 => (object) array( 'term_id' => 309, 'taxonomy' => 'category', 'slug' => 'in-arrivo', 'name' => 'In arrivo' ),
+	308 => (object) array( 'term_id' => 308, 'taxonomy' => 'category', 'slug' => 'aankomende', 'name' => 'Aankomende' ),
+	27  => (object) array( 'term_id' => 27, 'taxonomy' => 'category', 'slug' => 'studios', 'name' => 'Studios' ),
+	436 => (object) array( 'term_id' => 436, 'taxonomy' => 'category', 'slug' => 'studios-it-2', 'name' => 'Studios IT' ),
+	435 => (object) array( 'term_id' => 435, 'taxonomy' => 'category', 'slug' => 'studios-nl-2', 'name' => 'Studios NL' ),
+);
+function is_wp_error( $valore ) { return false; }
+function get_term( $id, $tassonomia = '' ) {
+	$id = (int) $id;
+	if ( ! isset( $GLOBALS['__terms'][ $id ] ) ) { return null; }
+	$termine = $GLOBALS['__terms'][ $id ];
+	return '' === $tassonomia || $termine->taxonomy === $tassonomia ? $termine : null;
+}
+function get_term_by( $campo, $valore, $tassonomia ) {
+	/* Come WPML acceso: il termine torna sempre quello della lingua del sito (Breed, 26/10). */
+	if ( ! empty( $GLOBALS['__come_wpml'] ) && 'term_taxonomy_id' === $campo ) { return get_term( 1, $tassonomia ); }
+	$conversioni = array( 501 => 101, 502 => 201, 1 => 1, 291 => 291, 292 => 292, 23 => 23, 309 => 309, 308 => 308, 27 => 27, 436 => 436, 435 => 435 );
+	if ( 'term_taxonomy_id' === $campo && isset( $conversioni[ (int) $valore ] ) ) {
+		$id = $conversioni[ (int) $valore ];
+	} elseif ( 'slug' === $campo ) {
+		$id = 0;
+		foreach ( $GLOBALS['__terms'] as $id_termine => $termine ) {
+			if ( $termine->slug === (string) $valore && $termine->taxonomy === $tassonomia ) { $id = (int) $id_termine; break; }
+		}
+		if ( ! $id ) { return false; }
+	} else { return false; }
+	return get_term( $id, $tassonomia );
+}
+function get_term_field( $campo, $id, $tassonomia ) { $termine = get_term( $id, $tassonomia ); return $termine && isset( $termine->$campo ) ? $termine->$campo : ''; }
+function get_term_meta( $id, $chiave, $singolo = true ) {
+	return isset( $GLOBALS['__term_meta'][ (int) $id ][ $chiave ] ) ? $GLOBALS['__term_meta'][ (int) $id ][ $chiave ] : '';
+}
+function update_term_meta( $id, $chiave, $valore ) {
+	$GLOBALS['__term_meta'][ (int) $id ][ $chiave ] = $valore;
+	return true;
+}
+function get_post_meta( $id, $chiave, $singolo = true ) { return ''; }
+function update_post_meta( $id, $chiave, $valore ) { return false; }
+function get_option( $nome, $difetto = false ) { return array_key_exists( $nome, $GLOBALS['__opzioni'] ) ? $GLOBALS['__opzioni'][ $nome ] : $difetto; }
+function update_option( $nome, $valore ) { $GLOBALS['__opzioni'][ $nome ] = $valore; return true; }
+function __( $testo, $dominio = '' ) { return $testo; }
+function _n( $singolare, $plurale, $numero, $dominio = '' ) { return 1 === (int) $numero ? $singolare : $plurale; }
+function add_action( ...$argomenti ) {}
+function add_filter( ...$argomenti ) {}
+function apply_filters( $gancio, $valore ) { return $valore; }
+function home_url( $percorso = '' ) { return 'https://example.test' . $percorso; }
+function wp_parse_url( $url ) { return parse_url( $url ); }
+function trailingslashit( $percorso ) { return rtrim( $percorso, '/' ) . '/'; }
+function get_locale() { return 'en_US'; }
+function has_filter( $gancio ) { return false; }
+function did_action( $gancio ) { return 0; }
+function is_admin() { return false; }
+function get_queried_object_id() { return 0; }
+function switch_to_locale( $locale ) { return true; }
+function is_category() { return true; }
+function is_tag() { return false; }
+function is_tax() { return false; }
+function get_queried_object() { return get_term( 101, 'category' ); }
+function get_term_link( $id, $tassonomia = '' ) {
+	$termine = get_term( $id, $tassonomia );
+	$url = 'https://example.test/' . $termine->slug . '/';
+	return function_exists( 'mee_lang_term_link' ) ? mee_lang_term_link( $url, $termine, $tassonomia ) : $url;
+}
+function esc_attr( $testo ) { return (string) $testo; }
+function esc_url( $testo ) { return (string) $testo; }
+function sanitize_key( $valore ) { return strtolower( preg_replace( '/[^a-z0-9_\\\\-]/', '', (string) $valore ) ); }
+if ( ! function_exists( 'wp_unslash' ) ) { function wp_unslash( $valore ) { return is_string( $valore ) ? stripslashes( $valore ) : $valore; } }
+if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $valore ) { return trim( (string) $valore ); } }
+
+class wpdb_finto_termini {
+	public $prefix = 'wp_';
+	public function esc_like( $t ) { return (string) $t; }
+	public function prepare( $sql, ...$valori ) {
+		if ( 1 === count( $valori ) && is_array( $valori[0] ) ) { $valori = $valori[0]; }
+		foreach ( $valori as $valore ) {
+			$sql = preg_replace( '/%[ds]/', is_int( $valore ) ? (string) $valore : "'" . addslashes( (string) $valore ) . "'", $sql, 1 );
+		}
+		return $sql;
+	}
+	public $term_taxonomy = 'wp_term_taxonomy';
+	public function get_var( $sql ) {
+		if ( false !== strpos( $sql, "SELECT slug FROM wp_terms WHERE term_id = 201" ) ) { return "notizie"; }
+		/* term_taxonomy vero: tt_id 501 -> term 101, 502 -> 201, gli altri uguali. */
+		if ( preg_match( '/FROM wp_term_taxonomy WHERE term_taxonomy_id = (\d+)/', $sql, $m ) ) {
+			$mappa = array( 501 => 101, 502 => 201 );
+			$tt = (int) $m[1];
+			return isset( $mappa[ $tt ] ) ? $mappa[ $tt ] : ( isset( $GLOBALS['__terms'][ $tt ] ) ? $tt : null );
+		}
+		return false !== strpos( $sql, 'icl_translations' ) ? 'wp_icl_translations' : null;
+	}
+	public function get_col( $sql ) { return false !== strpos( $sql, 'SELECT trid' ) ? array( 7337, 7359, 7363 ) : array(); }
+	public $terms = "wp_terms";
+	public $termmeta = "wp_termmeta";
+	public function get_results( $sql, $modo = null ) {
+		if ( false !== strpos( $sql, "WHERE t.slug = 'news'" ) ) { return array( (object) array( "lingua" => "en", "gruppo" => serialize( array( "en" => 101, "it" => 201 ) ) ) ); }
+		if ( false !== strpos( $sql, 'WHERE trid = 7337' ) ) { return array(
+			array( 'element_type' => 'tax_category', 'element_id' => 1, 'language_code' => 'en' ),
+			array( 'element_type' => 'tax_category', 'element_id' => 291, 'language_code' => 'it' ),
+			array( 'element_type' => 'tax_category', 'element_id' => 292, 'language_code' => 'nl' ),
+		); }
+		if ( false !== strpos( $sql, 'WHERE trid = 7359' ) ) { return array(
+			array( 'element_type' => 'tax_category', 'element_id' => 23, 'language_code' => 'en' ),
+			array( 'element_type' => 'tax_category', 'element_id' => 309, 'language_code' => 'it' ),
+			array( 'element_type' => 'tax_category', 'element_id' => 308, 'language_code' => 'nl' ),
+		); }
+		if ( false !== strpos( $sql, 'WHERE trid = 7363' ) ) { return array(
+			array( 'element_type' => 'tax_category', 'element_id' => 27, 'language_code' => 'en' ),
+			array( 'element_type' => 'tax_category', 'element_id' => 436, 'language_code' => 'it' ),
+			array( 'element_type' => 'tax_category', 'element_id' => 435, 'language_code' => 'nl' ),
+		); }
+		return array();
+	}
+}
+$wpdb = new wpdb_finto_termini();
+
+require dirname( __DIR__ ) . '/includes/lettori.php';
+require dirname( __DIR__ ) . '/includes/lettori-wpml.php';
+require dirname( __DIR__ ) . '/includes/import.php';
+require dirname( __DIR__ ) . '/includes/woocommerce.php';
+require dirname( __DIR__ ) . '/includes/lingue.php';
+require dirname( __DIR__ ) . '/includes/url.php';
+require dirname( __DIR__ ) . '/includes/lingua-corrente.php';
+require dirname( __DIR__ ) . '/includes/hreflang.php';
+require dirname( __DIR__ ) . '/includes/hreflang-gancio.php';
+
+if ( ! function_exists( 'maybe_unserialize' ) ) { function maybe_unserialize( $v ) { return is_string( $v ) && false !== @unserialize( $v ) ? unserialize( $v ) : $v; } }
+if ( ! function_exists( 'get_terms' ) ) {
+	function get_terms( $a = array() ) {
+		$fuori = array();
+		foreach ( $GLOBALS['__terms'] as $t ) {
+			if ( isset( $a['taxonomy'] ) && ! in_array( $t->taxonomy, (array) $a['taxonomy'], true ) ) { continue; }
+			if ( isset( $a['slug'] ) && $t->slug !== $a['slug'] ) { continue; }
+			$fuori[] = $t;
+		}
+		return $fuori;
+	}
+}
+require dirname( __DIR__ ) . '/includes/elenchi.php';
+
+$ko = 0;
+function verifica( $condizione, $testo ) {
+	global $ko;
+	echo ( $condizione ? '  ok   ' : '  NO   ' ) . $testo . "\n";
+	if ( ! $condizione ) { $ko++; }
+}
+
+/* Breed: la stessa categoria in due copie (en 101, it 201) e un prodotto WooCommerce (en 801, it 802). */
+$GLOBALS['__terms'][801] = (object) array( 'term_id' => 801, 'taxonomy' => 'product_cat', 'slug' => 'quadri', 'name' => 'Quadri' );
+$GLOBALS['__terms'][802] = (object) array( 'term_id' => 802, 'taxonomy' => 'product_cat', 'slug' => 'quadri-it', 'name' => 'Quadri IT' );
+foreach ( array( 101 => 'en', 201 => 'it' ) as $id => $l ) { update_term_meta( $id, 'mee_lang', $l ); update_term_meta( $id, 'mee_lang_gruppo', array( 'en' => 101, 'it' => 201 ) ); }
+foreach ( array( 801 => 'en', 802 => 'it' ) as $id => $l ) { update_term_meta( $id, 'mee_lang', $l ); update_term_meta( $id, 'mee_lang_gruppo', array( 'en' => 801, 'it' => 802 ) ); }
+$_SERVER['REQUEST_URI'] = '/it/';
+
+/* 1. Le letture non sostituiscono piu' la categoria col fratello di lingua. */
+verifica( function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( 'category' ) && ! mee_lang_tassonomia_traducibile( 'post_tag' ) && mee_lang_tassonomia_traducibile( 'product_cat' ), 'di serie category e post_tag non sono traducibili, product_cat si' );
+$letti = mee_lang_filtra_termini_per_lingua( array( get_term( 101 ) ) );
+verifica( isset( $letti[0]->term_id ) && 101 === (int) $letti[0]->term_id, 'su /it/ la categoria dell\'articolo resta la 101, non diventa la copia 201' );
+$letti = mee_lang_filtra_wp_get_object_terms( array( 101 ), array( 5 ), array( 'category' ), array( 'fields' => 'ids' ) );
+verifica( array( 101 ) === $letti, 'wp_get_object_terms di una categoria torna gli stessi id' );
+$letti = mee_lang_filtra_termini_post( array( get_term( 101 ) ), 5, 'category' );
+verifica( isset( $letti[0]->term_id ) && 101 === (int) $letti[0]->term_id, 'get_the_terms di una categoria torna la stessa categoria' );
+/* 4. WooCommerce resta com'e'. */
+$letti = mee_lang_filtra_termini_per_lingua( array( get_term( 801 ) ) );
+verifica( isset( $letti[0]->term_id ) && 802 === (int) $letti[0]->term_id, 'product_cat resta tradotta: su /it/ la 801 diventa 802' );
+
+/* 2. Le viste per slug (Content Views, WP_Tax_Query) non rimappano lo slug della categoria. */
+$argomenti = mee_lang_termini_slug_nella_lingua( array( 'slug' => array( 'news' ), 'number' => 0, 'orderby' => 'none' ), array( 'category' ) );
+verifica( array( 'news' ) === $argomenti['slug'], 'su /it/ la vista che cerca lo slug news cerca news, non notizie' );
+$clausole = mee_lang_termini_stesso_slug( array( 'where' => '1=1' ), array( 'category' ), array( 'slug' => array( 'news' ), 'number' => 0, 'orderby' => 'none' ) );
+verifica( '1=1' === $clausole['where'], 'nessuna lingua aggiunta alla ricerca delle categorie per slug' );
+
+/* Link e archivio: /it/news/ apre la categoria unica. */
+verifica( 'https://example.test/it/news/' === mee_lang_term_link( 'https://example.test/news/', get_term( 101 ), 'category' ), 'su /it/ il link della categoria unica porta il prefisso it' );
+$archivio = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'news' ) );
+verifica( isset( $archivio['tax_query'][0]['terms'] ) && 101 === (int) $archivio['tax_query'][0]['terms'], '/it/news/ apre la categoria 101, la stessa di tutte le lingue' );
+$_SERVER['REQUEST_URI'] = '/news/';
+verifica( 'https://example.test/news/' === mee_lang_term_link( 'https://example.test/news/', get_term( 101 ), 'category' ), 'nella lingua del sito il link resta senza prefisso' );
+
+echo $ko ? "{$ko} PROVE ROSSE\n" : "TUTTO VERDE\n";
+exit( $ko ? 1 : 0 );

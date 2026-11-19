@@ -419,6 +419,10 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				}
 			}
 			$termine_id = function_exists( 'mee_lang_woo_termine_in_lingua' ) ? mee_lang_woo_termine_in_lingua( (int) $termine->term_id, $lingua ) : 0;
+			/* [19/11/2026] Categoria unica: /nl/2026/ apre lo stesso termine di tutte le lingue. */
+			if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( $tassonomia ) ) {
+				$termine_id = (int) $termine->term_id;
+			}
 			/* [30/10/2026] Un termine senza lingua e senza gruppo (nato prima del plugin) e'
 			   neutro: si serve com'e', invece del 404. Uno con la sua lingua e senza copia
 			   in questa resta 404: non si mostra la lingua sbagliata. */
