@@ -1466,6 +1466,12 @@ function mee_lang_controllo_gruppi() {
 		}
 	}
 
+	/* [19/11/2026] Categorie e tag ancora in copia per lingua (ordine del titolare: la categoria e' unica). */
+	$problema_termini = function_exists( 'mee_lang_termini_doppi_problema' ) ? mee_lang_termini_doppi_problema() : null;
+	if ( is_array( $problema_termini ) ) {
+		$problemi[] = $problema_termini;
+	}
+
 return array_values( $problemi );
 }
 
@@ -1544,7 +1550,8 @@ function mee_lang_controllo_gruppi_html() {
 			echo wp_kses_post( '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>' );
 		}
 		if ( '' !== $indirizzo && '' !== $chiave ) {
-			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;">';
+			$conferma = isset( $problema['tipo'] ) && 'termini_doppi' === (string) $problema['tipo'] ? ' onsubmit="return confirm(\'' . esc_js( __( 'Posts move to the category of the site language and the empty copies are deleted. Continue?', 'mee-lang' ) ) . '\');"' : '';
+			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;"' . $conferma . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $conferma passa da esc_js
 			echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_correggi" />';
 			if ( function_exists( 'wp_nonce_field' ) ) {
 				wp_nonce_field( 'mee_lang_controllo_gruppi' );
@@ -1728,6 +1735,9 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 	function mee_lang_controllo_gruppi_applica( $chiave, $lingue_scelte = array() ) {
 		$fatte = 0;
+		if ( 'termini_doppi' === $chiave && function_exists( 'mee_lang_fondi_tutti_i_termini' ) ) {
+			return (int) mee_lang_fondi_tutti_i_termini();
+		}
 		$lingue_scelte = is_array( $lingue_scelte ) ? $lingue_scelte : array();
 
 		foreach ( mee_lang_controllo_gruppi() as $problema_match ) {

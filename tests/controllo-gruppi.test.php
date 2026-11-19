@@ -462,6 +462,15 @@ foreach ( $rimanenti_ct as $pr ) {
 }
 ok( ! $piu_restato_ct, 'correggi tutti: il problema piu_lingue_pagina non nasce nemmeno' );
 
+/* [19/11/2026] La carta «categorie in copia per lingua» compare nel controllo e il suo Fix fonde. */
+if ( true ) { /* dentro un if: definite solo da qui in poi, non dall'inizio del file */
+	function mee_lang_termini_doppi_problema() { return array( 'chiave' => 'termini_doppi', 'tipo' => 'termini_doppi', 'testo' => 'x' ); }
+	function mee_lang_fondi_tutti_i_termini() { return 3; }
+}
+$chiavi_td = array_column( mee_lang_controllo_gruppi(), 'chiave' );
+ok( in_array( 'termini_doppi', $chiavi_td, true ), 'il controllo struttura mostra la carta delle categorie in copia per lingua' );
+ok( 3 === mee_lang_controllo_gruppi_applica( 'termini_doppi' ), 'il Fix della carta fonde le categorie' );
+
 /* Le azioni finiscono con exit: il controllo gira nello shutdown. "Leave as is" deve
    buttare la cache dei 5 minuti e tornare alla scheda Importa, se no sembra che non faccia niente. */
 register_shutdown_function( function () {

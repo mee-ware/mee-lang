@@ -192,5 +192,34 @@ verifica( isset( $archivio['tax_query'][0]['terms'] ) && 101 === (int) $archivio
 $_SERVER['REQUEST_URI'] = '/news/';
 verifica( 'https://example.test/news/' === mee_lang_term_link( 'https://example.test/news/', get_term( 101 ), 'category' ), 'nella lingua del sito il link resta senza prefisso' );
 
+/* 3. La fusione delle copie gia' esistenti (sito importato) e l'import che fonde. */
+$GLOBALS['__rel'] = array( 101 => array( 5 ), 201 => array( 6 ), 202 => array( 7 ), 308 => array( 9 ), 309 => array(), 23 => array(), 801 => array( 50 ), 802 => array( 51 ) );
+function get_objects_in_term( $id, $tax ) { return isset( $GLOBALS['__rel'][ (int) $id ] ) ? array_values( $GLOBALS['__rel'][ (int) $id ] ) : array(); }
+function wp_set_object_terms( $oggetto, $termini, $tax, $aggiungi = false ) { foreach ( (array) $termini as $t ) { $GLOBALS['__rel'][ (int) $t ][] = (int) $oggetto; $GLOBALS['__rel'][ (int) $t ] = array_values( array_unique( $GLOBALS['__rel'][ (int) $t ] ) ); } return true; }
+function wp_remove_object_terms( $oggetto, $termini, $tax ) { foreach ( (array) $termini as $t ) { $GLOBALS['__rel'][ (int) $t ] = array_values( array_diff( (array) ( $GLOBALS['__rel'][ (int) $t ] ?? array() ), array( (int) $oggetto ) ) ); } return true; }
+function wp_delete_term( $id, $tax ) { unset( $GLOBALS['__terms'][ (int) $id ], $GLOBALS['__term_meta'][ (int) $id ] ); return true; }
+function delete_term_meta( $id, $chiave ) { unset( $GLOBALS['__term_meta'][ (int) $id ][ $chiave ] ); return true; }
+/* Una copia italiana fuori dal gruppo con lo stesso slug della categoria inglese (Breed, «2026» italiana). */
+$GLOBALS['__terms'][202] = (object) array( 'term_id' => 202, 'taxonomy' => 'category', 'slug' => 'news', 'name' => 'News' );
+update_term_meta( 202, 'mee_lang', 'it' );
+$problema = function_exists( 'mee_lang_termini_doppi_problema' ) ? mee_lang_termini_doppi_problema() : null;
+verifica( is_array( $problema ) && 'termini_doppi' === $problema['chiave'] && false !== strpos( $problema['testo'], '2 ' ), 'il controllo struttura propone di fondere 2 categorie in copia per lingua' );
+$fuse = function_exists( 'mee_lang_fondi_tutti_i_termini' ) ? mee_lang_fondi_tutti_i_termini() : 0;
+verifica( 2 === $fuse, 'la fusione cancella le 2 copie (201 e 202)' );
+verifica( array( 5, 6, 7 ) === get_objects_in_term( 101, 'category' ), 'gli articoli delle copie passano tutti alla categoria 101' );
+verifica( null === get_term( 201 ) && null === get_term( 202 ) && null !== get_term( 101 ), 'restano la 101, le copie vuote sono cancellate' );
+verifica( '' === get_term_meta( 101, 'mee_lang', true ) && '' === get_term_meta( 101, 'mee_lang_gruppo', true ), 'la 101 non ha piu\' lingua ne\' gruppo: vale per tutte le lingue' );
+verifica( null !== get_term( 802 ) && array( 'en' => 801, 'it' => 802 ) === get_term_meta( 802, 'mee_lang_gruppo', true ), 'le categorie prodotto non si toccano' );
+verifica( 0 === mee_lang_fondi_tutti_i_termini() && null === mee_lang_termini_doppi_problema(), 'rifatta due volte non fa niente e il controllo non propone piu\' niente' );
+
+$gruppo_import = array( 'tipo' => 'termine', 'base' => array( 'lingua' => 'en', 'id' => 23 ), 'membri' => array(
+	'en' => array( 'id' => 23, 'tassonomia' => 'category' ), 'it' => array( 'id' => 309, 'tassonomia' => 'category' ), 'nl' => array( 'id' => 308, 'tassonomia' => 'category' ) ) );
+verifica( true === mee_lang_import_adotta_gruppo( $gruppo_import, array() ), 'l\'import accetta il gruppo di categorie' );
+verifica( array( 9 ) === get_objects_in_term( 23, 'category' ) && null === get_term( 308 ) && null === get_term( 309 ), 'l\'import fonde le copie nella categoria inglese 23 e sposta l\'articolo olandese' );
+verifica( '' === get_term_meta( 23, 'mee_lang', true ), 'dopo l\'import la categoria 23 non ha lingua' );
+
+$GLOBALS['__term_meta'][801] = $GLOBALS['__term_meta'][802] = array();
+$gruppo_prodotti = array( 'tipo' => 'termine', 'base' => array( 'lingua' => 'en', 'id' => 801 ), 'membri' => array( 'en' => array( 'id' => 801, 'tassonomia' => 'product_cat' ), 'it' => array( 'id' => 802, 'tassonomia' => 'product_cat' ) ) );
+verifica( true === mee_lang_import_adotta_gruppo( $gruppo_prodotti, array() ) && 'it' === get_term_meta( 802, 'mee_lang', true ) && null !== get_term( 802 ), 'l\'import tiene le categorie prodotto in copia per lingua, come prima' );
 echo $ko ? "{$ko} PROVE ROSSE\n" : "TUTTO VERDE\n";
 exit( $ko ? 1 : 0 );

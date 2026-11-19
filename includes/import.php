@@ -764,9 +764,22 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 			return false;
 		}
 
+		$termini = 'termine' === ( isset( $gruppo['tipo'] ) ? $gruppo['tipo'] : '' );
+		/* [19/11/2026] Ordine del titolare: «La categoria e' unica e va applicata a tutte le
+		   lingue.» Categorie e tag non si tengono in copia per lingua: si fondono nel termine
+		   base e gli articoli passano a quello. */
+		$primo = reset( $membri );
+		if ( $termini && is_array( $primo ) && isset( $primo['tassonomia'] ) && function_exists( 'mee_lang_fondi_termini' ) && ! mee_lang_tassonomia_traducibile( (string) $primo['tassonomia'] ) ) {
+			$ids = array();
+			foreach ( $membri as $lingua_membro => $dato ) {
+				$ids[ (string) $lingua_membro ] = is_array( $dato ) ? (int) $dato['id'] : (int) $dato;
+			}
+			mee_lang_fondi_termini( $ids, (string) $primo['tassonomia'], isset( $gruppo['base']['id'] ) ? (int) $gruppo['base']['id'] : 0 );
+			return true;
+		}
+
 		/* Gia' tutto nostro: non si scrive una virgola. */
 		$tutti_nostri = true;
-		$termini = 'termine' === ( isset( $gruppo['tipo'] ) ? $gruppo['tipo'] : '' );
 		if ( $termini ) {
 			$atteso = array();
 			foreach ( $membri as $lingua_membro => $dato ) {
@@ -1470,6 +1483,10 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 			update_option( 'mee_lang_selettore_come_prima', mee_lang_wpml_selettore() );
 			$termini_soli = array();
 			foreach ( mee_lang_wpml_termini_soli() as $term_id => $dato ) {
+				/* [19/11/2026] Una categoria unica non prende una lingua: vale per tutte. */
+				if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( (string) $dato['tassonomia'] ) ) {
+					continue;
+				}
 				update_term_meta( (int) $term_id, 'mee_lang', $dato['lingua'] );
 				$termini_soli[ (int) $term_id ] = $dato['tassonomia'];
 			}
