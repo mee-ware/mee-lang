@@ -492,7 +492,14 @@ function mee_lang_da_aggiornare( $copia_id ) {
 	$segnata = (string) get_post_meta( $copia_id, 'mee_lang_impronta', true );
 	$attuale = mee_lang_impronta( $base_id );
 
-	return $segnata !== $attuale;
+	if ( $segnata === $attuale ) { return false; }
+	/* [19/11/2026] La data cambia anche per categorie o stato: conta solo il testo, che WordPress salva come revisione. */
+	if ( '' !== $segnata && function_exists( 'wp_get_post_revisions' ) ) {
+		foreach ( (array) wp_get_post_revisions( $base_id, array( 'posts_per_page' => 3 ) ) as $rev ) {
+			if ( false === strpos( (string) $rev->post_name, 'autosave' ) ) { return (string) $rev->post_modified_gmt > $segnata; }
+		}
+	}
+	return true;
 }
 
 /**

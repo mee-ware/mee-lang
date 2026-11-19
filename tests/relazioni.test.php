@@ -476,6 +476,16 @@ modifica_post( $id_it2, '2026-10-09 11:30:00', array( 'post_title' => 'Prezzi 20
 ok( mee_lang_da_aggiornare( $copia_de2 ) === true, 'SE L\'ORIGINALE CAMBIA DOPO, la copia e\' da aggiornare' );
 ok( mee_lang_da_aggiornare( $copia_fr2 ) === true, 'e vale per tutte le copie, non solo per una' );
 
+/* [19/11/2026] Breed: tradotte ma Needs update perche' l'originale era risalvato senza toccare il testo. */
+function wp_get_post_revisions( $id, $args = array() ) { return $GLOBALS['__revisioni'][ $id ] ?? array(); }
+$GLOBALS['__revisioni'][ $id_it2 ] = array( (object) array( 'post_name' => 'r', 'post_modified_gmt' => '2026-10-09 11:30:00' ) );
+mee_lang_segna_aggiornata( $copia_fr2 );
+modifica_post( $id_it2, '2026-10-09 12:00:00', array() );
+ok( mee_lang_da_aggiornare( $copia_fr2 ) === false, 'ORIGINALE RISALVATO SENZA CAMBIARE IL TESTO: la copia resta aggiornata' );
+array_unshift( $GLOBALS['__revisioni'][ $id_it2 ], (object) array( 'post_name' => 'r', 'post_modified_gmt' => '2026-10-09 12:30:00' ) );
+modifica_post( $id_it2, '2026-10-09 12:30:00', array() );
+ok( mee_lang_da_aggiornare( $copia_fr2 ) === true, 'TESTO CAMBIATO, revisione nuova: la copia torna da aggiornare' );
+$GLOBALS['__revisioni'] = array();
 ok( mee_lang_segna_aggiornata( $copia_fr2 ) === true, 'segnare la copia aggiornata si puo\' fare' );
 ok( mee_lang_da_aggiornare( $copia_fr2 ) === false, 'DOPO mee_lang_segna_aggiornata() la copia non e\' piu\' vecchia' );
 
