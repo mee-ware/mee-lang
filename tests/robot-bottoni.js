@@ -64,6 +64,8 @@ async function scansiona(dove) {
   return t;
 }
 async function apri(url, dove) {
+  /* [19/11/2026] WordPress ricorda il pannello Meta Boxes aperto: lasciato da un contratto, copriva la tela dei successivi (19 e 20 rossi solo nel giro intero). Ogni editor parte chiuso. */
+  if (/post(-new)?\.php/.test(url)) php('(function(){$u=get_user_by("login","robot-mee-lang");if(!$u){return "no";}$k=$GLOBALS["wpdb"]->get_blog_prefix()."persisted_preferences";$p=get_user_meta($u->ID,$k,true);if(is_array($p)&&isset($p["core/edit-post"])){unset($p["core/edit-post"]["metaBoxesMainIsOpen"],$p["core/edit-post"]["metaBoxesMainOpenHeight"]);update_user_meta($u->ID,$k,$p);}return "ok";})()');
   await pagina.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await pagina.waitForTimeout(800);
   return scansiona(dove || url.replace(BASE, ''));
