@@ -8,7 +8,6 @@ PORTA=9460
 INIZIO=$(date +%s)
 export PATH="/usr/local/bin:$PATH"
 cd "$WP_DIR" || { echo "NON PROVATO: manca $WP_DIR"; exit 2; }
-[ "$(wp option get siteurl 2>/dev/null | tail -1)" = "http://127.0.0.1:$PORTA" ] || { echo "NON PROVATO: siteurl non e' la copia locale"; exit 2; }
 
 # Lucchetto: se resta dopo un robot interrotto, il prossimo giro ripristina da solo.
 LUCCHETTO="$T/.in-corso"
@@ -25,6 +24,8 @@ if ! nc -z 127.0.0.1 3401 >/dev/null 2>&1; then
   for i in $(seq 1 30); do nc -z 127.0.0.1 3401 >/dev/null 2>&1 && break; sleep 1; done
 fi
 nc -z 127.0.0.1 3401 >/dev/null 2>&1 || { echo "NON PROVATO: database non parte"; exit 2; }
+# [19/11/2026] Il controllo del siteurl sta DOPO l'avvio del database: prima di allora wp non risponde e il robot non partiva mai da solo.
+[ "$(wp option get siteurl 2>/dev/null | tail -1)" = "http://127.0.0.1:$PORTA" ] || { echo "NON PROVATO: siteurl non e' la copia locale"; exit 2; }
 if ! curl -s -o /dev/null --max-time 10 "http://127.0.0.1:$PORTA/wp-login.php"; then
   PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:$PORTA router.php >$T/web$PORTA.log 2>&1 &
   WEB_PID=$!; WEB_AVVIATO=1
