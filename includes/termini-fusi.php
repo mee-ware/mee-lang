@@ -170,6 +170,27 @@ if ( ! function_exists( 'mee_lang_termini_nascondi_fusi' ) ) {
 }
 
 /**
+ * Il termine base di una copia fusa, cercata per slug con una query diretta (le copie sono
+ * nascoste a get_terms): i vecchi indirizzi delle copie restano aperti invece di dare 404.
+ *
+ * @param string $slug       Lo slug della copia.
+ * @param string $tassonomia La tassonomia.
+ * @return WP_Term|null
+ */
+if ( ! function_exists( 'mee_lang_termine_fuso_dallo_slug' ) ) {
+	function mee_lang_termine_fuso_dallo_slug( $slug, $tassonomia ) {
+		global $wpdb;
+		if ( ! isset( $wpdb->termmeta ) ) {
+			return null;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$base    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT m.meta_value FROM {$wpdb->terms} t INNER JOIN {$wpdb->term_taxonomy} x ON x.term_id = t.term_id INNER JOIN {$wpdb->termmeta} m ON m.term_id = t.term_id AND m.meta_key = 'mee_lang_fuso' WHERE t.slug = %s AND x.taxonomy = %s LIMIT 1", (string) $slug, (string) $tassonomia ) );
+		$termine = $base > 0 ? get_term( $base, (string) $tassonomia ) : null;
+		return $termine && ! is_wp_error( $termine ) ? $termine : null;
+	}
+}
+
+/**
  * La fusione parte da sola, UNA volta, alla prima apertura del pannello su un sito gia'
  * importato (con il vecchio plugin spento). L'opzione tiene la versione che l'ha fatta.
  *

@@ -36,7 +36,7 @@ function get_term_by( $campo, $valore, $tassonomia ) {
 	} elseif ( 'slug' === $campo ) {
 		$id = 0;
 		foreach ( $GLOBALS['__terms'] as $id_termine => $termine ) {
-			if ( $termine->slug === (string) $valore && $termine->taxonomy === $tassonomia ) { $id = (int) $id_termine; break; }
+			if ( $termine->slug === (string) $valore && $termine->taxonomy === $tassonomia && empty( $GLOBALS['__term_meta'][ (int) $id_termine ]['mee_lang_fuso'] ) ) { $id = (int) $id_termine; break; }
 		}
 		if ( ! $id ) { return false; }
 	} else { return false; }
@@ -96,6 +96,7 @@ class wpdb_finto_termini {
 	public $term_taxonomy = 'wp_term_taxonomy';
 	public function get_var( $sql ) {
 		if ( false !== strpos( $sql, "SELECT slug FROM wp_terms WHERE term_id = 201" ) ) { return "notizie"; }
+		if ( false !== strpos( $sql, "'mee_lang_fuso'" ) && preg_match( "/t\.slug = '([^']+)'/", $sql, $m ) ) { foreach ( $GLOBALS['__terms'] as $i => $t ) { if ( $t->slug === $m[1] && ! empty( $GLOBALS['__term_meta'][ $i ]['mee_lang_fuso'] ) ) { return $GLOBALS['__term_meta'][ $i ]['mee_lang_fuso']; } } return null; }
 		/* term_taxonomy vero: tt_id 501 -> term 101, 502 -> 201, gli altri uguali. */
 		if ( preg_match( '/FROM wp_term_taxonomy WHERE term_taxonomy_id = (\d+)/', $sql, $m ) ) {
 			$mappa = array( 501 => 101, 502 => 201 );
@@ -249,6 +250,19 @@ verifica( true === mee_lang_import_adotta_gruppo( $gruppo_import, array() ), 'l\
 verifica( array( 9 ) === get_objects_in_term( 23, 'category' ) && null !== get_term( 308 ) && 23 === (int) get_term_meta( 308, 'mee_lang_fuso', true ), 'l\'import fonde le copie nella categoria inglese 23 e sposta l\'articolo olandese, senza cancellare la copia' );
 mee_lang_import_annulla( 'prova' );
 verifica( array( 9 ) === get_objects_in_term( 308, 'category' ) && array() === get_objects_in_term( 23, 'category' ), '«Undo the import»: l\'articolo olandese torna nella sua categoria olandese' );
+/* [19/11/2026] Il titolare: pagine, slug e indirizzi restano come sono. Breed: il menu olandese punta a /nl/tentoonstellingen-old/
+   e l'italiano a /it/mostre-old/: dopo la fusione quelle copie (nascoste) aprono la categoria base, mai 404. */
+$GLOBALS['__terms'][401] = (object) array( 'term_id' => 401, 'taxonomy' => 'category', 'slug' => 'exhibitions-old', 'name' => 'Exhibitions' );
+$GLOBALS['__terms'][402] = (object) array( 'term_id' => 402, 'taxonomy' => 'category', 'slug' => 'mostre-old', 'name' => 'Mostre' );
+$GLOBALS['__terms'][403] = (object) array( 'term_id' => 403, 'taxonomy' => 'category', 'slug' => 'tentoonstellingen-old', 'name' => 'Tentoonstellingen' );
+foreach ( array( 401 => 'en', 402 => 'it', 403 => 'nl' ) as $id => $l ) { update_term_meta( $id, 'mee_lang', $l ); update_term_meta( $id, 'mee_lang_gruppo', array( 'en' => 401, 'it' => 402, 'nl' => 403 ) ); }
+$GLOBALS['__rel'][402] = array( 60 ); $GLOBALS['__rel'][403] = array( 61 );
+mee_lang_fondi_termini( array( 'en' => 401, 'it' => 402, 'nl' => 403 ), 'category' );
+$archivio_it = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'mostre-old' ) );
+$archivio_nl = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'tentoonstellingen-old' ) );
+verifica( isset( $archivio_it['tax_query'][0]['terms'] ) && 401 === (int) $archivio_it['tax_query'][0]['terms'] && ! isset( $archivio_it['error'] ), '/it/mostre-old/ (copia fusa) apre la categoria base 401, non 404' );
+verifica( isset( $archivio_nl['tax_query'][0]['terms'] ) && 401 === (int) $archivio_nl['tax_query'][0]['terms'], '/nl/tentoonstellingen-old/ (copia fusa) apre la categoria base 401, non 404' );
+mee_lang_fusione_annulla();
 $GLOBALS['__term_meta'][801] = $GLOBALS['__term_meta'][802] = array();
 $gruppo_prodotti = array( 'tipo' => 'termine', 'base' => array( 'lingua' => 'en', 'id' => 801 ), 'membri' => array( 'en' => array( 'id' => 801, 'tassonomia' => 'product_cat' ), 'it' => array( 'id' => 802, 'tassonomia' => 'product_cat' ) ) );
 verifica( true === mee_lang_import_adotta_gruppo( $gruppo_prodotti, array() ) && 'it' === get_term_meta( 802, 'mee_lang', true ) && null !== get_term( 802 ), 'l\'import tiene le categorie prodotto in copia per lingua, come prima' );

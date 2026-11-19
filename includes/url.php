@@ -404,6 +404,10 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				break;
 			}
 			$termine = get_term_by( 'slug', $slug_termine, $tassonomia );
+			/* [19/11/2026] Il vecchio indirizzo di una copia fusa (nascosta a get_terms) apre la categoria unica, mai 404. */
+			if ( ( ! $termine || is_wp_error( $termine ) ) && function_exists( 'mee_lang_termine_fuso_dallo_slug' ) ) {
+				$termine = mee_lang_termine_fuso_dallo_slug( $slug_termine, $tassonomia );
+			}
 			if ( ! $termine || is_wp_error( $termine ) ) {
 				continue;
 			}
@@ -421,7 +425,8 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			$termine_id = function_exists( 'mee_lang_woo_termine_in_lingua' ) ? mee_lang_woo_termine_in_lingua( (int) $termine->term_id, $lingua ) : 0;
 			/* [19/11/2026] Categoria unica: /nl/2026/ apre lo stesso termine di tutte le lingue. */
 			if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( $tassonomia ) ) {
-				$termine_id = (int) $termine->term_id;
+				$fuso       = (int) get_term_meta( (int) $termine->term_id, 'mee_lang_fuso', true );
+				$termine_id = $fuso > 0 ? $fuso : (int) $termine->term_id;
 			}
 			/* [30/10/2026] Un termine senza lingua e senza gruppo (nato prima del plugin) e'
 			   neutro: si serve com'e', invece del 404. Uno con la sua lingua e senza copia
