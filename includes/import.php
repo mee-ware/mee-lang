@@ -1510,6 +1510,11 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		   acceso. Le pagine escluse restano intatte nei dati della fonte e
 		   l'annulla la riaccende. */
 		if ( 'finito' === $lavoro['stato'] ) {
+			/* [19/11/2026] Fine import: categorie e tag in copia per lingua si fondono da soli
+			   (anche le copie fuori gruppo con lo stesso slug). «Undo the import» li rimette. */
+			if ( function_exists( 'mee_lang_fondi_tutti_i_termini' ) ) {
+				mee_lang_fondi_tutti_i_termini();
+			}
 			mee_lang_import_spegni_fonte( $lavoro['fonte'], $lavoro['id'] );
 		}
 
@@ -2278,6 +2283,12 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		$fuori = array( 'toccati' => 0, 'puliti' => 0 );
 		if ( '' === $id ) {
 			return $fuori;
+		}
+
+		/* [19/11/2026] Le categorie fuse tornano com'erano (ogni articolo nelle sue copie per lingua),
+		   PRIMA di togliere i nostri meta: WPML riacceso ritrova i suoi termini. */
+		if ( function_exists( 'mee_lang_fusione_annulla' ) ) {
+			mee_lang_fusione_annulla();
 		}
 
 		/* Le opzioni scritte dall'import tornano com'erano (o spariscono se non c'erano). */

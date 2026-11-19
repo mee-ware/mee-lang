@@ -165,6 +165,8 @@ mee_lang_carica( 'import-background.php' );
    funzione ha la sua guardia e non succede niente. */
 mee_lang_carica( 'woocommerce.php' );
 mee_lang_carica( 'woocommerce-negozio.php' );
+/* [19/11/2026] Categorie e tag unici: fusione reversibile delle copie per lingua. */
+mee_lang_carica( 'termini-fusi.php' );
 
 mee_lang_carica( 'attivazione.php' );
 mee_lang_carica( 'pannello.php' );

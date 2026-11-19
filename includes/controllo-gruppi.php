@@ -1550,7 +1550,7 @@ function mee_lang_controllo_gruppi_html() {
 			echo wp_kses_post( '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>' );
 		}
 		if ( '' !== $indirizzo && '' !== $chiave ) {
-			$conferma = isset( $problema['tipo'] ) && 'termini_doppi' === (string) $problema['tipo'] ? ' onsubmit="return confirm(\'' . esc_js( __( 'Posts move to the category of the site language and the empty copies are deleted. Continue?', 'mee-lang' ) ) . '\');"' : '';
+			$conferma = isset( $problema['tipo'] ) && 'termini_doppi' === (string) $problema['tipo'] ? ' onsubmit="return confirm(\'' . esc_js( __( 'Posts move to the category of the site language and the copies are hidden. Undo the import puts everything back. Continue?', 'mee-lang' ) ) . '\');"' : '';
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;"' . $conferma . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $conferma passa da esc_js
 			echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_correggi" />';
 			if ( function_exists( 'wp_nonce_field' ) ) {

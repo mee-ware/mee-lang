@@ -60,6 +60,16 @@ if ( is_readable( $mee_lang_attivazione ) ) {
 	}
 }
 
+/* [19/11/2026] Il titolare: «Se noi disinstalliamo mee-lang non tornano come prima le categorie...
+   deve essere il plugin stesso a farlo.» Prima di tutto le categorie fuse tornano com'erano. */
+$mee_lang_fusi = __DIR__ . '/includes/termini-fusi.php';
+if ( is_readable( $mee_lang_fusi ) ) {
+	require_once $mee_lang_fusi;
+	if ( function_exists( 'mee_lang_fusione_annulla' ) ) {
+		mee_lang_fusione_annulla();
+	}
+}
+
 foreach ( $mee_lang_opzioni as $mee_lang_opzione ) {
 	delete_option( $mee_lang_opzione );
 }

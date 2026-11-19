@@ -192,32 +192,63 @@ verifica( isset( $archivio['tax_query'][0]['terms'] ) && 101 === (int) $archivio
 $_SERVER['REQUEST_URI'] = '/news/';
 verifica( 'https://example.test/news/' === mee_lang_term_link( 'https://example.test/news/', get_term( 101 ), 'category' ), 'nella lingua del sito il link resta senza prefisso' );
 
-/* 3. La fusione delle copie gia' esistenti (sito importato) e l'import che fonde. */
-$GLOBALS['__rel'] = array( 101 => array( 5 ), 201 => array( 6 ), 202 => array( 7 ), 308 => array( 9 ), 309 => array(), 23 => array(), 801 => array( 50 ), 802 => array( 51 ) );
+/* 3. La fusione delle copie gia' esistenti (sito importato) e l'import che fonde.
+   [19/11/2026] Il titolare: «Se noi disinstalliamo mee-lang non tornano come prima le categorie... deve essere il plugin
+   stesso a farlo.» Quindi: niente cancellazioni, copie nascoste con la marca mee_lang_fuso, mappa di prima, Undo e
+   disinstallazione che rimettono tutto, fusione automatica una volta sola. */
+$GLOBALS['__rel'] = array( 101 => array( 5 ), 201 => array( 6, 8 ), 202 => array( 7 ), 308 => array( 9 ), 309 => array(), 23 => array(), 801 => array( 50 ), 802 => array( 51 ) );
 function get_objects_in_term( $id, $tax ) { return isset( $GLOBALS['__rel'][ (int) $id ] ) ? array_values( $GLOBALS['__rel'][ (int) $id ] ) : array(); }
-function wp_set_object_terms( $oggetto, $termini, $tax, $aggiungi = false ) { foreach ( (array) $termini as $t ) { $GLOBALS['__rel'][ (int) $t ][] = (int) $oggetto; $GLOBALS['__rel'][ (int) $t ] = array_values( array_unique( $GLOBALS['__rel'][ (int) $t ] ) ); } return true; }
+function wp_get_object_terms( $oggetto, $tax, $a = array() ) { $f = array(); foreach ( $GLOBALS['__rel'] as $t => $o ) { if ( isset( $GLOBALS['__terms'][ $t ] ) && $GLOBALS['__terms'][ $t ]->taxonomy === $tax && in_array( (int) $oggetto, $o, true ) ) { $f[] = (int) $t; } } sort( $f ); return $f; }
+function wp_set_object_terms( $oggetto, $termini, $tax, $aggiungi = false ) {
+	if ( ! $aggiungi ) { foreach ( wp_get_object_terms( $oggetto, $tax ) as $t ) { $GLOBALS['__rel'][ $t ] = array_values( array_diff( $GLOBALS['__rel'][ $t ], array( (int) $oggetto ) ) ); } }
+	foreach ( (array) $termini as $t ) { $GLOBALS['__rel'][ (int) $t ][] = (int) $oggetto; $GLOBALS['__rel'][ (int) $t ] = array_values( array_unique( $GLOBALS['__rel'][ (int) $t ] ) ); }
+	return true;
+}
 function wp_remove_object_terms( $oggetto, $termini, $tax ) { foreach ( (array) $termini as $t ) { $GLOBALS['__rel'][ (int) $t ] = array_values( array_diff( (array) ( $GLOBALS['__rel'][ (int) $t ] ?? array() ), array( (int) $oggetto ) ) ); } return true; }
-function wp_delete_term( $id, $tax ) { unset( $GLOBALS['__terms'][ (int) $id ], $GLOBALS['__term_meta'][ (int) $id ] ); return true; }
+$GLOBALS['__cancellati'] = 0;
+function wp_delete_term( $id, $tax ) { $GLOBALS['__cancellati']++; unset( $GLOBALS['__terms'][ (int) $id ], $GLOBALS['__term_meta'][ (int) $id ] ); return true; }
 function delete_term_meta( $id, $chiave ) { unset( $GLOBALS['__term_meta'][ (int) $id ][ $chiave ] ); return true; }
+if ( ! function_exists( 'delete_option' ) ) { function delete_option( $n ) { unset( $GLOBALS['__opzioni'][ $n ] ); return true; } }
+require_once dirname( __DIR__ ) . '/includes/termini-fusi.php';
 /* Una copia italiana fuori dal gruppo con lo stesso slug della categoria inglese (Breed, «2026» italiana). */
 $GLOBALS['__terms'][202] = (object) array( 'term_id' => 202, 'taxonomy' => 'category', 'slug' => 'news', 'name' => 'News' );
 update_term_meta( 202, 'mee_lang', 'it' );
+$prima_rel  = $GLOBALS['__rel'];
+$prima_meta = $GLOBALS['__term_meta'];
 $problema = function_exists( 'mee_lang_termini_doppi_problema' ) ? mee_lang_termini_doppi_problema() : null;
-verifica( is_array( $problema ) && 'termini_doppi' === $problema['chiave'] && false !== strpos( $problema['testo'], '2 ' ), 'il controllo struttura propone di fondere 2 categorie in copia per lingua' );
+verifica( is_array( $problema ) && 'termini_doppi' === $problema['chiave'] && false !== strpos( $problema['testo'], '2 ' ) && false === stripos( $problema['perche'], 'delete' ), 'il controllo struttura propone di fondere 2 categorie e non parla di cancellare' );
 $fuse = function_exists( 'mee_lang_fondi_tutti_i_termini' ) ? mee_lang_fondi_tutti_i_termini() : 0;
-verifica( 2 === $fuse, 'la fusione cancella le 2 copie (201 e 202)' );
-verifica( array( 5, 6, 7 ) === get_objects_in_term( 101, 'category' ), 'gli articoli delle copie passano tutti alla categoria 101' );
-verifica( null === get_term( 201 ) && null === get_term( 202 ) && null !== get_term( 101 ), 'restano la 101, le copie vuote sono cancellate' );
-verifica( '' === get_term_meta( 101, 'mee_lang', true ) && '' === get_term_meta( 101, 'mee_lang_gruppo', true ), 'la 101 non ha piu\' lingua ne\' gruppo: vale per tutte le lingue' );
+verifica( 2 === $fuse, 'la fusione unisce le 2 copie (201 e 202)' );
+verifica( array( 5, 6, 8, 7 ) === get_objects_in_term( 101, 'category' ), 'gli articoli delle copie passano tutti alla categoria 101' );
+verifica( 0 === $GLOBALS['__cancellati'] && null !== get_term( 201 ) && null !== get_term( 202 ), 'nessun termine cancellato: le copie restano al loro posto' );
+verifica( 101 === (int) get_term_meta( 201, 'mee_lang_fuso', true ) && 101 === (int) get_term_meta( 202, 'mee_lang_fuso', true ), 'le copie hanno la marca mee_lang_fuso = 101' );
+verifica( array( 'en' => 101, 'it' => 201 ) === get_term_meta( 201, 'mee_lang_gruppo', true ) && 'it' === get_term_meta( 201, 'mee_lang', true ), 'i dati delle copie (lingua, gruppo) non si toccano' );
+$mappa = get_option( 'mee_lang_termini_prima_fusione', array() );
+verifica( isset( $mappa['category']['oggetti'][6], $mappa['category']['oggetti'][7] ) && array( 201 ) === $mappa['category']['oggetti'][6], 'prima di spostare si salva la mappa articolo -> categorie di prima' );
 verifica( null !== get_term( 802 ) && array( 'en' => 801, 'it' => 802 ) === get_term_meta( 802, 'mee_lang_gruppo', true ), 'le categorie prodotto non si toccano' );
 verifica( 0 === mee_lang_fondi_tutti_i_termini() && null === mee_lang_termini_doppi_problema(), 'rifatta due volte non fa niente e il controllo non propone piu\' niente' );
+/* Le copie fuse non escono in nessuna lista (checklist, Quick Edit, REST, selettori, front: tutti passano da get_terms). */
+$clausole_fuse = function_exists( 'mee_lang_termini_nascondi_fusi' ) ? mee_lang_termini_nascondi_fusi( array( 'where' => '1=1' ), array( 'category' ), array() ) : array( 'where' => '' );
+verifica( false !== strpos( $clausole_fuse['where'], "'mee_lang_fuso'" ) && false !== strpos( $clausole_fuse['where'], 'NOT EXISTS' ), 'get_terms (e quindi checklist, Quick Edit e REST) esclude i termini con la marca mee_lang_fuso' );
+/* Undo: tutto come prima. */
+function_exists( 'mee_lang_fusione_annulla' ) && mee_lang_fusione_annulla();
+verifica( $prima_rel === $GLOBALS['__rel'], 'fusione poi Undo: ogni articolo torna esattamente nelle categorie di prima' );
+verifica( $prima_meta === $GLOBALS['__term_meta'] && array() === get_option( 'mee_lang_termini_prima_fusione', array() ), 'dopo l\'Undo niente marche e niente mappa: i termini sono come prima' );
+/* Fusione automatica: una volta sola, sul sito importato. */
+$GLOBALS['__opzioni']['mee_lang_import_fatto'] = array( 'wpml' => 1 );
+$auto1 = function_exists( 'mee_lang_fusione_automatica' ) ? mee_lang_fusione_automatica() : -1;
+$rel_dopo_auto = $GLOBALS['__rel'];
+$auto2 = function_exists( 'mee_lang_fusione_automatica' ) ? mee_lang_fusione_automatica() : -1;
+verifica( 2 === $auto1 && 0 === $auto2 && $rel_dopo_auto === $GLOBALS['__rel'] && $rel_dopo_auto !== $prima_rel && '' !== (string) get_option( 'mee_lang_fusione_fatta', '' ), 'la fusione automatica parte da sola una volta, la seconda volta non fa niente' );
+function_exists( 'mee_lang_fusione_annulla' ) && mee_lang_fusione_annulla();
+unset( $GLOBALS['__opzioni']['mee_lang_import_fatto'], $GLOBALS['__opzioni']['mee_lang_fusione_fatta'] );
 
 $gruppo_import = array( 'tipo' => 'termine', 'base' => array( 'lingua' => 'en', 'id' => 23 ), 'membri' => array(
 	'en' => array( 'id' => 23, 'tassonomia' => 'category' ), 'it' => array( 'id' => 309, 'tassonomia' => 'category' ), 'nl' => array( 'id' => 308, 'tassonomia' => 'category' ) ) );
 verifica( true === mee_lang_import_adotta_gruppo( $gruppo_import, array() ), 'l\'import accetta il gruppo di categorie' );
-verifica( array( 9 ) === get_objects_in_term( 23, 'category' ) && null === get_term( 308 ) && null === get_term( 309 ), 'l\'import fonde le copie nella categoria inglese 23 e sposta l\'articolo olandese' );
-verifica( '' === get_term_meta( 23, 'mee_lang', true ), 'dopo l\'import la categoria 23 non ha lingua' );
-
+verifica( array( 9 ) === get_objects_in_term( 23, 'category' ) && null !== get_term( 308 ) && 23 === (int) get_term_meta( 308, 'mee_lang_fuso', true ), 'l\'import fonde le copie nella categoria inglese 23 e sposta l\'articolo olandese, senza cancellare la copia' );
+mee_lang_import_annulla( 'prova' );
+verifica( array( 9 ) === get_objects_in_term( 308, 'category' ) && array() === get_objects_in_term( 23, 'category' ), '«Undo the import»: l\'articolo olandese torna nella sua categoria olandese' );
 $GLOBALS['__term_meta'][801] = $GLOBALS['__term_meta'][802] = array();
 $gruppo_prodotti = array( 'tipo' => 'termine', 'base' => array( 'lingua' => 'en', 'id' => 801 ), 'membri' => array( 'en' => array( 'id' => 801, 'tassonomia' => 'product_cat' ), 'it' => array( 'id' => 802, 'tassonomia' => 'product_cat' ) ) );
 verifica( true === mee_lang_import_adotta_gruppo( $gruppo_prodotti, array() ) && 'it' === get_term_meta( 802, 'mee_lang', true ) && null !== get_term( 802 ), 'l\'import tiene le categorie prodotto in copia per lingua, come prima' );

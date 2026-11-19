@@ -17,6 +17,7 @@
     "includes/elenchi.php",
     "includes/admin-colonne.php",
     "includes/woocommerce.php",
+    "includes/termini-fusi.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
     "tests/robot-bottoni.js#comune",
