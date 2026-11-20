@@ -282,5 +282,11 @@ verifica( is_object( $t ) && '[pt_view id="it1"]' === $t->description, 'su /it/ 
 $_SERVER['REQUEST_URI'] = '/news/';
 $t = function_exists( 'mee_lang_descrizione_nel_termine' ) ? mee_lang_descrizione_nel_termine( clone get_term( 101 ), 'category' ) : null;
 verifica( is_object( $t ) && '[pt_view id="it1"]' !== (string) $t->description, 'nella lingua del sito resta la descrizione normale' );
+/* [20/11/2026] Breed: il campo usciva con name=\"...\" e il salvataggio non lo vedeva. */
+if ( ! function_exists( 'wp_nonce_field' ) ) { function wp_nonce_field( ...$a ) {} }
+if ( ! function_exists( 'esc_textarea' ) ) { function esc_textarea( $t ) { return (string) $t; } }
+if ( ! function_exists( 'esc_html' ) ) { function esc_html( $t ) { return (string) $t; } }
+ob_start(); mee_lang_descrizione_campi( get_term( 101 ) ); $campo = ob_get_clean();
+verifica( false !== strpos( $campo, '<textarea name="mee_lang_descrizione[it]"' ), 'il campo della descrizione italiana ha il nome giusto (senza barre)' );
 echo $ko ? "{$ko} PROVE ROSSE\n" : "TUTTO VERDE\n";
 exit( $ko ? 1 : 0 );

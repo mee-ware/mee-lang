@@ -65,7 +65,7 @@ if ( ! function_exists( 'mee_lang_descrizione_campi' ) ) {
 			$id = 'mee-lang-descrizione-' . $lingua;
 			/* translators: %s: language name */
 			$etichetta = sprintf( __( 'Description (%s)', 'mee-lang' ), mee_lang_nome_nativo( $lingua ) );
-			echo '<tr class=\"form-field\"><th scope=\"row\"><label for=\"' . esc_attr( $id ) . '\">' . esc_html( $etichetta ) . '</label></th><td><textarea name=\"mee_lang_descrizione[' . esc_attr( $lingua ) . ']\" id=\"' . esc_attr( $id ) . '\" rows=\"5\" class=\"large-text\">' . esc_textarea( mee_lang_descrizione_in_lingua( (int) $termine->term_id, $lingua ) ) . '</textarea></td></tr>';
+			echo '<tr class="form-field"><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $etichetta ) . '</label></th><td><textarea name="mee_lang_descrizione[' . esc_attr( $lingua ) . ']" id="' . esc_attr( $id ) . '" rows="5" class="large-text">' . esc_textarea( mee_lang_descrizione_in_lingua( (int) $termine->term_id, $lingua ) ) . '</textarea></td></tr>';
 		}
 	}
 	add_action( 'category_edit_form_fields', 'mee_lang_descrizione_campi' );
