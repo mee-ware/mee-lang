@@ -1,6 +1,6 @@
 {
   "_comuni": [
-    "mee-lang.php",
+    "mee-lang.php#senza-carica",
     "includes/lingue.php",
     "includes/relazioni.php",
     "includes/lingua-corrente.php"
@@ -267,7 +267,7 @@
   "php:tutte": [
     "includes/**",
     "assets/**",
-    "mee-lang.php",
+    "mee-lang.php#senza-carica",
     "tests/*.test.php",
     "tests/*.php"
   ],
@@ -291,7 +291,7 @@
     "includes/import.php",
     "includes/lettori-*.php",
     "includes/attivazione.php",
-    "mee-lang.php",
+    "mee-lang.php#senza-carica",
     "includes/lingue.php",
     "includes/relazioni.php",
     "includes/lingua-corrente.php",

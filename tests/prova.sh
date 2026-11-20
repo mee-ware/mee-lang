@@ -95,6 +95,13 @@ hash_pezzo() {
 		return 0
 	fi
 	case "$parte" in
+		senza-carica)
+			# [20/11/2026] ordine del titolare «proviamo solo quello che cambia»: in mee-lang.php una riga mee_lang_carica() conta
+			# attraverso il file che carica (che ha la sua impronta), non come «file comune cambiato» che rifa tutti i contratti.
+			# shortcut: togliere il caricamento di un file usato non si vede qui; lo prendono le prove PHP e il Plugin Check.
+			grep -v "mee_lang_carica( '" "$f" | git hash-object --stdin
+			return 0
+			;;
 		senza:*|solo:*)
 			awk -v modo="${parte%%:*}" -v nomi="${parte#*:}" 'BEGIN { n = split(nomi, a, ","); for (i = 1; i <= n; i++) lista[a[i]] = 1 }
 				{ if (!dentro && $0 ~ /^function [A-Za-z0-9_]+\(/) { nome = substr($0, 10); sub(/\(.*/, "", nome); dentro = 1; scelta = (nome in lista) }
