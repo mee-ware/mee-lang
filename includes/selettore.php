@@ -158,11 +158,12 @@ if ( ! function_exists( 'mee_lang_selettore_voci' ) ) {
 			$post_id = $fronte;
 		}
 
-		if ( $post_id <= 0 || ! function_exists( 'mee_lang_links_traduzioni' ) ) {
-			return array();
+		/* [20/11/2026] revisione Kimi: sull'archivio di una categoria unica il selettore non dipende dalla home tradotta. */
+		$unico = function_exists( 'is_category' ) && ( is_category() || is_tag() ) && function_exists( 'mee_lang_lingue_attive' );
+		$links = ( $post_id > 0 && function_exists( 'mee_lang_links_traduzioni' ) ) ? mee_lang_links_traduzioni( $post_id ) : array();
+		if ( $unico && ( ! is_array( $links ) || count( $links ) < 2 ) ) {
+			$links = array_fill_keys( (array) mee_lang_lingue_attive(), '' );
 		}
-
-		$links = mee_lang_links_traduzioni( $post_id );
 		if ( ! is_array( $links ) || count( $links ) < 2 ) {
 			return array();
 		}

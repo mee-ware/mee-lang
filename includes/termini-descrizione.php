@@ -56,7 +56,7 @@ if ( ! function_exists( 'mee_lang_descrizione_nel_termine' ) ) {
 	add_filter( 'get_term', 'mee_lang_descrizione_nel_termine', 10, 2 );
 	/* [20/11/2026] Senza Yoast WordPress non esegue gli shortcode della descrizione (Breed: [pt_view] restava testo). Con Yoast attivo non cambia niente. */
 	add_action( 'init', function () {
-		if ( ! defined( 'WPSEO_VERSION' ) ) {
+		if ( ! defined( 'WPSEO_VERSION' ) && ! defined( 'RANK_MATH_VERSION' ) && ! has_filter( 'term_description', 'do_shortcode' ) ) {
 			add_filter( 'term_description', 'do_shortcode', 11 );
 		}
 	} );
@@ -152,7 +152,8 @@ if ( ! function_exists( 'mee_lang_descrizione_salva_dal_pannello' ) ) {
 		$azione = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 		$del_modulo = isset( $_POST['taxonomy'] ) ? sanitize_key( wp_unslash( $_POST['taxonomy'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 		static $fatto = false; // revisione GLM: un altro wp_update_term nella stessa richiesta non deve scrivere sul termine del modulo
-		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || $fatto || (string) $tassonomia !== $del_modulo || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! current_user_can( 'manage_categories' ) ) {
+		$inviato = isset( $_POST['description'] ) ? (string) $_POST['description'] : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- solo confronto, verificato da edit-tags.php
+		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || $fatto || $inviato !== (string) $valore || (string) $tassonomia !== $del_modulo || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! current_user_can( 'manage_categories' ) ) {
 			return $valore;
 		}
 		update_term_meta( $id, 'mee_lang_descrizione_' . $lingua, wp_kses_post( (string) $valore ) );

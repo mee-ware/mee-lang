@@ -372,6 +372,10 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 					unset( $vars['p'], $vars['name'], $vars['pagename'] );
 				}
 			}
+			/* [20/11/2026] revisione Kimi, provato sulla copia di Breed: /en/qualsiasi-cosa/ dava la home con 200 (doppioni per Google). */
+			if ( $prefisso_scritto ) {
+				$vars['error'] = '404';
+			}
 			return $vars;
 		}
 
