@@ -50,6 +50,13 @@ if ( ! function_exists( 'mee_lang_descrizione_nel_termine' ) ) {
 		return $termine;
 	}
 	add_filter( 'get_term', 'mee_lang_descrizione_nel_termine', 10, 2 );
+	/* [20/11/2026] noweapon (Newspaper): il tema legge la descrizione dalla categoria della pagina, caricata prima che si sappia la lingua. */
+	add_action( 'template_redirect', function () {
+		$q = isset( $GLOBALS['wp_query'] ) ? $GLOBALS['wp_query'] : null;
+		if ( is_object( $q ) && isset( $q->queried_object->term_id, $q->queried_object->taxonomy ) ) {
+			$q->queried_object = mee_lang_descrizione_nel_termine( $q->queried_object, $q->queried_object->taxonomy );
+		}
+	}, 1 );
 }
 
 if ( ! function_exists( 'mee_lang_descrizione_campi' ) ) {
@@ -59,7 +66,7 @@ if ( ! function_exists( 'mee_lang_descrizione_campi' ) ) {
 		}
 		wp_nonce_field( 'mee_lang_descrizione', 'mee_lang_descrizione_nonce' );
 		foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
-			if ( $lingua === mee_lang_lingua_del_sito() ) {
+			if ( $lingua === mee_lang_lingua_del_sito() || ( function_exists( 'mee_lang_descrizione_lingua_pannello' ) && $lingua === mee_lang_descrizione_lingua_pannello() ) ) {
 				continue;
 			}
 			$id = 'mee-lang-descrizione-' . $lingua;
@@ -88,4 +95,52 @@ if ( ! function_exists( 'mee_lang_descrizione_salva' ) ) {
 	}
 	add_action( 'edited_category', 'mee_lang_descrizione_salva' );
 	add_action( 'edited_post_tag', 'mee_lang_descrizione_salva' );
+}
+
+if ( ! function_exists( 'mee_lang_descrizione_lingua_pannello' ) ) {
+	/* [20/11/2026] Breed: con la tendina della barra nera su Italiano, il campo Description e l'elenco mostrano e salvano la descrizione italiana. */
+	function mee_lang_descrizione_lingua_pannello() {
+		if ( ! function_exists( 'is_admin' ) || ! is_admin() || ! function_exists( 'mee_lang_admin_lingua_pannello' ) ) {
+			return '';
+		}
+		$lingua = (string) mee_lang_admin_lingua_pannello();
+		return ( '' === $lingua || $lingua === mee_lang_lingua_del_sito() ) ? '' : $lingua;
+	}
+	function mee_lang_descrizione_del_pannello( $termine, $tassonomia ) {
+		$lingua = mee_lang_descrizione_lingua_pannello();
+		if ( '' === $lingua || ! is_object( $termine ) || empty( $termine->term_id ) || mee_lang_tassonomia_traducibile( (string) $tassonomia ) ) {
+			return $termine;
+		}
+		$propria = mee_lang_descrizione_in_lingua( (int) $termine->term_id, $lingua );
+		if ( '' !== $propria ) {
+			$termine->description = $propria;
+		}
+		return $termine;
+	}
+	add_filter( 'get_term', 'mee_lang_descrizione_del_pannello', 11, 2 );
+	add_filter( 'get_terms', function ( $termini ) {
+		foreach ( (array) $termini as $i => $termine ) {
+			if ( is_object( $termine ) && isset( $termine->taxonomy ) ) {
+				$termini[ $i ] = mee_lang_descrizione_del_pannello( $termine, $termine->taxonomy );
+			}
+		}
+		return $termini;
+	}, 11 );
+}
+
+if ( ! function_exists( 'mee_lang_descrizione_salva_dal_pannello' ) ) {
+	/* [20/11/2026] Con la barra nera su una lingua tradotta, il campo Description salva quella lingua e la descrizione del sito resta com'era.
+	   Nonce e permesso li controlla gia' edit-tags.php (check_admin_referer update-tag_ID) prima di wp_update_term(). */
+	function mee_lang_descrizione_salva_dal_pannello( $valore, $tassonomia = '' ) {
+		$lingua = function_exists( 'mee_lang_descrizione_lingua_pannello' ) ? mee_lang_descrizione_lingua_pannello() : '';
+		$id     = isset( $_POST['tag_ID'] ) ? absint( $_POST['tag_ID'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
+		$azione = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
+		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! current_user_can( 'manage_categories' ) ) {
+			return $valore;
+		}
+		update_term_meta( $id, 'mee_lang_descrizione_' . $lingua, wp_kses_post( (string) $valore ) );
+		global $wpdb;
+		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT description FROM {$wpdb->term_taxonomy} WHERE term_id = %d AND taxonomy = %s", $id, (string) $tassonomia ) );
+	}
+	add_filter( 'pre_term_description', 'mee_lang_descrizione_salva_dal_pannello', 10, 2 );
 }

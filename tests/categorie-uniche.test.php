@@ -190,6 +190,7 @@ verifica( '1=1' === $clausole['where'], 'nessuna lingua aggiunta alla ricerca de
 verifica( 'https://example.test/it/news/' === mee_lang_term_link( 'https://example.test/news/', get_term( 101 ), 'category' ), 'su /it/ il link della categoria unica porta il prefisso it' );
 $archivio = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'news' ) );
 verifica( isset( $archivio['tax_query'][0]['terms'] ) && 101 === (int) $archivio['tax_query'][0]['terms'], '/it/news/ apre la categoria 101, la stessa di tutte le lingue' );
+verifica( isset( $archivio['cat'] ) && 101 === (int) $archivio['cat'], '/it/news/ imposta anche cat=101 (Newspaper legge get_query_var(cat): noweapon apriva la categoria sbagliata)' );
 $_SERVER['REQUEST_URI'] = '/news/';
 verifica( 'https://example.test/news/' === mee_lang_term_link( 'https://example.test/news/', get_term( 101 ), 'category' ), 'nella lingua del sito il link resta senza prefisso' );
 

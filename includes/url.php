@@ -440,6 +440,8 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				$vars['term'] = (string) get_term_field( 'slug', $termine_id, $tassonomia );
 				/* [6/11/2026] Con lo stesso slug WordPress prendeva il primo termine: /it/2016/ apriva la categoria inglese. */
 				$vars['tax_query'] = array( array( 'taxonomy' => $tassonomia, 'field' => 'term_id', 'terms' => (int) $termine_id ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- tax_query is the feature itself
+				/* [20/11/2026] noweapon (Newspaper): molti temi leggono get_query_var('cat') / ('tag_id'); senza, /it/category/news/ mostrava un'altra categoria. */
+				if ( 'category' === $tassonomia ) { $vars['cat'] = (int) $termine_id; } elseif ( 'post_tag' === $tassonomia ) { $vars['tag_id'] = (int) $termine_id; }
 				/* attachment: /it/<slug>/ puo' arrivare dalla regola degli allegati (copia di Breed, 30/10). */
 				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['attachment'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
 				return $vars;
