@@ -399,6 +399,24 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 		   con la lingua davanti. WPML identifica questi element_id come term_id solo
 		   dopo la conversione fatta dal lettore. */
 		$slug_termine = basename( $percorso );
+		/* [20/11/2026] revisione Kimi, provato sulla copia di Breed: /it/shop/2026/ (prodotto) apriva la categoria 2026.
+		   Con piu' parti, l'archivio si apre solo se la parte prima e' la base delle categorie o una categoria madre. */
+		$parti = explode( '/', trim( (string) $percorso, '/' ) );
+		if ( count( $parti ) > 1 ) {
+			$woo      = (array) get_option( 'woocommerce_permalinks', array() );
+			$basi     = array(
+				trim( (string) get_option( 'category_base' ), '/' ) ? trim( (string) get_option( 'category_base' ), '/' ) : 'category',
+				trim( (string) get_option( 'tag_base' ), '/' ) ? trim( (string) get_option( 'tag_base' ), '/' ) : 'tag',
+				! empty( $woo['category_base'] ) ? trim( (string) $woo['category_base'], '/' ) : 'product-category',
+				! empty( $woo['tag_base'] ) ? trim( (string) $woo['tag_base'], '/' ) : 'product-tag',
+			);
+			$prima    = implode( '/', array_slice( $parti, 0, -1 ) );
+			$madre    = $parti[ count( $parti ) - 2 ];
+			$da_madre = function_exists( 'get_term_by' ) && ( get_term_by( 'slug', $madre, 'category' ) || get_term_by( 'slug', $madre, 'product_cat' ) );
+			if ( ! in_array( $prima, $basi, true ) && ! $da_madre ) {
+				$slug_termine = '';
+			}
+		}
 		foreach ( array( 'category', 'post_tag', 'product_cat', 'product_tag' ) as $tassonomia ) {
 			if ( ! function_exists( 'get_term_by' ) ) {
 				break;
@@ -613,6 +631,10 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 			return;
 		}
 		if ( ! function_exists( 'is_singular' ) || ! is_singular() ) {
+			return;
+		}
+		/* [20/11/2026] revisione Kimi, provato sulla copia di Breed: /articolo/feed/, /embed/ e /2/ finivano con un 301 sull'articolo. */
+		if ( is_feed() || is_embed() || is_trackback() || (int) get_query_var( 'page' ) > 1 || (int) get_query_var( 'cpage' ) > 0 ) {
 			return;
 		}
 

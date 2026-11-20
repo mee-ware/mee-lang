@@ -119,7 +119,9 @@ if ( ! function_exists( 'mee_lang_descrizione_lingua_pannello' ) ) {
 	}
 	function mee_lang_descrizione_del_pannello( $termine, $tassonomia ) {
 		$lingua = mee_lang_descrizione_lingua_pannello();
-		if ( '' === $lingua || ! is_object( $termine ) || empty( $termine->term_id ) || mee_lang_tassonomia_traducibile( (string) $tassonomia ) ) {
+		/* [20/11/2026] revisione GLM: solo per mostrare la pagina; in Modifica rapida, REST o salvataggi la descrizione in lingua finiva su quella del sito. */
+		$solo_lettura = ! wp_doing_ajax() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && 'GET' === ( isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET' );
+		if ( '' === $lingua || ! $solo_lettura || ! is_object( $termine ) || empty( $termine->term_id ) || mee_lang_tassonomia_traducibile( (string) $tassonomia ) ) {
 			return $termine;
 		}
 		$termine->description = mee_lang_descrizione_in_lingua( (int) $termine->term_id, $lingua );
@@ -143,10 +145,13 @@ if ( ! function_exists( 'mee_lang_descrizione_salva_dal_pannello' ) ) {
 		$lingua = function_exists( 'mee_lang_descrizione_lingua_pannello' ) ? mee_lang_descrizione_lingua_pannello() : '';
 		$id     = isset( $_POST['tag_ID'] ) ? absint( $_POST['tag_ID'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 		$azione = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
-		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! current_user_can( 'manage_categories' ) ) {
+		$del_modulo = isset( $_POST['taxonomy'] ) ? sanitize_key( wp_unslash( $_POST['taxonomy'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
+		static $fatto = false; // revisione GLM: un altro wp_update_term nella stessa richiesta non deve scrivere sul termine del modulo
+		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || $fatto || (string) $tassonomia !== $del_modulo || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! current_user_can( 'manage_categories' ) ) {
 			return $valore;
 		}
 		update_term_meta( $id, 'mee_lang_descrizione_' . $lingua, wp_kses_post( (string) $valore ) );
+		$fatto = true;
 		$sito = mee_lang_lingua_del_sito();
 		if ( isset( $_POST['mee_lang_descrizione'][ $sito ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 			return wp_kses_post( wp_unslash( (string) $_POST['mee_lang_descrizione'][ $sito ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verificato da edit-tags.php, kses qui
