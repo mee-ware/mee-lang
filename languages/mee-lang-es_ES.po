@@ -2424,3 +2424,10 @@ msgstr "Mostrar borradores"
 #. translators: %s: language name
 msgid "Description (%s)"
 msgstr "Descripción (%s)"
+
+#. translators: %s: language name
+msgid "Description field: %s."
+msgstr "Campo Descripción: %s."
+
+msgid "The fields of the other languages are right below it. To edit only one language, pick it in the top bar."
+msgstr "Los campos de los demás idiomas están justo debajo. Para editar solo un idioma, elígelo en la barra superior."

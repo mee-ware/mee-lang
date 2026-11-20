@@ -2427,3 +2427,10 @@ msgstr "Concepten tonen"
 #. translators: %s: language name
 msgid "Description (%s)"
 msgstr "Beschrijving (%s)"
+
+#. translators: %s: language name
+msgid "Description field: %s."
+msgstr "Veld Beschrijving: %s."
+
+msgid "The fields of the other languages are right below it. To edit only one language, pick it in the top bar."
+msgstr "De velden van de andere talen staan er direct onder. Kies een taal in de bovenste balk om alleen die te bewerken."

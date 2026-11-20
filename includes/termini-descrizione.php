@@ -13,9 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! function_exists( 'mee_lang_descrizione_in_lingua' ) ) {
 	function mee_lang_descrizione_in_lingua( $term_id, $lingua ) {
-		$propria = (string) get_term_meta( (int) $term_id, 'mee_lang_descrizione_' . $lingua, true );
-		if ( '' !== $propria ) {
-			return $propria;
+		if ( metadata_exists( 'term', (int) $term_id, 'mee_lang_descrizione_' . $lingua ) ) {
+			return (string) get_term_meta( (int) $term_id, 'mee_lang_descrizione_' . $lingua, true );
 		}
 		global $wpdb;
 		if ( ! is_object( $wpdb ) || ! isset( $wpdb->termmeta, $wpdb->term_taxonomy ) ) {
@@ -50,6 +49,12 @@ if ( ! function_exists( 'mee_lang_descrizione_nel_termine' ) ) {
 		return $termine;
 	}
 	add_filter( 'get_term', 'mee_lang_descrizione_nel_termine', 10, 2 );
+	/* [20/11/2026] Senza Yoast WordPress non esegue gli shortcode della descrizione (Breed: [pt_view] restava testo). Con Yoast attivo non cambia niente. */
+	add_action( 'init', function () {
+		if ( ! defined( 'WPSEO_VERSION' ) ) {
+			add_filter( 'term_description', 'do_shortcode', 11 );
+		}
+	} );
 	/* [20/11/2026] noweapon (Newspaper): il tema legge la descrizione dalla categoria della pagina, caricata prima che si sappia la lingua. */
 	add_action( 'template_redirect', function () {
 		$q = isset( $GLOBALS['wp_query'] ) ? $GLOBALS['wp_query'] : null;
@@ -60,19 +65,25 @@ if ( ! function_exists( 'mee_lang_descrizione_nel_termine' ) ) {
 }
 
 if ( ! function_exists( 'mee_lang_descrizione_campi' ) ) {
+	/* La descrizione della lingua del sito letta dal database, senza i filtri di lingua. */
+	function mee_lang_descrizione_base( $term_id, $tassonomia ) {
+		global $wpdb;
+		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT description FROM {$wpdb->term_taxonomy} WHERE term_id = %d AND taxonomy = %s", (int) $term_id, (string) $tassonomia ) );
+	}
 	function mee_lang_descrizione_campi( $termine ) {
 		if ( ! is_object( $termine ) || mee_lang_tassonomia_traducibile( (string) $termine->taxonomy ) ) {
 			return;
 		}
 		wp_nonce_field( 'mee_lang_descrizione', 'mee_lang_descrizione_nonce' );
 		foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
-			if ( $lingua === mee_lang_lingua_del_sito() || ( function_exists( 'mee_lang_descrizione_lingua_pannello' ) && $lingua === mee_lang_descrizione_lingua_pannello() ) ) {
+			$pannello = function_exists( 'mee_lang_descrizione_lingua_pannello' ) ? mee_lang_descrizione_lingua_pannello() : '';
+			if ( $lingua === $pannello || ( $lingua === mee_lang_lingua_del_sito() && '' === $pannello ) ) {
 				continue;
 			}
 			$id = 'mee-lang-descrizione-' . $lingua;
 			/* translators: %s: language name */
 			$etichetta = sprintf( __( 'Description (%s)', 'mee-lang' ), mee_lang_nome_nativo( $lingua ) );
-			echo '<tr class="form-field"><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $etichetta ) . '</label></th><td><textarea name="mee_lang_descrizione[' . esc_attr( $lingua ) . ']" id="' . esc_attr( $id ) . '" rows="5" class="large-text">' . esc_textarea( mee_lang_descrizione_in_lingua( (int) $termine->term_id, $lingua ) ) . '</textarea></td></tr>';
+			echo '<tr class="form-field"><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $etichetta ) . '</label></th><td><textarea name="mee_lang_descrizione[' . esc_attr( $lingua ) . ']" id="' . esc_attr( $id ) . '" rows="5" class="large-text">' . esc_textarea( $lingua === mee_lang_lingua_del_sito() ? mee_lang_descrizione_base( (int) $termine->term_id, (string) $termine->taxonomy ) : mee_lang_descrizione_in_lingua( (int) $termine->term_id, $lingua ) ) . '</textarea></td></tr>';
 		}
 	}
 	add_action( 'category_edit_form_fields', 'mee_lang_descrizione_campi' );
@@ -88,7 +99,7 @@ if ( ! function_exists( 'mee_lang_descrizione_salva' ) ) {
 		$attive = (array) mee_lang_lingue_attive();
 		foreach ( $valori as $lingua => $testo ) {
 			$lingua = sanitize_key( $lingua );
-			if ( in_array( $lingua, $attive, true ) ) {
+			if ( in_array( $lingua, $attive, true ) && $lingua !== mee_lang_lingua_del_sito() ) {
 				update_term_meta( (int) $term_id, 'mee_lang_descrizione_' . $lingua, (string) $testo );
 			}
 		}
@@ -111,10 +122,7 @@ if ( ! function_exists( 'mee_lang_descrizione_lingua_pannello' ) ) {
 		if ( '' === $lingua || ! is_object( $termine ) || empty( $termine->term_id ) || mee_lang_tassonomia_traducibile( (string) $tassonomia ) ) {
 			return $termine;
 		}
-		$propria = mee_lang_descrizione_in_lingua( (int) $termine->term_id, $lingua );
-		if ( '' !== $propria ) {
-			$termine->description = $propria;
-		}
+		$termine->description = mee_lang_descrizione_in_lingua( (int) $termine->term_id, $lingua );
 		return $termine;
 	}
 	add_filter( 'get_term', 'mee_lang_descrizione_del_pannello', 11, 2 );
@@ -139,8 +147,32 @@ if ( ! function_exists( 'mee_lang_descrizione_salva_dal_pannello' ) ) {
 			return $valore;
 		}
 		update_term_meta( $id, 'mee_lang_descrizione_' . $lingua, wp_kses_post( (string) $valore ) );
+		$sito = mee_lang_lingua_del_sito();
+		if ( isset( $_POST['mee_lang_descrizione'][ $sito ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
+			return wp_kses_post( wp_unslash( (string) $_POST['mee_lang_descrizione'][ $sito ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verificato da edit-tags.php, kses qui
+		}
 		global $wpdb;
 		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT description FROM {$wpdb->term_taxonomy} WHERE term_id = %d AND taxonomy = %s", $id, (string) $tassonomia ) );
 	}
 	add_filter( 'pre_term_description', 'mee_lang_descrizione_salva_dal_pannello', 10, 2 );
+}
+
+if ( ! function_exists( 'mee_lang_descrizione_avviso' ) ) {
+	/* [20/11/2026] Dibattito Fusion/GLM/Kimi: dire sempre in che lingua si scrive e far vedere subito le altre lingue. */
+	function mee_lang_descrizione_avviso( $termine ) {
+		if ( ! is_object( $termine ) || mee_lang_tassonomia_traducibile( (string) $termine->taxonomy ) ) {
+			return;
+		}
+		$lingua = mee_lang_descrizione_lingua_pannello();
+		$nome   = mee_lang_nome_nativo( '' !== $lingua ? $lingua : mee_lang_lingua_del_sito() );
+		/* translators: %s: language name */
+		echo '<div class="notice notice-info inline"><p><strong>' . esc_html( sprintf( __( 'Description field: %s.', 'mee-lang' ), $nome ) ) . '</strong> ' . esc_html__( 'The fields of the other languages are right below it. To edit only one language, pick it in the top bar.', 'mee-lang' ) . '</p></div>';
+	}
+	add_action( 'category_term_edit_form_top', 'mee_lang_descrizione_avviso' );
+	add_action( 'post_tag_term_edit_form_top', 'mee_lang_descrizione_avviso' );
+	add_action( 'admin_enqueue_scripts', function ( $pagina ) {
+		if ( 'term.php' === $pagina ) {
+			wp_add_inline_style( 'common', '.term-php #description_ifr, .term-php textarea#description { height: 140px !important; min-height: 0 !important; }' );
+		}
+	} );
 }

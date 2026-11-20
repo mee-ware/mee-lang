@@ -2410,3 +2410,10 @@ msgstr "Mostrar rascunhos"
 #. translators: %s: language name
 msgid "Description (%s)"
 msgstr "Descrição (%s)"
+
+#. translators: %s: language name
+msgid "Description field: %s."
+msgstr "Campo Descrição: %s."
+
+msgid "The fields of the other languages are right below it. To edit only one language, pick it in the top bar."
+msgstr "Os campos das outras línguas estão logo abaixo. Para editar só uma língua, escolha-a na barra superior."

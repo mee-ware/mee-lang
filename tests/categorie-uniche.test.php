@@ -275,6 +275,7 @@ unset( $GLOBALS['mee_lang_lingua_link'] );
 $tag = (string) mee_lang_hreflang_del_post();
 verifica( false !== strpos( $tag, 'https://example.test/news/' ) && false !== strpos( $tag, 'https://example.test/it/news/' ), 'archivio della categoria unica: hreflang con lo stesso termine in en e in it' );
 /* [20/11/2026] la categoria unica tiene una descrizione per lingua (Breed: uno shortcode Content Views per lingua). */
+if ( ! function_exists( 'metadata_exists' ) ) { function metadata_exists( $tipo, $id, $chiave ) { return isset( $GLOBALS['__term_meta'][ (int) $id ][ $chiave ] ); } }
 @include_once dirname( __DIR__ ) . '/includes/termini-descrizione.php';
 update_term_meta( 101, 'mee_lang_descrizione_it', '[pt_view id="it1"]' );
 $_SERVER['REQUEST_URI'] = '/it/news/';
@@ -289,5 +290,8 @@ if ( ! function_exists( 'esc_textarea' ) ) { function esc_textarea( $t ) { retur
 if ( ! function_exists( 'esc_html' ) ) { function esc_html( $t ) { return (string) $t; } }
 ob_start(); mee_lang_descrizione_campi( get_term( 101 ) ); $campo = ob_get_clean();
 verifica( false !== strpos( $campo, '<textarea name="mee_lang_descrizione[it]"' ), 'il campo della descrizione italiana ha il nome giusto (senza barre)' );
+/* [20/11/2026] Fusion: un campo svuotato restava pieno con la descrizione vecchia della copia fusa. */
+update_term_meta( 101, 'mee_lang_descrizione_it', '' );
+verifica( '' === mee_lang_descrizione_in_lingua( 101, 'it' ), 'una descrizione svuotata resta vuota' );
 echo $ko ? "{$ko} PROVE ROSSE\n" : "TUTTO VERDE\n";
 exit( $ko ? 1 : 0 );

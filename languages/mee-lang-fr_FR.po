@@ -2441,3 +2441,10 @@ msgstr "Afficher les brouillons"
 #. translators: %s: language name
 msgid "Description (%s)"
 msgstr "Description (%s)"
+
+#. translators: %s: language name
+msgid "Description field: %s."
+msgstr "Champ Description : %s."
+
+msgid "The fields of the other languages are right below it. To edit only one language, pick it in the top bar."
+msgstr "Les champs des autres langues se trouvent juste en dessous. Pour modifier une seule langue, choisissez-la dans la barre du haut."
