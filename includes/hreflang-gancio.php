@@ -179,10 +179,14 @@ function mee_lang_hreflang_chiudi() {
 	if ( false === $testa ) {
 		return;
 	}
-	if ( false !== stripos( $testa, 'hreflang' ) ) {
-		$nostri = '';
+	/* [20/11/2026] big-pickle: i nostri tag (priorita' 1) sono gia' nel buffer, quindi lo stripos li trovava sempre e non toglieva mai una seconda serie. */
+	$altri = str_replace( $nostri, '', $testa );
+	if ( false !== stripos( $altri, 'hreflang' ) ) {
+		$testa = $altri;
+	} elseif ( $altri === $testa ) {
+		$testa .= $nostri;
 	}
-	echo $testa . $nostri; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $testa e' la testa gia' stampata dagli altri, $nostri passa da esc_attr/esc_url
+	echo $testa; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $testa e' la testa gia' stampata dagli altri, $nostri passa da esc_attr/esc_url
 }
 
 /**

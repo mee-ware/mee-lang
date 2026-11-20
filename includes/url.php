@@ -402,6 +402,12 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 		/* Un archivio tassonomico tradotto usa la stessa struttura del termine base,
 		   con la lingua davanti. WPML identifica questi element_id come term_id solo
 		   dopo la conversione fatta dal lettore. */
+		/* [20/11/2026] big-pickle, provato sulla copia di Breed: /it/x/feed/, /it/x/embed/ e /it/2026/page/2/ davano 404 o 301. I suffissi di WordPress si staccano prima di cercare. */
+		$extra = array();
+		if ( preg_match( '#^(.+?)/page/(\d+)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['paged'] = (int) $m[2]; }
+		if ( preg_match( '#^(.+?)/(?:feed/)?(feed|rdf|rss|rss2|atom)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['feed'] = $m[2]; }
+		if ( preg_match( '#^(.+?)/(embed|trackback)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra[ 'embed' === $m[2] ? 'embed' : 'tb' ] = 'embed' === $m[2] ? 'true' : '1'; }
+		if ( preg_match( '#^(.+?)/(\d{1,3})$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['page'] = (int) $m[2]; }
 		$slug_termine = basename( $percorso );
 		/* [20/11/2026] revisione Kimi, provato sulla copia di Breed: /it/shop/2026/ (prodotto) apriva la categoria 2026.
 		   Con piu' parti, l'archivio si apre solo se la parte prima e' la base delle categorie o una categoria madre. */
@@ -466,7 +472,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				if ( 'category' === $tassonomia ) { $vars['cat'] = (int) $termine_id; } elseif ( 'post_tag' === $tassonomia ) { $vars['tag_id'] = (int) $termine_id; }
 				/* attachment: /it/<slug>/ puo' arrivare dalla regola degli allegati (copia di Breed, 30/10). */
 				unset( $vars['p'], $vars['page_id'], $vars['name'], $vars['pagename'], $vars['attachment'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['post_type'], $vars['s'] );
-				return $vars;
+				return array_merge( $vars, $extra );
 			}
 		}
 
@@ -498,6 +504,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			if ( 'page' !== $tipo && '' !== $tipo ) {
 				$vars['post_type'] = $tipo;
 			}
+			$vars = array_merge( $vars, $extra );
 		} elseif ( isset( $vars['mee_lang_lingua'] ) ) {
 			/* /it/qualcosa/ che non esiste (o e' in bozza): 404 vero. Senza questo
 			   WordPress non capiva le due variabili nostre e rispondeva 200 con la

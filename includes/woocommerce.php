@@ -490,6 +490,8 @@ if ( ! function_exists( 'mee_lang_filtra_termini_per_lingua' ) ) {
 			}
 			if ( is_object( $termine ) && function_exists( 'get_term' ) ) {
 				$termine = get_term( $id );
+			} elseif ( ! is_object( $termine ) ) {
+				$termine = $id; // [20/11/2026] big-pickle: con fields=ids tornava l'ID nella lingua sbagliata
 			}
 			$fuori[] = $termine;
 		}
@@ -1108,7 +1110,7 @@ if ( ! function_exists( 'mee_lang_woo_allinea_copie' ) ) {
 		/* Variante accesa o spenta nell'originale: le sue traduzioni la seguono. */
 		if ( 'product_variation' === get_post_type( $id ) ) {
 			$stato = 'private' === get_post_status( $id ) ? 'private' : 'publish';
-			foreach ( get_posts( array( 'post_type' => 'product_variation', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => '_mee_lang_variante_di', 'meta_value' => $id ) ) as $tradotta ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- poche varianti, solo al salvataggio
+			foreach ( get_posts( array( 'post_type' => 'product_variation', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'mee_lang_senza_filtro' => true, 'meta_key' => '_mee_lang_variante_di', 'meta_value' => $id ) ) as $tradotta ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- poche varianti, solo al salvataggio
 				if ( get_post_status( (int) $tradotta ) !== $stato ) {
 					wp_update_post( array( 'ID' => (int) $tradotta, 'post_status' => $stato ) );
 				}

@@ -31,8 +31,8 @@ if ( ! function_exists( 'mee_lang_descrizione_in_lingua' ) ) {
 
 if ( ! function_exists( 'mee_lang_descrizione_nel_termine' ) ) {
 	function mee_lang_descrizione_nel_termine( $termine, $tassonomia ) {
-		if ( ! is_object( $termine ) || empty( $termine->term_id ) || ( function_exists( 'is_admin' ) && is_admin() ) ) {
-			return $termine;
+		if ( ! is_object( $termine ) || empty( $termine->term_id ) || ( function_exists( 'is_admin' ) && is_admin() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST && 'GET' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET' ) ) ) {
+			return $termine; // [20/11/2026] big-pickle: un salvataggio via REST non deve riscrivere la descrizione del sito con quella tradotta
 		}
 		if ( ! function_exists( 'mee_lang_tassonomia_traducibile' ) || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
 			return $termine;
@@ -153,7 +153,8 @@ if ( ! function_exists( 'mee_lang_descrizione_salva_dal_pannello' ) ) {
 		$del_modulo = isset( $_POST['taxonomy'] ) ? sanitize_key( wp_unslash( $_POST['taxonomy'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 		static $fatto = false; // revisione GLM: un altro wp_update_term nella stessa richiesta non deve scrivere sul termine del modulo
 		$inviato = isset( $_POST['description'] ) ? (string) $_POST['description'] : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- solo confronto, verificato da edit-tags.php
-		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || $fatto || $inviato !== (string) $valore || (string) $tassonomia !== $del_modulo || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! current_user_can( 'manage_categories' ) ) {
+		$tax_obj = get_taxonomy( (string) $tassonomia ); // [20/11/2026] big-pickle: per i tag il permesso e' manage_post_tags, non manage_categories
+		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || $fatto || $inviato !== (string) $valore || (string) $tassonomia !== $del_modulo || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! $tax_obj || ! current_user_can( $tax_obj->cap->manage_terms ) ) {
 			return $valore;
 		}
 		update_term_meta( $id, 'mee_lang_descrizione_' . $lingua, wp_kses_post( (string) $valore ) );
