@@ -2437,3 +2437,7 @@ msgstr[1] "Avec votre contenu actuel, jusqu'à %s langues de plus fonctionnent s
 #: includes/pannello.php
 msgid "Show drafts"
 msgstr "Afficher les brouillons"
+
+#. translators: %s: language name
+msgid "Description (%s)"
+msgstr "Description (%s)"

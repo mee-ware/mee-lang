@@ -507,6 +507,7 @@ if ( ! function_exists( 'mee_lang_term_link' ) ) {
 		/* [19/11/2026] Categoria unica: il link segue la lingua che si sta guardando (/nl/2026/). */
 		if ( '' !== (string) $tassonomia && ! mee_lang_tassonomia_traducibile( $tassonomia ) ) {
 			$lingua = ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_lingua_corrente' ) ? '' : (string) mee_lang_lingua_corrente();
+			$lingua = isset( $GLOBALS['mee_lang_lingua_link'] ) ? (string) $GLOBALS['mee_lang_lingua_link'] : $lingua; // [20/11/2026] selettore e hreflang chiedono il link in una lingua precisa
 		}
 		if ( '' === $lingua || ! function_exists( 'mee_lang_lingua_del_sito' ) || $lingua === mee_lang_lingua_del_sito() ) {
 			return $url;

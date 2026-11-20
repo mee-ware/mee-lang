@@ -171,6 +171,18 @@ if ( ! function_exists( 'mee_lang_selettore_voci' ) ) {
 		   invece che a /it/2016/ come faceva WPML. Si usa il termine nell'altra lingua: dal gruppo, o
 		   con lo stesso slug se l'import l'ha lasciato fuori. Senza copia resta la home di quella lingua. */
 		$archivio = function_exists( 'is_category' ) && ( is_category() || is_tag() || is_tax() ) ? get_queried_object() : null;
+		/* [20/11/2026] Breed /nl/2026/: una categoria unica non ha copie per lingua; ogni voce prende lo stesso termine col prefisso della sua lingua. */
+		if ( is_object( $archivio ) && isset( $archivio->term_id, $archivio->taxonomy ) && function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( (string) $archivio->taxonomy ) ) {
+			foreach ( array_keys( $links ) as $lingua_link ) {
+				$GLOBALS['mee_lang_lingua_link'] = (string) $lingua_link;
+				$collegamento = get_term_link( (int) $archivio->term_id, $archivio->taxonomy );
+				if ( is_string( $collegamento ) && '' !== $collegamento ) {
+					$links[ $lingua_link ] = $collegamento;
+				}
+			}
+			unset( $GLOBALS['mee_lang_lingua_link'] );
+			$archivio = null;
+		}
 		if ( is_object( $archivio ) && isset( $archivio->term_id, $archivio->taxonomy ) && function_exists( 'mee_lang_woo_lingua_del_termine' ) ) {
 			$gruppo = function_exists( 'mee_lang_woo_termini_del_gruppo' ) ? (array) mee_lang_woo_termini_del_gruppo( (int) $archivio->term_id ) : array();
 			$uguali = get_terms( array( 'taxonomy' => $archivio->taxonomy, 'slug' => $archivio->slug, 'hide_empty' => false ) );

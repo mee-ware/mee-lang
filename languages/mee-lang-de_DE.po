@@ -2463,3 +2463,7 @@ msgstr[1] "Mit Ihren aktuellen Inhalten laufen bis zu %s weitere Sprachen proble
 #: includes/pannello.php
 msgid "Show drafts"
 msgstr "Entwürfe anzeigen"
+
+#. translators: %s: language name
+msgid "Description (%s)"
+msgstr "Beschreibung (%s)"

@@ -167,6 +167,7 @@ mee_lang_carica( 'woocommerce.php' );
 mee_lang_carica( 'woocommerce-negozio.php' );
 /* [19/11/2026] Categorie e tag unici: fusione reversibile delle copie per lingua. */
 mee_lang_carica( 'termini-fusi.php' );
+mee_lang_carica( 'termini-descrizione.php' ); // [20/11/2026] descrizione della categoria unica per lingua
 
 mee_lang_carica( 'attivazione.php' );
 mee_lang_carica( 'pannello.php' );

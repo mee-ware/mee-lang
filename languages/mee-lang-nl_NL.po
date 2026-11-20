@@ -2423,3 +2423,7 @@ msgstr[1] "Met je huidige inhoud werken tot %s extra talen probleemloos."
 #: includes/pannello.php
 msgid "Show drafts"
 msgstr "Concepten tonen"
+
+#. translators: %s: language name
+msgid "Description (%s)"
+msgstr "Beschrijving (%s)"

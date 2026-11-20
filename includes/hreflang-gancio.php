@@ -34,6 +34,18 @@ function mee_lang_hreflang_del_post() {
 		if ( ! is_object( $termine ) || empty( $termine->term_id ) || ! function_exists( 'mee_lang_woo_termini_del_gruppo' ) ) {
 			return '';
 		}
+		if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( (string) $termine->taxonomy ) ) {
+			$traduzioni = array();
+			foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
+				$GLOBALS['mee_lang_lingua_link'] = (string) $lingua;
+				$link = get_term_link( (int) $termine->term_id, (string) $termine->taxonomy );
+				if ( ! is_wp_error( $link ) && is_string( $link ) && '' !== $link ) {
+					$traduzioni[ $lingua ] = $link;
+				}
+			}
+			unset( $GLOBALS['mee_lang_lingua_link'] );
+			return count( $traduzioni ) < 2 ? '' : mee_lang_hreflang_tags( array_keys( $traduzioni ), $traduzioni, mee_lang_lingua_del_sito() );
+		}
 		$gruppo = mee_lang_woo_termini_del_gruppo( (int) $termine->term_id );
 		if ( count( $gruppo ) < 2 ) {
 			return '';
@@ -85,7 +97,7 @@ function mee_lang_stampa_hreflang() {
 	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
 		return;
 	}
-	if ( ! is_singular() && ! is_tax() ) {
+	if ( ! is_singular() && ! is_tax() && ! is_category() && ! is_tag() ) { // [20/11/2026] is_tax() e' falso per categorie e tag
 		return;
 	}
 	$nostri = mee_lang_hreflang_del_post();
@@ -123,7 +135,7 @@ function mee_lang_hreflang_apri() {
 		return;
 	}
 	/* [6/11/2026] Stessa condizione di mee_lang_stampa_hreflang(): sugli archivi usciva la serie della home. */
-	if ( ! is_singular() && ! is_tax() ) {
+	if ( ! is_singular() && ! is_tax() && ! is_category() && ! is_tag() ) { // [20/11/2026] is_tax() e' falso per categorie e tag
 		return;
 	}
 	$memoria          =& mee_lang_hreflang_memoria();

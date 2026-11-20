@@ -266,5 +266,21 @@ mee_lang_fusione_annulla();
 $GLOBALS['__term_meta'][801] = $GLOBALS['__term_meta'][802] = array();
 $gruppo_prodotti = array( 'tipo' => 'termine', 'base' => array( 'lingua' => 'en', 'id' => 801 ), 'membri' => array( 'en' => array( 'id' => 801, 'tassonomia' => 'product_cat' ), 'it' => array( 'id' => 802, 'tassonomia' => 'product_cat' ) ) );
 verifica( true === mee_lang_import_adotta_gruppo( $gruppo_prodotti, array() ) && 'it' === get_term_meta( 802, 'mee_lang', true ) && null !== get_term( 802 ), 'l\'import tiene le categorie prodotto in copia per lingua, come prima' );
+/* [20/11/2026] Breed /nl/2026/: sull'archivio di una categoria unica il selettore dava a «en» il link olandese e a «it» la home. */
+$_SERVER['REQUEST_URI'] = '/it/news/';
+$GLOBALS['mee_lang_lingua_link'] = 'en';
+verifica( 'https://example.test/news/' === get_term_link( 101, 'category' ), 'categoria unica: con la lingua chiesta en il link non ha prefisso, anche da /it/' );
+unset( $GLOBALS['mee_lang_lingua_link'] );
+$tag = (string) mee_lang_hreflang_del_post();
+verifica( false !== strpos( $tag, 'https://example.test/news/' ) && false !== strpos( $tag, 'https://example.test/it/news/' ), 'archivio della categoria unica: hreflang con lo stesso termine in en e in it' );
+/* [20/11/2026] la categoria unica tiene una descrizione per lingua (Breed: uno shortcode Content Views per lingua). */
+@include_once dirname( __DIR__ ) . '/includes/termini-descrizione.php';
+update_term_meta( 101, 'mee_lang_descrizione_it', '[pt_view id="it1"]' );
+$_SERVER['REQUEST_URI'] = '/it/news/';
+$t = function_exists( 'mee_lang_descrizione_nel_termine' ) ? mee_lang_descrizione_nel_termine( clone get_term( 101 ), 'category' ) : null;
+verifica( is_object( $t ) && '[pt_view id="it1"]' === $t->description, 'su /it/ la categoria unica mostra la sua descrizione italiana' );
+$_SERVER['REQUEST_URI'] = '/news/';
+$t = function_exists( 'mee_lang_descrizione_nel_termine' ) ? mee_lang_descrizione_nel_termine( clone get_term( 101 ), 'category' ) : null;
+verifica( is_object( $t ) && '[pt_view id="it1"]' !== (string) $t->description, 'nella lingua del sito resta la descrizione normale' );
 echo $ko ? "{$ko} PROVE ROSSE\n" : "TUTTO VERDE\n";
 exit( $ko ? 1 : 0 );
