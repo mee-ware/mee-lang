@@ -20,7 +20,12 @@ if ( ! function_exists( 'mee_lang_descrizione_in_lingua' ) ) {
 		if ( ! is_object( $wpdb ) || ! isset( $wpdb->termmeta, $wpdb->term_taxonomy ) ) {
 			return '';
 		}
-		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT x.description FROM {$wpdb->termmeta} f INNER JOIN {$wpdb->termmeta} l ON l.term_id = f.term_id AND l.meta_key = 'mee_lang' AND l.meta_value = %s INNER JOIN {$wpdb->term_taxonomy} x ON x.term_id = f.term_id WHERE f.meta_key = 'mee_lang_fuso' AND f.meta_value = %s LIMIT 1", (string) $lingua, (string) (int) $term_id ) );
+		static $gia = array(); // revisione GLM: la stessa categoria si rilegge molte volte per pagina
+		$chiave = (int) $term_id . ':' . $lingua;
+		if ( isset( $gia[ $chiave ] ) ) {
+			return $gia[ $chiave ];
+		}
+		return $gia[ $chiave ] = (string) $wpdb->get_var( $wpdb->prepare( "SELECT x.description FROM {$wpdb->termmeta} f INNER JOIN {$wpdb->termmeta} l ON l.term_id = f.term_id AND l.meta_key = 'mee_lang' AND l.meta_value = %s INNER JOIN {$wpdb->term_taxonomy} x ON x.term_id = f.term_id WHERE f.meta_key = 'mee_lang_fuso' AND f.meta_value = %s LIMIT 1", (string) $lingua, (string) (int) $term_id ) );
 	}
 }
 
