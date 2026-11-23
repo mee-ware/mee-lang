@@ -20,15 +20,12 @@ mee-lang Bilingual translates a WordPress and WooCommerce site into one addition
 
 **WooCommerce is included:** products, variations, categories, tags, cart and checkout.
 
-= Two models: one writes, one checks =
+= How the translation works =
 
-The translation runs in two steps, with two different models. It costs less and it is safer than one model doing everything.
+Each text is translated once, with the service you choose. You bring your own API key and pick the provider (and, where the provider offers one, the model); there is no second pass and no second service.
 
-* **The draft comes from the cheap model.** A small model translates most texts well, for a fraction of the price.
-* **The check comes from a better model, or one from another family.** The reviewer writes only the corrections: if it rewrites the whole text it costs as much as translating.
-* **Why another family.** Two models from the same maker learned from the same texts, so they get the same things wrong: on a dish name or a false friend the check confirms the mistake instead of fixing it. A model from another family, or a local one, sees the error with different eyes.
-* **The glossary makes it work.** Dish names, brands, words that must not be translated: if they are in the glossary, neither model touches them.
-* **What no model can promise.** Numbers, prices, times, links and people's names are compared automatically between original and translation, and that check works for the languages you do not speak too.
+* **Your glossary wins.** Dish names, brands, words that must not be translated: if they are in the glossary, they come back exactly as you wrote them, whatever the service returned.
+* **What is compared automatically.** Numbers, prices, times, links and people's names are compared automatically between the original and the translation, and that check works for the languages you do not speak too.
 
 = The problems it solves =
 
