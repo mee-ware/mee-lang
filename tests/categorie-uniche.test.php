@@ -219,6 +219,12 @@ $prima_rel  = $GLOBALS['__rel'];
 $prima_meta = $GLOBALS['__term_meta'];
 $problema = function_exists( 'mee_lang_termini_doppi_problema' ) ? mee_lang_termini_doppi_problema() : null;
 verifica( is_array( $problema ) && 'termini_doppi' === $problema['chiave'] && false !== strpos( $problema['testo'], '2 ' ) && false === stripos( $problema['perche'], 'delete' ), 'il controllo struttura propone di fondere 2 categorie e non parla di cancellare' );
+/* [23/11/2026] Revisione wordpress.org: il Fix a mano chiede edit_post su ogni articolo che la fusione sposta. */
+if ( ! function_exists( 'current_user_can' ) ) { function current_user_can( $cap, $id = 0 ) { return ! in_array( (int) $id, $GLOBALS['__vietati'] ?? array(), true ); } }
+$GLOBALS['__vietati'] = array( 6 );
+verifica( function_exists( 'mee_lang_puo_fondere_tutti' ) && false === mee_lang_puo_fondere_tutti() && $prima_rel === $GLOBALS['__rel'], 'senza permesso sull\'articolo 6 il Fix delle categorie non si puo\' fare e non sposta niente' );
+$GLOBALS['__vietati'] = array();
+verifica( function_exists( 'mee_lang_puo_fondere_tutti' ) && true === mee_lang_puo_fondere_tutti(), 'con il permesso su tutti gli articoli il Fix si puo\' fare' );
 $fuse = function_exists( 'mee_lang_fondi_tutti_i_termini' ) ? mee_lang_fondi_tutti_i_termini() : 0;
 verifica( 2 === $fuse, 'la fusione unisce le 2 copie (201 e 202)' );
 verifica( array( 5, 6, 8, 7 ) === get_objects_in_term( 101, 'category' ), 'gli articoli delle copie passano tutti alla categoria 101' );

@@ -919,16 +919,14 @@ if ( ! function_exists( 'mee_lang_collega' ) ) {
 
 		if ( '' === (string) $lingua ) {
 			/* [7/11/2026] Il revisore di wordpress.org non accetta un commento che
-			   rimanda a un controllo fatto altrove: il nonce e i permessi si
-			   verificano QUI, dove il valore si legge. Quando la lingua arriva
-			   come argomento (controllo-gruppi) questo ramo non si tocca. */
-			if ( isset( $_REQUEST['mee_lang_collega_lingua'] ) || isset( $_REQUEST['lingua'] ) ) {
-				$nonce_ok = function_exists( 'wp_verify_nonce' )
-					&& isset( $_REQUEST['_wpnonce'] )
-					&& wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_REQUEST['_wpnonce'] ) ), 'mee_lang_collega' );
-				if ( ! $nonce_ok || ( function_exists( 'current_user_can' ) && $base_id > 0 && ! current_user_can( 'edit_post', $base_id ) ) ) {
-					return false;
-				}
+			   rimanda a un controllo fatto altrove: il nonce si verifica QUI, dove il
+			   valore si legge. [23/11/2026] Per primo e senza condizioni: senza nonce
+			   valido non si legge niente dalla richiesta. Quando la lingua arriva come
+			   argomento (controllo-gruppi, admin-usabilita) il chiamante ha gia' nonce
+			   e permessi suoi. */
+			$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['_wpnonce'] ) ) : '';
+			if ( '' === $nonce || ! function_exists( 'wp_verify_nonce' ) || ! wp_verify_nonce( $nonce, 'mee_lang_collega' ) ) {
+				return false;
 			}
 			if ( isset( $_REQUEST['mee_lang_collega_lingua'] ) ) {
 				$lingua = sanitize_key( wp_unslash( $_REQUEST['mee_lang_collega_lingua'] ) );
@@ -973,6 +971,16 @@ if ( ! function_exists( 'mee_lang_collega' ) ) {
 
 		if ( $lingua === $lingua_base ) {
 			return false;
+		}
+
+		/* [23/11/2026] Revisione wordpress.org: il gruppo si riscrive su ogni membro gia' presente, quindi serve il
+		   permesso su ognuno. Se ne manca uno non si scrive niente (tutto o niente). */
+		if ( function_exists( 'current_user_can' ) ) {
+			foreach ( (array) mee_lang_gruppo( $base_id ) as $membro ) {
+				if ( (int) $membro > 0 && ! current_user_can( 'edit_post', (int) $membro ) ) {
+					return false;
+				}
+			}
 		}
 
 		mee_lang_assicura_lingua_base( $base_id, $lingua_base );

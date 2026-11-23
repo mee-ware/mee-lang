@@ -41,7 +41,7 @@ if ( ! function_exists( 'sanitize_title' ) ) { function sanitize_title( $t ) { r
 if ( ! function_exists( 'maybe_unserialize' ) ) { function maybe_unserialize( $v ) { return $v; } }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $t ) { return strip_tags( (string) $t ); } }
 if ( ! function_exists( 'selected' ) ) { function selected( $a, $b, $e = true ) { return (string) $a === (string) $b ? ' selected="selected"' : ''; } }
-if ( ! function_exists( 'current_user_can' ) ) { function current_user_can( $cap, $id = 0 ) { return true; } }
+if ( ! function_exists( 'current_user_can' ) ) { function current_user_can( $cap, $id = 0 ) { return ! in_array( (int) $id, $GLOBALS['__vietati'] ?? array(), true ); } }
 if ( ! function_exists( 'get_the_title' ) ) { function get_the_title( $id = 0 ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? (string) $p->post_title : ''; } }
 if ( ! function_exists( 'admin_url' ) ) { function admin_url( $path = '' ) { return 'https://sito.test/wp-admin/' . ltrim( (string) $path, '/' ); } }
 if ( ! function_exists( 'get_post' ) ) {
@@ -208,6 +208,15 @@ mee_lang_controllo_gruppi_applica( $chiave_c );
 
 ok( isset( $GLOBALS['__post'][2032] ), 'la pagina non e\' stata cancellata' );
 ok( 'draft' === (string) get_post_status( 2032 ), '«Nascondila» mette la pagina in bozza' );
+
+/* [23/11/2026] Revisione wordpress.org: senza edit_post sulla pagina «Nascondila» non la tocca. */
+ml_reset_scenario();
+crea_post( 2032, 'NoWeapon.world - mobile', '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->', 'it' );
+$GLOBALS['__icl_translations'] = array();
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it' );
+$GLOBALS['__vietati'] = array( 2032 );
+ok( 0 === mee_lang_controllo_gruppi_applica( $chiave_c ) && 'draft' !== (string) get_post_status( 2032 ), 'senza permesso sulla pagina «Nascondila» non la mette in bozza' );
+$GLOBALS['__vietati'] = array();
 
 /* Scenario (d): due post pubblicati con lo stesso slug, uno senza riga WPML:
    NON esce 'nascosta_prima'. */

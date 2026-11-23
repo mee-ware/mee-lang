@@ -1702,7 +1702,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 		if ( function_exists( 'check_admin_referer' ) ) {
 			check_admin_referer( 'mee_lang_controllo_gruppi' );
 		}
-		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_pages' ) ) {
+		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
 			if ( function_exists( 'wp_die' ) ) {
 				wp_die( esc_html( __( 'You do not have permission to make this change.', 'mee-lang' ) ), 403 );
 			}
@@ -1732,10 +1732,34 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_correggi_azione' ) ) {
 	}
 }
 
+if ( ! function_exists( 'mee_lang_controllo_gruppi_puo_modificare' ) ) {
+	/**
+	 * [23/11/2026] Vero solo se l'utente puo' modificare TUTTI gli articoli indicati.
+	 *
+	 * @param array $ids ID degli articoli.
+	 * @return bool
+	 */
+	function mee_lang_controllo_gruppi_puo_modificare( $ids ) {
+		if ( ! function_exists( 'current_user_can' ) ) {
+			return true;
+		}
+		foreach ( array_unique( array_map( 'intval', (array) $ids ) ) as $id ) {
+			if ( $id > 0 && ! current_user_can( 'edit_post', $id ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+}
+
 if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 	function mee_lang_controllo_gruppi_applica( $chiave, $lingue_scelte = array() ) {
 		$fatte = 0;
 		if ( 'termini_doppi' === $chiave && function_exists( 'mee_lang_fondi_tutti_i_termini' ) ) {
+			/* [23/11/2026] Revisione wordpress.org: edit_post su ogni articolo che la fusione sposta. */
+			if ( function_exists( 'mee_lang_puo_fondere_tutti' ) && ! mee_lang_puo_fondere_tutti() ) {
+				return 0;
+			}
 			return (int) mee_lang_fondi_tutti_i_termini();
 		}
 		$lingue_scelte = is_array( $lingue_scelte ) ? $lingue_scelte : array();
@@ -1756,7 +1780,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 				if ( $post_id_nascosta <= 0 && isset( $problema_match['id_post'] ) ) {
 					$post_id_nascosta = (int) $problema_match['id_post'];
 				}
-				if ( $post_id_nascosta <= 0 ) {
+				if ( $post_id_nascosta <= 0 || ! mee_lang_controllo_gruppi_puo_modificare( array( $post_id_nascosta ) ) ) {
 					return $fatte;
 				}
 				if ( function_exists( 'wp_update_post' ) ) {
@@ -1768,7 +1792,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 			if ( isset( $problema_match['tipo'] ) && 'piu_lingue_pagina' === (string) $problema_match['tipo'] ) {
 				$applica_piu = isset( $problema_match['applica'] ) && is_array( $problema_match['applica'] ) ? $problema_match['applica'] : array();
 				$post_id_piu = isset( $applica_piu['post_id'] ) ? (int) $applica_piu['post_id'] : 0;
-				if ( $post_id_piu <= 0 ) {
+				if ( $post_id_piu <= 0 || ! mee_lang_controllo_gruppi_puo_modificare( array( $post_id_piu ) ) ) {
 					return $fatte;
 				}
 				$lingue_piu = isset( $applica_piu['lingue'] ) && is_array( $applica_piu['lingue'] ) ? $applica_piu['lingue'] : array();
@@ -1857,6 +1881,17 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 				$nuova_base = $base;
 			}
 			$base = $nuova_base;
+
+			/* [23/11/2026] Revisione wordpress.org: edit_post su OGNI pagina che la correzione cambia (anche i membri
+			   gia' nel gruppo, che mee_lang_collega riscrive); se ne manca uno questo gruppo non si tocca. */
+			$toccati   = array_keys( $scelte_finali );
+			$toccati[] = (int) $base;
+			foreach ( array_keys( $scelte_finali ) as $id_gruppo ) {
+				$toccati = array_merge( $toccati, array_values( (array) mee_lang_gruppo( (int) $id_gruppo ) ) );
+			}
+			if ( ! mee_lang_controllo_gruppi_puo_modificare( $toccati ) ) {
+				continue;
+			}
 
 			foreach ( $scelte_finali as $id => $lingua ) {
 				if ( '' === $lingua ) {
@@ -2061,7 +2096,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_dismissa_azione' ) ) {
 		if ( function_exists( 'check_admin_referer' ) ) {
 			check_admin_referer( 'mee_lang_controllo_gruppi' );
 		}
-		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'edit_pages' ) ) {
+		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
 			if ( function_exists( 'wp_die' ) ) {
 				wp_die( esc_html( __( 'You do not have permission to make this change.', 'mee-lang' ) ), 403 );
 			}

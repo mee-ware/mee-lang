@@ -49,7 +49,8 @@ if ( ! function_exists( 'maybe_unserialize' ) ) {
 	}
 }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $t ) { return strip_tags( (string) $t ); } }
-if ( ! function_exists( 'current_user_can' ) ) { function current_user_can( $cap, $id = 0 ) { return true; } }
+if ( ! function_exists( 'current_user_can' ) ) { function current_user_can( $cap, $id = 0 ) { return ! in_array( (int) $id, $GLOBALS['__vietati'] ?? array(), true ); } }
+if ( ! function_exists( 'wp_verify_nonce' ) ) { function wp_verify_nonce( $n, $a ) { return 'buono' === $n && 'mee_lang_collega' === $a; } }
 if ( ! function_exists( 'get_the_title' ) ) { function get_the_title( $id = 0 ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? (string) $p->post_title : ''; } }
 if ( ! function_exists( 'admin_url' ) ) { function admin_url( $path = '' ) { return 'https://sito.test/wp-admin/' . ltrim( (string) $path, '/' ); } }
 if ( ! function_exists( 'get_post' ) ) {
@@ -159,5 +160,30 @@ ok( count( $g0b ) === 1 && isset( $g0b['it'] ) && (int) $g0b['it'] === $p0, 'la 
 $g1b = mee_lang_gruppo( $p1 );
 ok( count( $g1b ) === 1 && isset( $g1b['en'] ) && (int) $g1b['en'] === $p1, 'la pagina scollegata resta sola nella sua lingua' );
 
+
+/* [23/11/2026] Revisione wordpress.org: mee_lang_collega riscrive il gruppo su OGNI membro, quindi serve edit_post su
+   ognuno (tutto o niente); con la lingua presa da $_REQUEST il nonce si verifica sempre e per primo. */
+$p2 = 30;
+$GLOBALS['__post'][ $p2 ] = (object) array(
+	'ID' => $p2, 'post_type' => 'page', 'post_status' => 'publish',
+	'post_title' => 'Nederlands', 'post_content' => 'tekst', 'post_excerpt' => 'r', 'post_name' => 'nl',
+	'post_author' => 1, 'post_modified_gmt' => $GLOBALS['__data_base'],
+);
+ok( true === mee_lang_collega( $p0, $p2, 'nl' ), 'collegare la pagina nl riesce' );
+$prima_meta = $GLOBALS['__meta'];
+$GLOBALS['__vietati'] = array( $p2 );
+ok( false === mee_lang_collega( $p0, $p1, 'en' ), 'senza permesso su un membro gia\' nel gruppo il collegamento si ferma' );
+ok( $prima_meta === $GLOBALS['__meta'], 'e non scrive niente su nessuna pagina (tutto o niente)' );
+$GLOBALS['__vietati'] = array();
+$_REQUEST['mee_lang_collega_lingua'] = 'en';
+ok( false === mee_lang_collega( $p0, $p1 ), 'lingua dalla richiesta senza nonce: niente' );
+$_REQUEST['_wpnonce'] = 'cattivo';
+ok( false === mee_lang_collega( $p0, $p1 ), 'lingua dalla richiesta con nonce sbagliato: niente' );
+unset( $_REQUEST['mee_lang_collega_lingua'] );
+ok( false === mee_lang_collega( $p0, $p1 ), 'nessuna lingua e nonce sbagliato: niente' );
+$_REQUEST['mee_lang_collega_lingua'] = 'en';
+$_REQUEST['_wpnonce'] = 'buono';
+ok( true === mee_lang_collega( $p0, $p1 ), 'lingua dalla richiesta con nonce giusto: collega come prima' );
+$_REQUEST = array();
 echo "\n";
 exit( $ko > 0 ? 1 : 0 );

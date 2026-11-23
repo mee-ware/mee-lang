@@ -37,7 +37,7 @@ if ( ! function_exists( 'sanitize_title' ) ) { function sanitize_title( $t ) { r
 if ( ! function_exists( 'maybe_unserialize' ) ) { function maybe_unserialize( $v ) { return $v; } }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $t ) { return strip_tags( (string) $t ); } }
 if ( ! function_exists( 'selected' ) ) { function selected( $a, $b, $e = true ) { return (string) $a === (string) $b ? ' selected="selected"' : ''; } }
-if ( ! function_exists( 'current_user_can' ) ) { function current_user_can( $cap, $id = 0 ) { return true; } }
+if ( ! function_exists( 'current_user_can' ) ) { function current_user_can( $cap, $id = 0 ) { return ! in_array( (int) $id, $GLOBALS['__vietati'] ?? array(), true ) && ! in_array( $cap, $GLOBALS['__caps_no'] ?? array(), true ); } }
 if ( ! function_exists( 'get_the_title' ) ) { function get_the_title( $id = 0 ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? (string) $p->post_title : ''; } }
 if ( ! function_exists( 'admin_url' ) ) { function admin_url( $path = '' ) { return 'https://sito.test/wp-admin/' . ltrim( (string) $path, '/' ); } }
 if ( ! function_exists( 'get_post' ) ) {
@@ -171,6 +171,22 @@ foreach ( array( 'Prenota it', 'Book en', 'Reservieren de', 'Reserveer nl', 'Res
 	ok( strpos( $trovato, $pezzo ) !== false, 'nella proposta di Prenota c\'e\' ' . $pezzo );
 }
 ok( strpos( $trovato, 'manca una lingua' ) === false, 'nessun avviso doppio sui gruppi che la proposta gia\' sistema' );
+
+/* [23/11/2026] Revisione wordpress.org: senza edit_post su una delle pagine «Correggi così» non scrive niente. */
+$prima_meta_cg = $GLOBALS['__meta'];
+$GLOBALS['__vietati'] = array( (int) $book );
+$fatte_cg = 0;
+foreach ( $problemi as $p ) {
+	if ( ! empty( $p['applica'] ) && false !== strpos( (string) ( $p['proposta'] ?? '' ) . (string) ( $p['testo'] ?? '' ) . (string) ( $p['gruppi'] ?? '' ), 'Book' ) ) {
+		$fatte_cg += mee_lang_controllo_gruppi_applica( $p['chiave'] );
+	}
+}
+$GLOBALS['__vietati'] = array();
+$g_cg = mee_lang_gruppo( $prenota );
+ok( 0 === $fatte_cg && ! isset( $g_cg['en'] ), 'senza permesso su Book la correzione del gruppo Prenota non tocca niente' );
+foreach ( array( (int) $book, (int) $prenota ) as $id_cg ) {
+	ok( ( $prima_meta_cg[ $id_cg ] ?? array() ) === ( $GLOBALS['__meta'][ $id_cg ] ?? array() ), 'meta della pagina ' . $id_cg . ' invariati' );
+}
 
 /* «Correggi così» deve cambiare davvero i gruppi. */
 foreach ( $problemi as $p ) {
@@ -481,6 +497,20 @@ register_shutdown_function( function () {
 	echo "\n";
 	exit( $ko > 0 ? 1 : 0 );
 } );
+/* [23/11/2026] Revisione wordpress.org: «Leave as is» e «Fix» vogliono manage_options come il pannello (prima edit_pages). */
+$GLOBALS['__caps_no'] = array( 'manage_options' );
+$_POST['mee_lang_controllo_gruppi_chiave'] = 'chiave_vietata';
+foreach ( array( 'mee_lang_controllo_gruppi_dismissa_azione', 'mee_lang_controllo_gruppi_correggi_azione' ) as $azione_cg ) {
+	try {
+		$azione_cg();
+		$fermato_cg = false;
+	} catch ( RuntimeException $e ) {
+		$fermato_cg = true;
+	}
+	ok( $fermato_cg, $azione_cg . ': con edit_pages ma senza manage_options si ferma' );
+}
+ok( ! in_array( 'chiave_vietata', (array) get_option( 'mee_lang_controllo_gruppi_dismissed', array() ), true ), 'senza manage_options la chiave non e\' salvata' );
+$GLOBALS['__caps_no'] = array();
 $GLOBALS['__transient']['mee_lang_controllo_gruppi_cache'] = array( 'vecchio' );
 $_POST['mee_lang_controllo_gruppi_chiave'] = 'chiave_x';
 mee_lang_controllo_gruppi_dismissa_azione();

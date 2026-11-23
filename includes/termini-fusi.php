@@ -128,6 +128,29 @@ if ( ! function_exists( 'mee_lang_fondi_tutti_i_termini' ) ) {
 }
 
 /**
+ * [23/11/2026] Revisione wordpress.org: il Fix a mano della carta delle categorie sposta articoli di tutto il sito,
+ * quindi chi lo preme deve poter modificare ognuno di quegli articoli. Vero solo se li puo' modificare tutti.
+ */
+if ( ! function_exists( 'mee_lang_puo_fondere_tutti' ) ) {
+	function mee_lang_puo_fondere_tutti() {
+		if ( ! function_exists( 'current_user_can' ) || ! function_exists( 'mee_lang_termini_da_fondere' ) ) {
+			return true;
+		}
+		foreach ( mee_lang_termini_da_fondere() as $da_fondere ) {
+			foreach ( (array) $da_fondere['gruppo'] as $id ) {
+				$oggetti = get_objects_in_term( (int) $id, (string) $da_fondere['tassonomia'] );
+				foreach ( is_wp_error( $oggetti ) ? array() : (array) $oggetti as $oggetto ) {
+					if ( ! current_user_can( 'edit_post', (int) $oggetto ) ) {
+						return false;
+					}
+				}
+			}
+		}
+		return true;
+	}
+}
+
+/**
  * Riavvolge la fusione: ogni articolo torna nei termini di prima, le marche spariscono,
  * la mappa si cancella. Lo chiamano «Undo the import» e uninstall.php.
  *
