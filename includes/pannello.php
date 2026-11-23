@@ -581,7 +581,7 @@ function mee_lang_asset_pannello( $gancio ) {
 	   JavaScript: sta in file suoi e si carica SOLO qui, come tutto il resto
 	   del pannello. Se i file non ci sono ancora, WordPress non se ne accorge
 	   e la stanza funziona lo stesso senza le foto. */
-	$mee_lang_radice = dirname( __DIR__ );
+	$mee_lang_radice = defined( 'MEE_LANG_PLUGIN_DIR' ) ? MEE_LANG_PLUGIN_DIR : dirname( __DIR__ );
 	if ( is_readable( $mee_lang_radice . '/assets/css/contesto.css' ) ) {
 		wp_enqueue_style( 'mee-lang-contesto', mee_lang_url_asset( 'assets/css/contesto.css' ), array( 'mee-lang-pannello' ), mee_lang_versione() );
 	}

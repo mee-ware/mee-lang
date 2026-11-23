@@ -24,10 +24,14 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-/* Another copy of this plugin may sit in a sibling folder and shares these settings: while it is installed, removing this one must not delete them. */
-foreach ( (array) glob( dirname( __DIR__ ) . '/mee-lang*', GLOB_ONLYDIR ) as $mee_lang_altra_copia ) {
-	if ( basename( $mee_lang_altra_copia ) !== basename( __DIR__ ) ) {
-		return;
+/* Another copy of this plugin may sit in a sibling folder and shares these settings: while it is installed, removing this one must not delete them.
+   [23/11/2026] Revisione wordpress.org: si guarda in WP_PLUGIN_DIR (con un symlink la cartella sopra __DIR__ puo' stare fuori da plugins/); la nostra cartella e' quella di WP_UNINSTALL_PLUGIN. */
+if ( defined( 'WP_PLUGIN_DIR' ) && is_dir( WP_PLUGIN_DIR ) ) {
+	$mee_lang_noi = dirname( (string) WP_UNINSTALL_PLUGIN );
+	foreach ( (array) glob( WP_PLUGIN_DIR . '/mee-lang*', GLOB_ONLYDIR ) as $mee_lang_altra_copia ) {
+		if ( basename( $mee_lang_altra_copia ) !== $mee_lang_noi ) {
+			return;
+		}
 	}
 }
 
