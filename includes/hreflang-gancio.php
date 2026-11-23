@@ -117,9 +117,9 @@ function mee_lang_stampa_hreflang() {
  * alle prove, che devono poter ripetere la sequenza piu' volte.
  */
 function &mee_lang_hreflang_memoria( $azzera = false ) {
-	static $memoria = array( 'aperto' => false, 'nostri' => null );
+	static $memoria = array( 'aperto' => false, 'nostri' => null, 'livello' => 0 );
 	if ( $azzera ) {
-		$memoria = array( 'aperto' => false, 'nostri' => null );
+		$memoria = array( 'aperto' => false, 'nostri' => null, 'livello' => 0 );
 	}
 	return $memoria;
 }
@@ -142,7 +142,8 @@ function mee_lang_hreflang_apri() {
 	$memoria['nostri'] = mee_lang_hreflang_del_post();
 	if ( '' !== (string) $memoria['nostri'] ) {
 		ob_start();
-		$memoria['aperto'] = true;
+		$memoria['aperto']  = true;
+		$memoria['livello'] = ob_get_level();
 	}
 }
 
@@ -164,6 +165,17 @@ function mee_lang_hreflang_chiudi() {
 		return;
 	}
 	$memoria['aperto'] = false;
+
+	/* [23/11/2026] Revisione wordpress.org: se in mezzo un altro ha aperto o chiuso un buffer, i buffer degli altri non
+	   si toccano. I nostri tag sono gia' dentro il nostro buffer (stampati a priorita' 1): se e' ancora aperto lo chiude
+	   mee_lang_hreflang_chiudi_tardi() a shutdown, se l'ha chiuso un altro li ha gia' presi con la sua testa. */
+	if ( ob_get_level() !== (int) $memoria['livello'] ) {
+		if ( ob_get_level() > (int) $memoria['livello'] ) {
+			$memoria['tardi'] = true;
+			add_action( 'shutdown', 'mee_lang_hreflang_chiudi_tardi', 0 );
+		}
+		return;
+	}
 
 	$nostri = (string) $memoria['nostri'];
 	$testa  = ob_get_clean();
@@ -187,6 +199,17 @@ function mee_lang_hreflang_chiudi() {
 		$testa .= $nostri;
 	}
 	echo $testa; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $testa e' la testa gia' stampata dagli altri, $nostri passa da esc_attr/esc_url
+}
+
+/**
+ * Chiude il nostro buffer rimasto aperto, solo quando e' di nuovo in cima (shutdown, prima di wp_ob_end_flush_all).
+ */
+function mee_lang_hreflang_chiudi_tardi() {
+	$memoria =& mee_lang_hreflang_memoria();
+	if ( ! empty( $memoria['tardi'] ) && ob_get_level() === (int) $memoria['livello'] ) {
+		$memoria['tardi'] = false;
+		ob_end_flush();
+	}
 }
 
 /**
