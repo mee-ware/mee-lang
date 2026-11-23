@@ -182,9 +182,20 @@ if ( ! function_exists( 'mee_lang_descrizione_avviso' ) ) {
 	}
 	add_action( 'category_term_edit_form_top', 'mee_lang_descrizione_avviso' );
 	add_action( 'post_tag_term_edit_form_top', 'mee_lang_descrizione_avviso' );
+	/* [23/11/2026] Revisione wordpress.org: la regola vale solo sotto la nostra classe, messa sul body della schermata
+	   di modifica di categorie e tag (dove ci sono i campi per lingua), e viaggia su un foglio nostro. */
+	add_filter( 'admin_body_class', function ( $classi ) {
+		$schermo = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( is_object( $schermo ) && 'term' === $schermo->base && ! mee_lang_tassonomia_traducibile( (string) $schermo->taxonomy ) ) {
+			$classi .= ' mee-lang-descrizione-lingue';
+		}
+		return $classi;
+	} );
 	add_action( 'admin_enqueue_scripts', function ( $pagina ) {
 		if ( 'term.php' === $pagina ) {
-			wp_add_inline_style( 'common', '.term-php #description_ifr, .term-php textarea#description { height: 140px !important; min-height: 0 !important; }' );
+			wp_register_style( 'mee-lang-descrizione', false, array(), mee_lang_versione() );
+			wp_enqueue_style( 'mee-lang-descrizione' );
+			wp_add_inline_style( 'mee-lang-descrizione', '.mee-lang-descrizione-lingue #description_ifr, .mee-lang-descrizione-lingue textarea#description { height: 140px !important; min-height: 0 !important; }' );
 		}
 	} );
 }

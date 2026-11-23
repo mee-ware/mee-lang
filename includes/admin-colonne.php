@@ -313,26 +313,35 @@ function mee_lang_admin_filtro_query( $query ) {
  *
  * @return void
  */
+/**
+ * [23/11/2026] Le schermate dove sta la barra della lingua: le nostre e quelle di modifica. Fuori: niente barra
+ * (es. l'accesso) e niente foglio di stile (revisione wordpress.org).
+ *
+ * @param object|null $schermo La schermata di WordPress.
+ * @return bool
+ */
+function mee_lang_admin_barra_dentro( $schermo ) {
+	if ( ! is_object( $schermo ) ) {
+		return false;
+	}
+	$dentro = ( 'post' === $schermo->base )
+		|| ( false !== strpos( (string) $schermo->id, 'mee-lang' ) )
+		|| ( false !== strpos( (string) $schermo->id, 'meetab' ) )
+		|| in_array( $schermo->base, array( 'edit', 'edit-tags', 'upload' ), true );
+	/* Nell'editor di un contenuto la lingua e' quella di quel contenuto: solo i tipi che mee-lang gestisce. */
+	if ( $dentro && 'post' === $schermo->base && ! in_array( isset( $schermo->post_type ) ? $schermo->post_type : '', mee_lang_admin_tipi_colonna(), true ) ) {
+		return false;
+	}
+	return $dentro;
+}
+
 function mee_lang_admin_avviso_editor() {
 	/* [26/10/2026] SU TUTTE LE SCHERMATE DEL PANNELLO, non solo nell'editor.
 	   Il titolare: «io voglio che, quando entro in una pagina, sopra ci deve essere il
 	   selettore della pagina in cui siamo, prima di tutto come WPML». Prima la barra
 	   compariva solo dentro l'editor di un contenuto, e nel resto del pannello non c'era. */
 	$schermo = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	if ( ! $schermo || ! function_exists( 'mee_lang_selettore_elenco' ) ) {
-		return;
-	}
-	/* Nei nostri schermi e in quelli di modifica. Fuori: niente barra (es. l'accesso). */
-	$dentro = ( 'post' === $schermo->base )
-		|| ( false !== strpos( (string) $schermo->id, 'mee-lang' ) )
-		|| ( false !== strpos( (string) $schermo->id, 'meetab' ) )
-		|| in_array( $schermo->base, array( 'edit', 'edit-tags', 'upload' ), true );
-	if ( ! $dentro ) {
-		return;
-	}
-	/* Nell'editor di un contenuto la lingua e' quella di quel contenuto; altrove e'
-	   la lingua che si sta guardando nel pannello. */
-	if ( 'post' === $schermo->base && ! in_array( $schermo->post_type, mee_lang_admin_tipi_colonna(), true ) ) {
+	if ( ! function_exists( 'mee_lang_selettore_elenco' ) || ! mee_lang_admin_barra_dentro( $schermo ) ) {
 		return;
 	}
 
@@ -388,12 +397,6 @@ function mee_lang_admin_avviso_editor() {
 		$elenco = '<span class="mee-lang-voce mee-lang-voce-attiva">'
 			. '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( $bandiera_sola ) . '</span> '
 			. '<span class="mee-lang-nome-lingua">' . esc_html( $nome ) . '</span></span>';
-		if ( false ) {
-			$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
-			$elenco   = '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( $bandiera ) . '</span>'
-				. '<strong>' . esc_html( $nome ) . '</strong>'
-				. ' <span style="opacity:0.85;">' . esc_html( $testo ) . '</span>';
-		}
 		echo wp_kses_post( $elenco );
 
 		/* [26/10/2026] LA TENDINA PER CAMBIARE LINGUA, SEMPRE.
@@ -593,9 +596,13 @@ function mee_lang_admin_stile_selettore( $gancio ) {
 	if ( ! function_exists( 'mee_lang_url_asset' ) || ! function_exists( 'wp_enqueue_style' ) ) {
 		return;
 	}
+	/* [23/11/2026] Revisione wordpress.org: il foglio si carica solo dove c'e' la barra della lingua (che usa le
+	   classi del selettore). Il selettore nella barra nera (ordine del 13/11) resta su ogni pagina: i suoi nodi
+	   sono quelli di WordPress e non usano questo foglio. */
+	if ( ! mee_lang_admin_barra_dentro( function_exists( 'get_current_screen' ) ? get_current_screen() : null ) ) {
+		return;
+	}
 	$versione = function_exists( 'mee_lang_versione' ) ? mee_lang_versione() : '1';
-	/* [13/11/2026] Il selettore sta nella barra nera su OGNI pagina del backend:
-	   il suo foglio serve ovunque, non solo sull'editor. */
 	wp_enqueue_style( 'mee-lang-selettore', mee_lang_url_asset( 'assets/css/selettore.css' ), array(), $versione );
 
 	/* [7/11/2026] Il revisore di wordpress.org: niente <style> stampato a mano.
