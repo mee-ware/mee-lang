@@ -36,7 +36,9 @@ if ( ! function_exists( 'mee_lang_assegna_domini' ) ) {
 				if ( empty( $trovati ) ) {
 					continue;
 				}
-				require_once ABSPATH . WPINC . '/pomo/' . ( 'mo' === $estensione ? 'mo' : 'po' ) . '.php';
+				if ( ! class_exists( 'mo' === $estensione ? 'MO' : 'PO', false ) ) {
+					require_once ABSPATH . WPINC . '/pomo/' . ( 'mo' === $estensione ? 'mo' : 'po' ) . '.php';
+				}
 				$oggetto = ( 'mo' === $estensione ) ? new MO() : new PO();
 				if ( $oggetto->import_from_file( $trovati[0] ) ) {
 					foreach ( (array) $oggetto->entries as $voce ) {

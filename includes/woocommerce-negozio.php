@@ -1426,7 +1426,7 @@ if ( ! function_exists( 'mee_lang_woo_pacchetti_lingua' ) ) {
 
 		$nota = '';
 		try {
-			if ( defined( 'ABSPATH' ) ) {
+			if ( defined( 'ABSPATH' ) && ( ! function_exists( 'wp_download_language_pack' ) || ! function_exists( 'wp_get_translation_updates' ) || ! class_exists( 'Language_Pack_Upgrader', false ) ) ) {
 				foreach ( array( 'wp-admin/includes/file.php', 'wp-admin/includes/misc.php', 'wp-admin/includes/translation-install.php', 'wp-admin/includes/update.php', 'wp-admin/includes/class-wp-upgrader.php' ) as $file ) {
 					if ( file_exists( ABSPATH . $file ) ) {
 						require_once ABSPATH . $file;

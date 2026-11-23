@@ -38,7 +38,7 @@ if ( ! function_exists( 'mee_lang_catalogo' ) ) {
 				if ( ! is_readable( $file ) ) {
 					continue;
 				}
-				if ( defined( 'ABSPATH' ) && defined( 'WPINC' ) ) {
+				if ( ! class_exists( $classe, false ) && defined( 'ABSPATH' ) && defined( 'WPINC' ) ) {
 					require_once ABSPATH . WPINC . '/pomo/' . $estensione . '.php';
 				}
 				if ( ! class_exists( $classe ) ) {
