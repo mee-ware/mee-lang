@@ -201,9 +201,9 @@ function mee_lang_lingue_secondarie() {
 /* FINE-SOLO-PRO */
 
 /**
- * Perche' una lingua non si puo' aggiungere. Torna '' quando si puo' fare.
- * I motivi sono quattro e sono gli stessi che poi diventano il messaggio a
- * schermo: 'non_valida', 'base', 'gia_presente', 'pieno'.
+ * Perche' una lingua non si puo' scegliere. Torna '' quando si puo' fare.
+ * I motivi sono gli stessi che poi diventano il messaggio a schermo:
+ * 'non_valida', 'base', 'gia_presente'.
  */
 function mee_lang_motivo_rifiuto( $codice, $lingue ) {
 	$codice = mee_lang_normalizza_codice( $codice );
@@ -226,9 +226,8 @@ function mee_lang_motivo_rifiuto( $codice, $lingue ) {
 	if ( count( (array) $lingue ) >= mee_lang_lingue_secondarie() ) {
 		return 'pieno';
 	}
-	return '';
 	/* FINE-SOLO-PRO */
-	return array() !== (array) $lingue ? 'pieno' : '';
+	return '';
 }
 
 /**
@@ -252,8 +251,11 @@ function mee_lang_aggiungi_lingua( $codice, $lingue = null ) {
 	if ( '' !== mee_lang_motivo_rifiuto( $codice, $lingue ) ) {
 		return $lingue;
 	}
-	$lingue[] = mee_lang_normalizza_codice( $codice );
-	return $lingue;
+	/* [23/11/2026] Revisione wordpress.org, titolare: «Abbiamo fatto bilingue e basta.» La lingua di traduzione e'
+	   UNA impostazione: sceglierne una sostituisce quella di prima (le sue pagine restano, nessuna si cancella). */
+	$scelta = array( mee_lang_normalizza_codice( $codice ) );
+	/* SOLO-PRO */ $scelta = array_merge( $lingue, $scelta ); /* FINE-SOLO-PRO */
+	return $scelta;
 }
 
 /**
@@ -392,7 +394,9 @@ function mee_lang_messaggi_esito() {
 		'aggiunta'     => __( 'Language added.', 'mee-lang' ),
 		'gia_presente' => __( 'That language was already there.', 'mee-lang' ),
 		'non_valida'   => __( 'This language is not available: pick one from the list.', 'mee-lang' ),
+		/* SOLO-PRO */
 		'pieno'        => __( 'This plugin handles the site language and one translation language.', 'mee-lang' ),
+		/* FINE-SOLO-PRO */
 		/* SOLO-PRO */
 		'pieno'        => __( 'Free works with two languages. For more languages, install Pro: it is a separate product.', 'mee-lang' ),
 		/* FINE-SOLO-PRO */
@@ -494,12 +498,11 @@ function mee_lang_menu() {
 		'mee_lang_page_guida'
 	);
 
+	/* SOLO-PRO */
 	/* [9/11/2026] Ordine del titolare: la voce «Install Pro» deve stare NEL
-	   menu, come fa Elementor Pro. Un'icona, una riga, porta al prodotto.
-	   [11/11/2026] Con il Pro attivo non compare: ce l'hai gia'. */
-	$mee_lang_mostra_pro = true;
-	/* SOLO-PRO */ $mee_lang_mostra_pro = ! ( function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva() ); /* FINE-SOLO-PRO */
-	if ( $mee_lang_mostra_pro ) {
+	   menu, come fa Elementor Pro. [11/11/2026] Con il Pro attivo non compare.
+	   [23/11/2026] Solo nel Pro: dal Free tolta per la revisione di wordpress.org. */
+	if ( ! ( function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva() ) ) {
 	add_submenu_page(
 		mee_lang_slug_pannello(),
 		__( 'mee-lang Pro', 'mee-lang' ),
@@ -509,6 +512,7 @@ function mee_lang_menu() {
 		'mee_lang_page_pro'
 	);
 	}
+	/* FINE-SOLO-PRO */
 
 	/* [10/11/2026] LA VOCE PRINCIPALE DEVE PORTARE AL PANNELLO.
 	   Prima qui si toglieva la prima voce del sotto-menu (quella che WordPress
@@ -525,6 +529,7 @@ function mee_lang_menu() {
 	}
 }
 
+/* SOLO-PRO */
 if ( ! function_exists( 'mee_lang_page_pro' ) ) {
 	/**
 	 * La pagina che si apre dalla voce Install Pro.
@@ -542,6 +547,7 @@ if ( ! function_exists( 'mee_lang_page_pro' ) ) {
 		echo '</div>';
 	}
 }
+/* FINE-SOLO-PRO */
 
 /**
  * La page della voce Guida: un riquadro che manda alla guida completa.
@@ -817,9 +823,8 @@ function mee_lang_testata( $scheda = '' ) {
 		mee_lang_aiuto( (string) mee_lang_parametro_get( 'scheda' ) );
 	}
 
-	$abbiamo_il_pro = false;
-	/* SOLO-PRO */ $abbiamo_il_pro = function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva(); /* FINE-SOLO-PRO */
-	if ( ! $abbiamo_il_pro ) {
+	/* SOLO-PRO */
+	if ( ! ( function_exists( 'mee_lang_licenza_attiva' ) && mee_lang_licenza_attiva() ) ) {
 		echo '<p class="mee-lang-nota mee-lang-nota-piu-lingue">'
 			. esc_html__( 'mee-lang Pro is a separate plugin for sites with more than one translation language.', 'mee-lang' )
 			. ' <a class="mee-lang-upgrade" href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">'
@@ -827,6 +832,7 @@ function mee_lang_testata( $scheda = '' ) {
 			. '</a>'
 			. '</p>';
 	}
+	/* FINE-SOLO-PRO */
 
 	echo '</header>';
 
@@ -1066,6 +1072,9 @@ function mee_lang_vista_lingue() {
 		<?php endforeach; ?>
 	</ul>
 
+	<?php
+	/* SOLO-PRO */
+	?>
 	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Add a language', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'lingue' ); } ?></h2>
 
 	<?php if ( empty( $da_aggiungere ) ) : ?>
@@ -1085,7 +1094,7 @@ function mee_lang_vista_lingue() {
 				<?php esc_html_e( 'Add language', 'mee-lang' ); ?>
 			</button>
 		</form>
-		<?php /* SOLO-PRO */ ?>
+		<?php /* capacita' del Pro */ ?>
 		<?php $mee_lang_cap = function_exists( 'mee_lang_capacita' ) ? mee_lang_capacita( 1 ) : array(); ?>
 		<?php if ( ! empty( $mee_lang_cap['copie'] ) ) : ?>
 			<p class="mee-lang-nota"><?php echo esc_html( sprintf( /* translators: 1: number of copies, 2: minutes of work. */ __( 'Each language you add makes a copy of each of your pages, posts and products: %1$s copies, about %2$s minutes of work.', 'mee-lang' ), number_format_i18n( $mee_lang_cap['copie'] ), number_format_i18n( $mee_lang_cap['minuti'], 1 ) ) ); ?></p>
@@ -1093,8 +1102,64 @@ function mee_lang_vista_lingue() {
 			<p class="mee-lang-nota"><?php echo esc_html( sprintf( /* translators: %s: number of languages. */ _n( 'With your current content, %s more language runs comfortably.', 'With your current content, up to %s more languages run comfortably.', (int) $mee_lang_cap['lingue_max'], 'mee-lang' ), number_format_i18n( $mee_lang_cap['lingue_max'] ) ) ); ?></p>
 			<?php endif; ?>
 		<?php endif; ?>
-		<?php /* FINE-SOLO-PRO */ ?>
+		<?php /* fine capacita' */ ?>
 	<?php endif; ?>
+	<?php
+	return;
+	/* FINE-SOLO-PRO */
+	/* [23/11/2026] Revisione wordpress.org: la lingua di traduzione e' UNA impostazione, un solo menu. */
+	mee_lang_vista_lingua_di_traduzione( $righe, $da_aggiungere, $indirizzo );
+}
+
+/**
+ * [23/11/2026] La lingua di traduzione: un menu e un bottone. Se ce n'e' gia' una, sceglierne un'altra la
+ * sostituisce, dopo una conferma; le pagine della lingua di prima restano sul sito come sono.
+ *
+ * @param array  $righe         Le lingue attive (sito e traduzione).
+ * @param array  $da_aggiungere Le lingue che si possono scegliere.
+ * @param string $indirizzo     admin-post.php.
+ * @return void
+ */
+function mee_lang_vista_lingua_di_traduzione( $righe, $da_aggiungere, $indirizzo ) {
+	$attuale = '';
+	foreach ( (array) $righe as $riga ) {
+		if ( empty( $riga['e_base'] ) ) {
+			$attuale = (string) $riga['nome'];
+		}
+	}
+	?>
+	<h2 class="mee-lang-titolo"><?php esc_html_e( 'Translation language', 'mee-lang' ); ?><?php if ( function_exists( 'mee_lang_aiuto' ) ) { mee_lang_aiuto( 'lingue' ); } ?></h2>
+	<?php if ( '' !== $attuale ) : ?>
+		<p class="mee-lang-nota"><?php esc_html_e( 'Choosing another language replaces the current one. The pages in the current language stay on the site as they are; nothing is deleted, but mee-lang no longer links them as translations.', 'mee-lang' ); ?></p>
+	<?php endif; ?>
+	<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-aggiungi">
+		<input type="hidden" name="action" value="mee_lang_salva_lingue" />
+		<input type="hidden" name="mee_lang_azione" value="aggiungi" />
+		<?php wp_nonce_field( 'mee_lang_salva_lingue' ); ?>
+		<label class="mee-lang-per-lettori" for="mee-lang-codice"><?php esc_html_e( 'Translation language', 'mee-lang' ); ?></label>
+		<select name="mee_lang_codice" id="mee-lang-codice" class="mee-lang-select">
+			<?php foreach ( (array) $da_aggiungere as $codice => $nome ) : ?>
+				<option value="<?php echo esc_attr( $codice ); ?>"><?php echo esc_html( $nome ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<?php if ( '' === $attuale ) : ?>
+			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande"><?php esc_html_e( 'Add language', 'mee-lang' ); ?></button>
+		<?php else : ?>
+			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande"
+				data-mee-lang-conferma="<?php echo esc_attr__( 'Change the translation language? The pages in the current language stay on the site; nothing is deleted.', 'mee-lang' ); ?>">
+				<?php esc_html_e( 'Change language', 'mee-lang' ); ?>
+			</button>
+		<?php endif; ?>
+	</form>
+	<p class="mee-lang-nota">
+		<?php
+		printf(
+			/* translators: %s: link to mee-lang Pro. */
+			esc_html__( 'This edition handles the site language and one translation language. Sites that need more than one translation language use %s, a separate plugin.', 'mee-lang' ),
+			'<a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">' . esc_html__( 'mee-lang Pro', 'mee-lang' ) . '</a>'
+		);
+		?>
+	</p>
 	<?php
 }
 
@@ -3053,6 +3118,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 		</ul>
 	</div>
 
+	<?php /* SOLO-PRO */ ?>
 	<?php
 	/* [8/11/2026] Ordine del titolare: il link per avere altre lingue ci deve
 	   stare, se no nessuno sa come comprarle. Discreto, in fondo alle
@@ -3060,8 +3126,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 	   del plugin: cosi' resta anche la regola 5 di wordpress.org. */
 	?>
 	<?php
-	$mee_lang_mostra_nota = true;
-	/* SOLO-PRO */ $mee_lang_mostra_nota = (int) get_option( 'mee_lang_license_max_languages', 0 ) <= 2; /* FINE-SOLO-PRO */
+	$mee_lang_mostra_nota = (int) get_option( 'mee_lang_license_max_languages', 0 ) <= 2;
 	if ( $mee_lang_mostra_nota ) :
 		?>
 	<p class="mee-lang-nota" style="margin:18px 0 0;">
@@ -3074,6 +3139,7 @@ function mee_lang_import_cosa_non_importo( $prova = array() ) {
 		?>
 	</p>
 	<?php endif; ?>
+	<?php /* FINE-SOLO-PRO */ ?>
 	<?php
 }
 
@@ -3177,7 +3243,10 @@ function mee_lang_vista_importa() {
 				break;
 			}
 			/* translators: %s: name of the other multilingual plugin (e.g. Polylang). */
-			printf( esc_html__( "While %s is active, mee-lang changes nothing on the site: run the import and it switches itself off.", 'mee-lang' ), esc_html( $mee_lang_nome_fonte_attiva ) );
+			$mee_lang_frase_attiva = __( 'While %s is active, mee-lang changes nothing on the site. Run the import: when it finishes, the old plugin is turned off only if you leave the box below ticked.', 'mee-lang' );
+			/* SOLO-PRO */ $mee_lang_frase_attiva = __( 'While %s is active, mee-lang changes nothing on the site: run the import and it switches itself off.', 'mee-lang' ); /* FINE-SOLO-PRO */
+			/* translators: %s: name of the other multilingual plugin (e.g. Polylang). */
+			printf( esc_html( $mee_lang_frase_attiva ), esc_html( $mee_lang_nome_fonte_attiva ) );
 			?>
 		</p>
 		<ul class="mee-lang-importa-trovati">
@@ -3211,6 +3280,7 @@ function mee_lang_vista_importa() {
 		</div>
 	<?php endif; ?>
 
+	<?php /* SOLO-PRO */ ?>
 	<?php if ( function_exists( 'mee_lang_import_lingue_escluse' ) && array() !== mee_lang_import_lingue_escluse() ) : ?>
 		<div class="notice notice-warning inline"><p>
 			<?php
@@ -3219,6 +3289,7 @@ function mee_lang_vista_importa() {
 			?>
 		</p></div>
 	<?php endif; ?>
+	<?php /* FINE-SOLO-PRO */ ?>
 
 	<?php if ( isset( $presenti['weglot'] ) && current_user_can( 'manage_options' ) ) : ?>
 		<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-importa-avvia" enctype="multipart/form-data">
@@ -3262,7 +3333,11 @@ function mee_lang_vista_importa() {
 
 			<?php /* [11/11/2026] Ordine del titolare: dire che ci vuole qualche
 			   minuto e che si puo' chiudere la pagina. */ ?>
-			<p class="mee-lang-nota mee-lang-nota-import-lento"><?php esc_html_e( 'The import takes a few minutes. It keeps going on its own, so you can close this page and come back later: when it is done the old plugin turns itself off.', 'mee-lang' ); ?></p>
+			<?php
+			$mee_lang_frase_lento = __( 'The import takes a few minutes. It keeps going on its own, so you can close this page and come back later.', 'mee-lang' );
+			/* SOLO-PRO */ $mee_lang_frase_lento = __( 'The import takes a few minutes. It keeps going on its own, so you can close this page and come back later: when it is done the old plugin turns itself off.', 'mee-lang' ); /* FINE-SOLO-PRO */
+			?>
+			<p class="mee-lang-nota mee-lang-nota-import-lento"><?php echo esc_html( $mee_lang_frase_lento ); ?></p>
 			<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-importa-avvia">
 				<input type="hidden" name="action" value="mee_lang_import_avvia" />
 				<input type="hidden" name="mee_lang_fonte" value="<?php echo esc_attr( $codice ); ?>" />
@@ -3315,7 +3390,7 @@ foreach ( is_array( $mee_lang_trovate ) ? $mee_lang_trovate : array() as $mee_la
 <?php if ( count( $mee_lang_candidate ) > 1 ) : ?>
 	<fieldset class="mee-lang-importa-lingue">
 		<legend class="mee-lang-etichetta"><?php esc_html_e( 'Language to import', 'mee-lang' ); ?></legend>
-		<p class="mee-lang-nota"><?php esc_html_e( 'mee-lang is a bilingual plugin: it works with your site language and one translation language. Choose the language to import. The pages in your other languages are not deleted: they stay in WordPress, but mee-lang does not connect or show them as translations.', 'mee-lang' ); ?></p>
+		<p class="mee-lang-nota"><?php esc_html_e( 'mee-lang works with your site language and one translation language. Choose the language to import. Your other languages are not imported: their pages stay in WordPress as they are and their data stays in the old plugin. «Undo the import» turns the old plugin back on with everything as it was.', 'mee-lang' ); ?></p>
 		<p class="mee-lang-scelta">
 			<select name="mee_lang_tieni" id="mee-lang-tieni-<?php echo esc_attr( $codice ); ?>" class="mee-lang-select">
 				<?php foreach ( $mee_lang_candidate as $mee_lang_cod => $mee_lang_nome ) : ?>
@@ -3323,8 +3398,21 @@ foreach ( is_array( $mee_lang_trovate ) ? $mee_lang_trovate : array() as $mee_la
 				<?php endforeach; ?>
 			</select>
 		</p>
+		<p class="mee-lang-nota"><?php echo esc_html( sprintf( /* translators: %d: how many languages of the old plugin are not imported. */ _n( 'The other %d language is not imported; it stays in the old plugin.', 'The other %d languages are not imported; they stay in the old plugin.', count( $mee_lang_candidate ) - 1, 'mee-lang' ), count( $mee_lang_candidate ) - 1 ) ); ?></p>
 	</fieldset>
 <?php endif; ?>
+<?php
+/* [23/11/2026] Revisione wordpress.org: se l'import cambia la lingua del sito si dice PRIMA. */
+$mee_lang_base_fonte = function_exists( 'mee_lang_lettore_lingua_base' ) ? (string) mee_lang_lettore_lingua_base( $codice ) : '';
+$mee_lang_base_wp    = function_exists( 'mee_lang_wplang_impostato' ) && function_exists( 'mee_lang_lingua_da_locale' ) ? (string) mee_lang_lingua_da_locale( '' !== mee_lang_wplang_impostato() ? mee_lang_wplang_impostato() : 'en_US' ) : '';
+?>
+<?php if ( '' !== $mee_lang_base_fonte && '' !== $mee_lang_base_wp && $mee_lang_base_fonte !== $mee_lang_base_wp ) : ?>
+	<p class="mee-lang-nota"><?php echo esc_html( sprintf( /* translators: %s: language name. */ __( 'The default language of the old plugin is %s: the import sets the WordPress site language to it, so addresses stay as they are. «Undo the import» puts the setting back.', 'mee-lang' ), mee_lang_nome_tradotto( $mee_lang_base_fonte ) ) ); ?></p>
+<?php endif; ?>
+<p class="mee-lang-scelta">
+	<input type="hidden" name="mee_lang_spegni_fonte" value="0" />
+	<label><input type="checkbox" name="mee_lang_spegni_fonte" value="1" checked="checked" /> <?php esc_html_e( 'Turn off the old plugin and its add-ons when the import finishes (recommended)', 'mee-lang' ); ?></label>
+</p>
 <?php /* SOLO-PRO */ } /* FINE-SOLO-PRO */ ?>
 
 				<?php /* [12/11/2026] Ordine del titolare: a import finito il bottone
@@ -3423,7 +3511,11 @@ foreach ( is_array( $mee_lang_trovate ) ? $mee_lang_trovate : array() as $mee_la
 
 	<?php if ( array() !== $presenti ) : ?>
 		<p class="mee-lang-nota mee-lang-importa-dopo">
-			<?php esc_html_e( 'At the end of the import the old plugin turns itself off. «Undo the import» turns it back on and puts everything back as it was.', 'mee-lang' ); ?>
+			<?php
+			$mee_lang_frase_dopo = __( 'At the end of the import the old plugin is turned off only if the box «Turn off the old plugin» is ticked. «Undo the import» turns it back on and puts everything back as it was.', 'mee-lang' );
+			/* SOLO-PRO */ $mee_lang_frase_dopo = __( 'At the end of the import the old plugin turns itself off. «Undo the import» turns it back on and puts everything back as it was.', 'mee-lang' ); /* FINE-SOLO-PRO */
+			echo esc_html( $mee_lang_frase_dopo );
+			?>
 		</p>
 	<?php endif; ?>
 
@@ -3481,18 +3573,7 @@ function mee_lang_js_importa() {
 		return;
 	}
 
-	/* [5/11/2026] Import automatico all'attivazione: se l'URL porta
-	   mee_lang_auto=1, parte da solo il primo bottone Importa che trova. */
-	if ( /[?&]mee_lang_auto=1(?:&|$)/.test( window.location.search ) ) {
-		window.addEventListener( 'load', function () {
-			var campo = document.querySelector( 'form.mee-lang-importa-avvia input[name="mee_lang_fonte"]' );
-			var form  = campo && campo.closest ? campo.closest( 'form' ) : null;
-			var bottone = form ? form.querySelector( 'button[type="submit"]' ) : null;
-			if ( bottone ) {
-				bottone.click();
-			}
-		} );
-	}
+	/* [23/11/2026] Revisione wordpress.org: l'import parte solo col clic su «Import now», mai da solo. */
 
 	/* Le frasi arrivano da wp_localize_script con %1$d, %2$d: qui si
 	   sostituiscono, cosi' nel JavaScript non c'e' italiano scritto a mano. */
@@ -3828,6 +3909,9 @@ function mee_lang_import_avvia_azione() {
 		}
 	}
 
+	if ( function_exists( 'mee_lang_import_ricorda_spegni' ) ) {
+		mee_lang_import_ricorda_spegni( $fonte );
+	}
 	$lavoro = function_exists( 'mee_lang_import_avvia' ) ? mee_lang_import_avvia( $fonte, 25, array( 'lingue' => $lingue ) ) : array();
 
 	if ( is_array( $lavoro ) && ! empty( $lavoro['id'] ) ) {

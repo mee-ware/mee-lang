@@ -1054,6 +1054,7 @@
 	}
 }
 
+/* SOLO-PRO */
 /* [9/11/2026] Il pulsante "Upgrade to Pro", come in Elementor: si vede, non
    e' una riga nascosta. Sta dentro la testata blu, quindi bianco su blu. */
 .mee-lang-testata .mee-lang-nota-piu-lingue {
@@ -1082,6 +1083,7 @@
 	background: #eff6ff;
 	color: #0d3f78;
 }
+/* FINE-SOLO-PRO */
 
 /* [9/11/2026] Il punto interrogativo accanto al titolo: porta al passo della
    guida. Stesso cerchio di mee-class, cosi' i tre plugin si somigliano. */
@@ -1155,12 +1157,14 @@
 	visibility: visible;
 }
 
+/* SOLO-PRO */
 /* [9/11/2026] La voce «Install Pro» nel menu laterale, come Elementor Pro:
    si vede che e' un'altra cosa, senza urlare. */
 #adminmenu .mee-lang-voce-pro {
 	color: #7dd3a0;
 	font-weight: 600;
 }
+/* FINE-SOLO-PRO */
 
 /* SOLO-PRO */
 /* [10/11/2026] Lo stato della licenza si vede a colpo d'occhio: verde attiva,

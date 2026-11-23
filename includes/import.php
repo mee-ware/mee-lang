@@ -1084,7 +1084,7 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 
 		$mappa = mee_lang_import_mappa_confermata( $fonte, $opzioni );
 
-		update_option( 'mee_lang_import_lingue_escluse', array(), false );
+		/* SOLO-PRO */ update_option( 'mee_lang_import_lingue_escluse', array(), false ); /* FINE-SOLO-PRO */
 
 		$lavori                  = mee_lang_import_leggi();
 		$lavori[ $lavoro['id'] ] = $lavoro;
@@ -1844,6 +1844,7 @@ if ( ! function_exists( 'mee_lang_import_adotta_sole' ) ) {
 
 if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
 	function mee_lang_import_accendi_lingua( $lingua, $lingue ) {
+		/* SOLO-PRO */
 		$dopo = mee_lang_aggiungi_lingua( $lingua, $lingue );
 		if ( function_exists( 'mee_lang_motivo_rifiuto' ) && 'pieno' === mee_lang_motivo_rifiuto( $lingua, $dopo ) ) {
 			$fuori            = mee_lang_import_lingue_escluse();
@@ -1852,9 +1853,14 @@ if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
 		}
 
 		return $dopo;
+		/* FINE-SOLO-PRO */
+		/* [23/11/2026] La lingua di traduzione e' quella scelta nella schermata dell'import: la prima che arriva la
+		   imposta, una pagina in un'altra lingua non la sostituisce. */
+		return array() === (array) $lingue ? mee_lang_aggiungi_lingua( $lingua, $lingue ) : array_values( (array) $lingue );
 	}
 }
 
+/* SOLO-PRO */
 /**
  * Le lingue dell'import rimaste fuori dal tetto.
  *
@@ -1863,6 +1869,30 @@ if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
 if ( ! function_exists( 'mee_lang_import_lingue_escluse' ) ) {
 	function mee_lang_import_lingue_escluse() {
 		return (array) get_option( 'mee_lang_import_lingue_escluse', array() );
+	}
+}
+/* FINE-SOLO-PRO */
+
+if ( ! function_exists( 'mee_lang_import_ricorda_spegni' ) ) {
+	/**
+	 * [23/11/2026] La casella «Turn off the old plugin...» della schermata dell'import: tolta, il vecchio plugin
+	 * resta acceso a import finito. Senza casella nel modulo (Pro con piu' lingue) si spegne come prima.
+	 * La chiama mee_lang_import_avvia_azione() dopo check_admin_referer() e current_user_can().
+	 *
+	 * @param string $fonte La fonte dell'import.
+	 * @return void
+	 */
+	function mee_lang_import_ricorda_spegni( $fonte ) {
+		$lascia = (array) get_option( 'mee_lang_import_lascia_acceso', array() );
+		$fonte  = strtolower( (string) $fonte );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability already checked by mee_lang_import_avvia_azione().
+		$spunta = isset( $_POST['mee_lang_spegni_fonte'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_spegni_fonte'] ) ) : '1';
+		if ( '0' === $spunta ) {
+			$lascia[ $fonte ] = 1;
+		} else {
+			unset( $lascia[ $fonte ] );
+		}
+		update_option( 'mee_lang_import_lascia_acceso', $lascia, false );
 	}
 }
 
@@ -1876,6 +1906,11 @@ if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 		update_option( 'mee_lang_import_fatto', $fatti, false );
 		$plugin = mee_lang_import_plugin_della_fonte( $fonte );
 		if ( array() === $plugin ) {
+			return;
+		}
+		/* [23/11/2026] Revisione wordpress.org: il vecchio plugin si spegne solo se la casella era spuntata. */
+		$lascia = (array) get_option( 'mee_lang_import_lascia_acceso', array() );
+		if ( ! empty( $lascia[ strtolower( (string) $fonte ) ] ) ) {
 			return;
 		}
 		if ( ! function_exists( 'deactivate_plugins' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
@@ -2306,7 +2341,7 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		} else {
 			update_option( 'mee_lang_senza_x_default', 0 );
 		}
-		delete_option( 'mee_lang_import_lingue_escluse' );
+		/* SOLO-PRO */ delete_option( 'mee_lang_import_lingue_escluse' ); /* FINE-SOLO-PRO */
 		delete_option( 'mee_lang_selettore_come_prima' );
 		$registrazioni = mee_lang_import_toccati_leggi();
 		$ids           = ( isset( $registrazioni[ $id ]['post'] ) && is_array( $registrazioni[ $id ]['post'] ) )
@@ -2407,6 +2442,7 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		/* Annullato: la fonte non e' piu' importata (si ripropone l'anteprima). Come sopra, si
 		   pulisce tutto anche se il bottone punta a un altro lavoro. */
 		delete_option( 'mee_lang_import_fatto' );
+		delete_option( 'mee_lang_import_lascia_acceso' );
 		/* Il selettore acceso dall'import si toglie: com'era prima. */
 		if ( (string) get_option( 'mee_lang_import_selettore_acceso', '' ) === (string) $id ) {
 			delete_option( 'mee_lang_selettore_nel_menu' );

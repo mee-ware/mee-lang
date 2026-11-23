@@ -158,7 +158,7 @@ function ok( $cond, $desc ) { global $ko; if ( $cond ) { echo "  ok   $desc\n"; 
 
 echo "import automatico all'attivazione\n";
 
-/* (a) fonte finta, nessun import fatto: redirect con mee_lang_auto=1 */
+/* (a) fonte finta, nessun import fatto: redirect alla scheda Importa, l'import non parte da solo */
 azzera();
 $GLOBALS['__user_can'] = true;
 $GLOBALS['__lettori']  = array(
@@ -174,7 +174,8 @@ try {
 	$throw = $e->getMessage();
 }
 $redirect = $GLOBALS['__redirect'] ?? null;
-ok( is_string( $redirect ) && false !== strpos( $redirect, 'mee_lang_auto=1' ), 'con fonte finta admin_init produce il redirect con mee_lang_auto=1' );
+/* [23/11/2026] Revisione wordpress.org: dopo l'attivazione si apre la scheda Importa, ma l'import parte solo col clic su «Import now». */
+ok( is_string( $redirect ) && false === strpos( $redirect, 'mee_lang_auto' ), 'con fonte finta admin_init apre la scheda Importa senza far partire l\'import (niente mee_lang_auto)' );
 ok( is_string( $redirect ) && false !== strpos( $redirect, 'scheda=importa' ), 'il redirect porta alla scheda Importa' );
 ok( ! array_key_exists( 'mee_lang_import_automatico', $GLOBALS['__opzioni'] ), 'il segnale viene cancellato quando parte il redirect' );
 

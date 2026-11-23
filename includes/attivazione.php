@@ -65,8 +65,8 @@ function mee_lang_attiva() {
 		add_option( 'mee_lang_lingue', array() );
 	}
 
-	/* Alla prima attivazione parte da solo l'import da WPML/Polylang:
-	   l'utente non deve sapere che esiste un tasto "Importa". */
+	/* Alla prima attivazione si apre la scheda Importa (se c'e' WPML/Polylang con dati): l'import parte
+	   solo col clic su «Import now» (revisione wordpress.org, 23/11/2026). */
 	update_option( 'mee_lang_import_automatico', 1 );
 
 	mee_lang_crea_le_tabelle();
@@ -301,6 +301,7 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_import_copie_create',
 			'mee_lang_import_fonte_spenta',
 			'mee_lang_import_fatto',
+			'mee_lang_import_lascia_acceso',
 			'mee_lang_import_opzioni_prima',
 			'mee_lang_import_lingue_dopo',
 			'mee_lang_import_selettore_acceso',
@@ -350,8 +351,8 @@ function mee_lang_aggiorna_se_serve() {
 /**
  * L'import automatico all'attivazione: al primo giro di admin_init, se c'e' una
  * fonte con dati e non c'e' gia' un import fatto o in corso, si manda alla
- * scheda Importa con mee_lang_auto=1, che parte da sola. Poi il segnale si
- * cancella: una sola volta.
+ * scheda Importa. [23/11/2026] Revisione wordpress.org: l'import NON parte da solo, parte solo col clic su
+ * «Import now» dopo l'anteprima. Poi il segnale si cancella: una sola volta.
  */
 function mee_lang_import_automatico_esegui() {
 	if ( ! function_exists( 'get_option' ) ) {
@@ -411,14 +412,13 @@ function mee_lang_import_automatico_esegui() {
 	if ( function_exists( 'add_query_arg' ) ) {
 		$indirizzo = add_query_arg(
 			array(
-				'page'          => $slug,
-				'scheda'        => 'importa',
-				'mee_lang_auto' => 1,
+				'page'   => $slug,
+				'scheda' => 'importa',
 			),
 			$indirizzo
 		);
 	} else {
-		$indirizzo .= '?page=' . $slug . '&scheda=importa&mee_lang_auto=1';
+		$indirizzo .= '?page=' . $slug . '&scheda=importa';
 	}
 
 	if ( function_exists( 'wp_safe_redirect' ) ) {

@@ -2086,6 +2086,41 @@ $importa_vecchio = ob_get_clean();
 ok( false === strpos( $importa_vecchio, 'Let&#039;s see what would be imported' ), 'import finito col vecchio zip: niente piu\' anteprima' );
 ok( array( 'woocommerce/woocommerce.php' ) === $GLOBALS['__opzioni']['active_plugins'], 'import finito col vecchio zip: WPML rispento, WooCommerce acceso' );
 $GLOBALS['__opzioni'] = $mee_lang_salva_opzioni;
+
+/* [23/11/2026] Revisione wordpress.org (titolare: «Se c'e' qualche dubbio, togliamo tutti i dubbi»): con UNA lingua di
+   traduzione, prima di «Import now» si sceglie la lingua, si dice quante restano nel vecchio plugin, e una casella
+   accesa di serie decide se il vecchio plugin si spegne a import finito. Senza la spunta non si spegne mai. */
+if ( ! function_exists( 'mee_lang_lettore_chiama' ) ) {
+	function mee_lang_lettore_chiama( $fonte, $azione, $argomenti = array() ) { return $GLOBALS['__lettori_finti'][ $fonte ][ $azione ] ?? null; }
+}
+$mee_lang_max_prima        = $GLOBALS['__max_lingue'];
+$GLOBALS['__max_lingue']   = 1;
+$GLOBALS['__opzioni']      = array( 'mee_lang_lingue' => array(), 'mee_lang_import' => array() );
+ob_start();
+mee_lang_vista_importa();
+$importa_una = ob_get_clean();
+ok( false !== strpos( $importa_una, 'name="mee_lang_tieni"' ), 'una lingua: c\'e\' il menu per scegliere la lingua da importare' );
+ok( 1 === preg_match( '/The other \d+ languages are not imported; they stay in the old plugin/', $importa_una ), 'una lingua: dice quante lingue restano nel vecchio plugin' );
+ok( false !== strpos( $importa_una, 'name="mee_lang_spegni_fonte" value="1" checked' ) && false !== strpos( $importa_una, 'name="mee_lang_spegni_fonte" value="0"' ), 'una lingua: la casella «spegni il vecchio plugin» c\'e\' ed e\' accesa di serie' );
+ok( false !== strpos( $importa_una, 'Turn off the old plugin and its add-ons when the import finishes (recommended)' ), 'una lingua: la casella dice cosa fa' );
+$GLOBALS['__max_lingue'] = $mee_lang_max_prima;
+/* La scelta arriva al motore: casella tolta = il vecchio plugin resta acceso, anche riaprendo la scheda. */
+$GLOBALS['__opzioni']['mee_lang_import_lascia_acceso'] = array();
+$_POST = array( 'mee_lang_fonte' => 'wpml', 'mee_lang_spegni_fonte' => '0' );
+mee_lang_import_ricorda_spegni( 'wpml' );
+ok( array( 'wpml' => 1 ) === get_option( 'mee_lang_import_lascia_acceso', array() ), 'casella tolta: si ricorda di lasciare acceso il vecchio plugin' );
+$GLOBALS['__opzioni']['active_plugins'] = array( 'sitepress-multilingual-cms/sitepress.php', 'woocommerce/woocommerce.php' );
+mee_lang_import_spegni_fonte( 'wpml', 'lavoro-x' );
+ok( in_array( 'sitepress-multilingual-cms/sitepress.php', $GLOBALS['__opzioni']['active_plugins'], true ), 'casella tolta: a import finito WPML resta acceso' );
+$_POST = array( 'mee_lang_fonte' => 'wpml', 'mee_lang_spegni_fonte' => '1' );
+mee_lang_import_ricorda_spegni( 'wpml' );
+mee_lang_import_spegni_fonte( 'wpml', 'lavoro-x' );
+ok( array() === get_option( 'mee_lang_import_lascia_acceso', array() ) && array( 'woocommerce/woocommerce.php' ) === $GLOBALS['__opzioni']['active_plugins'], 'casella spuntata: a import finito WPML si spegne come prima' );
+$_POST = array( 'mee_lang_fonte' => 'wpml' );
+mee_lang_import_ricorda_spegni( 'wpml' );
+ok( array() === get_option( 'mee_lang_import_lascia_acceso', array() ), 'modulo senza casella (Pro con piu\' lingue): si spegne come prima' );
+$_POST = array();
+$GLOBALS['__opzioni'] = $mee_lang_salva_opzioni;
 /* [9/11/2026] Il preventivo NON si calcola aprendo la scheda (ci metteva un
    minuto): lo chiede il bottone, con la sua chiamata. La pagina si apre subito. */
 ok( false !== strpos( $importa, 'Importing 173 pages into 4 languages.' ), 'col preventivo passato, la scheda lo mostra' );
