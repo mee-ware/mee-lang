@@ -262,4 +262,6 @@ meelang_regola( false === strpos( meelang_leggi( 'includes/attivazione.php' ), '
 /* [23/11/2026] Revisione wordpress.org (P0TDX400269HGN): il readme non promette un secondo modello che rivede la traduzione (nel codice la pipeline chiama un solo servizio scelto, controlla i segnaposto e salva). */
 $readme = meelang_leggi( 'readme.txt' );
 meelang_regola( false === stripos( $readme, 'two models' ) && false === stripos( $readme, 'one writes' ) && false === stripos( $readme, 'one checks' ) && false === stripos( $readme, 'second model' ) && false === stripos( $readme, 'another family' ) && false === stripos( $readme, 'draft comes from' ) && false === stripos( $readme, 'check comes from' ), 'il readme non promette un secondo modello che rivede la traduzione', 'il 23/11/2026, revisione wordpress.org' );
+/* [24/11/2026] Il titolare: nel menu' del tema la lingua selezionata va in grassetto come nel piede (mee-lang-ls-current-language). */
+meelang_regola( false !== strpos( meelang_leggi( 'assets/css/selettore.css' ), '.mee-lang-ls-current-language' ) && false !== strpos( meelang_leggi( 'assets/css/selettore.css' ), 'font-weight: 700 !important' ), 'la lingua selezionata nel menu del tema e\' in grassetto come nel piede', 'il 24/11/2026' );
 exit( $errori > 0 ? 1 : 0 );

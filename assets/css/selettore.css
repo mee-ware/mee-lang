@@ -66,6 +66,15 @@
 	font-weight: 700;
 }
 
+/* [24/11/2026] Nel menu' del tema («come prima», voci mee-lang-ls-*) la lingua
+   attiva va in grassetto come nel piede. Il tema impone di solito il suo
+   font-weight alle voci del menu': !important come per il font. */
+.mee-lang-ls-current-language,
+.mee-lang-ls-current-language a,
+.mee-lang-ls-current-language .mee-lang-ls-native {
+	font-weight: 700 !important;
+}
+
 /* Dentro il blocco Navigazione dei temi a blocchi il nav e' flex: il nostro
    elenco non deve ne' allargarsi ne' stringersi. */
 .wp-block-navigation .mee-lang-selettore-elenco {
