@@ -25,7 +25,7 @@ mee-lang Bilingual translates a WordPress and WooCommerce site into one addition
 Each text is translated once, with the service you choose. You bring your own API key and pick the provider (and, where the provider offers one, the model); there is no second pass and no second service.
 
 * **Your glossary wins.** Dish names, brands, words that must not be translated: if they are in the glossary, they come back exactly as you wrote them, whatever the service returned.
-* **What is compared automatically.** Numbers, prices, times, links and people's names are compared automatically between the original and the translation, and that check works for the languages you do not speak too.
+* **What is kept automatically.** Numbers, prices, times, links and addresses are protected and checked against the original, so a broken link or a changed price does not slip through. Names, brands and dish names stay as you wrote them, thanks to the translation instructions and your glossary. All this works for the languages you do not speak too.
 
 = The problems it solves =
 
