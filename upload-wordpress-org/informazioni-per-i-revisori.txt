@@ -29,4 +29,13 @@ Corrections found on a real site after the previous upload (18 November 2026)
 11. A link or button that would create a translated copy now asks for confirmation; with Cancel nothing is created.
 12. A translated copy that is in the Trash no longer counts as a copy: the translation table shows it as missing and a new one can be created. If the copy is restored from the Trash it rejoins its group by itself.
 13. The language selector kept after an import no longer uses the class names of another plugin: it uses its own classes (mee-lang-ls-*).
-Checks on this package: Plugin Check 0 errors and 27 warnings; readme validator: no problems; 77 PHP test files pass.
+
+Corrections after the review of 22 November 2026
+14. Activation: the import from an existing multilingual plugin no longer starts by itself. After activation the Import tab opens, but nothing is imported until the administrator presses "Import now"; the checkbox "Turn off the old plugin and its add-ons" (off by default) decides whether the source plugin is deactivated. Nothing is imported or deactivated without the administrator's explicit action.
+15. readme: the "second model that reviews the translation" had no trace in the code (the pipeline calls one chosen provider, checks the placeholders and saves) and has been removed from readme.txt. The readme now describes only what the code does: one translation per chosen service, the glossary, and the automatic protection of numbers, prices, times, links and addresses.
+16. Core files: the POMO MO/PO parser files are now loaded only when the class does not already exist (class_exists with autoload off), in every place they were required.
+17. File locations: uninstall.php now looks for other mee-lang copies in WP_PLUGIN_DIR (with an existence check) instead of dirname( __DIR__ ), which can point outside the plugins directory for a symlinked plugin.
+18. Output buffer: the hreflang buffer remembers its own ob_get_level() right after ob_start() and closes only when the current level matches; it never closes another component's buffer, and it is closed at shutdown if it is still open.
+19. Permissions: the "Fix" and "Leave as is" actions of the group check now require manage_options (as the panel does) and edit_post on every post they modify; mee_lang_collega verifies the nonce first and edit_post on every member of the group before writing anything (all or nothing).
+
+Checks on this package: Plugin Check 0 errors and 0 warnings; readme validator: no problems; 85 PHP test files pass; the button robot passes 20 out of 20 contracts on a local copy of a real site.
