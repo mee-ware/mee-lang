@@ -922,7 +922,7 @@ function mee_lang_controllo_gruppi() {
 			/* [8/11/2026] Messaggio conciso: pagina in una lingua con testo in un'altra. */
 			/* [13/11/2026] Ordine del titolare: «the text is still in EN» metteva la lingua del sito senza
 			   leggere il testo (nessuna funzione misura la lingua del testo). Si dice solo cio' che e' vero. */
-			$testo = __( 'A page is in the wrong group. Fix it?', 'mee-lang' );
+			$testo = __( 'A page is in the wrong group. Move it to the right group?', 'mee-lang' );
 			$chiave = md5( $proposta );
 
 			if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
@@ -1004,8 +1004,8 @@ function mee_lang_controllo_gruppi() {
 				if ( '' === $nome_base ) {
 					$nome_base = (string) $base_id;
 				}
-				/* translators: %s: page title. */
-				$testo = sprintf( __( 'The group of %s is missing a language the other groups have. Fix it?', 'mee-lang' ), $nome_base );
+				/* translators: 1: page title, 2: language code, e.g. EN. */
+				$testo = sprintf( __( '%1$s has no %2$s version.', 'mee-lang' ), $nome_base, strtoupper( (string) $attiva ) );
 				$chiave = md5( 'missing_' . $base_id . '_' . $attiva );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
 					$problemi[] = array(
@@ -1017,18 +1017,19 @@ function mee_lang_controllo_gruppi() {
 						'frase'                 => $testo,
 						'messaggio'             => $testo,
 						'problema'              => $testo,
-						'proposta'              => $nome_base . ' ' . $attiva,
-						'proposta_correzione'   => $nome_base . ' ' . $attiva,
-						'fix'                   => $nome_base . ' ' . $attiva,
+						'proposta'              => $nome_base,
+						'proposta_correzione'   => $nome_base,
+						'fix'                   => $nome_base,
 						'azioni'                => array(),
+						'applica'               => array( 'base' => $base_id, 'lingua' => $attiva, 'titolo' => $nome_base ),
 						/* translators: %s: language code, e.g. NL. */
-						'perche'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						'perche'                => sprintf( __( 'It exists in the other languages. The button creates a %s draft; nothing is published.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
 						/* translators: %s: language code, e.g. NL. */
-						'perché'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						'perché'                => sprintf( __( 'It exists in the other languages. The button creates a %s draft; nothing is published.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
 						/* translators: %s: language code, e.g. NL. */
-						'dettaglio'             => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						'dettaglio'             => sprintf( __( 'It exists in the other languages. The button creates a %s draft; nothing is published.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
 						/* translators: %s: language code, e.g. NL. */
-						'motivo'                => sprintf( __( 'This group has no page in %s.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						'motivo'                => sprintf( __( 'It exists in the other languages. The button creates a %s draft; nothing is published.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
 					);
 				}
 				break;
@@ -1070,7 +1071,7 @@ function mee_lang_controllo_gruppi() {
 				}
 				$nome = $titolo_nome . ' (' . $lingua_nome . ')';
 				/* translators: %s: page title and language. */
-				$testo = sprintf( __( 'The page %s looks untranslated: it shows the wrong language. Fix it?', 'mee-lang' ), $nome );
+				$testo = sprintf( __( 'The page %s is still in the original language. Open it and translate it.', 'mee-lang' ), $nome );
 				$chiave = md5( 'doppia_' . $pid );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
 					$problemi[] = array(
@@ -1086,6 +1087,7 @@ function mee_lang_controllo_gruppi() {
 						'proposta_correzione'   => $nome,
 						'fix'                   => $nome,
 						'azioni'                => array(),
+						'id_post'               => $pid,
 'perche' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
 'perché' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
 'dettaglio' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
@@ -1511,8 +1513,8 @@ function mee_lang_controllo_gruppi_html() {
 
 	ob_start();
 	echo '<div class="mee-lang-controllo-gruppi-tutti" style="margin:0 0 12px;">';
-	/* translators: Button that applies every suggested fix at once, except "one page per language". */
-	echo '<button type="button" class="button button-primary" onclick="if(!confirm(\'' . esc_js( __( 'Fix all the listed problems?', 'mee-lang' ) ) . '\')){return false;} if(typeof mee_lang_correggi_tutti===\'function\'){mee_lang_correggi_tutti();}" title="' . esc_attr( __( 'Fix all', 'mee-lang' ) ) . '">' . esc_html( __( 'Fix all', 'mee-lang' ) ) . '</button>';
+	/* translators: Button that applies every safe change at once, except "one page per language". */
+	echo '<button type="button" class="button button-primary" onclick="if(!confirm(\'' . esc_js( __( 'Apply all the listed changes? Nothing is published.', 'mee-lang' ) ) . '\')){return false;} if(typeof mee_lang_correggi_tutti===\'function\'){mee_lang_correggi_tutti();}" title="' . esc_attr( __( 'Apply all', 'mee-lang' ) ) . '">' . esc_html( __( 'Apply all', 'mee-lang' ) ) . '</button>';
 	echo '</div>';
 	$gia_mostrati = array();
 	foreach ( $problemi as $problema ) {
@@ -1549,6 +1551,39 @@ function mee_lang_controllo_gruppi_html() {
 			}
 			echo wp_kses_post( '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>' );
 		}
+		/* [24/11/2026] Ordine del titolare: prima di applicare, si deve poter
+		   leggere il problema e aprire la pagina per la review. */
+		$review_id = 0;
+		if ( ! empty( $problema['id_post'] ) ) {
+			$review_id = (int) $problema['id_post'];
+		} elseif ( isset( $problema['applica'] ) && is_array( $problema['applica'] ) ) {
+			if ( ! empty( $problema['applica']['post_id'] ) ) {
+				$review_id = (int) $problema['applica']['post_id'];
+			} elseif ( ! empty( $problema['applica']['base'] ) ) {
+				$review_id = (int) $problema['applica']['base'];
+			}
+		} elseif ( ! empty( $problema['id'] ) ) {
+			$review_id = (int) $problema['id'];
+		}
+		/* [24/11/2026] Se l'ID e' una revisione, si apre la pagina attuale:
+		   la finestra delle revisioni confondeva e mostrava «Restore». */
+		if ( $review_id > 0 && function_exists( 'wp_is_post_revision' ) ) {
+			$review_parent = wp_is_post_revision( $review_id );
+			if ( $review_parent ) {
+				$review_id = (int) $review_parent;
+			}
+		}
+		$review_url = '';
+		if ( $review_id > 0 && function_exists( 'get_permalink' ) ) {
+			$review_url = (string) get_permalink( $review_id );
+		}
+		if ( '' === $review_url && $review_id > 0 && function_exists( 'get_edit_post_link' ) ) {
+			$review_url = (string) get_edit_post_link( $review_id );
+		}
+		if ( '' !== $review_url ) {
+			echo '<p><a class="button" href="' . esc_url( $review_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Review', 'mee-lang' ) . '</a></p>';
+		}
+
 		if ( '' !== $indirizzo && '' !== $chiave ) {
 			$conferma = isset( $problema['tipo'] ) && 'termini_doppi' === (string) $problema['tipo'] ? ' onsubmit="return confirm(\'' . esc_js( __( 'Posts move to the category of the site language and the copies are hidden. Undo the import puts everything back. Continue?', 'mee-lang' ) ) . '\');"' : '';
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;"' . $conferma . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $conferma passa da esc_js
@@ -1652,8 +1687,34 @@ function mee_lang_controllo_gruppi_html() {
 				$indice_vuoto++;
 			}
 
-			$etichetta_bottone = isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ? /* translators: Button to create a draft page for each extra language. */ __( 'Create one page per language', 'mee-lang' ) : (isset($problema['tipo']) && 'nascosta_prima' === (string)$problema['tipo'] ? __( 'Hide it', 'mee-lang' ) : __( 'Fix', 'mee-lang' ));
-			echo '<button type="submit" class="button button-primary">' . esc_html( $etichetta_bottone ) . '</button>';
+			$etichetta_bottone = __( 'Apply', 'mee-lang' );
+			$vai_a = '';
+			if ( isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ) {
+				$etichetta_bottone = __( 'Create one page per language', 'mee-lang' );
+			} elseif ( isset( $problema['tipo'] ) && 'nascosta_prima' === (string) $problema['tipo'] ) {
+				$etichetta_bottone = __( 'Hide it', 'mee-lang' );
+			} elseif ( isset( $problema['tipo'] ) && 'lingua_mancante' === (string) $problema['tipo'] ) {
+				$lingua_bottone = isset( $problema['applica']['lingua'] ) ? strtoupper( (string) $problema['applica']['lingua'] ) : '';
+				/* translators: %s: language code, e.g. EN. */
+				$etichetta_bottone = '' !== $lingua_bottone ? sprintf( __( 'Create %s draft', 'mee-lang' ), $lingua_bottone ) : __( 'Create draft', 'mee-lang' );
+			} elseif ( isset( $problema['tipo'] ) && 'due_lingue' === (string) $problema['tipo'] ) {
+				$etichetta_bottone = __( 'Open page', 'mee-lang' );
+				if ( ! empty( $problema['id_post'] ) && function_exists( 'get_edit_post_link' ) ) {
+					$vai_id = (int) $problema['id_post'];
+					if ( $vai_id > 0 && function_exists( 'wp_is_post_revision' ) ) {
+						$vai_parent = wp_is_post_revision( $vai_id );
+						if ( $vai_parent ) {
+							$vai_id = (int) $vai_parent;
+						}
+					}
+					$vai_a = function_exists( 'get_permalink' ) ? (string) get_permalink( $vai_id ) : '';
+					if ( '' === $vai_a && function_exists( 'get_edit_post_link' ) ) {
+						$vai_a = (string) get_edit_post_link( $vai_id );
+					}
+				}
+			}
+			$onclick_bottone = '' !== $vai_a ? ' onclick="window.location.href=\'' . esc_js( $vai_a ) . '\';return false;"' : '';
+			echo '<button type="submit" class="button button-primary"' . $onclick_bottone . '>' . esc_html( $etichetta_bottone ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $onclick_bottone e' costruito con esc_js().
 			echo '</form>';
 
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
@@ -1767,6 +1828,19 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_applica' ) ) {
 		foreach ( mee_lang_controllo_gruppi() as $problema_match ) {
 			if ( ( $problema_match['chiave'] ?? '' ) !== $chiave ) {
 				continue;
+			}
+			if ( isset( $problema_match['tipo'] ) && 'lingua_mancante' === (string) $problema_match['tipo'] ) {
+				$applica_mancante = isset( $problema_match['applica'] ) && is_array( $problema_match['applica'] ) ? $problema_match['applica'] : array();
+				$base_mancante    = isset( $applica_mancante['base'] ) ? (int) $applica_mancante['base'] : 0;
+				$lingua_mancante  = isset( $applica_mancante['lingua'] ) ? sanitize_key( (string) $applica_mancante['lingua'] ) : '';
+				$titolo_mancante  = isset( $applica_mancante['titolo'] ) ? (string) $applica_mancante['titolo'] : '';
+				if ( $base_mancante > 0 && '' !== $lingua_mancante && mee_lang_controllo_gruppi_puo_modificare( array( $base_mancante ) ) && function_exists( 'mee_lang_crea_traduzione' ) ) {
+					$nuovo_mancante = (int) mee_lang_crea_traduzione( $base_mancante, $lingua_mancante, $titolo_mancante );
+					if ( $nuovo_mancante > 0 ) {
+						++$fatte;
+					}
+				}
+				return $fatte;
 			}
 			if ( isset( $problema_match['tipo'] ) && 'nascosta_prima' === (string) $problema_match['tipo'] ) {
 				$applica_nascosta = isset( $problema_match['applica'] ) && is_array( $problema_match['applica'] ) ? $problema_match['applica'] : array();

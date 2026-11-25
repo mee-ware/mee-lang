@@ -152,9 +152,9 @@ if ( ! function_exists( 'mee_lang_descrizione_salva_dal_pannello' ) ) {
 		$azione = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 		$del_modulo = isset( $_POST['taxonomy'] ) ? sanitize_key( wp_unslash( $_POST['taxonomy'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 		static $fatto = false; // revisione GLM: un altro wp_update_term nella stessa richiesta non deve scrivere sul termine del modulo
-		$inviato = isset( $_POST['description'] ) ? (string) $_POST['description'] : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- solo confronto, verificato da edit-tags.php
+		$inviato = isset( $_POST['description'] ) ? (string) wp_unslash( $_POST['description'] ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- solo confronto, verificato da edit-tags.php
 		$tax_obj = get_taxonomy( (string) $tassonomia ); // [20/11/2026] big-pickle: per i tag il permesso e' manage_post_tags, non manage_categories
-		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || $fatto || $inviato !== (string) $valore || (string) $tassonomia !== $del_modulo || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! $tax_obj || ! current_user_can( $tax_obj->cap->manage_terms ) ) {
+		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || $fatto || $inviato !== wp_unslash( (string) $valore ) || (string) $tassonomia !== $del_modulo || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! $tax_obj || ! current_user_can( $tax_obj->cap->manage_terms ) ) {
 			return $valore;
 		}
 		update_term_meta( $id, 'mee_lang_descrizione_' . $lingua, wp_kses_post( (string) $valore ) );

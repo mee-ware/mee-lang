@@ -386,7 +386,7 @@ if ( ! function_exists( 'mee_lang_stringhe_ai_azione' ) ) {
 
 		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		$lingua = strtolower( sanitize_key( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' ) );
-		$da     = max( 0, (int) ( isset( $_POST['stringhe_da'] ) ? wp_unslash( $_POST['stringhe_da'] ) : 0 ) );
+		$da     = max( 0, absint( isset( $_POST['stringhe_da'] ) ? wp_unslash( $_POST['stringhe_da'] ) : 0 ) );
 
 		if ( '' !== $lingua && function_exists( 'mee_lang_traduci_testo' ) && function_exists( 'mee_lang_memoria_salva' ) ) {
 			foreach ( mee_lang_translate_righe_stringhe( array( $lingua ), $da ) as $riga ) {

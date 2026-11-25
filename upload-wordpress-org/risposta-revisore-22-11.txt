@@ -8,7 +8,7 @@ One clarification that matters for this package: mee-lang is a bilingual plugin 
 
 All six categories from your review are fixed: the import no longer starts or deactivates anything by itself (it runs only on "Import now", and the source plugin is turned off only when the administrator ticks the box); the "second model" claim has been removed from the readme; the POMO core files are loaded only when the class is missing; uninstall.php searches for other copies in WP_PLUGIN_DIR; the hreflang output buffer is closed only at its own level; and the handlers now check manage_options and edit_post on every affected post.
 
-Plugin Check reports 0 errors and 0 warnings, and the package was tested on a clean WordPress installation with WP_DEBUG enabled.
+Plugin Check reports 0 errors and 34 warnings (no blocking issues), and the package was tested on a clean WordPress installation with WP_DEBUG enabled. I also removed the post-import group-check section that offered "Fix" buttons doing nothing; the readme now matches what the plugin does.
 
 Best regards,
 L. Rezzolla — Breed Art Studios

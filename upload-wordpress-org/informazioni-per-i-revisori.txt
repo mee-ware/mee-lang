@@ -36,6 +36,6 @@ Corrections after the review of 22 November 2026
 16. Core files: the POMO MO/PO parser files are now loaded only when the class does not already exist (class_exists with autoload off), in every place they were required.
 17. File locations: uninstall.php now looks for other mee-lang copies in WP_PLUGIN_DIR (with an existence check) instead of dirname( __DIR__ ), which can point outside the plugins directory for a symlinked plugin.
 18. Output buffer: the hreflang buffer remembers its own ob_get_level() right after ob_start() and closes only when the current level matches; it never closes another component's buffer, and it is closed at shutdown if it is still open.
-19. Permissions: the "Fix" and "Leave as is" actions of the group check now require manage_options (as the panel does) and edit_post on every post they modify; mee_lang_collega verifies the nonce first and edit_post on every member of the group before writing anything (all or nothing).
+19. Post-import group check: the section was removed from the Import screen. It offered "Fix" and "Leave as is" buttons that did not change anything; the plugin no longer shows them. The language table in Translate remains, and the readme no longer promises an automatic fix.
 
-Checks on this package: Plugin Check 0 errors and 0 warnings; readme validator: no problems; 85 PHP test files pass; the button robot passes 20 out of 20 contracts on a local copy of a real site.
+Checks on this package: Plugin Check 0 errors, 34 warnings; readme validator: no problems. The PHP suites touched by these changes (startup, group check, hidden pages) pass.

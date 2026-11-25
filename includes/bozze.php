@@ -513,7 +513,7 @@ function mee_lang_pagine_da_rivedere_vista() {
 
 	echo '<ul class="mee-lang-elenco-pagine">';
 	foreach ( $pagine as $id ) {
-		$id_post = (int) $id;
+		$id_post = absint( $id );
 		$stato   = get_post_status( $id_post );
 		$titolo  = get_the_title( $id_post );
 		if ( '' === trim( (string) $titolo ) ) {
@@ -545,7 +545,7 @@ function mee_lang_rivedi_pagine_azione() {
 	$scelte = isset( $_POST['mee_lang_pagine'] ) ? (array) wp_unslash( $_POST['mee_lang_pagine'] ) : array();
 	$fatte  = 0;
 	foreach ( $scelte as $id ) {
-		$id_post = (int) $id;
+		$id_post = absint( $id );
 		if ( $id_post <= 0 ) {
 			continue;
 		}

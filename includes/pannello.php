@@ -3244,7 +3244,10 @@ function mee_lang_vista_importa() {
 			}
 			/* translators: %s: name of the other multilingual plugin (e.g. Polylang). */
 			$mee_lang_frase_attiva = __( 'While %s is active, mee-lang changes nothing on the site. Run the import: when it finishes, the old plugin is turned off only if you leave the box below ticked.', 'mee-lang' );
-			/* SOLO-PRO */ $mee_lang_frase_attiva = __( 'While %s is active, mee-lang changes nothing on the site: run the import and it switches itself off.', 'mee-lang' ); /* FINE-SOLO-PRO */
+			/* SOLO-PRO */
+			/* translators: %s: name of the other multilingual plugin (e.g. Polylang). */
+			$mee_lang_frase_attiva = __( 'While %s is active, mee-lang changes nothing on the site: run the import and it switches itself off.', 'mee-lang' );
+			/* FINE-SOLO-PRO */
 			/* translators: %s: name of the other multilingual plugin (e.g. Polylang). */
 			printf( esc_html( $mee_lang_frase_attiva ), esc_html( $mee_lang_nome_fonte_attiva ) );
 			?>
@@ -3535,8 +3538,8 @@ $mee_lang_base_wp    = function_exists( 'mee_lang_wplang_impostato' ) && functio
 			}
 		}
 	}
-	/* Il controllo e' lento (minuti su un sito grande): si legge dalla cache e,
-	   quando non c'e', si carica in AJAX senza bloccare l'apertura della pagina. */
+	/* [24/11/2026] Ordine del titolare: la sezione resta, ma i bottoni "Fix"
+	   inutili sono sostituiti da azioni vere: Apply, Create draft, Open page. */
 	if ( $mee_lang_ha_lingue && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
 		$mee_lang_controllo_html = mee_lang_controllo_gruppi_html();
 		if ( '' !== (string) $mee_lang_controllo_html ) {
