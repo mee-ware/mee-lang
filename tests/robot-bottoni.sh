@@ -6,7 +6,8 @@ T=/Users/test/Sviluppo_Locale/mee-lang/tests/_tmp-breed-woo
 WP_DIR=$T/wp
 PORTA=9460
 INIZIO=$(date +%s)
-export PATH="/usr/local/bin:$PATH"
+# [25/11/2026] wp sta in ~/bin: senza, sotto launchd il robot si fermava su «siteurl».
+export PATH="$HOME/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 cd "$WP_DIR" || { echo "NON PROVATO: manca $WP_DIR"; exit 2; }
 
 # Lucchetto: se resta dopo un robot interrotto, il prossimo giro ripristina da solo.
@@ -15,7 +16,8 @@ SPORCO_INTERROTTO=0
 [ -f "$LUCCHETTO" ] && SPORCO_INTERROTTO=1
 mkdir -p "$T"
 : > "$LUCCHETTO"
-trap 'rm -f "$LUCCHETTO"' EXIT INT TERM
+# Un'uscita prima del ripristino non cancella il segno di una copia rimasta sporca.
+trap '[ "$SPORCO_INTERROTTO" = 1 ] || rm -f "$LUCCHETTO"' EXIT INT TERM
 
 DB_AVVIATO=0; WEB_AVVIATO=0
 if ! nc -z 127.0.0.1 3401 >/dev/null 2>&1; then
