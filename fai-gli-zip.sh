@@ -32,7 +32,7 @@ fi
 
 for SLUG in mee-lang mee-lang-pro; do
 	mkdir -p "$TMP/$SLUG"
-	( cd "$QUI" && cp -R mee-lang.php uninstall.php readme.txt includes assets languages "$TMP/$SLUG/" )
+	( cd "$QUI" && cp -R mee-lang.php uninstall.php readme.txt LICENSE includes assets languages "$TMP/$SLUG/" )
 done
 
 # Free: no Pro file, no Pro block.
