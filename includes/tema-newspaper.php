@@ -186,35 +186,14 @@ function mee_lang_newspaper_su_traduzione_creata() {
         }
     }
 
-    $origine_id    = 0;
-    $traduzione_id = 0;
+    /* L'azione mee_lang_traduzione_creata arriva come
+       (id_copia, id_originale, lingua_arrivo): il primo id e' la copia
+       appena creata, il secondo l'originale. */
+    $traduzione_id = isset( $id_post[0] ) ? (int) $id_post[0] : 0;
+    $origine_id    = isset( $id_post[1] ) ? (int) $id_post[1] : 0;
 
-    if ( count( $lingue ) >= 2 ) {
-        foreach ( $id_post as $id ) {
-            if ( ! function_exists( 'mee_lang_lingua_del_post' ) ) {
-                break;
-            }
-
-            $lingua_post = mee_lang_lingua_del_post( $id );
-
-            if ( $origine_id === 0 && $lingua_post === $lingue[0] ) {
-                $origine_id = $id;
-            } elseif ( $traduzione_id === 0 && $lingua_post === $lingue[1] ) {
-                $traduzione_id = $id;
-            }
-        }
-    }
-
-    if ( $origine_id === 0 && isset( $id_post[0] ) ) {
-        $origine_id = $id_post[0];
-    }
-
-    if ( $traduzione_id === 0 && isset( $id_post[1] ) ) {
-        $traduzione_id = $id_post[1];
-    }
-
-    $da = isset( $lingue[0] ) ? $lingue[0] : '';
-    $a  = isset( $lingue[1] ) ? $lingue[1] : '';
+    $a  = isset( $lingue[0] ) ? $lingue[0] : '';
+    $da = '';
 
     if ( $da === '' && $origine_id > 0 && function_exists( 'mee_lang_lingua_del_post' ) ) {
         $da = mee_lang_lingua_del_post( $origine_id );
@@ -237,3 +216,298 @@ function mee_lang_newspaper_su_traduzione_creata() {
 }
 
 add_action( 'mee_lang_traduzione_creata', 'mee_lang_newspaper_su_traduzione_creata', 10, 4 );
+/**
+ * [26/11/2026] Le pagine mobile del tema Newspaper non devono essere indicizzate
+ * né comparire nella mappa del sito: hanno un indirizzo diretto proprio, ma il
+ * traffico va alla pagina desktop corrispondente.
+ */
+function mee_lang_newspaper_e_pagina_mobile( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( $post_id <= 0 || ! function_exists( 'get_post_meta' ) ) {
+		return false;
+	}
+	$valore = get_post_meta( $post_id, 'tdc_is_mobile_template', true );
+	return '1' === (string) $valore;
+}
+
+/**
+ * Esclude le pagine mobile dalla sitemap di mee-lang.
+ */
+function mee_lang_newspaper_mobile_da_sitemap( $ids ) {
+	if ( ! is_array( $ids ) ) {
+		$ids = array();
+	}
+	$filtrati = array();
+	foreach ( $ids as $id ) {
+		$id = (int) $id;
+		if ( $id > 0 && mee_lang_newspaper_e_pagina_mobile( $id ) ) {
+			continue;
+		}
+		$filtrati[] = $id;
+	}
+	return $filtrati;
+}
+add_filter( 'mee_lang_sitemap_post_ids', 'mee_lang_newspaper_mobile_da_sitemap' );
+
+/**
+ * Esclude le pagine mobile dalla sitemap di Yoast.
+ */
+function mee_lang_newspaper_mobile_yoast_sitemap( $ids ) {
+	if ( ! is_array( $ids ) ) {
+		$ids = array();
+	}
+	$esclusi = $ids;
+	// aggiunge tutte le pagine mobile, conservando quelle già presenti
+	if ( function_exists( 'get_posts' ) ) {
+		$mobile = get_posts( array( 'post_type' => 'any', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => 'tdc_is_mobile_template', 'meta_value' => '1', 'no_found_rows' => true, 'mee_lang_senza_filtro' => true ) );
+		foreach ( (array) $mobile as $mid ) {
+			$mid = (int) $mid;
+			if ( $mid > 0 && ! in_array( $mid, $esclusi, true ) ) {
+				$esclusi[] = $mid;
+			}
+		}
+	}
+	return array_values( array_unique( $esclusi ) );
+}
+add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', 'mee_lang_newspaper_mobile_yoast_sitemap' );
+
+/**
+ * [26/11/2026] Collega le pagine mobile Newspaper come traduzioni, derivate dal
+ * gruppo desktop: per ogni desktop del gruppo segue tdc_mobile_template_id e
+ * scrive il gruppo mobile con le stesse lingue. I gruppi desktop restano invariati.
+ */
+function mee_lang_newspaper_sincronizza_mobile( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( $post_id <= 0 || ! function_exists( 'mee_lang_gruppo' ) ) {
+		return;
+	}
+	if ( function_exists( 'mee_lang_mobile_spento' ) && mee_lang_mobile_spento() ) {
+		return;
+	}
+	$gruppo_desktop = mee_lang_gruppo( $post_id );
+	if ( ! is_array( $gruppo_desktop ) || empty( $gruppo_desktop ) ) {
+		return;
+	}
+
+	$gruppo_mobile = array();
+	foreach ( $gruppo_desktop as $lingua => $id_desktop ) {
+		$id_desktop = (int) $id_desktop;
+		if ( $id_desktop <= 0 ) {
+			continue;
+		}
+		$mobile_id = 0;
+		if ( function_exists( 'get_post_meta' ) ) {
+			$mobile_id = (int) get_post_meta( $id_desktop, 'tdc_mobile_template_id', true );
+		}
+		if ( $mobile_id <= 0 ) {
+			continue;
+		}
+		if ( ! function_exists( 'mee_lang_newspaper_e_pagina_mobile' ) || ! mee_lang_newspaper_e_pagina_mobile( $mobile_id ) ) {
+			continue;
+		}
+		if ( function_exists( 'mee_lang_lingua_del_post' ) ) {
+			$lingua_post = mee_lang_lingua_del_post( $mobile_id );
+			if ( is_string( $lingua_post ) && $lingua_post !== '' && strtolower( $lingua_post ) !== strtolower( (string) $lingua ) ) {
+				continue;
+			}
+		}
+		$gruppo_mobile[ (string) $lingua ] = $mobile_id;
+	}
+
+	// Servono almeno due pagine mobile diverse, una per lingua.
+	if ( count( $gruppo_mobile ) < 2 || count( array_unique( $gruppo_mobile ) ) !== count( $gruppo_mobile ) ) {
+		return;
+	}
+
+	if ( function_exists( 'mee_lang_mobile_ricorda' ) ) {
+		$da_cambiare = array();
+		foreach ( $gruppo_mobile as $mid ) {
+			$mid = (int) $mid;
+			if ( $mid > 0 && get_post_meta( $mid, 'mee_lang_gruppo', true ) != $gruppo_mobile ) {
+				$da_cambiare[] = $mid;
+			}
+		}
+		if ( ! empty( $da_cambiare ) ) {
+			mee_lang_mobile_ricorda( $da_cambiare );
+		}
+	}
+
+	if ( function_exists( 'mee_lang_scrivi_gruppo' ) ) {
+		mee_lang_scrivi_gruppo( $gruppo_mobile );
+	}
+	// lingua su mobile se mancante
+	foreach ( $gruppo_mobile as $lingua => $id_mobile ) {
+		if ( function_exists( 'mee_lang_assicura_lingua_base' ) ) {
+			mee_lang_assicura_lingua_base( (int) $id_mobile, (string) $lingua );
+		}
+	}
+}
+add_action( 'mee_lang_traduzione_creata', 'mee_lang_newspaper_sincronizza_mobile', 20, 3 );
+// Le traduzioni gia' esistenti si collegano quando si salva la pagina desktop.
+add_action( 'save_post_page', 'mee_lang_newspaper_sincronizza_mobile', 20, 1 );
+
+/**
+ * Restituisce l'ID della pagina desktop associata alla pagina mobile, oppure 0.
+ */
+function mee_lang_newspaper_destinazione_mobile( $mobile_id ) {
+	$mobile_id = (int) $mobile_id;
+	if ( $mobile_id <= 0 || ! function_exists( 'mee_lang_newspaper_e_pagina_mobile' ) || ! mee_lang_newspaper_e_pagina_mobile( $mobile_id ) ) {
+		return 0;
+	}
+
+	if ( ! function_exists( 'get_posts' ) ) {
+		return 0;
+	}
+
+	$ids = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => 'tdc_mobile_template_id', 'meta_value' => (string) $mobile_id, 'no_found_rows' => true, 'mee_lang_senza_filtro' => true ) );
+
+	if ( ! is_array( $ids ) || empty( $ids ) ) {
+		return 0;
+	}
+
+	$lingua_mobile = '';
+	if ( function_exists( 'mee_lang_lingua_del_post' ) ) {
+		$lingua_mobile = (string) mee_lang_lingua_del_post( $mobile_id );
+	}
+
+	$filtrati = array();
+	foreach ( $ids as $id ) {
+		$id = (int) $id;
+		if ( $id <= 0 || $id === $mobile_id ) {
+			continue;
+		}
+		if ( mee_lang_newspaper_e_pagina_mobile( $id ) ) {
+			continue;
+		}
+		if ( $lingua_mobile !== '' && function_exists( 'mee_lang_lingua_del_post' ) ) {
+			$lingua_id = (string) mee_lang_lingua_del_post( $id );
+			if ( $lingua_id !== '' && $lingua_id !== $lingua_mobile ) {
+				continue;
+			}
+		}
+		$filtrati[] = $id;
+	}
+
+	$filtrati = array_values( array_unique( $filtrati ) );
+
+	if ( empty( $filtrati ) ) {
+		return 0;
+	}
+
+	if ( count( $filtrati ) === 1 ) {
+		return (int) $filtrati[0];
+	}
+
+	$fronte = (int) get_option( 'page_on_front' );
+	$candidati_front = array();
+	if ( $fronte > 0 ) {
+		$candidati_front[] = $fronte;
+		if ( function_exists( 'mee_lang_gruppo' ) ) {
+			$gruppo_fronte = mee_lang_gruppo( $fronte );
+			if ( is_array( $gruppo_fronte ) && ! empty( $gruppo_fronte ) ) {
+				foreach ( $gruppo_fronte as $gid ) {
+					$gid = (int) $gid;
+					if ( $gid > 0 ) {
+						$candidati_front[] = $gid;
+					}
+				}
+			}
+		}
+	}
+
+	foreach ( $filtrati as $fid ) {
+		if ( in_array( $fid, $candidati_front, true ) ) {
+			return (int) $fid;
+		}
+	}
+
+	return 0;
+}
+
+/**
+ * Verifica se la visita alla pagina mobile deve essere lasciata libera.
+ */
+function mee_lang_newspaper_visita_libera( $mobile_id ) {
+	$mobile_id = (int) $mobile_id;
+
+	if ( function_exists( 'mee_lang_mobile_spento' ) && mee_lang_mobile_spento() ) {
+		return true;
+	}
+
+	if ( function_exists( 'is_admin' ) && is_admin() ) {
+		return true;
+	}
+	if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+		return true;
+	}
+	if ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) {
+		return true;
+	}
+	if ( function_exists( 'is_preview' ) && is_preview() ) {
+		return true;
+	}
+	if ( function_exists( 'is_customize_preview' ) && is_customize_preview() ) {
+		return true;
+	}
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+		return true;
+	}
+	if ( $mobile_id > 0 && function_exists( 'current_user_can' ) && current_user_can( 'edit_post', $mobile_id ) ) {
+		return true;
+	}
+	if ( isset( $_GET['td_action'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return true;
+	}
+
+	return false;
+}
+
+/**
+ * Reindirizza gli utenti che visitano direttamente una pagina mobile verso la desktop corrispondente.
+ */
+function mee_lang_newspaper_rimanda_mobile() {
+	if ( ! function_exists( 'is_singular' ) || ! is_singular() ) {
+		return;
+	}
+
+	$id = (int) get_queried_object_id();
+	if ( $id <= 0 || ! function_exists( 'mee_lang_newspaper_e_pagina_mobile' ) || ! mee_lang_newspaper_e_pagina_mobile( $id ) ) {
+		return;
+	}
+
+	if ( mee_lang_newspaper_visita_libera( $id ) ) {
+		return;
+	}
+
+	$desktop = mee_lang_newspaper_destinazione_mobile( $id );
+	if ( $desktop <= 0 ) {
+		return;
+	}
+
+	$url = get_permalink( $desktop );
+	if ( ! is_string( $url ) || trim( $url ) === '' ) {
+		return;
+	}
+
+	wp_safe_redirect( $url, 301 );
+	exit;
+}
+add_action( 'template_redirect', 'mee_lang_newspaper_rimanda_mobile', 0 );
+
+/**
+ * Imposta i meta robots noindex, follow per le pagine mobile se visitate direttamente.
+ */
+function mee_lang_newspaper_mobile_robots( $robots ) {
+	if ( function_exists( 'is_singular' ) && is_singular() ) {
+		$id = (int) get_queried_object_id();
+		if ( $id > 0 && function_exists( 'mee_lang_newspaper_e_pagina_mobile' ) && mee_lang_newspaper_e_pagina_mobile( $id ) ) {
+			if ( is_array( $robots ) ) {
+				$robots['noindex'] = true;
+				$robots['follow'] = true;
+				unset( $robots['index'], $robots['nofollow'] );
+			}
+		}
+	}
+	return $robots;
+}
+add_filter( 'wp_robots', 'mee_lang_newspaper_mobile_robots' );

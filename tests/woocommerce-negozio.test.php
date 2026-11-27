@@ -125,6 +125,15 @@ if ( ! function_exists( 'add_filter' ) ) {
 		return true;
 	}
 }
+if ( ! function_exists( 'remove_filter' ) ) {
+	function remove_filter( $tag, $cb, $prio = 10 ) {
+		if ( empty( $GLOBALS['__ganci']['filter'][ $tag ] ) ) { return false; }
+		foreach ( $GLOBALS['__ganci']['filter'][ $tag ] as $i => $g ) {
+			if ( $g['cb'] === $cb ) { unset( $GLOBALS['__ganci']['filter'][ $tag ][ $i ] ); $GLOBALS['__ganci']['filter'][ $tag ] = array_values( $GLOBALS['__ganci']['filter'][ $tag ] ); return true; }
+		}
+		return false;
+	}
+}
 if ( ! function_exists( 'add_action' ) ) {
 	function add_action( $tag, $cb, $prio = 10, $args = 1 ) {
 		$GLOBALS['__ganci']['action'][ $tag ][] = array( 'cb' => $cb, 'prio' => (int) $prio, 'args' => (int) $args );
@@ -787,6 +796,13 @@ ok( empty( $GLOBALS['__pacchetti']['scaricati'] ), 'negozio spento: niente' );
 $GLOBALS['__opzioni']['mee_lang_woocommerce'] = 1;
 $su_shutdown = array_column( $GLOBALS['__ganci']['action']['shutdown'] ?? array(), 'cb' );
 ok( in_array( 'mee_lang_woo_pacchetti_lingua', $su_shutdown, true ), 'agganciato a shutdown (dopo la risposta, il pannello non aspetta)' );
+
+/* --- Lettura grezza delle option di WooCommerce ---------------------- */
+$GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 4179;
+add_filter( 'option_woocommerce_shop_page_id', 'mee_lang_woo_pagina_option_lingua', 10, 1 );
+$GLOBALS['__ganci']['filter']['option_woocommerce_shop_page_id'][0]['cb'] = function ( $v ) { return 9999; };
+ok( mee_lang_woo_opzione_grezza( 'woocommerce_shop_page_id' ) === 4179, 'il helper legge il valore vero, non quello del filtro' );
+ok( apply_filters( 'option_woocommerce_shop_page_id', 4179 ) === 9999, 'il filtro resta registrato dopo il helper' );
 
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );

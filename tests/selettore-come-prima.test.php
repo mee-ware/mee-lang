@@ -87,6 +87,48 @@ $args2 = (object) array( 'theme_location' => 'primary', 'menu_id' => 'm2' );
 $uscita2 = mee_lang_selettore_nel_menu( '<ul><li>Home</li></ul>', $args2 );
 ok( false === strpos( $uscita2, 'mee-lang-ls' ), 'senza opzione nessun testo mee-lang-ls' );
 
+echo "\n--- tema newspaper con menu multipli per stessa location ---\n";
+$GLOBALS['__option']['mee_lang_selettore_nel_menu'] = 1;
+$GLOBALS['__links'] = array(
+    'it' => 'https://sito.test/chi-siamo/',
+    'en' => 'https://sito.test/chi-siamo-en/',
+);
+$args_mob = (object) array( 'theme_location' => 'header-menu', 'menu_class' => 'td-mobile-main-menu' );
+$args_desk = (object) array( 'theme_location' => 'header-menu', 'menu_class' => 'sf-menu' );
+$out_mob = mee_lang_selettore_nel_menu( '<li>Home</li>', $args_mob );
+$out_desk = mee_lang_selettore_nel_menu( '<li>Home</li>', $args_desk );
+$out_desk_bis = mee_lang_selettore_nel_menu( '<li>Home</li>', $args_desk );
+ok( false !== strpos( $out_mob, 'mee-lang' ), 'primo menu (mobile) ha il selettore' );
+ok( false !== strpos( $out_desk, 'mee-lang' ), 'secondo menu (desktop) ha il selettore' );
+ok( '<li>Home</li>' === $out_desk_bis, 'chiamata identica ripetuta non aggiunge il selettore' );
+
+echo "\n--- test sigla e css rules ---\n";
+$GLOBALS['__option']['mee_lang_selettore_nel_menu'] = 1;
+$GLOBALS['__option']['mee_lang_selettore_scritta'] = 'sigla';
+$GLOBALS['__option']['mee_lang_selettore_come_prima'] = array( 'bandiere' => 1 );
+$args_sigla = (object) array( 'theme_location' => 'sigla-test', 'menu_class' => 'sf-menu' );
+$out_sigla = mee_lang_selettore_nel_menu( '<li>Home</li>', $args_sigla );
+ok( false !== strpos( $out_sigla, 'mee-lang-ls-sigla' ), 'output con mee-lang-ls-sigla presente' );
+
+$css_content = file_get_contents( __DIR__ . '/../assets/css/selettore.css' );
+ok( false !== strpos( $css_content, 'text-transform: none !important' ), 'css contiene text-transform: none !important' );
+ok( false !== strpos( $css_content, 'text-underline-offset' ), 'css contiene text-underline-offset' );
+ok( false === strpos( $css_content, '-webkit-text-stroke' ), 'css non contiene -webkit-text-stroke' );
+$GLOBALS['__option']['mee_lang_selettore_scritta'] = 'nome';
+
+echo "\n--- test evidenzia opzione ---\n";
+$GLOBALS['__option']['mee_lang_selettore_nel_menu'] = 1;
+$GLOBALS['__option']['mee_lang_selettore_come_prima'] = array( 'bandiere' => 1 );
+$GLOBALS['__option']['mee_lang_selettore_evidenzia'] = 1;
+$args_ev_on = (object) array( 'theme_location' => 'ev-on', 'menu_class' => 'sf-menu' );
+$out_ev_on = mee_lang_selettore_nel_menu( '<li>Home</li>', $args_ev_on );
+ok( false !== strpos( $out_ev_on, 'mee-lang-ls-evidenzia' ), 'menu output contiene mee-lang-ls-evidenzia quando attivo' );
+
+$GLOBALS['__option']['mee_lang_selettore_evidenzia'] = 0;
+$args_ev_off = (object) array( 'theme_location' => 'ev-off', 'menu_class' => 'sf-menu' );
+$out_ev_off = mee_lang_selettore_nel_menu( '<li>Home</li>', $args_ev_off );
+ok( false === strpos( $out_ev_off, 'mee-lang-ls-evidenzia' ), 'menu output non contiene mee-lang-ls-evidenzia quando disattivo' );
+
 echo "\n";
 if ( 0 === $ko ) { echo "TUTTO VERDE\n"; exit( 0 ); }
 echo $ko . " prove ROSSE\n";

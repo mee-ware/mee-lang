@@ -8,9 +8,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Complete bilingual translation plugin for WordPress and WooCommerce: your site language and one translation language.
+Finds errors in your multilingual site structure and explains clearly how to fix them. Calm guidance, one extra language, WooCommerce included.
 
 == Description ==
+
+**mee-lang finds errors in your multilingual site structure and explains clearly how to fix them, without alarm.** Each message says what was found, what visitors see today and what to do next.
 
 mee-lang Bilingual translates a WordPress and WooCommerce site into one additional language with real, indexed pages. It includes hreflang, title and meta description per language, JSON-LD structured data, Open Graph tags, a sitemap, per-page noindex, and a check for missing or double H1s.
 

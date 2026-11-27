@@ -4,6 +4,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/controllo-schede.php';
+require_once __DIR__ . '/controllo-avvisi.php';
+require_once __DIR__ . '/mobile-collega.php';
+
 if ( ! function_exists( 'mee_lang_sospetto_lingua_probabile' ) ) {
 	$mee_lang_sospetto = dirname( __FILE__ ) . '/sospetto.php';
 	if ( file_exists( $mee_lang_sospetto ) ) {
@@ -55,9 +59,14 @@ function mee_lang_controllo_gruppi_post_ids() {
 	$risultato = array();
 	foreach ( array_keys( $ids ) as $id ) {
 		$p = function_exists( 'get_post' ) ? get_post( (int) $id ) : null;
-		if ( is_object( $p ) ) {
-			$risultato[] = $p;
+		if ( ! is_object( $p ) ) {
+			continue;
 		}
+		// Pagine mobile del tema Newspaper: escluse sempre dalla scansione.
+		if ( function_exists( 'get_post_meta' ) && '1' === (string) get_post_meta( (int) $id, 'tdc_is_mobile_template', true ) ) {
+			continue;
+		}
+		$risultato[] = $p;
 	}
 
 	return $risultato;
@@ -972,6 +981,74 @@ function mee_lang_controllo_gruppi() {
 		if ( isset( $in_proposta[ (int) $gruppo['base_id'] ] ) || isset( $basi_in_proposta[ (int) $gruppo['base_id'] ] ) ) {
 			continue;
 		}
+		/* Negozio WooCommerce: nessun avviso "lingua mancante" per il
+		   gruppo che contiene la pagina Negozio, ne' per la pagina
+		   "avanzo" (slug uguale all'archivio prodotti, vuota). */
+		$shop_page_id = 0;
+		$archivio_slug = '';
+		if ( function_exists( 'mee_lang_woo_negozio_c_e' ) && mee_lang_woo_negozio_c_e() ) {
+			if ( function_exists( 'mee_lang_woo_opzione_grezza' ) ) {
+				$grezzo = mee_lang_woo_opzione_grezza( 'woocommerce_shop_page_id' );
+				$shop_page_id = is_scalar( $grezzo ) ? (int) $grezzo : 0;
+			}
+			if ( function_exists( 'get_post_type_archive_link' ) ) {
+				$indirizzo = get_post_type_archive_link( 'product' );
+				if ( is_string( $indirizzo ) && '' !== $indirizzo ) {
+					$archivio_slug = basename( untrailingslashit( $indirizzo ) );
+				}
+			}
+		}
+		$salta_gruppo = false;
+		$postids_gruppo = isset( $gruppo['postids'] ) && is_array( $gruppo['postids'] ) ? $gruppo['postids'] : array();
+		if ( $shop_page_id > 0 && in_array( $shop_page_id, $postids_gruppo, true ) ) {
+			$salta_gruppo = true;
+		}
+		// Also skip checking if the base_id is the shop page or matches shop archive/slug cleanly
+		if ( $shop_page_id > 0 && (int) $gruppo['base_id'] === $shop_page_id ) {
+			$salta_gruppo = true;
+		}
+		if ( '' !== $archivio_slug ) {
+			foreach ( $postids_gruppo as $pid_candidato ) {
+				$pid_candidato = (int) $pid_candidato;
+				if ( $pid_candidato <= 0 || $pid_candidato === $shop_page_id ) {
+					continue;
+				}
+				$post_candidato = function_exists( 'get_post' ) ? get_post( $pid_candidato ) : null;
+				if ( ! is_object( $post_candidato ) ) {
+					continue;
+				}
+				if ( ! isset( $post_candidato->post_name ) || (string) $post_candidato->post_name !== $archivio_slug ) {
+					continue;
+				}
+				$contenuto = isset( $post_candidato->post_content ) ? (string) $post_candidato->post_content : '';
+				$testo = mee_lang_controllo_gruppi_testo_visibile( $contenuto );
+				$lettere = function_exists( 'mb_strlen' ) ? (int) mb_strlen( preg_replace( '/[^\\p{L}\\p{N}]/u', '', $testo ), 'UTF-8' ) : (int) strlen( preg_replace( '/[^a-zA-Z0-9]/', '', $testo ) );
+				if ( $lettere >= 20 ) {
+					continue;
+				}
+				$meta_builder = false;
+				if ( function_exists( 'get_post_meta' ) ) {
+					$tutti = get_post_meta( $pid_candidato );
+					if ( is_array( $tutti ) ) {
+						foreach ( array_keys( $tutti ) as $chiave_meta ) {
+							$chiave_meta = strtolower( (string) $chiave_meta );
+							if ( false !== strpos( $chiave_meta, 'elementor' ) || false !== strpos( $chiave_meta, 'builder' ) ) {
+								$meta_builder = true;
+								break;
+							}
+						}
+					}
+				}
+				if ( $meta_builder ) {
+					continue;
+				}
+				$salta_gruppo = true;
+				break;
+			}
+		}
+		if ( $salta_gruppo ) {
+			continue;
+		}
 		$base_id_tmp = (int) $gruppo['base_id'];
 		$base_post_tmp = function_exists( 'get_post' ) ? get_post( $base_id_tmp ) : null;
 		$base_content_tmp = is_object( $base_post_tmp ) && isset( $base_post_tmp->post_content ) ? (string) $base_post_tmp->post_content : '';
@@ -1023,7 +1100,7 @@ function mee_lang_controllo_gruppi() {
 						'azioni'                => array(),
 						'applica'               => array( 'base' => $base_id, 'lingua' => $attiva, 'titolo' => $nome_base ),
 						/* translators: %s: language code, e.g. NL. */
-						'perche'                => sprintf( __( 'It exists in the other languages. The button creates a %s draft; nothing is published.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
+						'perche'                => sprintf( __( 'This page is missing in %s. Effect: visitors switching to this language will not find it. Recommendation: create a draft version. What the button does: creates an unpublished draft. How to undo: you can trash or delete the draft anytime.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
 						/* translators: %s: language code, e.g. NL. */
 						'perché'                => sprintf( __( 'It exists in the other languages. The button creates a %s draft; nothing is published.', 'mee-lang' ), strtoupper( (string) $attiva ) ),
 						/* translators: %s: language code, e.g. NL. */
@@ -1071,7 +1148,7 @@ function mee_lang_controllo_gruppi() {
 				}
 				$nome = $titolo_nome . ' (' . $lingua_nome . ')';
 				/* translators: %s: page title and language. */
-				$testo = sprintf( __( 'The page %s is still in the original language. Open it and translate it.', 'mee-lang' ), $nome );
+				$testo = __( 'The text is identical to the original: open the page and translate it.', 'mee-lang' );
 				$chiave = md5( 'doppia_' . $pid );
 				if ( ! in_array( $chiave, mee_lang_controllo_gruppi_dismissed(), true ) ) {
 					$problemi[] = array(
@@ -1088,10 +1165,10 @@ function mee_lang_controllo_gruppi() {
 						'fix'                   => $nome,
 						'azioni'                => array(),
 						'id_post'               => $pid,
-'perche' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
-'perché' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
-'dettaglio' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
-'motivo' => __( 'This page has less text than the original, or a different language.', 'mee-lang' ),
+'perche' => __( 'The text is identical to the original: open the page and translate it.', 'mee-lang' ),
+'perché' => __( 'The text is identical to the original: open the page and translate it.', 'mee-lang' ),
+'dettaglio' => __( 'The text is identical to the original: open the page and translate it.', 'mee-lang' ),
+'motivo' => __( 'The text is identical to the original: open the page and translate it.', 'mee-lang' ),
 					);
 				}
 			}
@@ -1474,6 +1551,21 @@ function mee_lang_controllo_gruppi() {
 		$problemi[] = $problema_termini;
 	}
 
+// Collega le pagine mobile Newspaper esistenti per lingua, senza cambiare contenuto.
+if ( function_exists( 'mee_lang_newspaper_sincronizza_mobile' ) ) {
+	foreach ( $gruppi as $gruppo_sync ) {
+		$base_sync = isset( $gruppo_sync['base_id'] ) ? (int) $gruppo_sync['base_id'] : 0;
+		if ( $base_sync > 0 ) {
+			mee_lang_newspaper_sincronizza_mobile( $base_sync );
+		}
+	}
+}
+	if ( function_exists( 'mee_lang_mobile_conflitti' ) ) {
+		$problemi = array_merge( $problemi, mee_lang_mobile_conflitti() );
+	}
+	if ( function_exists( 'mee_lang_avvisi_pagine_vuote' ) ) {
+		$problemi = array_merge( $problemi, mee_lang_avvisi_pagine_vuote() );
+	}
 return array_values( $problemi );
 }
 
@@ -1498,7 +1590,9 @@ function mee_lang_controllo_gruppi_html() {
 		}
 	}
 	if ( ! is_array( $problemi ) || empty( $problemi ) ) {
-		return '';
+		$vuoto = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : '';
+		$registro_vuoto = function_exists( 'mee_lang_mobile_registro_html' ) ? (string) mee_lang_mobile_registro_html( $vuoto ) : '';
+		return $registro_vuoto . (string) mee_lang_scheda_bottone_ripristino( $vuoto );
 	}
 
 	$indirizzo = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : '';
@@ -1512,10 +1606,6 @@ function mee_lang_controllo_gruppi_html() {
 	}
 
 	ob_start();
-	echo '<div class="mee-lang-controllo-gruppi-tutti" style="margin:0 0 12px;">';
-	/* translators: Button that applies every safe change at once, except "one page per language". */
-	echo '<button type="button" class="button button-primary" onclick="if(!confirm(\'' . esc_js( __( 'Apply all the listed changes? Nothing is published.', 'mee-lang' ) ) . '\')){return false;} if(typeof mee_lang_correggi_tutti===\'function\'){mee_lang_correggi_tutti();}" title="' . esc_attr( __( 'Apply all', 'mee-lang' ) ) . '">' . esc_html( __( 'Apply all', 'mee-lang' ) ) . '</button>';
-	echo '</div>';
 	$gia_mostrati = array();
 	foreach ( $problemi as $problema ) {
 		$chiave = isset( $problema['chiave'] ) ? (string) $problema['chiave'] : ( isset( $problema['id'] ) ? (string) $problema['id'] : '' );
@@ -1524,6 +1614,11 @@ function mee_lang_controllo_gruppi_html() {
 			continue;
 		}
 		$gia_mostrati[ $chiave ] = true;
+		$scheda = mee_lang_scheda_calma( $problema, $indirizzo );
+		if ( '' !== $scheda ) {
+			echo $scheda; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside mee_lang_scheda_calma().
+			continue;
+		}
 		$testo  = '';
 		if ( isset( $problema['testo'] ) ) {
 			$testo = (string) $problema['testo'];
@@ -1562,8 +1657,6 @@ function mee_lang_controllo_gruppi_html() {
 			} elseif ( ! empty( $problema['applica']['base'] ) ) {
 				$review_id = (int) $problema['applica']['base'];
 			}
-		} elseif ( ! empty( $problema['id'] ) ) {
-			$review_id = (int) $problema['id'];
 		}
 		/* [24/11/2026] Se l'ID e' una revisione, si apre la pagina attuale:
 		   la finestra delle revisioni confondeva e mostrava «Restore». */
@@ -1574,14 +1667,14 @@ function mee_lang_controllo_gruppi_html() {
 			}
 		}
 		$review_url = '';
-		if ( $review_id > 0 && function_exists( 'get_permalink' ) ) {
-			$review_url = (string) get_permalink( $review_id );
-		}
-		if ( '' === $review_url && $review_id > 0 && function_exists( 'get_edit_post_link' ) ) {
+		if ( $review_id > 0 && function_exists( 'get_edit_post_link' ) ) {
 			$review_url = (string) get_edit_post_link( $review_id );
 		}
+		if ( '' === $review_url && $review_id > 0 && function_exists( 'get_permalink' ) ) {
+			$review_url = (string) get_permalink( $review_id );
+		}
 		if ( '' !== $review_url ) {
-			echo '<p><a class="button" href="' . esc_url( $review_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Review', 'mee-lang' ) . '</a></p>';
+			echo '<p><a class="button" href="' . esc_url( $review_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Edit page', 'mee-lang' ) . '</a></p>';
 		}
 
 		if ( '' !== $indirizzo && '' !== $chiave ) {
@@ -1689,6 +1782,7 @@ function mee_lang_controllo_gruppi_html() {
 
 			$etichetta_bottone = __( 'Apply', 'mee-lang' );
 			$vai_a = '';
+			$mostra_bottone_correggi = true;
 			if ( isset( $problema['tipo'] ) && 'piu_lingue_pagina' === (string) $problema['tipo'] ) {
 				$etichetta_bottone = __( 'Create one page per language', 'mee-lang' );
 			} elseif ( isset( $problema['tipo'] ) && 'nascosta_prima' === (string) $problema['tipo'] ) {
@@ -1698,23 +1792,13 @@ function mee_lang_controllo_gruppi_html() {
 				/* translators: %s: language code, e.g. EN. */
 				$etichetta_bottone = '' !== $lingua_bottone ? sprintf( __( 'Create %s draft', 'mee-lang' ), $lingua_bottone ) : __( 'Create draft', 'mee-lang' );
 			} elseif ( isset( $problema['tipo'] ) && 'due_lingue' === (string) $problema['tipo'] ) {
-				$etichetta_bottone = __( 'Open page', 'mee-lang' );
-				if ( ! empty( $problema['id_post'] ) && function_exists( 'get_edit_post_link' ) ) {
-					$vai_id = (int) $problema['id_post'];
-					if ( $vai_id > 0 && function_exists( 'wp_is_post_revision' ) ) {
-						$vai_parent = wp_is_post_revision( $vai_id );
-						if ( $vai_parent ) {
-							$vai_id = (int) $vai_parent;
-						}
-					}
-					$vai_a = function_exists( 'get_permalink' ) ? (string) get_permalink( $vai_id ) : '';
-					if ( '' === $vai_a && function_exists( 'get_edit_post_link' ) ) {
-						$vai_a = (string) get_edit_post_link( $vai_id );
-					}
-				}
+				// Un solo pulsante per l'azione: quello «Edit page» piu' in alto.
+				$mostra_bottone_correggi = false;
 			}
 			$onclick_bottone = '' !== $vai_a ? ' onclick="window.location.href=\'' . esc_js( $vai_a ) . '\';return false;"' : '';
-			echo '<button type="submit" class="button button-primary"' . $onclick_bottone . '>' . esc_html( $etichetta_bottone ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $onclick_bottone e' costruito con esc_js().
+			if ( $mostra_bottone_correggi ) {
+				echo '<button type="submit" class="button button-primary"' . $onclick_bottone . '>' . esc_html( $etichetta_bottone ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $onclick_bottone e' costruito con esc_js().
+			}
 			echo '</form>';
 
 			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
@@ -1729,6 +1813,10 @@ function mee_lang_controllo_gruppi_html() {
 		echo '</div>';
 	}
 
+	if ( function_exists( 'mee_lang_mobile_registro_html' ) ) {
+		echo mee_lang_mobile_registro_html( $indirizzo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the function.
+	}
+	echo mee_lang_scheda_bottone_ripristino( $indirizzo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the function.
 	return (string) ob_get_clean();
 }
 

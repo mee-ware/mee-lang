@@ -66,13 +66,32 @@
 	font-weight: 700;
 }
 
-/* [24/11/2026] Nel menu' del tema («come prima», voci mee-lang-ls-*) la lingua
-   attiva va in grassetto come nel piede. Il tema impone di solito il suo
-   font-weight alle voci del menu': !important come per il font. */
-.mee-lang-ls-current-language,
-.mee-lang-ls-current-language a,
-.mee-lang-ls-current-language .mee-lang-ls-native {
-	font-weight: 700 !important;
+/* [27/11/2026] Text-transform disattivato per le sigle. */
+.mee-lang-ls-sigla a,
+.mee-lang-ls-sigla .mee-lang-ls-native,
+.mee-lang-sigla a,
+.mee-lang-sigla .mee-lang-nome-lingua {
+	text-transform: none !important;
+}
+
+/* [27/11/2026] Evidenziazione della lingua corrente con sottolineatura. */
+.mee-lang-ls-evidenzia a,
+.mee-lang-ls-evidenzia .mee-lang-ls-native,
+.mee-lang-evidenzia a,
+.mee-lang-evidenzia .mee-lang-nome-lingua {
+	font-weight: 400 !important;
+}
+.mee-lang-ls-evidenzia:not(.mee-lang-ls-current-language) .mee-lang-ls-native,
+.mee-lang-ls-evidenzia:not(.mee-lang-ls-current-language) a:hover .mee-lang-ls-native {
+	text-decoration: none !important;
+}
+.mee-lang-ls-evidenzia.mee-lang-ls-current-language .mee-lang-ls-native,
+.mee-lang-evidenzia .mee-lang-voce-attiva .mee-lang-nome-lingua {
+	text-decoration-line: underline !important;
+	text-decoration-style: solid !important;
+	text-decoration-color: currentColor !important;
+	text-decoration-thickness: 2px !important;
+	text-underline-offset: 5px !important;
 }
 
 /* Dentro il blocco Navigazione dei temi a blocchi il nav e' flex: il nostro

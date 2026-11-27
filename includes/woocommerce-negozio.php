@@ -39,6 +39,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /* -------------------------------------------------------------------------
+ * Lettura grezza delle option di WooCommerce
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Legge il valore vero di un'option `woocommerce_*_page_id` SENZA il filtro
+ * della lingua di mee-lang. Toglie il filtro solo per questa chiamata.
+ */
+if ( ! function_exists( 'mee_lang_woo_opzione_grezza' ) ) {
+	function mee_lang_woo_opzione_grezza( $nome ) {
+		$nome = (string) $nome;
+		if ( '' === $nome ) {
+			return null;
+		}
+
+		$gancio   = 'option_' . $nome;
+		$callback = 'mee_lang_woo_pagina_option_lingua';
+		$rimosso  = false;
+		if ( function_exists( 'remove_filter' ) ) {
+			$rimosso = (bool) remove_filter( $gancio, $callback, 10 );
+		}
+
+		$valore = null;
+		if ( function_exists( 'get_option' ) ) {
+			$valore = get_option( $nome );
+		}
+
+		if ( $rimosso && function_exists( 'add_filter' ) ) {
+			add_filter( $gancio, $callback, 10, 1 );
+		}
+
+		return $valore;
+	}
+}
+
+/* -------------------------------------------------------------------------
  * Chi c'e' e in che lingua
  * ---------------------------------------------------------------------- */
 

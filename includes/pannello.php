@@ -2877,6 +2877,13 @@ function mee_lang_vista_impostazioni() {
 						</select>
 					</p>
 					<p>
+						<label for="mee-lang-selettore-evidenzia">
+							<input type="checkbox" name="mee_lang_selettore_evidenzia" id="mee-lang-selettore-evidenzia" value="1" <?php checked( (int) get_option( 'mee_lang_selettore_evidenzia', 1 ), 1 ); ?> />
+							<?php esc_html_e( 'Highlight current language', 'mee-lang' ); ?>
+						</label>
+						<span class="mee-lang-nota"><?php esc_html_e( 'Underline the current language (recommended). Untick to keep your theme style.', 'mee-lang' ); ?></span>
+					</p>
+					<p>
 						<label for="mee-lang-selettore-scritta"><?php esc_html_e( 'Language label', 'mee-lang' ); ?></label>
 						<select name="mee_lang_selettore_scritta" id="mee-lang-selettore-scritta">
 							<option value="nome" <?php selected( get_option( 'mee_lang_selettore_scritta', 'nome' ), 'nome' ); ?>><?php esc_html_e( 'Full name (Nederlands)', 'mee-lang' ); ?></option>
@@ -4226,6 +4233,7 @@ function mee_lang_salva_impostazioni() {
 	update_option( 'mee_lang_selettore_forma', ( isset( $_POST['mee_lang_selettore_forma'] ) && 'tendina' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_forma'] ) ) ) ? 'tendina' : 'affiancate' );
 	update_option( 'mee_lang_selettore_nome_in', ( isset( $_POST['mee_lang_selettore_nome_in'] ) && 'visitatore' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_nome_in'] ) ) ) ? 'visitatore' : 'sua' );
 	update_option( 'mee_lang_selettore_scritta', ( isset( $_POST['mee_lang_selettore_scritta'] ) && 'sigla' === sanitize_key( wp_unslash( $_POST['mee_lang_selettore_scritta'] ) ) ) ? 'sigla' : 'nome' );
+	update_option( 'mee_lang_selettore_evidenzia', isset( $_POST['mee_lang_selettore_evidenzia'] ) ? 1 : 0 );
 
 	/* La chiave si scrive SOLO se ne e' arrivata una nuova. Un campo vuoto
 	   lascia quella che c'e'. */

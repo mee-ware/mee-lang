@@ -352,7 +352,7 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 
 	/* TUTTI i meta dell'originale, tranne i nostri tre. */
 	/* + la copia di sicurezza del testo ripulito dai marcatori (import da WPGlobus/qTranslate): appartiene all'originale. */
-	$meta_nostri = array_merge( mee_lang_meta_nostri(), array( 'mee_lang_testo_prima' ) );
+	$meta_nostri = array_merge( mee_lang_meta_nostri(), array( 'mee_lang_testo_prima', 'tdc_mobile_template_id', 'tdc_is_mobile_template' ) );
 	$meta        = get_post_meta( $post_id );
 	if ( is_array( $meta ) ) {
 		foreach ( $meta as $chiave => $valori ) {
@@ -388,6 +388,37 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	   ci permette, mesi dopo, di dire "la copia tedesca e' vecchia" senza
 	   confrontare il contenuto a ogni pagina. */
 	update_post_meta( $nuovo_id, 'mee_lang_impronta', mee_lang_impronta( $post_id ) );
+	$migliore_mobile = (int) get_post_meta( $post_id, 'tdc_mobile_template_id', true );
+	if ( $migliore_mobile > 0 ) {
+		$mobile_origine = get_post( $migliore_mobile );
+		if ( $mobile_origine ) {
+			$nuovo_mobile = wp_insert_post(
+				array(
+					'post_type'    => (string) $originale->post_type,
+					'post_status'  => 'draft',
+					'post_title'   => (string) $mobile_origine->post_title,
+					'post_content' => (string) $mobile_origine->post_content,
+					'post_excerpt' => (string) $mobile_origine->post_excerpt,
+				),
+				true
+			);
+			if ( $nuovo_mobile && ! is_wp_error( $nuovo_mobile ) ) {
+				$nuovo_mobile = (int) $nuovo_mobile;
+				update_post_meta( $nuovo_mobile, 'tdc_is_mobile_template', '1' );
+				$meta_mobile = get_post_meta( $migliore_mobile );
+				if ( is_array( $meta_mobile ) ) {
+					foreach ( $meta_mobile as $chiave => $valori ) {
+						$chiave = (string) $chiave;
+						if ( 0 !== strpos( $chiave, 'td' ) ) { continue; }
+						foreach ( (array) $valori as $valore ) {
+							update_post_meta( $nuovo_mobile, $chiave, maybe_unserialize( $valore ) );
+						}
+					}
+				}
+				update_post_meta( $nuovo_id, 'tdc_mobile_template_id', $nuovo_mobile );
+			}
+		}
+	}
 
 	/**
 	 * Una copia e' appena nata. Il gancio e' GENERICO: lo ascolta chi ha
@@ -433,6 +464,9 @@ function mee_lang_meta_non_copiare() {
 		'_edit_last',
 		'_elementor_data',
 		'_elementor_css',
+		/* Newspaper: ogni copia ha la sua pagina mobile. */
+		'tdc_mobile_template_id',
+		'tdc_is_mobile_template',
 		/* SEO per lingua: titolo e descrizione della copia sono suoi. */
 		'mee_lang_seo',
 		'mee_lang_seo_quando',

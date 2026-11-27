@@ -141,6 +141,8 @@ async function annulla(n) {
     } else {
     wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms', 'wp-seo-multilingual']);
     wpRaw(['option', 'delete', 'mee_lang_import_fatto']);
+    /* Partenza senza Undo da provare: via anche il segno dell'import vivo, altrimenti la scheda Importa rispegne WPML (ed e' giusto che lo faccia). */
+    if (!deve(2) && php('get_option("mee_lang_import_lingue", null) === null ? "assente" : "presente"') === 'presente') wpRaw(['option', 'delete', 'mee_lang_import_lingue']);
     t = await apri(IMPORTA, 'scheda Importa (partenza)');
     const attivi0 = plugAttivi();
     if (!attivi0.includes('sitepress-multilingual-cms')) rosso(1, 'WPML atteso attivo dopo wp plugin activate, trovato spento');

@@ -66,6 +66,11 @@ function mee_lang_hreflang_del_post() {
 		return '';
 	}
 
+	/* Le pagine per telefono del tema non si dichiarano ai motori di ricerca. */
+	if ( function_exists( 'mee_lang_newspaper_e_pagina_mobile' ) && mee_lang_newspaper_e_pagina_mobile( $post_id ) ) {
+		return '';
+	}
+
 	/* Sito con una lingua sola: niente hreflang. Altrimenti tutte le pagine, con una regola sola. */
 	if ( function_exists( 'mee_lang_lingue_attive' ) && count( (array) mee_lang_lingue_attive() ) < 2 ) {
 		return '';

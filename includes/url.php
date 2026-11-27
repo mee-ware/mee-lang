@@ -399,15 +399,32 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			return $vars;
 		}
 
-		/* Un archivio tassonomico tradotto usa la stessa struttura del termine base,
-		   con la lingua davanti. WPML identifica questi element_id come term_id solo
-		   dopo la conversione fatta dal lettore. */
+		/* Un archivio tassonomico tradotto o l'archivio prodotti usa la stessa struttura, con la lingua davanti. */
 		/* [20/11/2026] big-pickle, provato sulla copia di Breed: /it/x/feed/, /it/x/embed/ e /it/2026/page/2/ davano 404 o 301. I suffissi di WordPress si staccano prima di cercare. */
 		$extra = array();
 		if ( preg_match( '#^(.+?)/page/(\d+)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['paged'] = (int) $m[2]; }
 		if ( preg_match( '#^(.+?)/(?:feed/)?(feed|rdf|rss|rss2|atom)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['feed'] = $m[2]; }
 		if ( preg_match( '#^(.+?)/(embed|trackback)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra[ 'embed' === $m[2] ? 'embed' : 'tb' ] = 'embed' === $m[2] ? 'true' : '1'; }
 		if ( preg_match( '#^(.+?)/(\d{1,3})$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['page'] = (int) $m[2]; }
+
+		/* Archivio prodotti WooCommerce */
+		if ( '' !== $percorso && function_exists( 'get_post_type_archive_link' ) ) {
+			$shop_link = get_post_type_archive_link( 'product' );
+			if ( $shop_link ) {
+				$shop_path = trim( (string) wp_parse_url( $shop_link, PHP_URL_PATH ), '/' );
+				$casa      = wp_parse_url( home_url( '/' ) );
+				$casa_path = is_array( $casa ) && isset( $casa['path'] ) ? trim( (string) $casa['path'], '/' ) : '';
+				if ( '' !== $casa_path && 0 === strpos( $shop_path, $casa_path ) ) {
+					$shop_path = trim( substr( $shop_path, strlen( $casa_path ) ), '/' );
+				}
+				if ( $percorso === $shop_path ) {
+					$vars['post_type'] = 'product';
+					unset( $vars['page_id'], $vars['p'], $vars['name'], $vars['pagename'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['taxonomy'], $vars['term'], $vars['s'] );
+					return array_merge( $vars, $extra );
+				}
+			}
+		}
+
 		$slug_termine = basename( $percorso );
 		/* [20/11/2026] revisione Kimi, provato sulla copia di Breed: /it/shop/2026/ (prodotto) apriva la categoria 2026.
 		   Con piu' parti, l'archivio si apre solo se la parte prima e' la base delle categorie o una categoria madre. */

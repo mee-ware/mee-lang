@@ -202,6 +202,14 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 if ( ! function_exists( 'sanitize_text_field' ) ) {
 	function sanitize_text_field( $valore ) { return trim( (string) $valore ); }
 }
+if ( ! function_exists( 'get_post_type_archive_link' ) ) {
+	function get_post_type_archive_link( $post_type ) {
+		if ( 'product' === $post_type ) {
+			return home_url( '/shop/' );
+		}
+		return false;
+	}
+}
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/relazioni.php';
 require __DIR__ . '/../includes/url.php';
@@ -235,8 +243,8 @@ function risolvi_vecchie( $u, $vars ) {
 /* Dati finti                                                          */
 /* ------------------------------------------------------------------ */
 
-/* Attive: it (lingua del sito), de, en. FR NON e' attiva. */
-update_option( 'mee_lang_lingue', array( 'de', 'en' ) );
+/* Attive: it (lingua del sito), de, en, nl. FR NON e' attiva. */
+update_option( 'mee_lang_lingue', array( 'de', 'en', 'nl' ) );
 
 /* 1/2/3: chi-siamo, con lo slug normale suffissato. */
 post_finto( 1, 'Chi siamo', 'chi-siamo' );
@@ -414,6 +422,21 @@ ok( ( $v['error'] ?? '' ) === '404', 'regole nuove: /de/non-esiste/ (nessuna cop
 
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'prodotti' ) );
 ok( ( $v['error'] ?? '' ) === '404', 'regole nuove: /de/prodotti/ (copia in bozza) chiede 404' );
+
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'shop' ) );
+ok( 'product' === ( $v['post_type'] ?? '' ) && ! isset( $v['page_id'] ) && ! isset( $v['error'] ), '/nl/shop/ -> archivio prodotti' );
+
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'shop/page/2' ) );
+ok( 'product' === ( $v['post_type'] ?? '' ) && (int) ( $v['paged'] ?? 0 ) === 2, '/de/shop/page/2/ -> archivio prodotti con paged' );
+
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'shop/feed' ) );
+ok( 'product' === ( $v['post_type'] ?? '' ) && 'feed' === ( $v['feed'] ?? '' ), '/nl/shop/feed/ -> archivio prodotti con feed' );
+
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'chi-siamo/feed' ) );
+ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 2, '/de/chi-siamo/feed/ -> pagina tedesca con feed' );
+
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'altro' ) );
+ok( '404' === ( $v['error'] ?? '' ), '/de/altro/ -> 404' );
 
 /* ------------------------------------------------------------------ */
 /* 7. La ricerca diretta                                                */

@@ -191,6 +191,8 @@ function mee_lang_sitemap_genera_xml() {
 
     $ids = array_values(array_unique(array_map('intval', $ids)));
 
+    $ids = apply_filters( 'mee_lang_sitemap_post_ids', $ids );
+
     usort($ids, 'mee_lang_sitemap_ordina_per_lingua');
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";

@@ -354,6 +354,22 @@ $id_fr = mee_lang_crea_traduzione( 20, 'fr', 'Menu de Noel' );
 ok( $id_fr > 0 && get_post( $id_fr )->post_title === 'Menu de Noel', 'con un titolo tradotto si usa quello' );
 ok( get_post( $id_fr )->post_name === 'menu-di-natale-fr', 'lo slug resta originale + lingua' );
 
+$id_dsk_it = post_finto( 90, 'Menu', 'menu', 'publish', 'page', '<p>Menu</p>' );
+azzera_meta( $id_dsk_it );
+update_post_meta( $id_dsk_it, 'mee_lang', 'it' );
+$id_mobile_it = post_finto( 110, 'Menu mobile', 'menu-mobile', 'draft', 'page', '<p>Menu mobile</p>' );
+update_post_meta( $id_mobile_it, 'tdc_is_mobile_template', '1' );
+update_post_meta( $id_dsk_it, 'tdc_mobile_template_id', $id_mobile_it );
+$id_dsk_en = mee_lang_crea_traduzione( $id_dsk_it, 'en', 'Menu EN' );
+ok( $id_dsk_en > 0, 'la copia desktop inglese nasce (ID ' . $id_dsk_en . ')' );
+ok( (int) get_post_meta( $id_dsk_en, 'tdc_mobile_template_id', true ) > 0, 'LA COPIA HA LA SUA MOBILE' );
+ok( (int) get_post_meta( $id_dsk_en, 'tdc_mobile_template_id', true ) !== (int) get_post_meta( $id_dsk_it, 'tdc_mobile_template_id', true ), 'la copia NON eredita la mobile dell originale' );
+ok( get_post_meta( (int) get_post_meta( $id_dsk_en, 'tdc_mobile_template_id', true ), 'tdc_is_mobile_template', true ) === '1', 'la mobile della copia e una pagina mobile' );
+ok( get_post( (int) get_post_meta( $id_dsk_en, 'tdc_mobile_template_id', true ) )->post_status === 'draft', 'la mobile della copia e in bozza' );
+$id_mobile_en = (int) get_post_meta( $id_dsk_en, 'tdc_mobile_template_id', true );
+mee_lang_aggiorna_struttura( $id_dsk_en );
+ok( (int) get_post_meta( $id_dsk_en, 'tdc_mobile_template_id', true ) === $id_mobile_en, 'DOPO AGGIORNA STRUTTURA la copia tiene la sua mobile' );
+
 /* ---------------------------------------------------------------- *
  * 4. Link delle traduzioni                                         *
  * ---------------------------------------------------------------- */

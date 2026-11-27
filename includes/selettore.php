@@ -321,7 +321,8 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 				$voci[ $i ]["nome"] = strtolower( (string) $voce["codice"] );
 			}
 		}
-		$classe    = 'mee-lang-selettore-elenco' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' );
+		$mee_lang_evid = (int) get_option( 'mee_lang_selettore_evidenzia', 1 ) === 1 ? ' mee-lang-evidenzia' : '';
+		$classe    = 'mee-lang-selettore-elenco' . ( 'grande' === $grandezza ? ' mee-lang-selettore-grande' : '' ) . ( 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' ) ? ' mee-lang-sigla' : '' ) . $mee_lang_evid;
 		$html = '<ul class="' . esc_attr( $classe ) . '" aria-label="' . esc_attr__( 'Choose language', 'mee-lang' ) . '"' . ( $tendina ? '' : $extra ) . '>';
 
 		foreach ( $voci as $voce ) {
@@ -440,13 +441,16 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 		   di Astra. Posizione e ID distinguono desktop e mobile, mentre due
 		   chiamate identiche continuano a produrre un solo selettore. */
 		static $fatti = array();
-		$posizione = is_object( $args ) && isset( $args->theme_location ) ? (string) $args->theme_location : '';
-		$menu_id   = is_object( $args ) && isset( $args->menu_id ) ? (string) $args->menu_id : '';
+		$posizione  = is_object( $args ) && isset( $args->theme_location ) ? (string) $args->theme_location : '';
+		$menu_id    = is_object( $args ) && isset( $args->menu_id ) ? (string) $args->menu_id : '';
+		$menu_class = is_object( $args ) && isset( $args->menu_class ) ? (string) $args->menu_class : '';
 		if ( is_array( $args ) ) {
-			$posizione = isset( $args['theme_location'] ) ? (string) $args['theme_location'] : '';
-			$menu_id   = isset( $args['menu_id'] ) ? (string) $args['menu_id'] : '';
+			$posizione  = isset( $args['theme_location'] ) ? (string) $args['theme_location'] : '';
+			$menu_id    = isset( $args['menu_id'] ) ? (string) $args['menu_id'] : '';
+			$menu_class = isset( $args['menu_class'] ) ? (string) $args['menu_class'] : '';
 		}
-		$istanza = $posizione . '|' . $menu_id;
+		/* [27/11/2026] Newspaper theme: stessa location ma menu_class diversa (mobile vs desktop). */
+		$istanza = $posizione . '|' . $menu_id . '|' . $menu_class;
 		if ( isset( $fatti[ $istanza ] ) ) {
 			return $items;
 		}
@@ -471,7 +475,11 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 				$url    = esc_url( (string) $voce['url'] );
 				$nome   = esc_html( (string) $voce['nome'] );
 				$attiva = ! empty( $voce['attiva'] );
-				$classe = 'menu-item mee-lang-ls-item mee-lang-ls-item-' . $codice . ' mee-lang-ls-menu-item';
+				$mee_lang_evid_menu = (int) get_option( 'mee_lang_selettore_evidenzia', 1 ) === 1 ? ' mee-lang-ls-evidenzia' : '';
+				$classe = 'menu-item mee-lang-ls-item mee-lang-ls-item-' . $codice . ' mee-lang-ls-menu-item' . $mee_lang_evid_menu;
+				if ( 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' ) ) {
+					$classe .= ' mee-lang-ls-sigla';
+				}
 				if ( $attiva ) {
 					$classe .= ' mee-lang-ls-current-language';
 				}

@@ -497,7 +497,103 @@ register_shutdown_function( function () {
 	echo "\n";
 	exit( $ko > 0 ? 1 : 0 );
 } );
+/* Stubs for WooCommerce / archive checks */
+if ( ! function_exists( 'mee_lang_woo_negozio_c_e' ) ) { function mee_lang_woo_negozio_c_e() { return ! empty( $GLOBALS['__woo'] ); } }
+if ( ! function_exists( 'mee_lang_woo_opzione_grezza' ) ) { function mee_lang_woo_opzione_grezza( $n ) { return get_option( $n, 0 ); } }
+if ( ! function_exists( 'get_post_type_archive_link' ) ) { function get_post_type_archive_link( $t ) { return ( ! empty( $GLOBALS['__woo'] ) && 'product' === $t ) ? 'https://sito.test/shop/' : false; } }
+if ( ! function_exists( 'untrailingslashit' ) ) { function untrailingslashit( $s ) { return rtrim( $s, '/' ); } }
+
+/* WooCommerce Shop / leftover page tests */
+$ml_ha_mancante_30 = function() {
+	$problemi = mee_lang_controllo_gruppi();
+	$bersaglio = md5( 'missing_30_en' );
+	foreach ( $problemi as $p ) {
+		if ( isset( $p['tipo'] ) && 'lingua_mancante' === (string) $p['tipo'] && isset( $p['chiave'] ) && (string) $p['chiave'] === $bersaglio ) {
+			return true;
+		}
+	}
+	return false;
+};
+
+$testo_lungo = str_repeat( 'x', 45 );
+
+/* a) */
+ml_reset_scenario();
+$GLOBALS['__woo'] = true;
+crea_post( 10, 'Contatti', $testo_lungo, 'it' );
+crea_post( 20, 'Contatti', $testo_lungo, 'en' );
+crea_post( 30, 'Negozio', '', 'it' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+$GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 30;
+ok( ! $ml_ha_mancante_30(), 'WooCommerce shop page ID set: no lingua_mancante for empty page 30' );
+
+/* b) */
+ml_reset_scenario();
+$GLOBALS['__woo'] = true;
+crea_post( 10, 'Contatti', $testo_lungo, 'it' );
+crea_post( 20, 'Contatti', $testo_lungo, 'en' );
+crea_post( 30, 'Shop', '', 'it' );
+update_post_meta( 30, '_wp_page_template', 'default' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+$GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 0;
+ok( ! $ml_ha_mancante_30(), 'Shop slug leftover page: no lingua_mancante' );
+
+/* c) */
+ml_reset_scenario();
+$GLOBALS['__woo'] = true;
+crea_post( 10, 'Contatti', $testo_lungo, 'it' );
+crea_post( 20, 'Contatti', $testo_lungo, 'en' );
+crea_post( 30, 'About', $testo_lungo, 'it' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+$GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 0;
+ok( $ml_ha_mancante_30(), 'Normal page with text: lingua_mancante reported' );
+
+/* d) */
+ml_reset_scenario();
+$GLOBALS['__woo'] = true;
+crea_post( 10, 'Contatti', $testo_lungo, 'it' );
+crea_post( 20, 'Contatti', $testo_lungo, 'en' );
+crea_post( 30, 'Shop', $testo_lungo, 'it' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+$GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 0;
+ok( $ml_ha_mancante_30(), 'Shop slug page with real text: lingua_mancante reported' );
+
+$GLOBALS['__woo'] = false;
+
 /* [23/11/2026] Revisione wordpress.org: «Leave as is» e «Fix» vogliono manage_options come il pannello (prima edit_pages). */
+/* Mobile template / tdc_is_mobile_template test */
+ml_reset_scenario();
+$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+$GLOBALS['__woo'] = false;
+crea_post( 10, 'Contatti', $testo_lungo, 'it' );
+crea_post( 20, 'Contatti', $testo_lungo, 'en' );
+crea_post( 40, 'Telefono', $testo_lungo, 'it' );
+mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
+mee_lang_scrivi_gruppo( array( 'it' => 40 ) );
+
+$ml_ha_mancante_40 = function() {
+	$problemi = mee_lang_controllo_gruppi();
+	$bersaglio = md5( 'missing_40_en' );
+	foreach ( $problemi as $p ) {
+		if ( isset( $p['tipo'] ) && 'lingua_mancante' === (string) $p['tipo'] && isset( $p['chiave'] ) && (string) $p['chiave'] === $bersaglio ) {
+			return true;
+		}
+	}
+	return false;
+};
+
+ok( $ml_ha_mancante_40(), 'Lonely page 40 without en: lingua_mancante reported' );
+update_post_meta( 40, 'tdc_is_mobile_template', '1' );
+ok( ! $ml_ha_mancante_40(), 'Lonely page 40 with tdc_is_mobile_template: no lingua_mancante reported' );
+
 $GLOBALS['__caps_no'] = array( 'manage_options' );
 $_POST['mee_lang_controllo_gruppi_chiave'] = 'chiave_vietata';
 foreach ( array( 'mee_lang_controllo_gruppi_dismissa_azione', 'mee_lang_controllo_gruppi_correggi_azione' ) as $azione_cg ) {

@@ -6,7 +6,18 @@
 # .mo and .pot inside, .po outside.
 set -euo pipefail
 QUI="$(cd "$(dirname "$0")" && pwd)"
-FUORI="$HOME/Sviluppo_Locale"
+MODALITA="${1:-}"
+if [ "$MODALITA" = "--verifica-locale" ]; then
+	# Pacchetti temporanei per Plugin Check sulle modifiche non ancora approvate.
+	# Non sovrascrivono gli zip di rilascio e non bypassano il cancello normale.
+	FUORI="${TMPDIR:-/tmp}/mee-lang-verifica-$$"
+	mkdir -p "$FUORI"
+elif [ -n "$MODALITA" ]; then
+	echo "Uso: bash fai-gli-zip.sh [--verifica-locale]"
+	exit 2
+else
+	FUORI="$HOME/Sviluppo_Locale"
+fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 SOLO_PRO=(includes/capacita.php includes/licenza.php includes/editor-copia.php includes/editor-campi.php includes/traduzione-inline.php assets/js/editor-metabox.js assets/js/editor-inline-gutenberg.js)
@@ -15,7 +26,7 @@ SOLO_PRO=(includes/capacita.php includes/licenza.php includes/editor-copia.php i
 # prima si finiscono e si committano tutte le modifiche, poi si impacchetta
 # UNA volta sola. Senza questo, si faceva uno zip dopo ogni ritocco.
 SPORCO="$(git -C "$QUI" status --porcelain 2>/dev/null | grep -vE '\.aider\.chat\.history\.md|\.DS_Store' || true)"
-if [ -n "$SPORCO" ]; then
+if [ -n "$SPORCO" ] && [ "$MODALITA" != "--verifica-locale" ]; then
 	echo "ERRORE: ci sono modifiche non committate in mee-lang. Committa prima, poi fai lo zip:"
 	printf '%s\n' "$SPORCO"
 	exit 1

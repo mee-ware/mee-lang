@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: mee-lang – Bilingual Translation & hreflang for WooCommerce
- * Description: Translate your site into one additional language, with hreflang on translated pages, WooCommerce included, and an audit after an import that finds the translations linked to the wrong page, the missing languages and the pages that still show two languages.
+ * Description: Finds errors in your multilingual site structure and explains clearly how to fix them, without alarm. One extra language, hreflang and WooCommerce included.
  * Version: 1.0.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
@@ -120,6 +120,9 @@ mee_lang_carica( 'seo.php' );
    pagine e articoli e tendina per vedere una lingua sola (26/10/2026). */
 mee_lang_carica( 'admin-colonne.php' );
 mee_lang_carica( 'admin-usabilita.php' );
+mee_lang_carica( 'controllo-schede.php' );
+mee_lang_carica( 'controllo-avvisi.php' );
+mee_lang_carica( 'mobile-collega.php' );
 mee_lang_carica( 'controllo-gruppi.php' );
 
 /* Tradurre la pagina sulla pagina, sotto ogni paragrafo (26/10/2026). */
