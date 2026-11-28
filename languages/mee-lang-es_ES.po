@@ -2113,8 +2113,8 @@ msgstr ""
 "importación» lo vuelve a activar y deja todo como estaba."
 
 #: includes/pannello.php:3213 includes/pannello.php:3216
-msgid "Pages in the wrong language"
-msgstr "Páginas en el idioma incorrecto"
+msgid "Translations to check"
+msgstr "Traducciones por revisar"
 
 #: includes/pannello.php:3218
 msgid "Check now"

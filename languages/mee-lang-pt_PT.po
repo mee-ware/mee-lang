@@ -2101,8 +2101,8 @@ msgstr ""
 "volta a ativá-lo e põe tudo como estava."
 
 #: includes/pannello.php:3213 includes/pannello.php:3216
-msgid "Pages in the wrong language"
-msgstr "Páginas no idioma errado"
+msgid "Translations to check"
+msgstr "Traduções a verificar"
 
 #: includes/pannello.php:3218
 msgid "Check now"

@@ -1908,7 +1908,7 @@ msgstr ""
 
 #: includes/pannello.php:3213
 #: includes/pannello.php:3216
-msgid "Pages in the wrong language"
+msgid "Translations to check"
 msgstr ""
 
 #: includes/pannello.php:3218

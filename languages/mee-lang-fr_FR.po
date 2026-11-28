@@ -2132,8 +2132,8 @@ msgstr ""
 "l'importation » la réactive et remet tout comme c'était."
 
 #: includes/pannello.php:3213 includes/pannello.php:3216
-msgid "Pages in the wrong language"
-msgstr "Pages dans la mauvaise langue"
+msgid "Translations to check"
+msgstr "Traductions à vérifier"
 
 #: includes/pannello.php:3218
 msgid "Check now"

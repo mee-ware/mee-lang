@@ -2151,8 +2151,8 @@ msgstr ""
 "zurück."
 
 #: includes/pannello.php:3213 includes/pannello.php:3216
-msgid "Pages in the wrong language"
-msgstr "Seiten in der falschen Sprache"
+msgid "Translations to check"
+msgstr "Zu prüfende Übersetzungen"
 
 #: includes/pannello.php:3218
 msgid "Check now"

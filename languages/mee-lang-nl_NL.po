@@ -2116,8 +2116,8 @@ msgstr ""
 "ongedaan maken» schakelt deze weer in en herstelt alles zoals het was."
 
 #: includes/pannello.php:3213 includes/pannello.php:3216
-msgid "Pages in the wrong language"
-msgstr "Pagina's in de verkeerde taal"
+msgid "Translations to check"
+msgstr "Te controleren vertalingen"
 
 #: includes/pannello.php:3218
 msgid "Check now"

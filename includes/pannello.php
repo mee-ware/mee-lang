@@ -3550,10 +3550,10 @@ $mee_lang_base_wp    = function_exists( 'mee_lang_wplang_impostato' ) && functio
 	if ( $mee_lang_ha_lingue && function_exists( 'mee_lang_controllo_gruppi_html' ) ) {
 		$mee_lang_controllo_html = mee_lang_controllo_gruppi_html();
 		if ( '' !== (string) $mee_lang_controllo_html ) {
-			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Pages in the wrong language', 'mee-lang' ) . '</h2>';
+			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Translations to check', 'mee-lang' ) . '</h2>';
 			echo $mee_lang_controllo_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML gia' ripulito riga per riga in controllo-gruppi.php.
 		} else {
-			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Pages in the wrong language', 'mee-lang' ) . '</h2>';
+			echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Translations to check', 'mee-lang' ) . '</h2>';
 			echo '<div id="mee-lang-controllo-scatola"></div>';
 			echo '<p><button type="button" id="mee-lang-controllo-carica" class="button button-primary">' . esc_html__( 'Check now', 'mee-lang' ) . '</button></p>';
 			echo '<p class="mee-lang-nota" id="mee-lang-controllo-stato">' . esc_html__( 'It takes a minute on a large site. The page stays open.', 'mee-lang' ) . '</p>';
@@ -3762,7 +3762,7 @@ function mee_lang_js_noindex() {
 		} );
 	}
 
-	/* Il controllo "Pages in the wrong language": si carica in AJAX, senza
+	/* Il controllo "Translations to check": si carica in AJAX, senza
 	   bloccare la pagina, e parte DA SOLO all'apertura (niente clic manuale). */
 	var caricaControllo = document.getElementById( 'mee-lang-controllo-carica' );
 	if ( caricaControllo ) {
