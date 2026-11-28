@@ -67,6 +67,7 @@ if ( ! function_exists( 'maybe_unserialize' ) ) {
 	}
 }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $t ) { return strip_tags( (string) $t ); } }
+if ( ! function_exists( 'wp_slash' ) ) { function wp_slash( $v ) { return $v; } }
 
 if ( ! function_exists( 'get_post' ) ) {
 	function get_post( $id = 0 ) {
@@ -100,6 +101,12 @@ if ( ! function_exists( 'get_post_meta' ) ) {
 if ( ! function_exists( 'update_post_meta' ) ) {
 	function update_post_meta( $id, $chiave, $valore ) {
 		$GLOBALS['__meta'][ (int) $id ][ (string) $chiave ] = array( $valore );
+		return true;
+	}
+}
+if ( ! function_exists( 'add_post_meta' ) ) {
+	function add_post_meta( $id, $chiave, $valore, $unique = false ) {
+		$GLOBALS['__meta'][ (int) $id ][ (string) $chiave ][] = $valore;
 		return true;
 	}
 }

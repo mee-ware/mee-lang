@@ -18,7 +18,7 @@ mee-lang Bilingual translates a WordPress and WooCommerce site into one addition
 
 **GEO-ready, out of the box.** Every translation is a real page with one language per page, hreflang and structured data, so Google, ChatGPT and Perplexity understand it. No external service, no word limits, no hidden fees.
 
-**Coming from WPML, Polylang or another multilingual plugin? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import now". mee-lang adopts your existing translations, switches the old plugin off by itself (and its add-ons, such as WPML SEO), and turns on its own language switcher.
+**Coming from WPML, Polylang, Bogo, Falang or Weglot? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import now". mee-lang adopts your existing translations, switches the old plugin off by itself (and its add-ons, such as WPML SEO), and turns on its own language switcher. Imports from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage and MultilingualPress are in beta.
 
 **WooCommerce is included:** products, variations, categories, tags, cart and checkout.
 
@@ -36,7 +36,7 @@ These are the complaints we read every week. mee-lang is built around them.
 * **"An update deleted my translations."** With mee-lang every translation is a normal WordPress page. Updates never touch your originals or your translated pages.
 * **"I have to buy more AI words."** You use your own translator key, or translate by hand for free.
 * **"My /en/ pages redirect in a loop" or "the wrong language shows up."** Each language has its own clean address and hreflang tags only for languages that really exist.
-* Import your existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot, with a preview before anything is written.
+* Import your existing translations from WPML, Polylang, Bogo, Falang or Weglot (tested), or as beta from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage or MultilingualPress, with a preview before anything is written.
 * **"After the import, Google sees a mess."** mee-lang gives every page one clean language URL and the right hreflang tags, and leaves the page text exactly as it was.
 
 = Why mee-lang =
@@ -50,7 +50,7 @@ These are the complaints we read every week. mee-lang is built around them.
 * **Your translator, your key.** Translate by hand, or connect DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model with your own API key. Nothing passes through our servers.
 * **Never pay twice for the same sentence.** A glossary and a translation memory are checked first: text already translated is reused, not sent again.
 * **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
-* **Import from WPML or Polylang.** mee-lang imports translations, categories and tags from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and from the files you export from Weglot. It shows a preview first, keeps a copy of the original data and can be undone.
+* **Import from WPML or Polylang.** mee-lang imports translations, categories and tags from WPML, Polylang, Bogo, Falang and Weglot (tested), and as beta from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage and MultilingualPress. It shows a preview first, keeps a copy of the original data and can be undone.
 
 = Bilingual product and separate Pro plugin =
 

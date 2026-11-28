@@ -335,134 +335,6 @@ function mee_lang_admin_barra_dentro( $schermo ) {
 	return $dentro;
 }
 
-function mee_lang_admin_avviso_editor() {
-	/* [26/10/2026] SU TUTTE LE SCHERMATE DEL PANNELLO, non solo nell'editor.
-	   Il titolare: «io voglio che, quando entro in una pagina, sopra ci deve essere il
-	   selettore della pagina in cui siamo, prima di tutto come WPML». Prima la barra
-	   compariva solo dentro l'editor di un contenuto, e nel resto del pannello non c'era. */
-	$schermo = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	if ( ! function_exists( 'mee_lang_selettore_elenco' ) || ! mee_lang_admin_barra_dentro( $schermo ) ) {
-		return;
-	}
-
-	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura, nessuna modifica
-	if ( $post_id <= 0 ) {
-		$post_id = 0;
-	}
-
-	$lingua = mee_lang_admin_lingua_leggibile( $post_id );
-	/* [19/11/2026] Fuori dall'editor la scritta segue la lingua del pannello (barra nera). */
-	if ( $post_id <= 0 ) {
-		$pannello = mee_lang_admin_lingua_pannello();
-		$lingua   = array( 'codice' => $pannello, 'testo' => '' );
-	}
-	$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
-	$base   = ( '' !== $sito && $lingua['codice'] === $sito );
-
-	$gruppo = function_exists( 'mee_lang_gruppo' ) ? mee_lang_gruppo( $post_id ) : array();
-	if ( ! is_array( $gruppo ) ) {
-		$gruppo = array();
-	}
-
-	$colore = $base ? '#1d4ed8' : '#7c3aed';
-	$testo  = $base
-		? __( 'Original page', 'mee-lang' )
-		: __( 'Translated copy', 'mee-lang' );
-	$nome   = function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $lingua['codice'] ) : '';
-	if ( '' === $nome || $nome === $lingua['codice'] ) {
-		$nome = strtoupper( $lingua['codice'] );
-	}
-	if ( '' === $lingua['codice'] ) {
-		$nome = __( 'All languages', 'mee-lang' );
-	}
-
-	/* Dove si traduce DAVVERO, con l'originale e la copia uno sopra l'altro: la stanza
-	   di mee-lang (editor affiancato), non l'editor a blocchi. */
-	$stanza = '';
-	if ( function_exists( 'mee_lang_editor_url' ) ) {
-		$base_id = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $post_id ) : $post_id;
-		$stanza  = mee_lang_editor_url( $base_id, $lingua['codice'] );
-	}
-	?>
-	<div id="mee-lang-barra-lingua">
-		<?php
-		/* IL SELETTORE E' GIA' IN CASA: mee_lang_selettore_elenco() disegna lo stesso
-		   elenco del sito, con le stesse bandierine e lo stesso foglio di stile. Qui
-		   si chiama quella, invece di riscriverla. */
-		/* [26/10/2026] UNA LINGUA SOLA, QUELLA IN CUI SIAMO.
-		   Ordine del titolare: «qui in alto ci sono tre lingue e non si capisce; preferirei che
-		   fosse una lingua sola: solo la bandierina in cui ci siamo». Le altre lingue restano
-		   raggiungibili dal selettore dentro la pagina (blocco [mee_lang_lingue]) e dai link. */
-		$bandiera_sola = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $lingua['codice'] ) : '';
-		$elenco = '<span class="mee-lang-voce mee-lang-voce-attiva">'
-			. '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( $bandiera_sola ) . '</span> '
-			. '<span class="mee-lang-nome-lingua">' . esc_html( $nome ) . '</span></span>';
-		echo wp_kses_post( $elenco );
-
-		/* [26/10/2026] LA TENDINA PER CAMBIARE LINGUA, SEMPRE.
-		   Ordine del titolare: «anche il selettore deve avere un drop-down menu: adesso appare solo
-		   l'italiano, se voglio andare sull'altra lingua come ci vado?». Sulla destra c'e' un menu a
-		   tendina con le lingue della pagina; scegliendone una si apre la copia di quella lingua. */
-		$voci_tendina = array();
-		if ( $post_id > 0 && function_exists( 'mee_lang_gruppo' ) ) {
-			foreach ( (array) $gruppo as $cod_voce => $id_voce ) {
-				$id_voce = (int) $id_voce;
-				if ( $id_voce <= 0 ) {
-					continue;
-				}
-				$link_voce = ( $id_voce === $post_id ) ? '' : get_edit_post_link( $id_voce, 'raw' );
-				$voci_tendina[ strtolower( (string) $cod_voce ) ] = array(
-					'link'  => $link_voce ? $link_voce : '',
-					'nome'  => function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( strtolower( (string) $cod_voce ) ) : strtoupper( (string) $cod_voce ),
-					'nostra' => ( $id_voce === $post_id ),
-				);
-			}
-		}
-		if ( count( $voci_tendina ) > 1 ) :
-			?>
-			<select data-mee-lang-cambia-lingua style="margin-left:8px;font-size:12px;padding:2px 4px;max-width:180px;">
-				<?php foreach ( $voci_tendina as $cod_t => $voce_t ) : ?>
-					<option value="<?php echo esc_attr( '' !== $voce_t['link'] ? $voce_t['link'] : '' ); ?>" <?php selected( ! empty( $voce_t['nostra'] ) ); ?>>
-						<?php echo esc_html( strtoupper( $cod_t ) . ' · ' . $voce_t['nome'] ); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
-			<?php
-		endif;
-		?>
-		<span class="mee-lang-barra-punta"></span>
-		<?php
-		/* [28/10/2026] Rilettura veloce: su una copia tradotta ancora in bozza, il tasto che la
-		   pubblica (clic con gettone) e apre la prossima. */
-		if ( function_exists( 'mee_lang_bozze_bottone_avanti' ) ) {
-			echo wp_kses_post( mee_lang_bozze_bottone_avanti( $post_id ) );
-		}
-		?>
-		<?php
-		/* [26/10/2026] VIA IL COLLEGAMENTO «traduci affiancato».
-		   Ordine del titolare, due volte: «ho detto che voglio rimanere dentro l'editor normale,
-		   perche' mi porti sempre fuori dal cazzo di editor?». Quel collegamento portava alla
-		   vecchia schermata a pagina intera: si traduce dentro l'editor, e basta. */
-		?>
-	</div>
-	<?php
-}
-
-if ( ! defined( 'MEE_LANG_ADMIN_AVVISO' ) ) {
-	define( 'MEE_LANG_ADMIN_AVVISO', true );
-	/* [26/10/2026] L'editor a blocchi non stampa edit_form_top, e con admin_notices la barra
-	   si vedeva comparire e poi sparire (lo script dell'editor ripulisce gli avvisi).
-	   in_admin_header sta sopra il contenuto e nessuno lo tocca. */
-	/* [26/10/2026] LA BARRA IN CIMA ROMPEVA LA TELA DELL'EDITORE.
-	   Misurato: con la barra la tela scendeva a 0 pixel e le foto sparivano; senza barra 742.
-	   Quindi non si usa piu' in_admin_header: il selettore sta dentro il riquadro di
-	   traduzione, dove non sposta niente. */
-	/* [27/10/2026] LA BARRA TORNA, MA SOLO SE NON ROMPE NULLA. Il colpevole del layout rotto
-	   era il riquadro in fondo che si apriva da solo (ora eliminato), non la barra. */
-	/* [28/11/2026] Ordine del titolare: «voglio un unico selettore [...] l'unico selettore e' quello
-	   sopra, basta». La barra bianca non si stampa piu': resta quello nella barra nera. */
-}
-
 /**
  * [27/10/2026] La bandierina nella barra nera in alto, nell'editor.
  * Ordine del titolare: «voglio la bandiera anche sopra». La barra in_admin_header resta
@@ -481,10 +353,13 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 		return;
 	}
 	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura
-	if ( $post_id <= 0 || ! function_exists( 'mee_lang_lingua_del_post' ) ) {
+	if ( ! function_exists( 'mee_lang_lingua_del_post' ) ) {
 		return;
 	}
-	$codice = strtolower( (string) mee_lang_lingua_del_post( $post_id ) );
+	$codice = $post_id > 0 ? strtolower( (string) mee_lang_lingua_del_post( $post_id ) ) : '';
+	if ( '' === $codice && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$codice = strtolower( (string) mee_lang_lingua_del_sito() );
+	}
 	if ( '' === $codice ) {
 		return;
 	}
@@ -552,34 +427,47 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		if ( $schermo && 'post' === $schermo->base ) {
 			return;
 		}
-		$voci = function_exists( 'mee_lang_selettore_voci' ) ? (array) mee_lang_selettore_voci( 0 ) : array();
-		if ( count( $voci ) < 2 ) {
+		$attive_raw = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		if ( count( $attive_raw ) < 2 ) {
 			return;
+		}
+		$voci = array();
+		foreach ( $attive_raw as $cod ) {
+			$cod = strtolower( (string) $cod );
+			$voci[] = array(
+				'codice'   => $cod,
+				'nome'     => function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $cod ) : strtoupper( $cod ),
+				'bandiera' => function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $cod ) : '',
+			);
 		}
 		/* [13/11/2026] Ordine del titolare: nel backend un menu a tendina come WPML: in vista la lingua
 		   attuale, dentro le altre. Bandierina, sigla o nome secondo le Impostazioni del selettore. */
-		$sigla    = 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' );
-		$bandiere = (bool) get_option( 'mee_lang_selettore_bandiere', 1 );
+		$sigla       = 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' );
+		$bandiere    = (bool) get_option( 'mee_lang_selettore_bandiere', 1 );
 		/* [19/11/2026] La tendina cambia la lingua del PANNELLO e resta sulla stessa pagina (prima portava alle home del sito). */
-		$pannello = mee_lang_admin_lingua_pannello();
-		$voci[]   = array( 'codice' => 'all', 'nome' => __( 'All languages', 'mee-lang' ), 'bandiera' => '' );
-		$attuale  = $voci[0];
+		$pannello    = mee_lang_admin_lingua_pannello();
+		$voci[]      = array( 'codice' => 'all', 'nome' => __( 'All languages', 'mee-lang' ), 'bandiera' => '' );
+		$attuale_cod = '' === $pannello ? 'all' : $pannello;
+		$attuale     = $voci[0];
 		foreach ( $voci as $indice => $voce ) {
 			$voci[ $indice ]['url'] = wp_nonce_url( add_query_arg( 'mee_lang_pannello', (string) $voce['codice'] ), 'mee_lang_pannello' );
-			if ( (string) $voce['codice'] === ( '' === $pannello ? 'all' : $pannello ) ) {
+			if ( (string) $voce['codice'] === $attuale_cod ) {
 				$attuale = $voci[ $indice ];
 			}
 		}
-		usort( $voci, function ( $a, $b ) use ( $attuale ) { return ( $b === $attuale ) <=> ( $a === $attuale ); } );
+		usort( $voci, function ( $a, $b ) use ( $attuale ) {
+			return ( (string) $b['codice'] === (string) $attuale['codice'] ) <=> ( (string) $a['codice'] === (string) $attuale['codice'] );
+		} );
 		foreach ( $voci as $voce ) {
 			$scritta = $sigla && 'all' !== $voce['codice'] ? strtoupper( (string) $voce['codice'] ) : (string) $voce['nome']; // sigla maiuscola (IT, NL, EN), ordine del titolare del 28/11/2026
 			/* [15/11/2026] La bandierina e' un'emoji: senza wp-exclude-emoji WordPress la cambia in un'immagine che non carica (icona rotta nella barra nera). */
 			$bandierina = ( $bandiere && '' !== (string) $voce['bandiera'] ) ? '<span class="wp-exclude-emoji">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '';
+			$e_attuale = (string) $voce['codice'] === (string) $attuale['codice'];
 			$barra->add_node( array(
-				'id'     => $voce === $attuale ? 'mee-lang-lingue' : 'mee-lang-lingue-' . sanitize_key( (string) $voce['codice'] ),
-				'parent' => $voce === $attuale ? false : 'mee-lang-lingue',
+				'id'     => $e_attuale ? 'mee-lang-lingue' : 'mee-lang-lingue-' . sanitize_key( (string) $voce['codice'] ),
+				'parent' => $e_attuale ? false : 'mee-lang-lingue',
 				'title'  => $bandierina . esc_html( $scritta ),
-				'href'   => $voce === $attuale ? false : esc_url( (string) $voce['url'] ),
+				'href'   => $e_attuale ? false : esc_url( (string) $voce['url'] ),
 			) );
 		}
 	}
@@ -594,52 +482,6 @@ add_action( 'admin_bar_menu', 'mee_lang_admin_barra_lingue', 80 );
  * @param string $gancio La pagina che WordPress sta caricando.
  * @return void
  */
-function mee_lang_admin_stile_selettore( $gancio ) {
-	if ( ! function_exists( 'mee_lang_url_asset' ) || ! function_exists( 'wp_enqueue_style' ) ) {
-		return;
-	}
-	/* [23/11/2026] Revisione wordpress.org: il foglio si carica solo dove c'e' la barra della lingua (che usa le
-	   classi del selettore). Il selettore nella barra nera (ordine del 13/11) resta su ogni pagina: i suoi nodi
-	   sono quelli di WordPress e non usano questo foglio. */
-	if ( ! mee_lang_admin_barra_dentro( function_exists( 'get_current_screen' ) ? get_current_screen() : null ) ) {
-		return;
-	}
-	$versione = function_exists( 'mee_lang_versione' ) ? mee_lang_versione() : '1';
-	wp_enqueue_style( 'mee-lang-selettore', mee_lang_url_asset( 'assets/css/selettore.css' ), array(), $versione );
-
-	/* [7/11/2026] Il revisore di wordpress.org: niente <style> stampato a mano.
-	   Lo stile della barra sopra l'editor viaggia come stile in linea sullo
-	   stesso foglio, e solo su post.php e post-new.php dove quella barra esiste. */
-	if ( in_array( $gancio, array( 'post.php', 'post-new.php' ), true ) && function_exists( 'wp_add_inline_style' ) ) {
-		wp_add_inline_style( 'mee-lang-selettore', mee_lang_admin_css_barra() );
-	}
-}
-
-/**
- * Il CSS della barra della lingua sopra l'editore.
- *
- * @return string
- */
-function mee_lang_admin_css_barra() {
-	return <<<'CSS'
-		/* [26/10/2026] LA BARRA NON DEVE TOCCARE IL LAYOUT DELL'EDITORE.
-		   Avevo spostato con !important la testata dell'editor e il contenitore: risultato, la
-		   tela dell'editor si era schiacciata a 40 pixel di altezza e le foto della pagina non si
-		   vedevano piu'. Verificato contando le immagini dentro la tela: 2 dentro, ma tela alta 40px.
-		   Ora la barra sta nel flusso normale, sopra il contenuto, e non sposta piu' niente. */
-		#mee-lang-barra-lingua {
-			display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; overflow: hidden;
-			padding: 8px 16px; font-size: 13px; line-height: 1;
-			background: #fff; color: #1f2937; border-bottom: 1px solid #dcdfe4;
-		}
-		#mee-lang-barra-lingua .mee-lang-voce { display: inline-flex; align-items: center; gap: 5px; }
-		#mee-lang-barra-lingua .mee-lang-voce-attiva .mee-lang-nome-lingua { font-weight: 700; color: #111827; }
-		#mee-lang-barra-lingua .mee-lang-barra-punta { flex: 1 1 auto; }
-		#mee-lang-barra-lingua .mee-lang-barra-azione { color: #1d4ed8; text-decoration: underline; font-size: 12px; }
-CSS;
-}
-add_action( 'admin_enqueue_scripts', 'mee_lang_admin_stile_selettore' );
-
 /** Stili della colonna Traduzioni, limitati agli elenchi gestiti da mee-lang. */
 function mee_lang_admin_stile_traduzioni( $gancio ) {
 	if ( ! in_array( $gancio, array( 'edit.php' ), true ) || ! function_exists( 'wp_register_style' ) ) {

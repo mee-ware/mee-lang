@@ -337,9 +337,9 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 			/* [28/10/2026] Ordine del titolare: «mee-lang non deve pubblicare mai niente
 			   da solo». La copia nasce in bozza; la pubblica chi la scrive. */
 			'post_status'  => 'draft',
-			'post_title'   => $titolo,
-			'post_content' => (string) $originale->post_content,
-			'post_excerpt' => (string) $originale->post_excerpt,
+			'post_title'   => wp_slash( $titolo ),
+			'post_content' => wp_slash( (string) $originale->post_content ),
+			'post_excerpt' => wp_slash( (string) $originale->post_excerpt ),
 			'post_name'    => $slug . '-' . $lingua,
 			'post_author'  => (int) $originale->post_author,
 		),
@@ -350,17 +350,19 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	}
 	$nuovo_id = (int) $nuovo_id;
 
-	/* TUTTI i meta dell'originale, tranne i nostri tre. */
-	/* + la copia di sicurezza del testo ripulito dai marcatori (import da WPGlobus/qTranslate): appartiene all'originale. */
-	$meta_nostri = array_merge( mee_lang_meta_nostri(), array( 'mee_lang_testo_prima', 'tdc_mobile_template_id', 'tdc_is_mobile_template' ) );
-	$meta        = get_post_meta( $post_id );
+	/* TUTTI i meta dell'originale tranne la lista nera (SEO, canonical, lock, etc.).
+	   All'inizio _elementor_data si clona con wp_slash per preservare il layout. */
+	$vietati_creazione = array_diff( mee_lang_meta_non_copiare(), array( '_elementor_data' ) );
+	$vietati_creazione = array_merge( $vietati_creazione, array( 'mee_lang_testo_prima' ) );
+	$meta              = get_post_meta( $post_id );
 	if ( is_array( $meta ) ) {
 		foreach ( $meta as $chiave => $valori ) {
-			if ( in_array( (string) $chiave, $meta_nostri, true ) ) {
+			if ( in_array( (string) $chiave, $vietati_creazione, true ) ) {
 				continue;
 			}
+			delete_post_meta( $nuovo_id, (string) $chiave );
 			foreach ( (array) $valori as $valore ) {
-				update_post_meta( $nuovo_id, (string) $chiave, maybe_unserialize( $valore ) );
+				add_post_meta( $nuovo_id, (string) $chiave, wp_slash( maybe_unserialize( $valore ) ) );
 			}
 		}
 	}
@@ -467,13 +469,16 @@ function mee_lang_meta_non_copiare() {
 		/* Newspaper: ogni copia ha la sua pagina mobile. */
 		'tdc_mobile_template_id',
 		'tdc_is_mobile_template',
-		/* SEO per lingua: titolo e descrizione della copia sono suoi. */
+		/* SEO per lingua: titolo, descrizione e canonical della copia sono suoi. */
 		'mee_lang_seo',
 		'mee_lang_seo_quando',
 		'mee_lang_noindex',
 		'_yoast_wpseo_title',
 		'_yoast_wpseo_metadesc',
 		'_yoast_wpseo_focuskw',
+		'_yoast_wpseo_canonical',
+		'_yoast_wpseo_meta-robots-noindex',
+		'_yoast_wpseo_meta-robots-nofollow',
 		'_yoast_wpseo_opengraph-title',
 		'_yoast_wpseo_opengraph-description',
 		'_yoast_wpseo_twitter-title',
@@ -481,6 +486,11 @@ function mee_lang_meta_non_copiare() {
 		'rank_math_title',
 		'rank_math_description',
 		'rank_math_focus_keyword',
+		'rank_math_canonical_url',
+		'rank_math_robots',
+		'_sku',
+		'total_sales',
+		'_wp_old_slug',
 	);
 }
 
@@ -607,8 +617,8 @@ function mee_lang_aggiorna_struttura( $copia_id ) {
 		wp_set_object_terms( $copia_id, array_map( 'intval', (array) $termini ), $tassonomia );
 	}
 
-	/* 3. Tutti i meta, tranne la lista nera. Il giro copia un valore per
-	   volta, come nella creazione: i meta con piu' valori non si perdono. */
+	/* 3. Tutti i meta, tranne la lista nera. I meta con piu' valori non si perdono
+	   e i backslash dei JSON restano intatti con wp_slash. */
 	$vietati = mee_lang_meta_non_copiare();
 	$meta    = get_post_meta( $base_id );
 	if ( is_array( $meta ) ) {
@@ -616,8 +626,9 @@ function mee_lang_aggiorna_struttura( $copia_id ) {
 			if ( in_array( (string) $chiave, $vietati, true ) ) {
 				continue;
 			}
+			delete_post_meta( $copia_id, (string) $chiave );
 			foreach ( (array) $valori as $valore ) {
-				update_post_meta( $copia_id, (string) $chiave, maybe_unserialize( $valore ) );
+				add_post_meta( $copia_id, (string) $chiave, wp_slash( maybe_unserialize( $valore ) ) );
 			}
 		}
 	}
@@ -746,9 +757,9 @@ function mee_lang_rifai_copia( $copia_id ) {
 	$riscritto = wp_update_post(
 		array(
 			'ID'           => $copia_id,
-			'post_title'   => mee_lang_testo_con_blocchi( $copia_id, (string) $originale->post_title, $lingua_da, $lingua_a ),
-			'post_content' => mee_lang_testo_con_blocchi( $copia_id, (string) $originale->post_content, $lingua_da, $lingua_a ),
-			'post_excerpt' => mee_lang_testo_con_blocchi( $copia_id, (string) $originale->post_excerpt, $lingua_da, $lingua_a ),
+			'post_title'   => wp_slash( mee_lang_testo_con_blocchi( $copia_id, (string) $originale->post_title, $lingua_da, $lingua_a ) ),
+			'post_content' => wp_slash( mee_lang_testo_con_blocchi( $copia_id, (string) $originale->post_content, $lingua_da, $lingua_a ) ),
+			'post_excerpt' => wp_slash( mee_lang_testo_con_blocchi( $copia_id, (string) $originale->post_excerpt, $lingua_da, $lingua_a ) ),
 		),
 		true
 	);
