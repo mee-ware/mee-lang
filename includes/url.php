@@ -417,7 +417,9 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				if ( '' !== $casa_path && 0 === strpos( $shop_path, $casa_path ) ) {
 					$shop_path = trim( substr( $shop_path, strlen( $casa_path ) ), '/' );
 				}
-				if ( $percorso === $shop_path ) {
+				/* Una pagina tradotta con lo stesso slug (es. /nl/shop/) ha precedenza sull'archivio prodotti. */
+				$pagina_tradotta = function_exists( 'mee_lang_url_trova' ) ? (int) mee_lang_url_trova( $percorso, $lingua ) : 0;
+				if ( $percorso === $shop_path && $pagina_tradotta <= 0 ) {
 					$vars['post_type'] = 'product';
 					unset( $vars['page_id'], $vars['p'], $vars['name'], $vars['pagename'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['taxonomy'], $vars['term'], $vars['s'] );
 					return array_merge( $vars, $extra );

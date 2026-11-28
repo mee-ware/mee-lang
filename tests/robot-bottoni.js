@@ -245,8 +245,8 @@ async function annulla(n) {
     if (salta(6)) {
       // saltato
     } else {
-    const haTit = t.includes('Pages in the wrong language');
-    if (!haTit) nonProvato(6, 'la sezione «Pages in the wrong language» non c\'e\' (nessuna lingua di traduzione?)');
+    const haTit = t.includes('Translations to check');
+    if (!haTit) nonProvato(6, 'la sezione «Translations to check» non c\'e\' (nessuna lingua di traduzione?)');
     else {
       const fine = await aspetta(async () => {
         const s = await pagina.locator('#mee-lang-controllo-stato').innerText().catch(() => '');
