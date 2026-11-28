@@ -468,6 +468,7 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 				}
 			}
 			$bandiere = ! empty( $come_prima['bandiere'] );
+			$con_nomi = (bool) get_option( 'mee_lang_selettore_nomi', 1 );
 			$extra    = '';
 			foreach ( $voci as $voce ) {
 				$codice = (string) $voce['codice'];
@@ -488,7 +489,12 @@ if ( ! function_exists( 'mee_lang_selettore_nel_menu' ) ) {
 					$flag = '<span class="mee-lang-bandiera wp-exclude-emoji" aria-hidden="true">' . esc_html( (string) $voce['bandiera'] ) . '</span>';
 				}
 				$aria = $attiva ? ' aria-current="page"' : '';
-				$extra .= '<li class="' . esc_attr( $classe ) . '"><a href="' . $url . '" class="menu-link" hreflang="' . $cc . '" lang="' . $cc . '"' . $aria . '>' . $flag . '<span class="mee-lang-ls-native" lang="' . $cc . '">' . $nome . '</span></a></li>';
+				$testo = '<span class="mee-lang-ls-native" lang="' . $cc . '">' . $nome . '</span>';
+				if ( ! $con_nomi && '' !== $flag ) {
+					$testo = '';
+					$aria .= ' title="' . esc_attr( (string) $voce['nome'] ) . '" aria-label="' . esc_attr( (string) $voce['nome'] ) . '"';
+				}
+				$extra .= '<li class="' . esc_attr( $classe ) . '"><a href="' . $url . '" class="menu-link" hreflang="' . $cc . '" lang="' . $cc . '"' . $aria . '>' . $flag . $testo . '</a></li>';
 			}
 
 			$fatti[ $istanza ] = true;

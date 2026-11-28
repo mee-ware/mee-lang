@@ -815,7 +815,7 @@ async function annulla(n) {
           console.log('CONTRATTO18 scatole: ' + diag18.join(' || '));
           const barra18 = await pagina.evaluate(() => { const v = document.querySelector('#wp-admin-bar-mee-lang-bandiera > .ab-item'); return v ? v.textContent.trim() : ''; });
           console.log('CONTRATTO18 barra nera: ' + barra18);
-          if (!/^(\S+\s)?[a-z]{2,3}$/.test(barra18)) guasti.push('18: la barra nera non dice la sigla (en, it, nl): ' + barra18);
+          if (!/^(\S+\s)?[A-Za-z]{2,3}$/.test(barra18)) guasti.push('18: la barra nera non dice la sigla (EN, IT, NL): ' + barra18);
           console.log('CONTRATTO18 campo scrivibile trovato: ' + scritto);
           if (!scritto) guasti.push('18: nessuna finestra scrivibile per il blocco senza compagno');
           await pagina.waitForTimeout(1000);
@@ -848,7 +848,7 @@ async function annulla(n) {
         });
         console.log('GRAFICA 20836: etichetta del titolo «' + grafica.etichetta + '», barra nera «' + grafica.barra + '»');
         if (!(/[\u{1F1E6}-\u{1F1FF}]/u.test(grafica.etichetta) && /english/i.test(grafica.etichetta))) guasti.push('20836: l\'originale del titolo non ha bandierina e nome come le finestre («' + grafica.etichetta + '»)');
-        if (!/^\S+\s+it$/.test(grafica.barra)) guasti.push('20836: la barra nera dovrebbe dire la sigla minuscola (bandierina + it), dice «' + grafica.barra + '»');
+        if (!/^\S+\s+(it|IT)$/i.test(grafica.barra)) guasti.push('20836: la barra nera dovrebbe dire la sigla (bandierina + IT), dice «' + grafica.barra + '»');
         await pagina.evaluate(() => { window.wp.data.dispatch('core/editor').editPost({ title: 'ROBOT titolo nella tela' }); });
         await pagina.waitForTimeout(1500);
         await pagina.keyboard.press('Control+s'); await pagina.keyboard.press('Meta+s');

@@ -459,7 +459,8 @@ if ( ! defined( 'MEE_LANG_ADMIN_AVVISO' ) ) {
 	   traduzione, dove non sposta niente. */
 	/* [27/10/2026] LA BARRA TORNA, MA SOLO SE NON ROMPE NULLA. Il colpevole del layout rotto
 	   era il riquadro in fondo che si apriva da solo (ora eliminato), non la barra. */
-	add_action( 'in_admin_header', 'mee_lang_admin_avviso_editor' );
+	/* [28/11/2026] Ordine del titolare: «voglio un unico selettore [...] l'unico selettore e' quello
+	   sopra, basta». La barra bianca non si stampa piu': resta quello nella barra nera. */
 }
 
 /**
@@ -490,7 +491,8 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 	$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $codice ) : '';
 	/* [16/11/2026] Stessa impostazione del selettore nel resto del backend: con «sigla» si scrive il codice minuscolo (it), non il nome per esteso. */
 	$sigla    = 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' ); /* [17/11/2026] la barra nera segue le Impostazioni del selettore: Code (nl) o Full name. */
-	$nome     = $sigla ? $codice : ( function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : strtoupper( $codice ) );
+	/* [28/11/2026] Ordine del titolare: «lle scritte devono essere caps come l'inglese»: sigla in maiuscolo (IT, NL, EN). */
+	$nome     = $sigla ? strtoupper( $codice ) : ( function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : strtoupper( $codice ) );
 	$barra->add_node( array(
 		'id'    => 'mee-lang-bandiera',
 		'title' => ( '' !== $bandiera ? '<span class="wp-exclude-emoji">' . esc_html( $bandiera ) . '</span> ' : '' ) . esc_html( $nome ),
@@ -519,7 +521,7 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 			continue;
 		}
 		$b = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $cod ) : '';
-		$n = $sigla ? $cod : ( function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $cod ) : strtoupper( $cod ) );
+		$n = $sigla ? strtoupper( $cod ) : ( function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $cod ) : strtoupper( $cod ) );
 		$barra->add_node( array(
 			'parent' => 'mee-lang-bandiera',
 			'id'     => 'mee-lang-bandiera-' . sanitize_key( $cod ),
@@ -570,7 +572,7 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		}
 		usort( $voci, function ( $a, $b ) use ( $attuale ) { return ( $b === $attuale ) <=> ( $a === $attuale ); } );
 		foreach ( $voci as $voce ) {
-			$scritta = $sigla && 'all' !== $voce['codice'] ? strtolower( (string) $voce['codice'] ) : (string) $voce['nome']; // sigla minuscola, ordine del titolare (it, nl, en)
+			$scritta = $sigla && 'all' !== $voce['codice'] ? strtoupper( (string) $voce['codice'] ) : (string) $voce['nome']; // sigla maiuscola (IT, NL, EN), ordine del titolare del 28/11/2026
 			/* [15/11/2026] La bandierina e' un'emoji: senza wp-exclude-emoji WordPress la cambia in un'immagine che non carica (icona rotta nella barra nera). */
 			$bandierina = ( $bandiere && '' !== (string) $voce['bandiera'] ) ? '<span class="wp-exclude-emoji">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '';
 			$barra->add_node( array(
