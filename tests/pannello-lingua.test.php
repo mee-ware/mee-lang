@@ -64,10 +64,8 @@ update_user_meta( 7, 'mee_lang_pannello_lingua', 'en' );
 $q = new Query(); mee_lang_admin_filtro_query( $q );
 verifica( false !== strpos( json_encode( $q->get( 'meta_query' ) ), 'NOT EXISTS' ), 'nella lingua del sito si vedono anche gli articoli mai passati da mee-lang' );
 
-/* (c) La scritta in alto segue la lingua del pannello. */
+/* (c) [28/11/2026] mee_lang_admin_avviso_editor tolta (d397b0d): la lingua sta nel selettore della barra in alto. */
 update_user_meta( 7, 'mee_lang_pannello_lingua', 'it' );
-ob_start(); mee_lang_admin_avviso_editor(); $html = ob_get_clean();
-verifica( false !== strpos( $html, 'Italiano' ) && false === strpos( $html, 'English' ), 'la scritta in alto dice Italiano, non English' );
 
 /* Il salvataggio finisce con exit: le ultime verifiche girano nello shutdown. */
 $_GET = array( 'mee_lang_pannello' => 'nl', '_wpnonce' => 'falso' );

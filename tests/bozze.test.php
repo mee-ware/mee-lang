@@ -117,7 +117,7 @@ ok( false !== strpos( $pannello, 'name="mee_lang_quando_pronta"' ) && false !== 
 ok( false !== strpos( $pannello, "update_option( 'mee_lang_quando_pronta'" ) && false !== strpos( $pannello, "'subito' === sanitize_key( wp_unslash( \$_POST['mee_lang_quando_pronta'] )" ), 'il salvataggio scrive «subito» solo se arriva «subito»' );
 ok( false !== strpos( $pannello, 'mee_lang_bozze_avviso_fine(' ), 'la scheda Traduci mostra l\'avviso delle bozze a fine traduzione' );
 ok( false !== strpos( $leggi( 'includes/coda.php' ), 'mee_lang_bozze_dopo_traduzione( $copia_id )' ), 'la coda chiede a bozze.php cosa fare dopo aver tradotto' );
-ok( false !== strpos( $leggi( 'includes/admin-colonne.php' ), 'mee_lang_bozze_bottone_avanti( $post_id )' ), 'l\'editor ha il tasto «pubblica e passa alla prossima»' );
+ok( false !== strpos( $leggi( 'includes/admin-colonne.php' ), 'mee_lang_bozze_indirizzo_avanti( $post_id )' ), 'l\'editor ha il tasto «pubblica e passa alla prossima»' );
 ok( false !== strpos( $leggi( 'mee-lang.php' ), "mee_lang_carica( 'bozze.php' )" ), 'il plugin carica bozze.php' );
 $bozze = $leggi( 'includes/bozze.php' );
 foreach ( array( 'Publish all the drafts (%d)', 'Review the drafts', 'OK, publish and go to the next one' ) as $frase ) {

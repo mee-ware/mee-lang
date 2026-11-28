@@ -51,6 +51,8 @@ if ( ! function_exists( 'esc_attr' ) ) { function esc_attr( $s ) { return $s; } 
 if ( ! function_exists( 'esc_html' ) ) { function esc_html( $s ) { return $s; } }
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $k ) ); } }
 if ( ! function_exists( 'sanitize_title' ) ) { function sanitize_title( $t ) { return strtolower( preg_replace( '/[^a-z0-9\-]+/i', '-', (string) $t ) ); } }
+if ( ! function_exists( 'wp_slash' ) ) { function wp_slash( $v ) { return $v; } }
+if ( ! function_exists( 'add_post_meta' ) ) { function add_post_meta( $id, $k, $v ) { return update_post_meta( $id, $k, $v ); } }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $t ) { return strip_tags( (string) $t ); } }
 if ( ! function_exists( 'maybe_unserialize' ) ) {
 	function maybe_unserialize( $v ) {
@@ -562,7 +564,7 @@ $GLOBALS['__termini'][ $prod_quinto ]['product_cat'] = array( 5 );
 /* Come fa la coda: la copia generica, poi il gancio. */
 $copia_coda = mee_lang_crea_traduzione( $prod_quinto, 'fr' );
 ok( $copia_coda > 0, 'la copia generica nasce (come farebbe la coda)' );
-ok( get_post_meta( $copia_coda, '_sku', true ) === 'GRA-1', 'prima del gancio lo SKU c\'e\' ancora (e\' la copia generica)' );
+ok( get_post_meta( $copia_coda, '_sku', true ) === '', 'lo SKU non arriva nemmeno sulla copia generica (lista nera di relazioni.php dal 28/11)' );
 
 ok( mee_lang_woo_dopo_copia( $copia_coda, $prod_quinto, 'fr' ) === true, 'il gancio finisce il lavoro sul prodotto' );
 ok( get_post_meta( $copia_coda, '_sku', true ) === '', 'dopo il gancio lo SKU e\' sparito' );

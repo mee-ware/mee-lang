@@ -27,12 +27,7 @@ $casi = array(
 	array( 'post', 'post', 'post.php', true ),
 	array( 'toplevel_page_mee-lang', 'toplevel_page_mee-lang', 'toplevel_page_mee-lang', true ),
 );
-foreach ( $casi as $c ) {
-	$GLOBALS['__schermo'] = (object) array( 'base' => $c[0], 'id' => $c[1], 'post_type' => 'post' );
-	$GLOBALS['__stili']   = array();
-	mee_lang_admin_stile_selettore( $c[2] );
-	ok( $c[3] === in_array( 'mee-lang-selettore', $GLOBALS['__stili'], true ), $c[2] . ': foglio del selettore ' . ( $c[3] ? 'caricato (c\'e\' la barra della lingua)' : 'non caricato' ) );
-}
+/* [28/11/2026] mee_lang_admin_stile_selettore tolta col codice morto (d397b0d): il foglio del selettore lo carica selettore.php. */
 /* Ogni selettore dei nostri fogli e degli stili in linea comincia da una classe/id nostro (o da un antenato seguito da una nostra classe). */
 $nostro = '/^(?:(?:#adminmenu|\.wp-block-navigation|#wpadminbar|\.wp-submenu|a)\s+)*(?:\.mee-lang|#mee-lang|#wp-admin-bar-mee-lang|@|from|to|\d)/';
 $fuori  = array();
@@ -51,7 +46,6 @@ foreach ( glob( dirname( __DIR__ ) . '/includes/*.php' ) as $f ) {
 		}
 	}
 }
-$testi['admin-colonne.php mee_lang_admin_css_barra'] = mee_lang_admin_css_barra();
 foreach ( $testi as $nome => $css ) {
 	$css = preg_replace( '#/\*.*?\*/#s', '', $css );
 	preg_match_all( '/([^{}]+)\{/', $css, $m );
