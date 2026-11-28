@@ -83,10 +83,10 @@ Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forn
 
 == Installation ==
 
-= Moving from WPML, Polylang or another multilingual plugin =
+= Moving from WPML, Polylang, Bogo, Falang or Weglot =
 
 0. The plugin says so itself: until a translation language exists, every tab shows "First step: import the language", with the button that opens the Import tab.
-1. Leave WPML (or Polylang, TranslatePress...) ACTIVE. Do not deactivate it.
+1. Leave WPML (or Polylang, Bogo, Falang, Weglot, or a beta plugin such as qTranslate-XT, TranslatePress, WPGlobus, Sublanguage or MultilingualPress) ACTIVE. Do not deactivate it.
 2. Install and activate mee-lang. Your site keeps working with the old plugin.
 3. Go to mee-lang > Import and press "Import now". Wait for the progress bar to finish.
 4. At the end mee-lang deactivates the old plugin by itself, switches on its language switcher and keeps your home page in the site language.
