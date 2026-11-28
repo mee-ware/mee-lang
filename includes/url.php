@@ -407,9 +407,15 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 		if ( preg_match( '#^(.+?)/(embed|trackback)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra[ 'embed' === $m[2] ? 'embed' : 'tb' ] = 'embed' === $m[2] ? 'true' : '1'; }
 		if ( preg_match( '#^(.+?)/(\d{1,3})$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['page'] = (int) $m[2]; }
 
-		/* Archivio prodotti WooCommerce */
-		if ( '' !== $percorso && function_exists( 'get_post_type_archive_link' ) ) {
-			$shop_link = get_post_type_archive_link( 'product' );
+		/* Archivio prodotti WooCommerce. Lo slug base si calcola sulla pagina
+		   negozio ORIGINALE (non quella filtrata per lingua): altrimenti in
+		   contesto nl lo slug diventa nl/shop e il ramo non scatta. */
+		if ( '' !== $percorso ) {
+			$shop_id_grezzo = function_exists( 'mee_lang_woo_opzione_grezza' ) ? (int) mee_lang_woo_opzione_grezza( 'woocommerce_shop_page_id' ) : 0;
+			if ( $shop_id_grezzo <= 0 && function_exists( 'get_option' ) ) {
+				$shop_id_grezzo = (int) get_option( 'woocommerce_shop_page_id' );
+			}
+			$shop_link = $shop_id_grezzo > 0 && function_exists( 'get_permalink' ) ? get_permalink( $shop_id_grezzo ) : ( function_exists( 'get_post_type_archive_link' ) ? get_post_type_archive_link( 'product' ) : false );
 			if ( $shop_link ) {
 				$shop_path = trim( (string) wp_parse_url( $shop_link, PHP_URL_PATH ), '/' );
 				$casa      = wp_parse_url( home_url( '/' ) );
@@ -417,9 +423,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 				if ( '' !== $casa_path && 0 === strpos( $shop_path, $casa_path ) ) {
 					$shop_path = trim( substr( $shop_path, strlen( $casa_path ) ), '/' );
 				}
-				/* Una pagina tradotta con lo stesso slug (es. /nl/shop/) ha precedenza sull'archivio prodotti. */
-				$pagina_tradotta = function_exists( 'mee_lang_url_trova' ) ? (int) mee_lang_url_trova( $percorso, $lingua ) : 0;
-				if ( $percorso === $shop_path && $pagina_tradotta <= 0 ) {
+				if ( $percorso === $shop_path ) {
 					$vars['post_type'] = 'product';
 					unset( $vars['page_id'], $vars['p'], $vars['name'], $vars['pagename'], $vars['error'], $vars['category_name'], $vars['tag'], $vars['taxonomy'], $vars['term'], $vars['s'] );
 					return array_merge( $vars, $extra );

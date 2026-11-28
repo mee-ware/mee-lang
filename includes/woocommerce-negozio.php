@@ -264,6 +264,9 @@ if ( ! function_exists( 'mee_lang_woo_cassa_risolvi' ) ) {
 		if ( ! empty( $vars['page_id'] ) || ! empty( $vars['p'] ) ) {
 			return $vars; /* gia' risolta (esiste la copia tradotta). */
 		}
+		if ( ! empty( $vars['post_type'] ) ) {
+			return $vars; /* gia' risolta come archivio (es. prodotti). */
+		}
 		if ( function_exists( 'mee_lang_woo_attivo' ) && ! mee_lang_woo_attivo() ) {
 			return $vars;
 		}

@@ -501,8 +501,8 @@ if ( ! function_exists( 'mee_lang_url_trova' ) ) {
     function mee_lang_url_trova( $percorso, $lingua ) { return 'shop' === $percorso && 'nl' === $lingua ? 4179 : 0; }
 }
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'shop' ) );
-$ok = (int) ( $v['page_id'] ?? 0 ) === 4179 && ( $v['post_type'] ?? '' ) !== 'product';
-echo ( $ok ? '  ok   ' : '  NO   ' ) . "pagina tradotta /nl/shop/ vince sull'archivio prodotti\n";
+$ok = ( $v['post_type'] ?? '' ) === 'product' && ! isset( $v['page_id'] ) && ! isset( $v['error'] );
+echo ( $ok ? '  ok   ' : '  NO   ' ) . "/nl/shop/ -> archivio prodotti anche con pagina nl slug shop\n";
 $ko += $ok ? 0 : 1;
 
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
