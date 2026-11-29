@@ -349,13 +349,13 @@ $GLOBALS['__salvate'] = array();
 
 /* --- I file veri del plugin --------------------------------------------- */
 
-require __DIR__ . '/../includes/lingue.php';
-require __DIR__ . '/../includes/lingua-corrente.php';
-require __DIR__ . '/../includes/relazioni.php';
-require __DIR__ . '/../includes/segmenti.php';
-require __DIR__ . '/../includes/memoria.php';
-require __DIR__ . '/../includes/woocommerce.php';
-require __DIR__ . '/../includes/woocommerce-negozio.php';
+require __DIR__ . '/../../includes/lingue.php';
+require __DIR__ . '/../../includes/lingua-corrente.php';
+require __DIR__ . '/../../includes/relazioni.php';
+require __DIR__ . '/../../includes/segmenti.php';
+require __DIR__ . '/../../includes/memoria.php';
+require __DIR__ . '/../../includes/woocommerce.php';
+require __DIR__ . '/../../includes/woocommerce-negozio.php';
 
 /* --- Aiutanti della prova ------------------------------------------------ */
 

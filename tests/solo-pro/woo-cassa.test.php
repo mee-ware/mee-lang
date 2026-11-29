@@ -53,10 +53,10 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 if ( ! function_exists( 'sanitize_text_field' ) ) {
 	function sanitize_text_field( $valore ) { return trim( (string) $valore ); }
 }
-require __DIR__ . '/../includes/lingue.php';
-require __DIR__ . '/../includes/relazioni.php';
-require __DIR__ . '/../includes/url.php';
-require __DIR__ . '/../includes/woocommerce-negozio.php';
+require __DIR__ . '/../../includes/lingue.php';
+require __DIR__ . '/../../includes/relazioni.php';
+require __DIR__ . '/../../includes/url.php';
+require __DIR__ . '/../../includes/woocommerce-negozio.php';
 
 $ko = 0;
 function ok( $c, $d ) { global $ko; if ( $c ) { echo "  ok   $d\n"; } else { echo "  NO   $d\n"; $ko++; } }
