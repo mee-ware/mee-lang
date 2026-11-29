@@ -5,7 +5,7 @@ if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return 
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 $GLOBALS['__term_meta'] = array();
-$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'it', 'nl' ), 'mee_lang_tassonomie_non_traducibili' => array() ); /* [19/11/2026] qui si prova la strada delle categorie TRADUCIBILI: quelle uniche stanno in categorie-uniche.test.php */
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingua_traduzione' => 'it', 'mee_lang_tassonomie_non_traducibili' => array() ); /* [19/11/2026] qui si prova la strada delle categorie TRADUCIBILI: quelle uniche stanno in categorie-uniche.test.php */
 $GLOBALS['wp_query'] = array();
 $GLOBALS['__terms'] = array(
 	101 => (object) array( 'term_id' => 101, 'taxonomy' => 'category', 'slug' => 'news' ),
@@ -205,17 +205,23 @@ verifica( 'en' === get_term_meta( 1, 'mee_lang', true ) && 'it' === get_term_met
 verifica( array( 'en' => 1, 'it' => 291, 'nl' => 292 ) === get_term_meta( 1, 'mee_lang_gruppo', true ), 'l’import completo mantiene i term_id del trid 7337' );
 $archivio = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'news' ) );
 verifica( isset( $archivio['taxonomy'], $archivio['term'] ) && 'category' === $archivio['taxonomy'] && 'notizie' === $archivio['term'], 'l’archivio del termine base si apre sul termine tradotto' );
-$archivio_nl = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'geen-onderdeel-van-een-categorie' ) );
-verifica( isset( $archivio_nl['taxonomy'], $archivio_nl['term'] ) && 'category' === $archivio_nl['taxonomy'] && 'geen-onderdeel-van-een-categorie' === $archivio_nl['term'] && ! isset( $archivio_nl['error'] ), 'l’archivio nl del termine tradotto si apre senza 404' );
 verifica( 'Geen onderdeel van een categorie' === get_term( 292, 'category' )->name, 'l’archivio tradotto recupera il nome nl del termine' );
-/* [30/10/2026] Sulla copia di Breed /it/non-categorizzato/ arriva dalla regola degli ALLEGATI di
-   WordPress ([^/]+/([^/]+)/?$): con attachment rimasto dentro, WordPress cercava un allegato e dava 404. */
-$archivio_allegato = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'geen-onderdeel-van-een-categorie', 'attachment' => 'geen-onderdeel-van-een-categorie' ) );
-verifica( isset( $archivio_allegato['term'] ) && ! isset( $archivio_allegato['attachment'] ), 'l’archivio tradotto arrivato dalla regola degli allegati non resta un allegato (404)' );
-$GLOBALS['__request_uri'] = '/nl/geen-onderdeel-van-een-categorie/';
-$_SERVER['REQUEST_URI'] = $GLOBALS['__request_uri'];
-verifica( 'nl' === mee_lang_lingua_corrente(), 'la lingua corrente dell’archivio legge il prefisso nl' );
-verifica( 'nl_NL' === mee_lang_switch_locale( 'en_US' ), 'l’archivio nl usa il locale che produce html lang nl-NL' );
+/* Free e' bilingue: lingua del sito più mee_lang_lingua_traduzione. 'nl' non
+   e' una lingua attiva, quindi gli indirizzi /nl/ non si aprono e la lingua
+   corrente resta quella del sito: quelle affermazioni sono da prova
+   trilingue e si saltano qui. */
+if ( in_array( 'nl', mee_lang_lingue_attive(), true ) ) {
+	$archivio_nl = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'geen-onderdeel-van-een-categorie' ) );
+	verifica( isset( $archivio_nl['taxonomy'], $archivio_nl['term'] ) && 'category' === $archivio_nl['taxonomy'] && 'geen-onderdeel-van-een-categorie' === $archivio_nl['term'] && ! isset( $archivio_nl['error'] ), 'l’archivio nl del termine tradotto si apre senza 404' );
+	/* [30/10/2026] Sulla copia di Breed /it/non-categorizzato/ arriva dalla regola degli ALLEGATI di
+	   WordPress ([^/]+/([^/]+)/?$): con attachment rimasto dentro, WordPress cercava un allegato e dava 404. */
+	$archivio_allegato = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'geen-onderdeel-van-een-categorie', 'attachment' => 'geen-onderdeel-van-een-categorie' ) );
+	verifica( isset( $archivio_allegato['term'] ) && ! isset( $archivio_allegato['attachment'] ), 'l’archivio tradotto arrivato dalla regola degli allegati non resta un allegato (404)' );
+	$GLOBALS['__request_uri'] = '/nl/geen-onderdeel-van-een-categorie/';
+	$_SERVER['REQUEST_URI'] = $GLOBALS['__request_uri'];
+	verifica( 'nl' === mee_lang_lingua_corrente(), 'la lingua corrente dell’archivio legge il prefisso nl' );
+	verifica( 'nl_NL' === mee_lang_switch_locale( 'en_US' ), 'l’archivio nl usa il locale che produce html lang nl-NL' );
+}
 $GLOBALS['__request_uri'] = '/it/non-categorizzato/';
 $_SERVER['REQUEST_URI'] = $GLOBALS['__request_uri'];
 verifica( 'it' === mee_lang_lingua_corrente(), 'la lingua corrente dell’archivio legge il prefisso it' );
