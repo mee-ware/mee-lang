@@ -1353,7 +1353,10 @@ ok( strpos( $html, 'mee-lang-pill-aggiornare' ) !== false && strpos( $html, 'de:
 
 echo "\n--- l'elenco, la riga che si apre, i campi ---\n";
 
-$GLOBALS['__opzioni']   = array( 'mee_lang_lingue' => array( 'de' ) );
+/* [free-bilingue] La lingua di traduzione e' una sola: mee_lang_lingua_traduzione.
+   Senza, mee_lang_lingue_attive() vede solo la lingua del sito (it) e i campi
+   per il tedesco non comparirebbero. */
+$GLOBALS['__opzioni']   = array( 'mee_lang_lingua_traduzione' => 'de', 'mee_lang_lingue' => array( 'de' ) );
 $GLOBALS['__puo']       = true;
 $GLOBALS['__seo_righe'] = array(
 	array(
