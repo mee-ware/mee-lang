@@ -3953,24 +3953,7 @@ function mee_lang_salva_lingue() {
 	$prima  = mee_lang_lingue_archiviate();
 	$esito  = 'non_valida';
 
-	if ( 'aggiungi' === $azione ) {
-		$esito = mee_lang_motivo_rifiuto( $codice, $prima );
-		if ( '' === $esito ) {
-			$esito = 'aggiunta';
-		}
-		$dopo = '';
-		if ( $dopo !== $prima ) {
-			update_option( 'mee_lang_lingue', $dopo );
-		}
-	} elseif ( 'togli' === $azione ) {
-		$dopo = mee_lang_togli_lingua( $codice, $prima );
-		if ( $dopo !== $prima ) {
-			update_option( 'mee_lang_lingue', $dopo );
-			$esito = 'tolta';
-		} else {
-			$esito = ( $codice === mee_lang_sito() ) ? 'base' : 'non_valida';
-		}
-	}
+	/* blocco "togli lingua" multilingua rimosso (free-bilingue) */
 
 	mee_lang_torna_al_pannello( 'lingue', $esito );
 }
