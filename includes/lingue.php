@@ -205,62 +205,29 @@ function mee_lang_lingue_base() {
 /**
  * Le lingue che il cliente ha ATTIVATO in mee-lang.
  *
- * Oggi sono un'opzione semplice: un elenco di codici. La lingua del sito e'
- * sempre la prima e non si puo' togliere (e' l'originale).
- *
- * Questa funzione e' la sola fonte di verita' sulle lingue: chiunque altro
- * nel plugin la chiama invece di leggere l'opzione a mano.
+ * La lingua del sito e' sempre la prima.
+ */
+/**
+ * Il secondo posto del plugin: la lingua in cui si traduce il sito.
+ * Stringa vuota = non ancora impostata.
+ */
+function mee_lang_lingua_traduzione() {
+	$codice = strtolower( (string) get_option( 'mee_lang_lingua_traduzione', '' ) );
+	if ( '' === $codice || $codice === mee_lang_lingua_del_sito() ) {
+		return '';
+	}
+	$disponibili = mee_lang_lingue_disponibili();
+	return isset( $disponibili[ $codice ] ) ? $codice : '';
+}
+
+/**
+ * Le due lingue del sito: l'originale e, se impostata, quella di traduzione.
+ * Serve a selettore, hreflang e sitemap.
  */
 function mee_lang_lingue_attive() {
-	$sito   = mee_lang_lingua_del_sito();
-	$scelte = get_option( 'mee_lang_lingue', array() );
-	if ( ! is_array( $scelte ) ) {
-		$scelte = array();
-	}
-	$scelte = array_slice( $scelte, 0, 1 );
-	/* SOLO-PRO */
-	$scelte = (array) get_option( 'mee_lang_lingue', array() );
-	/* FINE-SOLO-PRO */
-
-	$disponibili = mee_lang_lingue_disponibili();
-	$attive      = array( $sito );
-	foreach ( $scelte as $codice ) {
-		$codice = strtolower( (string) $codice );
-		if ( '' === $codice || $codice === $sito ) {
-			continue;
-		}
-		if ( ! isset( $disponibili[ $codice ] ) ) {
-			continue;
-		}
-		$attive[] = $codice;
-	}
-
-	/* SOLO-PRO */
-	/**
-	 * Filtro: chi vuole puo' aggiungere o togliere lingue a runtime (per
-	 * esempio un sito che le tiene in una tassonomia propria).
-	 */
-	$attive = array_values( array_unique( apply_filters( 'mee_lang_lingue_attive', $attive ) ) );
-	/* FINE-SOLO-PRO */
-	$attive = array_values( array_unique( $attive ) );
-
-	/* SOLO-PRO */
-	/* [10/11/2026] Ordine del titolare: senza licenza il sito torna a DUE lingue,
-	   non solo non se ne aggiungono altre. Se la licenza scade, il selettore,
-	   gli hreflang e la sitemap mostrano solo la lingua del sito e una: e' lo
-	   stesso schema di mee-class con i locali, e la pagina tradotta resta al suo
-	   indirizzo ma non viene piu' annunciata a Google. */
-	if ( function_exists( 'mee_lang_licenza_max_lingue' ) ) {
-		/* Il numero del listino e' il TOTALE di lingue (2 gratis, 5 e 20 a
-		   pagamento), e la lingua del sito e' la prima: si taglia a quello. */
-		$tetto = max( 2, (int) mee_lang_licenza_max_lingue() );
-		if ( count( $attive ) > $tetto ) {
-			$attive = array_slice( $attive, 0, $tetto );
-		}
-	}
-	/* FINE-SOLO-PRO */
-
-	return $attive;
+	$sito       = mee_lang_lingua_del_sito();
+	$traduzione = mee_lang_lingua_traduzione();
+	return ( '' === $traduzione ) ? array( $sito ) : array( $sito, $traduzione );
 }
 
 /**
@@ -319,38 +286,9 @@ function mee_lang_nome_nativo( $codice ) {
 }
 
 /**
- * Nome della lingua nella lingua del PANNELLO ("Inglese", non "English").
- *
- * Due nomi, due posti, e non si scambiano:
- * - `mee_lang_nome_nativo()` sta davanti al VISITATORE (selettore del sito):
- *   un tedesco cerca "Deutsch", non "German";
- * - questa sta davanti al TITOLARE, che legge il pannello in italiano: li'
- *   "English" e' un errore, si scrive "Inglese".
- *
- * Elenco scritto a mano perche' il plugin non ha (ancora) un file di
- * traduzioni: cosi' funziona subito, senza caricare nessun .po. Chi vuole
- * cambiare un nome passa dal filtro `mee_lang_nomi_tradotti`.
+ * Nome della lingua tradotto in italiano.
  */
 function mee_lang_nome_tradotto( $codice ) {
-	/* [8/11/2026] Il nome esce nella lingua dell'interfaccia, non sempre in
-	   italiano: su un pannello in inglese "Inglese" e' un difetto (visto sul
-	   sito del titolare). Prima si prova la lingua dell'utente vera; l'elenco
-	   scritto a mano qui sotto resta come ripiego, per quando intl non c'e'. */
-	$codice = strtolower( trim( (string) $codice ) );
-	if ( '' !== $codice && class_exists( 'Locale' ) && function_exists( 'get_user_locale' ) ) {
-		$locale = (string) get_user_locale();
-		if ( '' !== $locale ) {
-			try {
-				$nome = (string) \Locale::getDisplayLanguage( $codice, $locale );
-				if ( '' !== $nome && strtolower( $nome ) !== $codice ) {
-					return function_exists( 'mb_strtoupper' ) ? mb_strtoupper( mb_substr( $nome, 0, 1 ) ) . mb_substr( $nome, 1 ) : ucfirst( $nome );
-				}
-			} catch ( \Exception $e ) {
-				/* si passa all'elenco scritto a mano */
-			}
-		}
-	}
-
 	$nomi = array(
 		'ar'      => 'Arabo',
 		'bg'      => 'Bulgaro',
@@ -391,23 +329,13 @@ function mee_lang_nome_tradotto( $codice ) {
 		'zh-hant' => 'Cinese (tradizionale)',
 	);
 
-	/**
-	 * Filtro: un'agenzia puo' cambiare un nome senza aspettare una versione
-	 * nuova del plugin (per esempio "Fiammingo" al posto di "Olandese").
-	 *
-	 * @param array $nomi codice => nome in italiano.
-	 */
-	$nomi = apply_filters( 'mee_lang_nomi_tradotti', $nomi );
-
 	$codice = strtolower( (string) $codice );
 	if ( isset( $nomi[ $codice ] ) ) {
 		return $nomi[ $codice ];
 	}
-	/* Variante regionale non in elenco: si mostra la lingua madre. */
 	$madre = explode( '-', $codice );
 	if ( isset( $madre[0], $nomi[ $madre[0] ] ) ) {
 		return $nomi[ $madre[0] ];
 	}
-	/* Ultimo ripiego: il codice, meglio di una riga vuota. */
 	return $codice;
 }
