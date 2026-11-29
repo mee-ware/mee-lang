@@ -43,12 +43,14 @@ function mee_lang_meta_nostri() {
  * Torna stringa vuota quando il post non e' ancora passato da mee-lang: in quel
  * caso chi chiama decide (di solito si prende la lingua del sito).
  */
-function mee_lang_lingua_del_post( $post_id ) {
-	$lingua = get_post_meta( (int) $post_id, 'mee_lang', true );
-	if ( ! is_string( $lingua ) ) {
-		return '';
+if ( ! function_exists( 'mee_lang_lingua_del_post' ) ) {
+	function mee_lang_lingua_del_post( $post_id ) {
+		$lingua = get_post_meta( (int) $post_id, 'mee_lang', true );
+		if ( ! is_string( $lingua ) ) {
+			return '';
+		}
+		return strtolower( trim( $lingua ) );
 	}
-	return strtolower( trim( $lingua ) );
 }
 
 /**
