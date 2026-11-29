@@ -1,4 +1,7 @@
 <?php
+if ( ! function_exists( 'mee_lang_lingua_traduzione' ) ) {
+	require_once __DIR__ . '/lingue.php';
+}
 /**
  * mee-lang - il lettore di Sublanguage (wordpress.org/plugins/sublanguage).
  *

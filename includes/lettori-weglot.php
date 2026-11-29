@@ -1,4 +1,7 @@
 <?php
+if ( ! function_exists( 'mee_lang_lingua_traduzione' ) ) {
+	require_once __DIR__ . '/lingue.php';
+}
 /**
  * Lettore di Weglot: riconosce il plugin e legge le sue lingue. Le traduzioni
  * vere vivono sui server di Weglot: il loro API pubblico (/translate) traduce

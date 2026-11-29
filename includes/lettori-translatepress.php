@@ -1,4 +1,7 @@
 <?php
+if ( ! function_exists( 'mee_lang_lingua_traduzione' ) ) {
+	require_once __DIR__ . '/lingue.php';
+}
 /**
  * Lettore di TranslatePress: legge i dati senza modificare la fonte.
  *

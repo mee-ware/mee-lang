@@ -91,6 +91,7 @@ function get_term_by( $campo, $valore, $tassonomia ) {
 function get_term( $id, $tassonomia = '' ) { return in_array( (int) $id, array( 201, 202 ), true ) ? (object) array( 'term_id' => (int) $id, 'taxonomy' => 'category' ) : null; }
 function get_locale() { return $GLOBALS['__locale']; }
 function apply_filters( $gancio, $valore ) { return $valore; }
+if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $k ) ); } }
 function is_serialized( $valore ) {
 	return is_string( $valore ) && preg_match( '/^[aOs]:/', $valore );
 }
@@ -331,7 +332,19 @@ uguale( array(), mee_lang_import_mappa_lingue( 'wpml' ), 'mappa di un lettore ch
 uguale( array(), mee_lang_lettore_stringhe( 'wpml' ), 'stringhe di un lettore che non c\'e\': array vuoto' );
 uguale( 0, mee_lang_lettore_quante_stringhe( 'wpml' ), 'numero di stringhe di un lettore che non c\'e\': zero' );
 
-/* Ora i lettori ci sono. */
+/* Ora i lettori ci sono. I lettori chiamano mee_lang_import_coppia(), che in
+   produzione arriva da import.php: qui la si carica davvero. Il suo guard in
+   testa chiede mee_lang_normalizza_codice (pannello.php): la si finge prima,
+   con la stessa identica regola, cosi' pannello.php resta fuori (WordPress NON
+   si carica in questa prova). */
+if ( ! function_exists( 'mee_lang_normalizza_codice' ) ) {
+	function mee_lang_normalizza_codice( $codice ) {
+		return sanitize_key( (string) $codice );
+	}
+}
+if ( ! function_exists( 'mee_lang_import_coppia' ) ) {
+	require __DIR__ . '/../includes/import.php';
+}
 require __DIR__ . '/../includes/lettori-wpml.php';
 require __DIR__ . '/../includes/lettori-polylang.php';
 
@@ -890,15 +903,26 @@ $GLOBALS['__opzioni']['polylang'] = array( 'default_lang' => 'it' );
 ok( true === mee_lang_pll_presente(), 'con option e tassonomia Polylang c\'e\'' );
 
 echo "== Polylang: le lingue leggono il locale del termine (prova 16) ==\n";
+/* Il Free e' bilingue: lingua del sito piu' UNA sola lingua di traduzione.
+   Il mondo finto ha cinque lingue: ne passano solo due (prova: 3+ lingue -> 2). */
 mondo_polylang();
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'pt-br';
 $lingue = mee_lang_pll_lingue();
 ok( isset( $lingue['pt-br'] ), 'lo slug br con locale pt_BR diventa pt-br (prova 16)' );
 ok( ! isset( $lingue['br'] ), 'lo slug br NON passa cosi\' com\'e\'' );
 ok( ! isset( $lingue['pt'] ), 'e nemmeno diventa pt' );
 uguale( 'pt_BR', isset( $lingue['pt-br']['locale'] ) ? $lingue['pt-br']['locale'] : '', 'il locale viene conservato' );
-ok( isset( $lingue['it'], $lingue['en'] ), 'le lingue normali ci sono' );
-ok( isset( $lingue['de'] ), 'il locale letto dal term meta _locale vale come quello della description' );
+ok( isset( $lingue['it'] ), 'la lingua del sito c\'e\' sempre' );
+ok( ! isset( $lingue['en'] ), 'una terza lingua non passa: il Free e\' bilingue' );
 ok( ! isset( $lingue['zz'] ), 'la lingua che non conosciamo non entra' );
+
+/* Il locale letto dal term meta _locale vale come quello della description:
+   stessa prova con il tedesco come lingua di traduzione. */
+mondo_polylang();
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
+$lingue = mee_lang_pll_lingue();
+ok( isset( $lingue['de'] ), 'il locale letto dal term meta _locale vale come quello della description' );
+uguale( 'de_DE', isset( $lingue['de']['locale'] ) ? $lingue['de']['locale'] : '', 'il locale del term meta viene conservato' );
 uguale( array( 'zz' ), mee_lang_pll_codici_ignoti(), 'e si conta fra le ignorate' );
 uguale( 'it', mee_lang_pll_lingua_base(), 'la lingua di default e\' default_lang mappato' );
 
