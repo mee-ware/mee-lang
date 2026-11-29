@@ -25,12 +25,20 @@ function mee_lang_tp_lingue() {
     $impostazioni = mee_lang_tp_impostazioni();
     $lingue      = isset( $impostazioni['translation-languages'] ) ? $impostazioni['translation-languages'] : array();
     $lingue      = is_array( $lingue ) ? $lingue : array();
+    $coppia  = mee_lang_import_coppia( 'translatepress', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+    $ammesse = array( $coppia['base'], $coppia['seconda'] );
     $fuori       = array();
     foreach ( $lingue as $chiave => $valore ) {
         $codice = is_int( $chiave ) ? $valore : $chiave;
-        if ( is_string( $codice ) && '' !== trim( $codice ) ) {
-            $fuori[ trim( $codice ) ] = true;
+        $codice = is_string( $codice ) ? trim( $codice ) : '';
+        if ( '' === $codice ) {
+            continue;
         }
+        $nostro = mee_lang_tp_codice_nostro( $codice );
+        if ( '' !== $nostro && ! in_array( $nostro, $ammesse, true ) ) {
+            continue;
+        }
+        $fuori[ $codice ] = true;
     }
 
     return array_keys( $fuori );
