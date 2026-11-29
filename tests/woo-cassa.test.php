@@ -1,5 +1,7 @@
 <?php
 if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
+if ( ! function_exists( 'get_option' ) ) { function get_option( $n, $d = false ) { return array_key_exists( $n, $GLOBALS['__opzioni'] ) ? $GLOBALS['__opzioni'][ $n ] : $d; } }
+if ( ! function_exists( 'update_option' ) ) { function update_option( $n, $v ) { $GLOBALS['__opzioni'][ $n ] = $v; return true; } }
 /**
  * Arbitro: Carrello, Cassa, Il mio account senza copia tradotta.
  * /it/cart/ non deve finire sull'inglese con un 301: resta sull'indirizzo
@@ -26,26 +28,24 @@ $GLOBALS['__rimossi']  = array();
 $GLOBALS['__queried']  = 0;
 $GLOBALS['__is_admin'] = false;
 
-function get_option( $n, $d = false ) { return array_key_exists( $n, $GLOBALS['__opzioni'] ) ? $GLOBALS['__opzioni'][ $n ] : $d; }
-function update_option( $n, $v ) { $GLOBALS['__opzioni'][ $n ] = $v; return true; }
-function get_locale() { return $GLOBALS['__locale']; }
-function is_admin() { return $GLOBALS['__is_admin']; }
-function get_queried_object_id() { return (int) $GLOBALS['__queried']; }
-function get_post( $p = 0 ) { $id = is_object( $p ) ? (int) $p->ID : (int) $p; return $GLOBALS['__post'][ $id ] ?? null; }
-function get_post_status( $id ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? $p->post_status : false; }
-function get_post_type( $id ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? $p->post_type : false; }
-function get_post_meta( $id, $k = '', $s = false ) { return $GLOBALS['__meta'][ (int) $id ][ $k ] ?? ''; }
-function get_posts( $a = array() ) { return array(); }
-function get_post_types( $a = array(), $o = 'names' ) { return array( 'post' => 'post', 'page' => 'page' ); }
-function trailingslashit( $s ) { return rtrim( (string) $s, '/\\' ) . '/'; }
-function wp_parse_url( $u, $c = -1 ) { return parse_url( (string) $u, $c ); }
-function home_url( $p = '' ) { return 'https://sito.test' . ( '' === $p ? '' : '/' . ltrim( $p, '/' ) ); }
-function add_filter( $t, $c, $p = 10, $a = 1 ) { $GLOBALS['__ganci'][ $t ][] = array( $c, $p ); return true; }
-function add_action( $t, $c, $p = 10, $a = 1 ) { return add_filter( $t, $c, $p, $a ); }
-function remove_action( $t, $c, $p = 10 ) { $GLOBALS['__rimossi'][] = $t . ':' . $c; return true; }
-function apply_filters( $t, $v ) { return $v; }
-function __return_false() { return false; }
-function has_filter( $t, $c = false ) { return false; }
+if ( ! function_exists( 'get_locale' ) ) { function get_locale() { return $GLOBALS['__locale']; } }
+if ( ! function_exists( 'is_admin' ) ) { function is_admin() { return $GLOBALS['__is_admin']; } }
+if ( ! function_exists( 'get_queried_object_id' ) ) { function get_queried_object_id() { return (int) $GLOBALS['__queried']; } }
+if ( ! function_exists( 'get_post' ) ) { function get_post( $p = 0 ) { $id = is_object( $p ) ? (int) $p->ID : (int) $p; return $GLOBALS['__post'][ $id ] ?? null; } }
+if ( ! function_exists( 'get_post_status' ) ) { function get_post_status( $id ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? $p->post_status : false; } }
+if ( ! function_exists( 'get_post_type' ) ) { function get_post_type( $id ) { $p = $GLOBALS['__post'][ (int) $id ] ?? null; return $p ? $p->post_type : false; } }
+if ( ! function_exists( 'get_post_meta' ) ) { function get_post_meta( $id, $k = '', $s = false ) { return $GLOBALS['__meta'][ (int) $id ][ $k ] ?? ''; } }
+if ( ! function_exists( 'get_posts' ) ) { function get_posts( $a = array() ) { return array(); } }
+if ( ! function_exists( 'get_post_types' ) ) { function get_post_types( $a = array(), $o = 'names' ) { return array( 'post' => 'post', 'page' => 'page' ); } }
+if ( ! function_exists( 'trailingslashit' ) ) { function trailingslashit( $s ) { return rtrim( (string) $s, '/\\' ) . '/'; } }
+if ( ! function_exists( 'wp_parse_url' ) ) { function wp_parse_url( $u, $c = -1 ) { return parse_url( (string) $u, $c ); } }
+if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://sito.test' . ( '' === $p ? '' : '/' . ltrim( $p, '/' ) ); } }
+if ( ! function_exists( 'add_filter' ) ) { function add_filter( $t, $c, $p = 10, $a = 1 ) { $GLOBALS['__ganci'][ $t ][] = array( $c, $p ); return true; } }
+if ( ! function_exists( 'add_action' ) ) { function add_action( $t, $c, $p = 10, $a = 1 ) { return add_filter( $t, $c, $p, $a ); } }
+if ( ! function_exists( 'remove_action' ) ) { function remove_action( $t, $c, $p = 10 ) { $GLOBALS['__rimossi'][] = $t . ':' . $c; return true; } }
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
+if ( ! function_exists( '__return_false' ) ) { function __return_false() { return false; } }
+if ( ! function_exists( 'has_filter' ) ) { function has_filter( $t, $c = false ) { return false; } }
 
 if ( ! function_exists( 'wp_unslash' ) ) {
 	function wp_unslash( $valore ) { return is_string( $valore ) ? stripslashes( $valore ) : $valore; }
@@ -53,19 +53,23 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 if ( ! function_exists( 'sanitize_text_field' ) ) {
 	function sanitize_text_field( $valore ) { return trim( (string) $valore ); }
 }
-require __DIR__ . '/../../includes/lingue.php';
-require __DIR__ . '/../../includes/relazioni.php';
-require __DIR__ . '/../../includes/url.php';
-require __DIR__ . '/../../includes/woocommerce-negozio.php';
+require __DIR__ . '/../includes/lingue.php';
+require __DIR__ . '/../includes/relazioni.php';
+require __DIR__ . '/../includes/url.php';
+require __DIR__ . '/../includes/woocommerce-negozio.php';
 
 $ko = 0;
-function ok( $c, $d ) { global $ko; if ( $c ) { echo "  ok   $d\n"; } else { echo "  NO   $d\n"; $ko++; } }
+if ( ! function_exists( 'ok' ) ) {
+	function ok( $c, $d ) { global $ko; if ( $c ) { echo "  ok   $d\n"; } else { echo "  NO   $d\n"; $ko++; } }
+}
 
 /* La catena vera: prima il nostro filtro (prio 5), poi quello di Woo (prio 6). */
-function catena( $vars ) {
-	$vars = mee_lang_url_risolvi( $vars );
-	if ( function_exists( 'mee_lang_woo_cassa_risolvi' ) ) { $vars = mee_lang_woo_cassa_risolvi( $vars ); }
-	return $vars;
+if ( ! function_exists( 'catena' ) ) {
+	function catena( $vars ) {
+		$vars = mee_lang_url_risolvi( $vars );
+		if ( function_exists( 'mee_lang_woo_cassa_risolvi' ) ) { $vars = mee_lang_woo_cassa_risolvi( $vars ); }
+		return $vars;
+	}
 }
 
 echo "== /de/cart/ senza copia ==\n";
@@ -110,9 +114,15 @@ ok( empty( $GLOBALS['__rimossi'] ), 'una pagina che non e\' di WooCommerce: il r
 
 echo "== [30/10/2026] gli endpoint: /de/my-account/orders/, /de/checkout/order-received/7/ ==\n";
 /* WooCommerce registra gli endpoint come variabile => pezzo di indirizzo. */
-class Prova_Woo_Query { public function get_query_vars() { return array( 'orders' => 'orders', 'order-received' => 'order-received' ); } }
-class Prova_Woo { public $query; public function __construct() { $this->query = new Prova_Woo_Query(); } }
-function WC() { static $w = null; if ( null === $w ) { $w = new Prova_Woo(); } return $w; }
+if ( ! class_exists( 'Prova_Woo_Query' ) ) {
+	class Prova_Woo_Query { public function get_query_vars() { return array( 'orders' => 'orders', 'order-received' => 'order-received' ); } }
+}
+if ( ! class_exists( 'Prova_Woo' ) ) {
+	class Prova_Woo { public $query; public function __construct() { $this->query = new Prova_Woo_Query(); } }
+}
+if ( ! function_exists( 'WC' ) ) {
+	function WC() { static $w = null; if ( null === $w ) { $w = new Prova_Woo(); } return $w; }
+}
 $GLOBALS['__post'][12]->post_status = 'publish';
 $v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'my-account/orders' ) );
 ok( 12 === ( $v['page_id'] ?? 0 ) && array_key_exists( 'orders', $v ) && '' === $v['orders'] && ! isset( $v['error'] ), '/de/my-account/orders/: pagina dell\'account con l\'endpoint orders' );
@@ -122,12 +132,14 @@ $v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'checkout/
 ok( ! isset( $v['page_id'] ) && '404' === ( $v['error'] ?? '' ), 'un pezzo che non e\' un endpoint di WooCommerce resta 404' );
 
 echo "== [30/10/2026] i link alle pagine di cassa portano la lingua (menu, wc_get_cart_url, endpoint) ==\n";
-function mee_lang_lingua_corrente() { return $GLOBALS['__lc']; }
+if ( ! function_exists( 'mee_lang_lingua_corrente' ) ) {
+	function mee_lang_lingua_corrente() { return $GLOBALS['__lc']; }
+}
 $GLOBALS['__lc'] = 'de';
 ok( 'https://sito.test/de/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/cart/', 10 ), 'sotto /de/ il link al carrello senza copia e\' /de/cart/' );
 ok( 'https://sito.test/de/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/de/cart/', 10 ), 'senza prefisso doppio se c\'e\' gia\'' );
 ok( 'https://sito.test/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/cart/', 55 ), 'una pagina che non e\' di WooCommerce non si tocca' );
-$GLOBALS['__lc'] = 'en';
+$GLOBALS['__lc'] = 'it';
 ok( 'https://sito.test/cart/' === mee_lang_woo_cassa_page_link( 'https://sito.test/cart/', 10 ), 'nella lingua del sito nessun prefisso' );
 $GLOBALS['__lc'] = 'de';
 $GLOBALS['__is_admin'] = true;
@@ -136,34 +148,38 @@ $GLOBALS['__is_admin'] = false;
 
 echo "== [30/10/2026] il selettore sulle pagine di cassa mostra TUTTE le lingue attive ==\n";
 /* Come WordPress con il nostro filtro page_link: se nessuno chiede l'indirizzo grezzo, quello
-   della pagina di cassa esce gia' col prefisso della lingua che si sta guardando (en qui = base). */
-function get_permalink( $id = 0 ) { $u = 'https://sito.test/' . $GLOBALS['__post'][ (int) $id ]->post_name . '/'; return empty( $GLOBALS['mee_lang_permalink_grezzo'] ) ? mee_lang_woo_cassa_page_link( $u, (int) $id ) : $u; }
-function esc_url( $u ) { return $u; }
-$lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/de/cart/' ), 10 );
-ok( 'https://sito.test/cart/' === ( $lk['en'] ?? '' ), 'la lingua del sito punta all\'indirizzo senza prefisso' );
-ok( 'https://sito.test/de/cart/' === ( $lk['de'] ?? '' ) && 'https://sito.test/it/cart/' === ( $lk['it'] ?? '' ), 'le altre lingue attive hanno l\'indirizzo con prefisso, anche senza copia' );
-$lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/chi-siamo/' ), 55 );
-ok( array( 'en' => 'https://sito.test/chi-siamo/' ) === $lk, 'una pagina che non e\' di cassa resta com\'e\'' );
+   della pagina di cassa esce gia' col prefisso della lingua che si sta guardando (it qui = base). */
+if ( ! function_exists( 'get_permalink' ) ) {
+	function get_permalink( $id = 0 ) { $u = 'https://sito.test/' . $GLOBALS['__post'][ (int) $id ]->post_name . '/'; return empty( $GLOBALS['mee_lang_permalink_grezzo'] ) ? mee_lang_woo_cassa_page_link( $u, (int) $id ) : $u; }
+}
+if ( ! function_exists( 'esc_url' ) ) {
+	function esc_url( $u ) { return $u; }
+}
+$lk = mee_lang_woo_links_cassa( array( 'it' => 'https://sito.test/de/cart/' ), 10 );
+ok( 'https://sito.test/cart/' === ( $lk['it'] ?? '' ), 'la lingua del sito punta all\'indirizzo senza prefisso' );
+ok( 'https://sito.test/de/cart/' === ( $lk['de'] ?? '' ), 'la lingua attiva ha l\'indirizzo con prefisso, anche senza copia' );
+$lk = mee_lang_woo_links_cassa( array( 'it' => 'https://sito.test/chi-siamo/' ), 55 );
+ok( array( 'it' => 'https://sito.test/chi-siamo/' ) === $lk, 'una pagina che non e\' di cassa resta com\'e\'' );
 
-echo "== [7/11/2026] dalla copia italiana del carrello (slug proprio) l'inglese resta /cart/ (noweapon: dava /carrello/) ==\n";
-$GLOBALS['__post'][30] = (object) array( 'ID' => 30, 'post_name' => 'carrello', 'post_status' => 'publish', 'post_type' => 'page' );
-$GLOBALS['__meta'][30] = array( 'mee_lang' => 'it', 'mee_lang_base' => 10, 'mee_lang_gruppo' => array( 'en' => 10, 'it' => 30 ) );
-$GLOBALS['__meta'][10] = array( 'mee_lang' => 'en', 'mee_lang_gruppo' => array( 'en' => 10, 'it' => 30 ) );
-$GLOBALS['__opzioni']['woocommerce_cart_page_id'] = 30; /* l'opzione puo' indicare la copia della lingua che si guarda */
-$lk = mee_lang_woo_links_cassa( array( 'en' => 'https://sito.test/it/cart/', 'it' => 'https://sito.test/it/carrello/' ), 30 );
-ok( 'https://sito.test/cart/' === ( $lk['en'] ?? '' ), 'la lingua del sito punta alla pagina inglese /cart/, non alla copia italiana /carrello/' );
-ok( 'https://sito.test/it/carrello/' === ( $lk['it'] ?? '' ), 'la copia italiana tiene il suo indirizzo' );
+echo "== [7/11/2026] dalla copia tedesca del carrello (slug proprio) la lingua del sito resta /cart/ (noweapon) ==\n";
+$GLOBALS['__post'][20] = (object) array( 'ID' => 20, 'post_name' => 'carrello-de', 'post_status' => 'publish', 'post_type' => 'page' );
+$GLOBALS['__meta'][20] = array( 'mee_lang' => 'de', 'mee_lang_base' => 10, 'mee_lang_gruppo' => array( 'it' => 10, 'de' => 20 ) );
+$GLOBALS['__meta'][10] = array( 'mee_lang' => 'it', 'mee_lang_gruppo' => array( 'it' => 10, 'de' => 20 ) );
+$GLOBALS['__opzioni']['woocommerce_cart_page_id'] = 20; /* l'opzione puo' indicare la copia della lingua che si guarda */
+$lk = mee_lang_woo_links_cassa( array( 'it' => 'https://sito.test/de/cart/', 'de' => 'https://sito.test/de/carrello-de/' ), 20 );
+ok( 'https://sito.test/cart/' === ( $lk['it'] ?? '' ), 'la lingua del sito punta alla pagina della lingua del sito /cart/, non alla copia tedesca /carrello-de/' );
+ok( 'https://sito.test/de/carrello-de/' === ( $lk['de'] ?? '' ), 'la copia tedesca tiene il suo indirizzo' );
 $GLOBALS['__opzioni']['woocommerce_cart_page_id'] = 10;
-unset( $GLOBALS['__post'][30], $GLOBALS['__meta'][30] );
+unset( $GLOBALS['__post'][20], $GLOBALS['__meta'][20] );
 $GLOBALS['__meta'][10] = array();
 
 echo "== [30/10/2026] la copia tedesca del carrello non prende il prefisso due volte (/de/en/cart/) ==\n";
 $GLOBALS['__post'][20] = (object) array( 'ID' => 20, 'post_name' => 'cart-de', 'post_status' => 'publish', 'post_type' => 'page' );
 $GLOBALS['__meta'][20] = array( 'mee_lang' => 'de', 'mee_lang_base' => 10 );
-$GLOBALS['__meta'][10] = array( 'mee_lang' => 'en' );
+$GLOBALS['__meta'][10] = array( 'mee_lang' => 'it' );
 $GLOBALS['__lc'] = 'it'; /* si guarda la pagina in italiano: il filtro page_link prefisserebbe la base con /it/ */
 ok( 'https://sito.test/de/cart/' === mee_lang_url_permalink( 'https://sito.test/cart-de/', 20 ), 'l\'indirizzo della copia tedesca nasce dall\'indirizzo GREZZO della base: /de/cart/, non /de/it/cart/' );
-$GLOBALS['__lc'] = 'en';
+$GLOBALS['__lc'] = 'de';
 
 echo "== i ganci ==\n";
 $tag = array();
