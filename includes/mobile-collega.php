@@ -257,40 +257,39 @@ if ( function_exists( 'add_action' ) ) {
 			return '';
 		}
 
-		ob_start();
-		echo '<div class="mee-lang-registro" style="background:#fff;color:#1d2327;border:1px solid #c3c4c7;padding:12px;margin:10px 0;">';
+		$mee_out = '';
+		$mee_out .= '<div class="mee-lang-registro" style="background:#fff;color:#1d2327;border:1px solid #c3c4c7;padding:12px;margin:10px 0;">';
 
 		if ( mee_lang_mobile_spento() ) {
-			echo '<p>' . esc_html__( 'Phone page linking is turned off. Phone pages are left as they are.', 'mee-lang' ) . '</p>';
-			echo '<form method="post" action="' . esc_url( $indirizzo ) . '">';
-			echo '<input type="hidden" name="action" value="mee_lang_mobile_riattiva" />';
+			$mee_out .= '<p>' . esc_html__( 'Phone page linking is turned off. Phone pages are left as they are.', 'mee-lang' ) . '</p>';
+			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
+			$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_riattiva" />';
 			wp_nonce_field( 'mee_lang_controllo_gruppi' );
-			echo '<button type="submit" class="button button-primary">' . esc_html__( 'Turn back on', 'mee-lang' ) . '</button>';
-			echo '</form>';
+			$mee_out .= '<button type="submit" class="button button-primary">' . esc_html__( 'Turn back on', 'mee-lang' ) . '</button>';
+			$mee_out .= '</form>';
 		} else {
 			$prima = get_option( 'mee_lang_mobile_prima', array() );
 			$n = is_array( $prima ) ? count( $prima ) : 0;
 			if ( 0 === $n ) {
-				ob_end_clean();
 				return '';
 			}
 
-			echo '<h3>' . esc_html__( 'Done automatically', 'mee-lang' ) . '</h3>';
-			echo '<p>';
+			$mee_out .= '<h3>' . esc_html__( 'Done automatically', 'mee-lang' ) . '</h3>';
+			$mee_out .= '<p>';
 			/* translators: %d: number of phone pages */
-			echo esc_html( sprintf( _n( 'Linked %d phone page to its language.', 'Linked %d phone pages to their languages.', $n, 'mee-lang' ), $n ) );
-			echo '</p>';
-			echo '<p>' . esc_html__( 'Opening a phone page address on a computer now leads to the matching page of your site. The content of your pages was not changed.', 'mee-lang' ) . '</p>';
-			echo '<form method="post" action="' . esc_url( $indirizzo ) . '">';
-			echo '<input type="hidden" name="action" value="mee_lang_mobile_annulla" />';
+			$mee_out .= esc_html( sprintf( _n( 'Linked %d phone page to its language.', 'Linked %d phone pages to their languages.', $n, 'mee-lang' ), $n ) );
+			$mee_out .= '</p>';
+			$mee_out .= '<p>' . esc_html__( 'Opening a phone page address on a computer now leads to the matching page of your site. The content of your pages was not changed.', 'mee-lang' ) . '</p>';
+			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
+			$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_annulla" />';
 			wp_nonce_field( 'mee_lang_controllo_gruppi' );
-			echo '<button type="submit" class="button">' . esc_html__( 'Undo', 'mee-lang' ) . '</button>';
-			echo '</form>';
-			echo '<p style="margin-top:8px;"><small>' . esc_html__( 'Undo: restores the previous language settings of the phone pages and turns this off.', 'mee-lang' ) . '</small></p>';
+			$mee_out .= '<button type="submit" class="button">' . esc_html__( 'Undo', 'mee-lang' ) . '</button>';
+			$mee_out .= '</form>';
+			$mee_out .= '<p style="margin-top:8px;"><small>' . esc_html__( 'Undo: restores the previous language settings of the phone pages and turns this off.', 'mee-lang' ) . '</small></p>';
 		}
 
-		echo '</div>';
-		return ob_get_clean();
+		$mee_out .= '</div>';
+		return (string) $mee_out;
 	}
 
 	/**
