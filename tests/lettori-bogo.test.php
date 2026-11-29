@@ -106,6 +106,19 @@ $wpdb = new wpdb_finto_lettori_bogo();
 $GLOBALS['wpdb'] = $wpdb;
 
 require __DIR__ . '/../includes/lettori.php';
+
+/* Il lettore chiama mee_lang_import_coppia(), che in produzione arriva da
+   import.php: qui la si carica davvero. Il suo guard in testa chiede
+   mee_lang_normalizza_codice (pannello.php): la si finge prima, con la stessa
+   identica regola, cosi' pannello.php resta fuori (WordPress NON si carica). */
+if ( ! function_exists( 'mee_lang_normalizza_codice' ) ) {
+	function mee_lang_normalizza_codice( $codice ) {
+		return sanitize_key( (string) $codice );
+	}
+}
+if ( ! function_exists( 'mee_lang_import_coppia' ) ) {
+	require __DIR__ . '/../includes/import.php';
+}
 require __DIR__ . '/../includes/lettori-bogo.php';
 
 /* Mondo di Bogo: 3 gruppi tradotti, uno orfano, un post solo. */
@@ -146,6 +159,10 @@ $wpdb->post = $righe;
 
 /* Bogo e' presente. */
 $GLOBALS['__bogo_presente'] = true;
+/* Il Free e' bilingue: lingua del sito (it) piu' UNA sola lingua di
+   traduzione. La si imposta qui: col de in piu' il gruppo 1 avrebbe tre
+   membri, ma il Free ne porta dentro al massimo due. */
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 
 echo "== bogo: presente ==\n";
 ok( true === mee_lang_bogo_presente(), 'Bogo c\'e\'' );
@@ -153,7 +170,7 @@ ok( true === mee_lang_bogo_presente(), 'Bogo c\'e\'' );
 echo "== bogo: lingue ==\n";
 $lingue = mee_lang_bogo_lingue();
 ok( isset( $lingue['en'] ), 'inglese tra le lingue' );
-ok( isset( $lingue['de'] ), 'tedesco tra le lingue' );
+ok( isset( $lingue['de'] ), 'tedesco tra le lingue (l\'elenco resta quello della fonte)' );
 uguale( 'it', mee_lang_bogo_lingua_base(), 'la base e\' it' );
 
 echo "== bogo: gruppi ==\n";
@@ -164,9 +181,9 @@ ok( in_array( 'bogo:post:' . md5( 'guid-1' ), $chiavi, true ), 'gruppo 1 c\'e\''
 ok( in_array( 'bogo:post:' . md5( 'guid-3' ), $chiavi, true ), 'gruppo 3 (con ignota) c\'e\'' );
 uguale( 3, count( $gruppi ), 'tre gruppi validi' );
 uguale( 10, $gruppi[ array_search( 'bogo:post:' . md5( 'guid-1' ), $chiavi, true ) ]['base']['id'], 'la base del gruppo 1 e\' 10' );
-uguale( 3, count( $gruppi[ array_search( 'bogo:post:' . md5( 'guid-1' ), $chiavi, true ) ]['membri'] ), '3 membri nel gruppo 1' );
+uguale( 2, count( $gruppi[ array_search( 'bogo:post:' . md5( 'guid-1' ), $chiavi, true ) ]['membri'] ), '2 membri nel gruppo 1: it e la traduzione, il de resta fuori' );
 $g1 = $gruppi[ array_search( 'bogo:post:' . md5( 'guid-1' ), $chiavi, true ) ];
-uguale( array( 'it', 'en', 'de' ), array_keys( $g1['membri'] ), 'lingue ordinate' );
+uguale( array( 'it', 'en' ), array_keys( $g1['membri'] ), 'lingue ordinate' );
 
 $g3 = $gruppi[ array_search( 'bogo:post:' . md5( 'guid-3' ), $chiavi, true ) ];
 uguale( array( 'it' => array( 'id' => 40 ) ), $g3['membri'], 'membri del gruppo 3' );
@@ -178,8 +195,7 @@ $abbiamo_guid4 = in_array( 'bogo:post:' . md5( 'guid-4' ), $chiavi, true );
 ok( ! $abbiamo_guid4, 'il gruppo 4 (orfano) resta fuori dai validi' );
 uguale( 1, mee_lang_bogo_quanti_orfani(), 'un orfano' );
 uguale( 4, mee_lang_bogo_quanti_gruppi(), "quattro gruppi nella fonte (uno e' orfano)" );
-uguale( 7, mee_lang_bogo_quanti_post(), 'sette post da importare' );
-
+uguale( 6, mee_lang_bogo_quanti_post(), 'sei post da importare: il de del gruppo 1 resta fuori' );
 echo "== bogo: paging ==\n";
 $primi = mee_lang_bogo_gruppi( 0, 1 );
 uguale( 1, count( $primi ), 'con quanti=1 si legge un gruppo' );
