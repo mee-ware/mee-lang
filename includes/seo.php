@@ -781,7 +781,7 @@ function mee_lang_seo_h1_testi( $testo ) {
 			continue;
 		}
 		foreach ( $mm[1] as $inner ) {
-			$txt = trim( strip_tags( (string) $inner ) );
+			$txt = trim( wp_strip_all_tags( (string) $inner ) );
 			$txt = html_entity_decode( $txt, ENT_QUOTES, 'UTF-8' );
 			$txt = trim( preg_replace( '/\\s+/u', ' ', $txt ) );
 			if ( '' === $txt ) {

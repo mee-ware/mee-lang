@@ -347,7 +347,7 @@ for p in plugincheck:free plugincheck:pro; do
 		printf '%s: NON PROVATA (zip piu vecchio dell ultimo commit o albero con modifiche: lancia bash fai-gli-zip.sh e poi di nuovo bash tests/prova.sh)\n' "$p"
 		continue
 	fi
-	PLUGIN_LOG="$LAVORO/plugin-$p.log"
+	PLUGIN_LOG="/tmp/meelang-${p/:/-}.log"
 	if ( cd "$HOME/Sviluppo_Locale/mee-table-fixed" && bash tests/plugin-check-locale.sh "$ZIP" ) > "$PLUGIN_LOG" 2>&1; then
 		if grep -qE "Plugin Check: [1-9][0-9]* errori" "$PLUGIN_LOG"; then
 			metti_stato "$p" ROSSA

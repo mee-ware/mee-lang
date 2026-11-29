@@ -13,6 +13,7 @@ if ( ! function_exists( 'add_filter' ) ) { function add_filter( $t, $c, $p = 10,
 if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
 if ( ! function_exists( 'mee_lang_lingua_del_post' ) ) { function mee_lang_lingua_del_post( $id ) { return 'it'; } }
 
+if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $t ) { return strip_tags( (string) $t ); } }
 require __DIR__ . '/../includes/seo.php';
 
 $ko = 0;

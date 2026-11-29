@@ -176,6 +176,7 @@ if ( ! function_exists( 'mee_lang_copia_blocchi' ) ) {
 			$blocchi[] = array(
 				'chiave'    => 'copia-' . (int) $pezzi[ $pos0 ]['indice'],
 				'tipo'      => 'contenuto',
+				/* translators: %d: numero del paragrafo. */
 				'etichetta' => sprintf( __( 'Text %d', 'mee-lang' ), $pos0 + 1 ),
 				'sorgente'  => $gruppo_rif,
 				'tradotto'  => trim( implode( ' ', $gruppo_testi ) ),
