@@ -85,6 +85,18 @@ class wpdb_mlp_test {
 $GLOBALS['wpdb'] = new wpdb_mlp_test();
 $wpdb            = $GLOBALS['wpdb'];
 
+/* Il lettore chiama mee_lang_import_coppia(), che in produzione arriva da
+   import.php: qui la si carica davvero. Il suo guard in testa chiede
+   mee_lang_normalizza_codice (pannello.php): la si finge prima, con la stessa
+   identica regola, cosi' pannello.php resta fuori (WordPress NON si carica). */
+if ( ! function_exists( 'mee_lang_normalizza_codice' ) ) {
+	function mee_lang_normalizza_codice( $codice ) {
+		return sanitize_key( (string) $codice );
+	}
+}
+if ( ! function_exists( 'mee_lang_import_coppia' ) ) {
+	require __DIR__ . '/../includes/import.php';
+}
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/lettori.php';
 require __DIR__ . '/../includes/lettori-multilingualpress.php';
@@ -114,6 +126,9 @@ $GLOBALS['__opzioni']['inpsyde_multilingual'] = array(
 	3 => array( 'lang' => 'de_DE' ),
 	4 => array( 'lang' => 'zz_ZZ' ),
 );
+/* Il Free e' bilingue: lingua del sito (it) piu' UNA sola lingua di
+   traduzione (en). Il de del blog 3 resta fuori. */
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 $GLOBALS['__opzioni_site']['inpsyde_multilingual'] = $GLOBALS['__opzioni']['inpsyde_multilingual'];
 
 $GLOBALS['wpdb']->righe = array(
@@ -129,7 +144,8 @@ $GLOBALS['wpdb']->righe = array(
 echo "== 1. rilevamento ==\n";
 ok( true === mee_lang_mlp_presente(), 'MultilingualPress presente' );
 $lingue = mee_lang_mlp_lingue();
-ok( isset( $lingue['it'] ) && isset( $lingue['en'] ) && isset( $lingue['de'] ), 'lingue normalizzate (it, en, de)' );
+ok( isset( $lingue['it'] ) && isset( $lingue['en'] ), 'lingue normalizzate: la coppia bilingue (it, en)' );
+ok( ! isset( $lingue['de'] ), 'il de non passa: una sola lingua di traduzione' );
 $mappa = mee_lang_mlp_mappa_lingue();
 ok( 4 === count( $mappa ), 'mappa con una voce per blog' );
 ok( 'it' === mee_lang_mlp_lingua_base(), 'lingua base it' );
