@@ -705,18 +705,105 @@ function mee_lang_seo_og() {
 }
 
 /**
+ * Estrae il testo di ogni <h1> trovato in una stringa HTML, anche dentro
+ * shortcode codificati (base64/urlencode, tipici di tagDiv). Accorcia a ~80
+ * caratteri e rimuove i tag.
+ */
+function mee_lang_seo_h1_testi( $testo ) {
+	$testo = (string) $testo;
+	if ( '' === $testo ) {
+		return array();
+	}
+
+	$candidati = array( $testo );
+
+	/* Primo giro: estrae chunk base64 dal testo originale. */
+	$da_scansionare = array( $testo );
+	$scansionati    = array();
+	while ( ! empty( $da_scansionare ) ) {
+		$blocco = array_pop( $da_scansionare );
+		if ( ! is_string( $blocco ) || isset( $scansionati[ $blocco ] ) ) {
+			continue;
+		}
+		$scansionati[ $blocco ] = true;
+		if ( preg_match_all( '/[A-Za-z0-9+\/]{20,}={0,2}/', $blocco, $m ) ) {
+			foreach ( $m[0] as $chunk ) {
+				$dec = base64_decode( $chunk, true );
+				if ( false !== $dec && '' !== $dec && ! isset( $scansionati[ $dec ] ) ) {
+					$candidati[]      = $dec;
+					$da_scansionare[] = $dec;
+				}
+			}
+		}
+		$dec_url = urldecode( $blocco );
+		if ( $dec_url !== $blocco && ! isset( $scansionati[ $dec_url ] ) ) {
+			$candidati[]      = $dec_url;
+			$da_scansionare[] = $dec_url;
+		}
+	}
+
+	/* Shortcode tagDiv: attributi codificati base64. */
+	if ( preg_match_all( '/[A-Za-z0-9+\/]{20,}={0,2}/', $testo, $m ) ) {
+		foreach ( $m[0] as $chunk ) {
+			$dec = base64_decode( $chunk, true );
+			if ( false !== $dec && '' !== $dec ) {
+				$candidati[] = $dec;
+			}
+		}
+	}
+
+	/* Attributi codificati urlencode. */
+	$dec_url = urldecode( $testo );
+	if ( $dec_url !== $testo ) {
+		$candidati[] = $dec_url;
+		$dec_b64_url = base64_decode( $dec_url, true );
+		if ( false !== $dec_b64_url && '' !== $dec_b64_url ) {
+			$candidati[] = $dec_b64_url;
+		}
+	}
+
+	/* Combinazione inversa: base64 poi urlencode. */
+	foreach ( $candidati as $c ) {
+		if ( is_string( $c ) ) {
+			$dec = urldecode( $c );
+			if ( $dec !== $c ) {
+				$candidati[] = $dec;
+			}
+		}
+	}
+
+	$trovati = array();
+	foreach ( $candidati as $t ) {
+		if ( ! is_string( $t ) || '' === $t ) {
+			continue;
+		}
+		if ( ! preg_match_all( '/<h1\\b[^>]*>(.*?)<\\/h1>/uis', $t, $mm ) ) {
+			continue;
+		}
+		foreach ( $mm[1] as $inner ) {
+			$txt = trim( strip_tags( (string) $inner ) );
+			$txt = html_entity_decode( $txt, ENT_QUOTES, 'UTF-8' );
+			$txt = trim( preg_replace( '/\\s+/u', ' ', $txt ) );
+			if ( '' === $txt ) {
+				continue;
+			}
+			if ( function_exists( 'mb_strlen' ) && mb_strlen( $txt, 'UTF-8' ) > 80 ) {
+				$txt = mb_substr( $txt, 0, 80, 'UTF-8' ) . '…';
+			} elseif ( strlen( $txt ) > 80 ) {
+				$txt = substr( $txt, 0, 80 ) . '…';
+			}
+			$trovati[] = $txt;
+		}
+	}
+
+	return array_values( array_unique( $trovati ) );
+}
+
+/**
  * Conta quanti tag <h1> ci sono in una stringa HTML.
  */
 function mee_lang_seo_conta_h1( $testo ) {
-	$testo = (string) $testo;
-	if ( '' === $testo ) {
-		return 0;
-	}
-	$quanti = 0;
-	if ( preg_match_all( '/<h1\b[^>]*>/ui', $testo, $matches ) ) {
-		$quanti = count( $matches[0] );
-	}
-	return (int) $quanti;
+	return count( mee_lang_seo_h1_testi( $testo ) );
 }
 
 /**
@@ -772,17 +859,19 @@ function mee_lang_seo_h1_problemi( $tipo = '', $numero = 100 ) {
 			}
 
 			$contenuto = get_post_field( 'post_content', $post_id );
-			$quanti    = mee_lang_seo_conta_h1( $contenuto );
+			$testi_h1  = mee_lang_seo_h1_testi( $contenuto );
+			$quanti    = count( $testi_h1 );
 
 			/* [13/11/2026] Il titolo e' gia' l'H1 (lo stampa il tema). Un solo
 			   <h1> dentro il contenuto fa quindi il DOPPIO H1. */
 			if ( $quanti >= 1 ) {
 				$problemi[] = array(
-					'id'     => $post_id,
-					'titolo' => isset( $p->post_title ) ? (string) $p->post_title : '',
-					'quanti' => $quanti,
-					'lingua' => function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '',
-					'tipo'   => $un_tipo,
+					'id'      => $post_id,
+					'titolo'  => isset( $p->post_title ) ? (string) $p->post_title : '',
+					'quanti'  => $quanti,
+					'h1_testi' => $testi_h1,
+					'lingua'  => function_exists( 'mee_lang_lingua_del_post' ) ? (string) mee_lang_lingua_del_post( $post_id ) : '',
+					'tipo'    => $un_tipo,
 				);
 			}
 		}

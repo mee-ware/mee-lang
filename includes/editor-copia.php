@@ -165,18 +165,41 @@ if ( ! function_exists( 'mee_lang_copia_blocchi' ) ) {
 		}
 		$pezzi  = mee_lang_segmenti_da_tradurre( (string) $copia->post_content );
 		$coppie = mee_lang_copia_allinea( array_column( mee_lang_segmenti_da_tradurre( (string) $base->post_content ), 'testo' ), array_column( $pezzi, 'testo' ) );
-		foreach ( $pezzi as $posizione => $pezzo ) {
+		$gruppo_rif = null;
+		$gruppo_testi = array();
+		$gruppo_posizioni = array();
+		$flush = function () use ( &$blocchi, &$gruppo_rif, &$gruppo_testi, &$gruppo_posizioni, &$pezzi, &$coppie ) {
+			if ( null === $gruppo_rif ) {
+				return;
+			}
+			$pos0 = $gruppo_posizioni[0];
 			$blocchi[] = array(
-				'chiave'    => 'copia-' . (int) $pezzo['indice'],
+				'chiave'    => 'copia-' . (int) $pezzi[ $pos0 ]['indice'],
 				'tipo'      => 'contenuto',
-				/* translators: %d: numero del paragrafo. */
-				'etichetta' => sprintf( __( 'Text %d', 'mee-lang' ), $posizione + 1 ),
-				'sorgente'  => (string) ( $coppie[ $posizione ]['rif'] ?? '' ),
-				'tradotto'  => trim( (string) $pezzo['testo'] ),
-				'stato'     => (string) ( $coppie[ $posizione ]['stato'] ?? 'manca' ),
-				'uno_a_uno' => 1 === count( $coppie[ $posizione ]['orig'] ?? array() ),
+				'etichetta' => sprintf( __( 'Text %d', 'mee-lang' ), $pos0 + 1 ),
+				'sorgente'  => $gruppo_rif,
+				'tradotto'  => trim( implode( ' ', $gruppo_testi ) ),
+				'stato'     => (string) ( $coppie[ $pos0 ]['stato'] ?? 'manca' ),
+				'uno_a_uno' => 1 === count( $coppie[ $pos0 ]['orig'] ?? array() ),
+				'indici'    => array_values( $gruppo_posizioni ),
 			);
+			$gruppo_rif = null;
+			$gruppo_testi = array();
+			$gruppo_posizioni = array();
+		};
+		foreach ( $pezzi as $posizione => $pezzo ) {
+			$rif = (string) ( $coppie[ $posizione ]['rif'] ?? '' );
+			if ( null !== $gruppo_rif && $rif === $gruppo_rif && '' !== $rif ) {
+				$gruppo_testi[] = trim( (string) $pezzo['testo'] );
+				$gruppo_posizioni[] = $posizione;
+				continue;
+			}
+			$flush();
+			$gruppo_rif = $rif;
+			$gruppo_testi = array( trim( (string) $pezzo['testo'] ) );
+			$gruppo_posizioni = array( $posizione );
 		}
+		$flush();
 		return $blocchi;
 	}
 }
@@ -223,8 +246,37 @@ if ( ! function_exists( 'mee_lang_copia_salva' ) ) {
 			$traduzioni[ $indice ] = ( $bordi[1] ?? '' ) . $nuovo . ( $bordi[2] ?? '' );
 		}
 
+		$base = get_post( (int) $base_id );
+		$pezzi = mee_lang_segmenti_da_tradurre( (string) $copia->post_content );
+		/* Indici da svuotare: pezzi non-leader di gruppi uniti. */
+		$pezzi_base = mee_lang_segmenti_da_tradurre( is_object( $base ) ? (string) $base->post_content : '' );
+		$testi_base = array_column( $pezzi_base, 'testo' );
+		$testi_copia = array_column( $pezzi, 'testo' );
+		$coppie_salva = mee_lang_copia_allinea( $testi_base, $testi_copia );
+		$da_svuotare = array();
+		$gruppo = null;
+		foreach ( $pezzi as $posizione => $pezzo ) {
+			$rif = (string) ( $coppie_salva[ $posizione ]['rif'] ?? '' );
+			if ( null !== $gruppo && $rif === $gruppo['rif'] && '' !== $rif ) {
+				$da_svuotare[] = (int) $pezzo['indice'];
+				continue;
+			}
+			$gruppo = array( 'rif' => $rif );
+		}
 		if ( array() !== $traduzioni ) {
-			$da_scrivere['post_content'] = mee_lang_rimonta( (string) $copia->post_content, $traduzioni );
+			$contenuto_nuovo = mee_lang_rimonta( (string) $copia->post_content, $traduzioni );
+			if ( array() !== $da_svuotare ) {
+				$fuori = '';
+				foreach ( mee_lang_segmenta( $contenuto_nuovo ) as $indice => $segmento ) {
+					if ( in_array( $indice, $da_svuotare, true ) && 'testo' === $segmento['tipo'] ) {
+						$fuori .= '';
+					} else {
+						$fuori .= (string) $segmento['valore'];
+					}
+				}
+				$contenuto_nuovo = $fuori;
+			}
+			$da_scrivere['post_content'] = $contenuto_nuovo;
 			$scritti                    += count( $traduzioni );
 			/* In memoria a mano solo le coppie certe e 1:1: una coppia dubbia in memoria sporcherebbe le traduzioni future. */
 			if ( function_exists( 'mee_lang_memoria_salva_a_mano' ) && '' !== (string) $da && '' !== (string) $a ) {
