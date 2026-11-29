@@ -6,7 +6,6 @@ Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Bilingual translation for WordPress and WooCommerce: one real page per language, with hreflang and a multilingual structure check.
 
@@ -52,11 +51,6 @@ These are the complaints we read every week. mee-lang is built around them.
 * **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
 * **Import from WPML or Polylang.** mee-lang imports translations, categories and tags from WPML, Polylang, Bogo, Falang and Weglot (tested), and as beta from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage and MultilingualPress. It shows a preview first, keeps a copy of the original data and can be undone.
 
-= Bilingual product and separate Pro plugin =
-
-This plugin is a complete bilingual plugin: your site language and one translation language, with every feature described above, WooCommerce included. It has no trial, no time limit, no licence key and no limit on words, pages or automatic translations.
-
-Sites that need more than one translation language use mee-lang Pro, a different plugin from mee-table.com that is installed instead of this one. This plugin contains none of its code.
 
 = How it works inside (for developers) =
 
@@ -119,7 +113,7 @@ mee-lang translates text only when the site administrator chooses a translation 
 
 = Do I need a subscription? =
 
-No. mee-lang Bilingual is complete for a bilingual site: your site language and one translation language, WooCommerce included. Sites that need more than one translation language use mee-lang Pro, a separate plugin from mee-table.com. The translation provider's API key is yours: with “By hand (no automatic translation)” you pay no provider.
+No. This plugin is complete for a bilingual site: your site language and one translation language, WooCommerce included. The translation provider's API key is yours: with “By hand (no automatic translation)” you pay no provider.
 
 = Do the translations stay with me if I uninstall? =
 
