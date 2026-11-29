@@ -149,9 +149,12 @@ function mee_lang_sito() {
  * chiavi: 'EN ', ' en' e 'en' diventano tutti 'en'; '<script>' diventa
  * 'script' e poi viene scartato perche' non e' una lingua vera.
  */
+if ( ! function_exists( 'mee_lang_normalizza_codice' ) ) {
 function mee_lang_normalizza_codice( $codice ) {
 	return sanitize_key( (string) $codice );
 }
+}
+
 
 /**
  * L'elenco delle lingue AGGIUNTE (le traduzioni), come sta nell'option.
@@ -583,7 +586,7 @@ function mee_lang_page_pannello() {
 
 	$scheda = mee_lang_scheda_corrente();
 
-	$mee_out .= '<div class="wrap mee-lang-pannello">';
+	echo '<div class="wrap mee-lang-pannello">';
 
 	/* La testata porta il nome, le lingue attive e le quattro linguette
 	   (mee_lang_testata le stampa): si capisce in un secondo in quante lingue
@@ -605,7 +608,7 @@ function mee_lang_page_pannello() {
 		);
 		if ( array() === $altre_ora ) {
 			$mee_lang_primo_passo = __( 'First step: import the language.', 'mee-lang' );
-			$mee_out .= '<div class="notice notice-info inline" style="margin:12px 0;"><p><strong>'
+			echo '<div class="notice notice-info inline" style="margin:12px 0;"><p><strong>'
 				. esc_html( $mee_lang_primo_passo )
 				. '</strong> '
 				. esc_html__( 'Until you import, there is nothing to translate or fix.', 'mee-lang' )
@@ -637,7 +640,7 @@ function mee_lang_page_pannello() {
 		mee_lang_vista_lingue();
 	}
 
-	$mee_out .= '</div>';
+	echo '</div>';
 }
 
 /**
@@ -679,25 +682,25 @@ function mee_lang_testata( $scheda = '' ) {
 		}
 	}
 
-	$mee_out .= '<header class="mee-lang-testata">';
+	echo '<header class="mee-lang-testata">';
 	$mee_lang_marchio = __( 'mee-lang', 'mee-lang' );
-	$mee_out .= '<p class="mee-lang-marchio">' . esc_html( $mee_lang_marchio ) . '</p>';
+	echo '<p class="mee-lang-marchio">' . esc_html( $mee_lang_marchio ) . '</p>';
 
-	$mee_out .= '<ul class="mee-lang-linguette-lingue">';
+	echo '<ul class="mee-lang-linguette-lingue">';
 	foreach ( $ordine as $codice ) {
 		$e_base = ( $codice === $sito );
 		$classe = 'mee-lang-linguetta-lingua' . ( $e_base ? ' mee-lang-linguetta-base' : '' );
-		$mee_out .= '<li class="' . esc_attr( $classe ) . '" title="' . esc_attr( mee_lang_nome_tradotto( $codice ) ) . '">';
-		$mee_out .= esc_html( mee_lang_sigla( $codice ) );
+		echo '<li class="' . esc_attr( $classe ) . '" title="' . esc_attr( mee_lang_nome_tradotto( $codice ) ) . '">';
+		echo esc_html( mee_lang_sigla( $codice ) );
 		if ( $e_base ) {
-			$mee_out .= '<span class="mee-lang-per-lettori"> ' . esc_html__( 'site language', 'mee-lang' ) . '</span>';
+			echo '<span class="mee-lang-per-lettori"> ' . esc_html__( 'site language', 'mee-lang' ) . '</span>';
 		}
-		$mee_out .= '</li>';
+		echo '</li>';
 	}
-	$mee_out .= '</ul>';
+	echo '</ul>';
 
 	$mee_lang_titolo = __( 'mee-lang: site language', 'mee-lang' );
-	$mee_out .= '<h1 class="mee-lang-titolo-page">' . esc_html( $mee_lang_titolo ) . '</h1>';
+	echo '<h1 class="mee-lang-titolo-page">' . esc_html( $mee_lang_titolo ) . '</h1>';
 	/* Il punto interrogativo porta al passo della guida della scheda aperta. */
 	if ( function_exists( 'mee_lang_aiuto' ) ) {
 		mee_lang_aiuto( (string) mee_lang_parametro_get( 'scheda' ) );
@@ -705,7 +708,7 @@ function mee_lang_testata( $scheda = '' ) {
 
 
 
-	$mee_out .= '</header>';
+	echo '</header>';
 
 	/* La testata porta anche le tre linguette: e' la stessa fascia, come nel
 	   mockup della proposta B. */
@@ -795,16 +798,16 @@ function mee_lang_avviso_da_aggiornare() {
 
 	$indirizzo = admin_url( 'admin.php' );
 
-	$mee_out .= '<div class="notice notice-warning mee-lang-avviso">';
 	foreach ( $righe as $riga ) {
-		$mee_out .= '<p class="mee-lang-avviso-riga">';
-		$mee_out .= '<span class="mee-lang-avviso-testo">' . esc_html( $riga['testo'] ) . '</span>';
-		$mee_out .= '<a class="mee-lang-bottone mee-lang-bottone-avviso" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => $riga['scheda'] ), $indirizzo ) ) . '">';
-		$mee_out .= esc_html__( 'See which', 'mee-lang' );
-		$mee_out .= '</a>';
-		$mee_out .= '</p>';
+		echo '<div class="notice notice-warning mee-lang-avviso">';
+		echo '<p class="mee-lang-avviso-riga">';
+		echo '<span class="mee-lang-avviso-testo">' . esc_html( $riga['testo'] ) . '</span>';
+		echo '<a class="mee-lang-bottone mee-lang-bottone-avviso" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => $riga['scheda'] ), $indirizzo ) ) . '">';
+		echo esc_html__( 'See which', 'mee-lang' );
+		echo '</a>';
+		echo '</p>';
+		echo '</div>';
 	}
-	$mee_out .= '</div>';
 }
 
 /**
@@ -816,14 +819,14 @@ function mee_lang_avviso_da_aggiornare() {
  */
 function mee_lang_stampa_linguette( $scheda ) {
 	$indirizzo = admin_url( 'admin.php?page=' . mee_lang_slug_pannello() );
-	$mee_out .= '<nav class="nav-tab-wrapper mee-lang-linguette">';
+	echo '<nav class="nav-tab-wrapper mee-lang-linguette">';
 	foreach ( mee_lang_schede() as $chiave => $nome ) {
 		$classe = ( $chiave === $scheda ) ? ' nav-tab-active' : '';
-		$mee_out .= '<a class="nav-tab mee-lang-linguetta' . esc_attr( $classe ) . '" href="' . esc_url( add_query_arg( 'scheda', $chiave, $indirizzo ) ) . '"' . ( ( $chiave === $scheda ) ? ' aria-current="page"' : '' ) . '>';
-		$mee_out .= esc_html( $nome );
-		$mee_out .= '</a>';
+		echo '<a class="nav-tab mee-lang-linguetta' . esc_attr( $classe ) . '" href="' . esc_url( add_query_arg( 'scheda', $chiave, $indirizzo ) ) . '"' . ( ( $chiave === $scheda ) ? ' aria-current="page"' : '' ) . '>';
+		echo esc_html( $nome );
+		echo '</a>';
 	}
-	$mee_out .= '</nav>';
+	echo '</nav>';
 }
 
 /**
@@ -885,7 +888,7 @@ function mee_lang_stampa_esito() {
 
 	$bene   = in_array( $esito, array( 'aggiunta', 'tolta', 'salvate', 'tradotta', 'aggiornata', 'rifatta', 'seo_salvato', 'alt_salvato', 'import_avviato', 'import_annullato', 'bozze_pubblicate', 'bozze_cestinate', 'bozze_finite', 'salvato', 'accodato', 'bozze_rivedute', 'weglot_caricato', 'coda', 'copie', 'import_fermato', 'coda_ferma' ), true );
 	$classe = $bene ? 'notice-success' : 'notice-warning';
-	$mee_out .= '<div class="notice ' . esc_attr( $classe ) . ' is-dismissible"><p>' . esc_html( $frase ) . '</p></div>';
+	echo '<div class="notice ' . esc_attr( $classe ) . ' is-dismissible"><p>' . esc_html( $frase ) . '</p></div>';
 }
 
 /* -------------------------------------------------------------------------
@@ -905,7 +908,7 @@ function mee_lang_vista_lingue() {
 		<?php
 		/* translators: %s: the name of the site language, for example English. */
 		$mee_lang_frase_aggiungi = __( 'The site language is %s. Add the language you want to translate your site into.', 'mee-lang' );
-		$mee_out .= esc_html( sprintf( $mee_lang_frase_aggiungi, mee_lang_nome_tradotto( mee_lang_sito() ) ) );
+		echo esc_html( sprintf( $mee_lang_frase_aggiungi, mee_lang_nome_tradotto( mee_lang_sito() ) ) );
 		?>
 	</p>
 
@@ -2122,20 +2125,20 @@ function mee_lang_seo_quando( $post_id ) {
  * accendono da soli.
  */
 function mee_lang_seo_ripiego() {
-	$mee_out .= '<div class="mee-lang-seo-pannello">';
-	$mee_out .= '<p class="mee-lang-nota mee-lang-seo-manca">' . esc_html__( 'The SEO engine is not installed yet.', 'mee-lang' ) . '</p>';
-	$mee_out .= '<p class="mee-lang-seo-campo">';
-	$mee_out .= '<label class="mee-lang-etichetta" for="mee-lang-seo-titolo-finto">' . esc_html__( 'SEO title', 'mee-lang' ) . '</label>';
-	$mee_out .= '<input type="text" class="mee-lang-seo-testo" id="mee-lang-seo-titolo-finto" value="" disabled="disabled" />';
-	$mee_out .= '</p>';
-	$mee_out .= '<p class="mee-lang-seo-campo">';
-	$mee_out .= '<label class="mee-lang-etichetta" for="mee-lang-seo-descrizione-finta">' . esc_html__( 'Description', 'mee-lang' ) . '</label>';
-	$mee_out .= '<textarea class="mee-lang-seo-testo" id="mee-lang-seo-descrizione-finta" rows="4" disabled="disabled"></textarea>';
-	$mee_out .= '</p>';
-	$mee_out .= '<p class="mee-lang-seo-azione">';
-	$mee_out .= '<button type="button" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta" disabled="disabled">' . esc_html__( 'Save the texts', 'mee-lang' ) . '</button>';
-	$mee_out .= '</p>';
-	$mee_out .= '</div>';
+	echo '<div class="mee-lang-seo-pannello">';
+	echo '<p class="mee-lang-nota mee-lang-seo-manca">' . esc_html__( 'The SEO engine is not installed yet.', 'mee-lang' ) . '</p>';
+	echo '<p class="mee-lang-seo-campo">';
+	echo '<label class="mee-lang-etichetta" for="mee-lang-seo-titolo-finto">' . esc_html__( 'SEO title', 'mee-lang' ) . '</label>';
+	echo '<input type="text" class="mee-lang-seo-testo" id="mee-lang-seo-titolo-finto" value="" disabled="disabled" />';
+	echo '</p>';
+	echo '<p class="mee-lang-seo-campo">';
+	echo '<label class="mee-lang-etichetta" for="mee-lang-seo-descrizione-finta">' . esc_html__( 'Description', 'mee-lang' ) . '</label>';
+	echo '<textarea class="mee-lang-seo-testo" id="mee-lang-seo-descrizione-finta" rows="4" disabled="disabled"></textarea>';
+	echo '</p>';
+	echo '<p class="mee-lang-seo-azione">';
+	echo '<button type="button" class="button button-primary mee-lang-bottone mee-lang-bottone-grande mee-lang-cta" disabled="disabled">' . esc_html__( 'Save the texts', 'mee-lang' ) . '</button>';
+	echo '</p>';
+	echo '</div>';
 }
 
 /**
