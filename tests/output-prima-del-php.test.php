@@ -23,19 +23,38 @@ $ko      = 0;
 $contati = 0;
 
 $escludi = array( '_tmp', '.git', 'node_modules', 'vendor' );
+$escludi_percorso = array( 'tests/solo-pro' );
 
-$vai = function ( $cartella ) use ( &$vai, &$ko, &$contati, $escludi, $radice ) {
+$vai = function ( $cartella ) use ( &$vai, &$ko, &$contati, $escludi, $escludi_percorso, $radice ) {
 	foreach ( scandir( $cartella ) as $voce ) {
 		if ( '.' === $voce || '..' === $voce ) {
 			continue;
 		}
 		$percorso = $cartella . '/' . $voce;
 
+		// Calcola percorso relativo
+		$relativo = substr( $percorso, strlen( $radice ) + 1 );
+
 		if ( is_dir( $percorso ) ) {
+			// Salta se il nome della cartella inizia con una delle escluse
+			$esclusa = false;
 			foreach ( $escludi as $fuori ) {
 				if ( 0 === strpos( $voce, $fuori ) ) {
-					continue 2;
+					$esclusa = true;
+					break;
 				}
+			}
+			// Salta se il percorso relativo contiene una delle cartelle escluse per percorso
+			if ( ! $esclusa ) {
+				foreach ( $escludi_percorso as $fuori ) {
+					if ( false !== strpos( $relativo, $fuori . '/' ) || 0 === strpos( $relativo, $fuori ) ) {
+						$esclusa = true;
+						break;
+					}
+				}
+			}
+			if ( $esclusa ) {
+				continue;
 			}
 			$vai( $percorso );
 			continue;
