@@ -1,0 +1,123 @@
+WordPress.org Plugin Directory
+Sun, Nov 22, 12:44 PM (7 days ago)
+to Breed
+
+You changed the plugin display name to "mee-lang – Bilingual Translation & hreflang for WooCommerce".
+
+This is a review of the file mee-lang.zip submitted 1 day and 3 hours ago. Test it on Playground.
+
+Thank you for the changes "breedartstudios"!
+
+
+Your plugin is not yet ready to be approved, you are receiving this email because the volunteers have manually checked it and have found some issues in the code / functionality of your plugin.
+
+Please check this email thoroughly, address any issues listed, test your changes, and upload a corrected version of your code if all is well.
+
+List of issues found
+
+
+1) The plugin has problems when it is activated
+
+We installed your plugin in a clean WordPress and activated it, and the activation did not go through cleanly.
+
+A plugin should activate without errors on a standard WordPress installation with debugging enabled. It should also account for compatibility across different environments, configurations, and other plugins.
+
+This is what we found:
+- Activation automatically starts an import from an existing multilingual plugin and can deactivate it, leaving extra languages unavailable without the administrator choosing the migration. Require explicit confirmation before importing or disabling the source plugin.
+Please review it and make sure that, on a WordPress installation with WP_DEBUG set to true:
+- The plugin activates with no fatal errors, warnings or notices.
+- Any database table the plugin creates is created successfully, using $wpdb->prefix, $wpdb->get_charset_collate() and the formatting dbDelta() requires.
+- The activation prints nothing. Any output makes WordPress warn about "unexpected output" and can break functionality unrelated to this plugin.
+- Anything your plugin needs and cannot be sure about (another plugin, a PHP extension, a minimum PHP or WordPress version) is checked before it is used, and the plugin explains the problem instead of failing.
+- The styles and scripts of the plugin are only loaded on the screens that need them and do not restyle the WordPress dashboard for everybody. Enqueue them on your own screens rather than on every admin page, and scope your CSS selectors so they cannot reach WordPress' own interface. The only exception is plugins focused on restyle the admin.
+- The activation does not automatically contact external servers without explicit and authorized consent (Guideline 7)
+
+
+2) The functionality described is not in the plugin
+
+We could not find, in the code you submitted, the functionality that your plugin describes in its readme file and in its documentation.
+
+Everything a plugin promises to its users has to be there in the code that is published in the directory. When the description announces features that the plugin does not implement, people install it expecting something it cannot do, and we are not able to review what the plugin actually does either.
+
+This is what we could not find:
+- The promised second-model review has no implementation trace: the translation pipeline calls one selected provider, checks placeholders, then saves the result.
+Please, do one of the following:
+- If the functionality is in the plugin and we missed it, reply telling us in which files and functions it lives.
+- If the functionality is not implemented yet, remove it from the readme file and from the description of the plugin.
+- If the functionality is provided by separate code hosted elsewhere or an external service, make that explicit in the readme file, and make sure that the plugin published here is useful on its own.
+- The plugin's multilingual code supports language lists, but mee_lang_motivo_rifiuto() blocks adding a second translation language, including during import.
+
+Note: The AI has highlighted the most apparent issues. There may be additional concerns not explicitly mentioned. You must read and comprehend the guidelines and review the entire code thoroughly to ensure that there are no other issues.
+If more issues of the same nature are found in the following review, this plugin will not be reviewed again. Ensure full compliance with the guidelines to avoid rejection.
+
+
+3) Calling core loading files directly
+
+Calling core files like wp-config.php, wp-blog-header.php, wp-load.php directly via an include is not permitted.
+
+These calls are prone to failure as not all WordPress installs have the exact same file structure. In addition it opens your plugin to security issues, as WordPress can be easily tricked into running code in an unauthenticated manner.
+
+Your code should always exist in functions and be called by action hooks. This is true even if you need code to exist outside of WordPress. Code should only be accessible to people that are logged in and authorized, if it needs that kind of access. Your plugin's pages should be called via the dashboard like all the other settings panels, and in that way, they'll always have access to WordPress functions.
+
+There are some exceptions to the rule in certain situations and for certain core files. In that case, we expect you to use require_once to load them and to use a function from that file immediately after loading it.
+
+If you are trying to "expose" an endpoint to be accessed directly by an external service, you have some options:
+- You can expose a 'page' use query_vars and/or rewrite rules to create a virtual page which calls a function.
+- You can create an AJAX endpoint.
+- You can create a REST API endpoint.
+
+Example(s) from your plugin:
+- includes/stringhe-lingua-catalogo.php:42 require_once ABSPATH . WPINC . '/pomo/' . $estensione . '.php';
+  (The catalog reader unconditionally requires the MO core file even though WordPress already loads it; load only the missing parser class.)
+- includes/stringhe-lingua-indice.php:39 require_once ABSPATH . WPINC . '/pomo/' . ( 'mo' === $estensione ? 'mo' : 'po' ) . '.php';
+  (The domain indexer unconditionally requires the MO core file even though WordPress already loads it; load only the missing parser class.)
+
+
+4) Determine files and directories locations correctly
+
+WordPress provides several functions for easily determining where a given file or directory lives.
+
+We detected that the way your plugin references some files, directories and/or URLs may not work with all WordPress setups. This happens because you have hardcoded references or you are using the WordPress internal constants.
+
+Example(s) from your plugin:
+- uninstall.php:28 foreach ( (array) glob( dirname( __DIR__ ) . '/mee-lang*', GLOB_ONLYDIR ) as $mee_lang_altra_copia ) { -> dirname(__DIR__)
+  (For a symlinked plugin, the parent of __DIR__ can be outside the plugins directory, so another installed copy can be missed and shared settings deleted. Search WP_PLUGIN_DIR instead.)
+
+
+5) Unclosed ob_start()
+
+Using ob_start() without explicitly closing the buffer within the same logical flow (e.g., using ob_get_clean(), ob_end_flush(), or similar) can lead to unpredictable behaviour.
+
+While output buffering is a valid technique, you should not leave a buffer 'open'.
+
+WordPress is a shared environment in which the core, plugins and themes run in a coordinated sequence that isn't always predictable, particularly due to the way hooks work. If another component opens or closes a buffer that doesn't align with yours, the buffer stack can become misaligned, resulting in unexpected behaviour.
+
+Please ensure that every instance of ob_start() you create is paired with a corresponding closing function (like ob_get_clean()) within the same function scope, and that nothing (including hooks and your code logic) can intercept or bypass that closing logic.
+
+Example(s) from your plugin:
+- includes/hreflang-gancio.php:144 ob_start();
+  (The buffer spans other wp_head callbacks, but the closing callback blindly closes the top buffer. Another component's buffer could be closed instead, leaving this one open.)
+
+
+6) Nonces and User Permissions Needed for Security
+
+Please add a nonce check to your input calls ($_POST, $_GET, $REQUEST) to prevent unauthorized access.
+
+If you use wp_ajax_ to trigger submission checks, remember they also need a nonce check.
+
+Checking permissions: Keep in mind, a nonce check alone is not bulletproof security. Do not rely on nonces for authorization purposes. When needed, use it together with current_user_can() in order to prevent users without the right permissions from accessing things they shouldn't.
+
+Also make sure that the nonce logic is correct by making sure it cannot be bypassed.
+
+From your plugin:
+- includes/controllo-gruppi.php:2060 mee_lang_controllo_gruppi_dismissa_azione() [function] No nonce check found validating input origin on lines 2060-2074
+  (The handler checks a nonce but allows users with edit_pages to change site-wide diagnostic dismissals, although the management panel requires manage_options.)
+- includes/relazioni.php:916 mee_lang_collega() [function] No nonce check found validating input origin on lines 916-928
+  (Linking checks the two supplied posts but rewrites group metadata on every existing member without checking permission for those other posts.)
+- includes/controllo-gruppi.php:1701 mee_lang_controllo_gruppi_correggi_azione() [function] No nonce check found validating input origin on lines 1701-1715
+  (The nonce is checked, but edit_pages alone permits site-wide term merges and changes to posts without the corresponding object permissions.)
+
+Review ID: R FUN-ACT mee-lang/breedartstudios/6Nov26/T4 22Nov26/4.4 (P0TDX400269HGN)
+
+--
+WordPress Plugins Team | plugins@wordpress.org
