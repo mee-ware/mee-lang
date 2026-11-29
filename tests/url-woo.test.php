@@ -224,7 +224,7 @@ function termine_finto( $id, $slug, $tassonomia, $lingua, $gruppo ) {
 	update_term_meta( $id, 'mee_lang_gruppo', $gruppo );
 }
 
-update_option( 'mee_lang_lingue', array( 'de' ) );
+update_option( 'mee_lang_lingua_traduzione', 'de' );
 
 post_finto( 20, 'Borsa', 'borsa', 'publish', 'product', 'it', array( 'it' => 20, 'de' => 21 ) );
 post_finto( 21, 'Tasche', 'borsa-de', 'publish', 'product', 'de', array( 'it' => 20, 'de' => 21 ) );
