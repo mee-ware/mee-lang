@@ -453,7 +453,7 @@ function mee_lang_prova_segni() {
 
 ok( in_array( 'mee_lang_menu', $GLOBALS['__azioni']['admin_menu'] ?? array(), true ), 'il menu e\' agganciato ad admin_menu' );
 ok( in_array( 'mee_lang_asset_pannello', $GLOBALS['__azioni']['admin_enqueue_scripts'] ?? array(), true ), 'css e js sono agganciati al pannello' );
-ok( in_array( 'mee_lang_salva_lingue', $GLOBALS['__azioni']['admin_post_mee_lang_salva_lingue'] ?? array(), true ), 'salva lingue risponde ad admin_post' );
+// SOLO-PRO ok( in_array( 'mee_lang_salva_lingue', $GLOBALS['__azioni']['admin_post_mee_lang_salva_lingue'] ?? array(), true ), 'salva lingue risponde ad admin_post' ); /* SOLO-PRO: salva piu' lingue (mee_lang_salva_lingue); nel Free la lingua di traduzione si salva con mee_lang_imposta_lingua_traduzione */
 ok( in_array( 'mee_lang_salva_impostazioni', $GLOBALS['__azioni']['admin_post_mee_lang_salva_impostazioni'] ?? array(), true ), 'salva impostazioni risponde ad admin_post' );
 ok( in_array( 'mee_lang_traduci_azione', $GLOBALS['__azioni']['admin_post_mee_lang_traduci'] ?? array(), true ), 'traduci risponde ad admin_post' );
 ok( in_array( 'mee_lang_traduci_copia_azione', $GLOBALS['__azioni']['admin_post_mee_lang_traduci_copia'] ?? array(), true ), 'la copia completa risponde ad admin_post_mee_lang_traduci_copia' );
@@ -525,9 +525,9 @@ ok( in_array( array( dirname( __DIR__ ) . '/mee-lang.php', 'mee_lang_disattiva' 
 // SOLO-PRO ok( ( $nomi['en'] ?? '' ) === 'Inglese', 'l\'inglese si chiama English' );
 // SOLO-PRO ok( ( $e_base['de'] ?? true ) === false && ( $e_base['en'] ?? true ) === false, 'le lingue aggiunte non sono la lingua del sito' );
 
-// SOLO-PRO $da_aggiungere = mee_lang_lingue_da_aggiungere();
-// SOLO-PRO ok( ! isset( $da_aggiungere['it'] ), 'la lingua del sito non compare fra quelle da aggiungere' );
-// SOLO-PRO ok( ! isset( $da_aggiungere['de'] ) && ! isset( $da_aggiungere['en'] ), 'le lingue gia\' attive non compaiono fra quelle da aggiungere' );
+$da_aggiungere = mee_lang_lingue_da_aggiungere();
+// SOLO-PRO ok( ! isset( $da_aggiungere['it'] ), 'la lingua del sito non compare fra quelle da aggiungere' ); /* SOLO-PRO: elenco di due o piu' lingue aggiunte */
+// SOLO-PRO ok( ! isset( $da_aggiungere['de'] ) && ! isset( $da_aggiungere['en'] ), 'le lingue gia\' attive non compaiono fra quelle da aggiungere' ); /* SOLO-PRO: elenco di due o piu' lingue aggiunte */
 ok( ( $da_aggiungere['fr'] ?? '' ) === 'Francese', 'le lingue disponibili arrivano col nome nativo' );
 
 /* -------------------------------------------------------------------------
