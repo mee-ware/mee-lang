@@ -80,6 +80,7 @@ function get_term_link( $id, $tassonomia = '' ) {
 function esc_attr( $testo ) { return (string) $testo; }
 function esc_url( $testo ) { return (string) $testo; }
 function sanitize_key( $valore ) { return strtolower( preg_replace( '/[^a-z0-9_\\\\-]/', '', (string) $valore ) ); }
+if ( ! function_exists( 'mee_lang_normalizza_codice' ) ) { function mee_lang_normalizza_codice( $codice ) { return strtolower( trim( (string) $codice ) ); } }
 if ( ! function_exists( 'wp_unslash' ) ) { function wp_unslash( $valore ) { return is_string( $valore ) ? stripslashes( $valore ) : $valore; } }
 if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $valore ) { return trim( (string) $valore ); } }
 
@@ -129,7 +130,7 @@ require dirname( __DIR__ ) . '/includes/lettori.php';
 require dirname( __DIR__ ) . '/includes/lettori-wpml.php';
 require dirname( __DIR__ ) . '/includes/import.php';
 require dirname( __DIR__ ) . '/includes/woocommerce.php';
-require dirname( __DIR__ ) . '/includes/lingue.php';
+require_once dirname( __DIR__ ) . '/includes/lingue.php';
 require dirname( __DIR__ ) . '/includes/url.php';
 require dirname( __DIR__ ) . '/includes/lingua-corrente.php';
 require dirname( __DIR__ ) . '/includes/hreflang.php';

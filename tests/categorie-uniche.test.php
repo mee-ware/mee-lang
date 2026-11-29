@@ -134,7 +134,7 @@ require dirname( __DIR__ ) . '/includes/lettori.php';
 require dirname( __DIR__ ) . '/includes/lettori-wpml.php';
 require dirname( __DIR__ ) . '/includes/import.php';
 require dirname( __DIR__ ) . '/includes/woocommerce.php';
-require dirname( __DIR__ ) . '/includes/lingue.php';
+require_once dirname( __DIR__ ) . '/includes/lingue.php';
 require dirname( __DIR__ ) . '/includes/url.php';
 require dirname( __DIR__ ) . '/includes/lingua-corrente.php';
 require dirname( __DIR__ ) . '/includes/hreflang.php';

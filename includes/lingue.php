@@ -24,6 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * due lettere, come vuole Google. Le varianti regionali (pt-br, zh-hans) si
  * aggiungono qui quando servono, con lo stesso formato "xx-yy".
  */
+if ( ! function_exists( 'mee_lang_lingue_disponibili' ) ) {
 function mee_lang_lingue_disponibili() {
 	$lingue = array(
 		'ar' => 'Arabic',
@@ -77,6 +78,7 @@ function mee_lang_lingue_disponibili() {
 	 */
 	return apply_filters( 'mee_lang_lingue_disponibili', $lingue );
 }
+}
 
 /**
  * I locale in cui la REGIONE conta davvero per Google.
@@ -88,6 +90,7 @@ function mee_lang_lingue_disponibili() {
  *
  * La chiave e' il locale WordPress ESATTO, il valore l'hreflang.
  */
+if ( ! function_exists( 'mee_lang_locale_varianti' ) ) {
 function mee_lang_locale_varianti() {
 	$varianti = array(
 		'pt_BR' => 'pt-br',
@@ -98,6 +101,7 @@ function mee_lang_locale_varianti() {
 		'zh_HK' => 'zh-hant',
 	);
 	return apply_filters( 'mee_lang_locale_varianti', $varianti );
+}
 }
 
 /**
@@ -237,6 +241,7 @@ function mee_lang_lingue_attive() {
  * "Deutsch", non "German". Elenco scritto a mano perche' non vogliamo
  * dipendere dal locale del server.
  */
+if ( ! function_exists( 'mee_lang_nome_nativo' ) ) {
 function mee_lang_nome_nativo( $codice ) {
 	$nomi = array(
 		'ar' => 'العربية',
@@ -284,10 +289,12 @@ function mee_lang_nome_nativo( $codice ) {
 	}
 	return $codice;
 }
+}
 
 /**
  * Nome della lingua tradotto in italiano.
  */
+if ( ! function_exists( 'mee_lang_nome_tradotto' ) ) {
 function mee_lang_nome_tradotto( $codice ) {
 	$nomi = array(
 		'ar'      => 'Arabo',
@@ -338,4 +345,5 @@ function mee_lang_nome_tradotto( $codice ) {
 		return $nomi[ $madre[0] ];
 	}
 	return $codice;
+}
 }
