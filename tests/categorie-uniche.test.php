@@ -5,7 +5,7 @@ if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return 
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 $GLOBALS['__term_meta'] = array();
-$GLOBALS['__opzioni'] = array( 'mee_lang_lingue' => array( 'it', 'nl' ) );
+$GLOBALS['__opzioni'] = array( 'mee_lang_lingua_traduzione' => 'it' );
 $GLOBALS['wp_query'] = array();
 $GLOBALS['__terms'] = array(
 	101 => (object) array( 'term_id' => 101, 'taxonomy' => 'category', 'slug' => 'news' ),
@@ -266,9 +266,11 @@ foreach ( array( 401 => 'en', 402 => 'it', 403 => 'nl' ) as $id => $l ) { update
 $GLOBALS['__rel'][402] = array( 60 ); $GLOBALS['__rel'][403] = array( 61 );
 mee_lang_fondi_termini( array( 'en' => 401, 'it' => 402, 'nl' => 403 ), 'category' );
 $archivio_it = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'mostre-old' ) );
-$archivio_nl = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'tentoonstellingen-old' ) );
+// SOLO-PRO $archivio_nl = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'tentoonstellingen-old' ) );
 verifica( isset( $archivio_it['tax_query'][0]['terms'] ) && 401 === (int) $archivio_it['tax_query'][0]['terms'] && ! isset( $archivio_it['error'] ), '/it/mostre-old/ (copia fusa) apre la categoria base 401, non 404' );
-verifica( isset( $archivio_nl['tax_query'][0]['terms'] ) && 401 === (int) $archivio_nl['tax_query'][0]['terms'], '/nl/tentoonstellingen-old/ (copia fusa) apre la categoria base 401, non 404' );
+// SOLO-PRO /* Il Free e' bilingue (sito + una traduzione): con due traduzioni (it e nl) uno scenario
+// SOLO-PRO    con nl attivo non esiste nel Free. */
+// SOLO-PRO verifica( isset( $archivio_nl['tax_query'][0]['terms'] ) && 401 === (int) $archivio_nl['tax_query'][0]['terms'], '/nl/tentoonstellingen-old/ (copia fusa) apre la categoria base 401, non 404' );
 mee_lang_fusione_annulla();
 $GLOBALS['__term_meta'][801] = $GLOBALS['__term_meta'][802] = array();
 $gruppo_prodotti = array( 'tipo' => 'termine', 'base' => array( 'lingua' => 'en', 'id' => 801 ), 'membri' => array( 'en' => array( 'id' => 801, 'tassonomia' => 'product_cat' ), 'it' => array( 'id' => 802, 'tassonomia' => 'product_cat' ) ) );
