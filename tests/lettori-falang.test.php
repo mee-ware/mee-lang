@@ -23,6 +23,9 @@ function ok( $condizione, $descrizione ) {
 
 $GLOBALS['__opzioni'] = array(
 	'falang' => array( 'default_language' => 'en_US' ),
+	/* Il Free e' bilingue: lingua del sito (en) piu' UNA sola lingua di
+	   traduzione (it). Senza questa la lettore scarterebbe l'italiano. */
+	'mee_lang_lingua_traduzione' => 'it',
 );
 $GLOBALS['__post']     = array();
 $GLOBALS['__postmeta'] = array();
@@ -129,6 +132,14 @@ $GLOBALS['__postmeta'][10]['_it_IT_post_title']   = 'Ciao mondo';
 $GLOBALS['__postmeta'][10]['_it_IT_post_content'] = '<p>Benvenuto.</p>';
 $GLOBALS['__postmeta'][10]['_it_IT_post_excerpt'] = 'Breve';
 
+/* import.php in testa chiede mee_lang_normalizza_codice (pannello.php): la si
+   finge prima, con la stessa identica regola, cosi' pannello.php resta fuori
+   (WordPress NON si carica in questa prova). */
+if ( ! function_exists( 'mee_lang_normalizza_codice' ) ) {
+	function mee_lang_normalizza_codice( $codice ) {
+		return sanitize_key( (string) $codice );
+	}
+}
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/segmenti.php';
 require __DIR__ . '/../includes/lettori.php';
