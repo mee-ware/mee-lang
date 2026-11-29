@@ -30,3 +30,31 @@ if ( ! function_exists( 'mee_lang_crea_e_apri' ) ) {
 	}
 }
 add_action( 'admin_post_mee_lang_crea_e_apri', 'mee_lang_crea_e_apri' );
+if ( ! function_exists( 'mee_lang_metabox_originale' ) ) {
+	/**
+	 * La copia in cui sto lavorando ha un originale da mostrare sopra?
+	 *
+	 * @param int $post_id Il post aperto nell'editor.
+	 * @return int 0 se questo post e' l'originale.
+	 */
+	function mee_lang_metabox_originale( $post_id ) {
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 ) {
+			return 0;
+		}
+		$base = function_exists( 'get_post_meta' ) ? (int) get_post_meta( $post_id, 'mee_lang_base', true ) : 0;
+		if ( $base > 0 && $base !== $post_id ) {
+			return $base;
+		}
+		/* Ripiego: la lingua del sito nel gruppo, se il meta base non c'e'. */
+		if ( ! function_exists( 'mee_lang_gruppo' ) || ! function_exists( 'mee_lang_lingua_del_sito' ) ) {
+			return 0;
+		}
+		$sito = (string) mee_lang_lingua_del_sito();
+		$g    = (array) mee_lang_gruppo( $post_id );
+		if ( '' !== $sito && isset( $g[ $sito ] ) && (int) $g[ $sito ] !== $post_id ) {
+			return (int) $g[ $sito ];
+		}
+		return 0;
+	}
+}
