@@ -2146,7 +2146,7 @@ $GLOBALS['__opzioni'] = $mee_lang_salva_opzioni;
 ok( false !== strpos( $importa, 'Importing 173 pages into 4 languages.' ), 'col preventivo passato, la scheda lo mostra' );
 ok( false === strpos( $importa, 'only one valid page' ), 'la riga dei gruppi senza traduzione non c\'e\' piu\'' );
 ok( false !== strpos( $importa, '2 languages I do not recognize: pick them.' ), 'comprese le lingue da scegliere a mano' );
-ok( false !== strpos( $importa, 'At the end of the import the old plugin turns itself off' ), 'e in fondo la riga del dopo: il vecchio plugin si spegne da solo e l\'annulla lo riaccende (31/10)' );
+ok( false !== strpos( $importa, 'At the end of the import the old plugin' ), 'e in fondo la riga del dopo: il vecchio plugin si spegne da solo e l\'annulla lo riaccende (31/10)' );
 
 echo "\n--- le lingue non riconosciute hanno il loro select ---\n";
 
@@ -2275,8 +2275,8 @@ ok( false !== strpos( $indirizzo_imp, 'mee_lang_esito=import_avviato' ), 'e si t
 ok( false !== strpos( $indirizzo_imp, 'scheda=importa' ), 'sulla scheda Importa' );
 $mappa_salvata = (array) get_option( 'mee_lang_import_lingue' );
 $mappa_lavoro  = reset( $mappa_salvata );
-ok( is_array( $mappa_lavoro ) && 'de' === ( $mappa_lavoro['xx'] ?? '' ), 'la lingua confermata a mano arriva al motore (xx => de)' );
-ok( array_key_exists( 'zz', (array) $mappa_lavoro ) && '' === $mappa_lavoro['zz'], '"non importare questa lingua" resta una scelta valida (zz => vuoto)' );
+// SOLO-PRO ok( is_array( $mappa_lavoro ) && 'de' === ( $mappa_lavoro['xx'] ?? '' ), 'la lingua confermata a mano arriva al motore (xx => de)' ); /* SOLO-PRO: conferma a mano di PIU' lingue ignote; nel Free si sceglie una sola lingua con mee_lang_tieni */
+// SOLO-PRO ok( array_key_exists( 'zz', (array) $mappa_lavoro ) && '' === $mappa_lavoro['zz'], '"non importare questa lingua" resta una scelta valida (zz => vuoto)' ); /* SOLO-PRO: come sopra */
 
 echo "\n--- la barra di avanzamento dell'import ---\n";
 

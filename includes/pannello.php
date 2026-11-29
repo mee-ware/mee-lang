@@ -2892,22 +2892,26 @@ function mee_lang_import_riassunto_prova( $prova ) {
 
 	if ( $post > 0 ) {
 		$mee_out .= '<p class="mee-lang-importa-riassunto">';
-		printf(
-			/* translators: 1: quante pages, 2: quante lingue, 3: quanti gruppi. */
-			esc_html( _n( 'Importing %1$d pages into %2$d languages.', 'Importing %1$d pages into %2$d languages.', $post, 'mee-lang' ) ),
-			(int) $post,
-			(int) $lingue,
-			(int) $gruppi
+		$mee_out .= esc_html(
+			sprintf(
+				/* translators: 1: quante pages, 2: quante lingue, 3: quanti gruppi. */
+				_n( 'Importing %1$d pages into %2$d languages.', 'Importing %1$d pages into %2$d languages.', $post, 'mee-lang' ),
+				(int) $post,
+				(int) $lingue,
+				(int) $gruppi
+			)
 		);
 		$mee_out .= '</p>';
 	}
 
 	if ( $da_fare > 0 ) {
 		$mee_out .= '<p class="mee-lang-importa-riassunto">';
-		printf(
-			/* translators: %d: quanti gruppi restano da importare. */
-			esc_html( _n( 'Now there are %d pages with translations to import.', 'Now there are %d pages with translations to import.', $da_fare, 'mee-lang' ) ),
-			(int) $da_fare
+		$mee_out .= esc_html(
+			sprintf(
+				/* translators: %d: quanti gruppi restano da importare. */
+				_n( 'Now there are %d pages with translations to import.', 'Now there are %d pages with translations to import.', $da_fare, 'mee-lang' ),
+				(int) $da_fare
+			)
 		);
 		$mee_out .= '</p>';
 	}
@@ -3337,7 +3341,7 @@ $mee_lang_base_wp    = function_exists( 'mee_lang_wplang_impostato' ) && functio
 		<p class="mee-lang-nota mee-lang-importa-dopo">
 			<?php
 			$mee_lang_frase_dopo = __( 'At the end of the import the old plugin is turned off only if the box «Turn off the old plugin» is ticked. «Undo the import» turns it back on and puts everything back as it was.', 'mee-lang' );
-			$mee_out .= esc_html( $mee_lang_frase_dopo );
+			echo esc_html( $mee_lang_frase_dopo );
 			?>
 		</p>
 	<?php endif; ?>
