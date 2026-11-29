@@ -39,17 +39,17 @@ ok( count( $disp ) >= 30, 'l\'elenco ha almeno 30 lingue' );
 /* --- lingue attive --- */
 ok( mee_lang_lingue_attive() === array( 'it' ), 'senza scelte: solo la lingua del sito' );
 
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en', 'de' );
-ok( mee_lang_lingue_attive() === array( 'it', 'en', 'de' ), 'la lingua del sito e\' sempre la prima' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
+ok( mee_lang_lingue_attive() === array( 'it', 'en' ), 'con en impostata, le lingue attive sono it e en' );
 
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en', 'it' );
-ok( mee_lang_lingue_attive() === array( 'it', 'en' ), 'la lingua del sito non si duplica se il cliente la rimette' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'it';
+ok( mee_lang_lingue_attive() === array( 'it' ), 'se la traduzione e\' uguale al sito, resta solo una lingua' );
 
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en', 'xx', 'de' );
-ok( mee_lang_lingue_attive() === array( 'it', 'en', 'de' ), 'una lingua inventata (xx) non entra' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'xx';
+ok( mee_lang_lingue_attive() === array( 'it' ), 'una lingua inventata (xx) non entra' );
 
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'EN', 'de' );
-ok( mee_lang_lingue_attive() === array( 'it', 'en', 'de' ), 'il codice scritto in maiuscolo vale lo stesso' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'EN';
+ok( mee_lang_lingue_attive() === array( 'it', 'en' ), 'il codice scritto in maiuscolo vale lo stesso' );
 
 /* --- nomi nativi --- */
 ok( mee_lang_nome_nativo( 'de' ) === 'Deutsch', 'il tedesco si chiama Deutsch, non German' );
