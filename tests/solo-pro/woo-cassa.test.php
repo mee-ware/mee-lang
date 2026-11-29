@@ -8,13 +8,13 @@ if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return 
  */
 define( 'ABSPATH', __DIR__ . '/' );
 
-$GLOBALS['__locale']  = 'en_US';
+$GLOBALS['__locale']  = 'it_IT';
 $GLOBALS['__opzioni'] = array(
-	'mee_lang_lingue'               => array( 'it', 'de' ),
 	'woocommerce_cart_page_id'      => 10,
 	'woocommerce_checkout_page_id'  => 11,
 	'woocommerce_myaccount_page_id' => 12,
 );
+update_option( 'mee_lang_lingua_traduzione', 'de' );
 $GLOBALS['__post'] = array(
 	10 => (object) array( 'ID' => 10, 'post_name' => 'cart', 'post_status' => 'publish', 'post_type' => 'page' ),
 	11 => (object) array( 'ID' => 11, 'post_name' => 'checkout', 'post_status' => 'publish', 'post_type' => 'page' ),
@@ -68,42 +68,42 @@ function catena( $vars ) {
 	return $vars;
 }
 
-echo "== /it/cart/ senza copia ==\n";
-$v = catena( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'cart' ) );
+echo "== /de/cart/ senza copia ==\n";
+$v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'cart' ) );
 ok( 10 === ( $v['page_id'] ?? 0 ), 'la richiesta si risolve sulla pagina originale del carrello' );
 ok( ! isset( $v['error'] ), 'e non resta il 404 (da cui WordPress indovina e manda all\'inglese)' );
 
 echo "== anche con l'indirizzo letto a mano (regole non ancora salvate) ==\n";
-$_SERVER['REQUEST_URI'] = '/it/checkout/';
+$_SERVER['REQUEST_URI'] = '/de/checkout/';
 $v = catena( array() );
-ok( 11 === ( $v['page_id'] ?? 0 ), '/it/checkout/ senza variabili: pagina originale della cassa' );
+ok( 11 === ( $v['page_id'] ?? 0 ), '/de/checkout/ senza variabili: pagina originale della cassa' );
 
 echo "== casi che NON devono cambiare ==\n";
-$v = catena( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'my-account' ) );
+$v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'my-account' ) );
 ok( ! isset( $v['page_id'] ) && '404' === ( $v['error'] ?? '' ), 'pagina in bozza: resta il 404 di prima' );
-$v = catena( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'pagina-che-non-esiste' ) );
+$v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'pagina-che-non-esiste' ) );
 ok( ! isset( $v['page_id'] ) && '404' === ( $v['error'] ?? '' ), 'una pagina qualunque inesistente resta 404' );
-$v = catena( array( 'page_id' => 99, 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'cart' ) );
+$v = catena( array( 'page_id' => 99, 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'cart' ) );
 ok( 99 === $v['page_id'], 'se la copia tradotta esiste (gia\' risolta) non si tocca' );
 $v = catena( array( 'mee_lang_lingua' => 'xx', 'mee_lang_percorso' => 'cart' ) );
 ok( ! isset( $v['page_id'] ), 'lingua non attiva: nessuna risoluzione' );
 $GLOBALS['__is_admin'] = true;
-$v = catena( array( 'mee_lang_lingua' => 'it', 'mee_lang_percorso' => 'cart' ) );
+$v = catena( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'cart' ) );
 ok( ! isset( $v['page_id'] ), 'nel pannello non si tocca niente' );
 $GLOBALS['__is_admin'] = false;
 
 echo "== il rimando verso l'indirizzo senza lingua ==\n";
-$_SERVER['REQUEST_URI'] = '/it/cart/';
+$_SERVER['REQUEST_URI'] = '/de/cart/';
 $GLOBALS['__queried'] = 10;
 mee_lang_woo_cassa_senza_rimando();
-ok( in_array( 'template_redirect:mee_lang_url_redirect_canonico', $GLOBALS['__rimossi'], true ), '/it/cart/: spento il rimando di mee-lang a /cart/' );
-ok( ! empty( $GLOBALS['__ganci']['redirect_canonical'] ), '/it/cart/: spento anche redirect_canonical di WordPress' );
+ok( in_array( 'template_redirect:mee_lang_url_redirect_canonico', $GLOBALS['__rimossi'], true ), '/de/cart/: spento il rimando di mee-lang a /cart/' );
+ok( ! empty( $GLOBALS['__ganci']['redirect_canonical'] ), '/de/cart/: spento anche redirect_canonical di WordPress' );
 $GLOBALS['__rimossi'] = array();
 $GLOBALS['__ganci']['redirect_canonical'] = array();
 $_SERVER['REQUEST_URI'] = '/cart/';
 mee_lang_woo_cassa_senza_rimando();
 ok( empty( $GLOBALS['__rimossi'] ), '/cart/ (lingua del sito): il rimando resta com\'era' );
-$_SERVER['REQUEST_URI'] = '/it/chi-siamo/';
+$_SERVER['REQUEST_URI'] = '/chi-siamo/';
 $GLOBALS['__queried'] = 55;
 mee_lang_woo_cassa_senza_rimando();
 ok( empty( $GLOBALS['__rimossi'] ), 'una pagina che non e\' di WooCommerce: il rimando resta' );
