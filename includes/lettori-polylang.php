@@ -292,6 +292,8 @@ function mee_lang_pll_mappa_lingue() {
  * @return array array( codice => array( 'locale' => ..., 'nome' => ... ) ).
  */
 function mee_lang_pll_lingue() {
+	$coppia  = mee_lang_import_coppia( 'polylang', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ammesse = array( $coppia['base'], $coppia['seconda'] );
 	$fuori = array();
 	foreach ( mee_lang_pll_termini_lingua() as $termine ) {
 		$slug    = mee_lang_pll_campo( $termine, 'slug' );
@@ -302,6 +304,9 @@ function mee_lang_pll_lingue() {
 		}
 		if ( '' === $codice ) {
 			continue; /* lingua che non conosciamo: non si indovina */
+		}
+		if ( ! in_array( $codice, $ammesse, true ) ) {
+			continue;
 		}
 		$fuori[ $codice ] = array(
 			'locale' => $locale,
