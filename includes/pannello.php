@@ -2491,6 +2491,20 @@ function mee_lang_vista_seo() {
 				if ( '' !== $mee_lang_lingua_h1 ) {
 					$mee_lang_parti_h1[] = $mee_lang_lingua_h1;
 				}
+				// Aggiungi i testi degli H1 trovati, accorciati a 80 caratteri
+				$testi_h1 = isset( $mee_lang_p_h1['h1_testi'] ) ? (array) $mee_lang_p_h1['h1_testi'] : array();
+				if ( ! empty( $testi_h1 ) ) {
+					$testi_accorciati = array();
+					foreach ( $testi_h1 as $t ) {
+						$t = trim( strip_tags( $t ) );
+						if ( '' !== $t ) {
+							$testi_accorciati[] = wp_trim_words( $t, 10, '...' );
+						}
+					}
+					if ( ! empty( $testi_accorciati ) ) {
+						$mee_lang_parti_h1[] = esc_html__( 'Texts', 'mee-lang' ) . ': "' . esc_html( implode( '", "', $testi_accorciati ) ) . '"';
+					}
+				}
 				echo '<li><a href="' . esc_url( (string) $mee_lang_link_h1 ) . '">' . esc_html( (string) $mee_lang_p_h1['titolo'] ) . '</a>: ' . esc_html( implode( ', ', $mee_lang_parti_h1 ) ) . '</li>';
 			}
 			echo '</ul></div>';

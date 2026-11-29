@@ -64,6 +64,9 @@
 /* La lingua che si sta guardando: NON e' un link, e si vede che e' quella. */
 .mee-lang-voce-attiva .mee-lang-nome-lingua {
 	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
 }
 
 /* [27/11/2026] Text-transform disattivato per le sigle. */

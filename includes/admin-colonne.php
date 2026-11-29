@@ -711,7 +711,7 @@ if ( ! function_exists( 'mee_lang_admin_mai_tradotta' ) ) {
 			$pa = array_unique( preg_split( '/[^\p{L}\p{N}]+/u', $a, -1, PREG_SPLIT_NO_EMPTY ) );
 			$pb = array_unique( preg_split( '/[^\p{L}\p{N}]+/u', $b, -1, PREG_SPLIT_NO_EMPTY ) );
 			$u  = count( array_unique( array_merge( $pa, $pb ) ) );
-			$r  = $u > 0 && count( array_intersect( $pa, $pb ) ) / $u >= 0.9;
+			$r  = $u > 0 && count( array_intersect( $pa, $pb ) ) / $u >= 0.7;
 		}
 		$cache[ $copia_id . '-' . $base_id ] = $r;
 		return $r;
