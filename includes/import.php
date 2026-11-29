@@ -1078,7 +1078,7 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 		   scambierebbe l'originale per inglese. */
 		mee_lang_import_allinea_lingua_sito( $lavoro['id'], $fonte );
 
-		$mappa = mee_lang_import_mappa_confermata( $fonte, $opzioni );
+		$mappa = mee_lang_import_coppia( $fonte, $opzioni );
 
 		$lavoro['lingua_prima'] = mee_lang_lingua_traduzione();
 
