@@ -76,7 +76,17 @@ function mee_lang_wg2_lingue() {
 			}
 		}
 		if ( array() !== $lingue ) {
-			return array_values( array_unique( $lingue ) );
+			$coppia  = mee_lang_import_coppia( 'weglot', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+			$ammesse = array( $coppia['base'], $coppia['seconda'] );
+			$filtrate = array();
+			foreach ( $lingue as $codice ) {
+				$nostro = mee_lang_wg2_codice_nostro( (string) $codice );
+				if ( '' !== $nostro && ! in_array( $nostro, $ammesse, true ) ) {
+					continue;
+				}
+				$filtrate[] = $codice;
+			}
+			return array_values( array_unique( $filtrate ) );
 		}
 	}
 	if ( ! mee_lang_wg2_presente() ) {
@@ -146,7 +156,18 @@ function mee_lang_wg2_lingue() {
 			: array();
 	}
 
-	return array_values( array_unique( array_filter( array_map( 'strval', $lingue ) ) ) );
+	$coppia  = mee_lang_import_coppia( 'weglot', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ammesse = array( $coppia['base'], $coppia['seconda'] );
+	$filtrate = array();
+	foreach ( $lingue as $codice ) {
+		$nostro = mee_lang_wg2_codice_nostro( (string) $codice );
+		if ( '' !== $nostro && ! in_array( $nostro, $ammesse, true ) ) {
+			continue;
+		}
+		$filtrate[] = $codice;
+	}
+
+	return array_values( array_unique( array_filter( array_map( 'strval', $filtrate ) ) ) );
 }
 
 /** Restituisce la lingua di default della fonte. */
