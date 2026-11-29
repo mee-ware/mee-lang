@@ -111,6 +111,21 @@ require __DIR__ . '/../includes/controllo-gruppi.php';
 $ko = 0;
 function ok( $cond, $desc ) { global $ko; if ( $cond ) { echo "  ok   $desc\n"; } else { echo "  NO   $desc\n"; $ko++; } }
 
+/* [free-bilingue] Il Free non ha una lista di lingue: ha la lingua del sito
+   (it) e UNA lingua di traduzione, salvata in mee_lang_lingua_traduzione.
+   mee_lang_controllo_gruppi_lingue_attive() legge da li', non piu' da
+   mee_lang_lingue. */
+function ml_lingue( $lingue ) {
+	$sito = 'it';
+	$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = '';
+	foreach ( $lingue as $l ) {
+		if ( (string) $l !== $sito ) {
+			$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = (string) $l;
+			return;
+		}
+	}
+}
+
 /* Helper per creare un post. */
 function crea_post( $id, $titolo, $contenuto, $lingua ) {
 	$GLOBALS['__post'][ $id ] = (object) array(
@@ -253,7 +268,7 @@ crea_post( 20, 'Contatti', $blk( 2, 'a' ), 'en' );
 crea_post( 30, 'About',    $blk( 3, 'b' ), 'it' );
 mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
 mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+ml_lingue( array( 'it', 'en' ) );
 $problemi_miss = mee_lang_controllo_gruppi();
 $testo_miss = '';
 foreach ( $problemi_miss as $p ) {
@@ -263,41 +278,43 @@ foreach ( $problemi_miss as $p ) {
 ok( strpos( $testo_miss, 'Gruppo' ) === false, 'lingua mancante: mai la parola Gruppo' );
 ok( strpos( $testo_miss, 'About' ) !== false, 'lingua mancante: usa il titolo della pagina' );
 
-/* Caso 2: Book senza lingua viene proposto come la lingua mancante. */
-ml_reset_scenario();
-$blk = function ( $n, $extra = '' ) {
-	$s = '';
-	for ( $i = 0; $i < $n; $i++ ) {
-		$s .= "<!-- wp:paragraph -->\n<p>" . $extra . str_repeat( 'x', 10 ) . "</p>\n<!-- /wp:paragraph -->\n";
-	}
-	return $s;
-};
-$suspect_content = "<!-- wp:shortcode -->\n[mee-table]\n<!-- /wp:shortcode -->\n";
-$home_it_content = $blk( 7, 'homeit' );
-$home_en_content = $blk( 6, 'homeen' );
-$prenota_content = $blk( 2, 'prenota' ) . $suspect_content;
-
-crea_post( 10, 'Home', $home_it_content, 'it' );
-crea_post( 20, 'Home', $home_en_content, 'en' );
-crea_post( 30, 'Reservieren', $suspect_content, 'de' );
-crea_post( 40, 'Reserveer', $suspect_content, 'nl' );
-crea_post( 50, 'Reservar', $suspect_content, 'es' );
-crea_post( 60, 'Prenota', $prenota_content, 'it' );
-crea_post( 70, 'Book', $suspect_content, '' );
-mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20, 'de' => 30, 'nl' => 40, 'es' => 50 ) );
-mee_lang_scrivi_gruppo( array( 'it' => 60 ) );
-// Book resta senza gruppo scritto: orfano senza lingua.
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de', 'nl', 'es' );
-
-$problemi_book = mee_lang_controllo_gruppi();
-$testo_book = '';
-foreach ( $problemi_book as $p ) {
-	if ( isset( $p['proposta'] ) ) { $testo_book .= ' ' . $p['proposta']; }
-	if ( isset( $p['testo'] ) )   { $testo_book .= ' ' . $p['testo']; }
-	if ( isset( $p['gruppi'] ) )  { $testo_book .= ' ' . $p['gruppi']; }
-}
-echo "BOOKTROVATO: $testo_book\n";
-ok( strpos( $testo_book, 'Book en' ) !== false, 'Book senza lingua viene proposto come en' );
+// SOLO-PRO /* Caso 2: Book senza lingua viene proposto come la lingua mancante.
+// SOLO-PRO    Il Free e' bilingue (sito + una traduzione): uno scenario con de/nl/es
+// SOLO-PRO    non esiste nel Free. */
+// SOLO-PRO ml_reset_scenario();
+// SOLO-PRO $blk = function ( $n, $extra = '' ) {
+// SOLO-PRO 	$s = '';
+// SOLO-PRO 	for ( $i = 0; $i < $n; $i++ ) {
+// SOLO-PRO 		$s .= "<!-- wp:paragraph -->\n<p>" . $extra . str_repeat( 'x', 10 ) . "</p>\n<!-- /wp:paragraph -->\n";
+// SOLO-PRO 	}
+// SOLO-PRO 	return $s;
+// SOLO-PRO };
+// SOLO-PRO $suspect_content = "<!-- wp:shortcode -->\n[mee-table]\n<!-- /wp:shortcode -->\n";
+// SOLO-PRO $home_it_content = $blk( 7, 'homeit' );
+// SOLO-PRO $home_en_content = $blk( 6, 'homeen' );
+// SOLO-PRO $prenota_content = $blk( 2, 'prenota' ) . $suspect_content;
+// SOLO-PRO 
+// SOLO-PRO crea_post( 10, 'Home', $home_it_content, 'it' );
+// SOLO-PRO crea_post( 20, 'Home', $home_en_content, 'en' );
+// SOLO-PRO crea_post( 30, 'Reservieren', $suspect_content, 'de' );
+// SOLO-PRO crea_post( 40, 'Reserveer', $suspect_content, 'nl' );
+// SOLO-PRO crea_post( 50, 'Reservar', $suspect_content, 'es' );
+// SOLO-PRO crea_post( 60, 'Prenota', $prenota_content, 'it' );
+// SOLO-PRO crea_post( 70, 'Book', $suspect_content, '' );
+// SOLO-PRO mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20, 'de' => 30, 'nl' => 40, 'es' => 50 ) );
+// SOLO-PRO mee_lang_scrivi_gruppo( array( 'it' => 60 ) );
+// SOLO-PRO // Book resta senza gruppo scritto: orfano senza lingua.
+// SOLO-PRO $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de', 'nl', 'es' );
+// SOLO-PRO 
+// SOLO-PRO $problemi_book = mee_lang_controllo_gruppi();
+// SOLO-PRO $testo_book = '';
+// SOLO-PRO foreach ( $problemi_book as $p ) {
+// SOLO-PRO 	if ( isset( $p['proposta'] ) ) { $testo_book .= ' ' . $p['proposta']; }
+// SOLO-PRO 	if ( isset( $p['testo'] ) )   { $testo_book .= ' ' . $p['testo']; }
+// SOLO-PRO 	if ( isset( $p['gruppi'] ) )  { $testo_book .= ' ' . $p['gruppi']; }
+// SOLO-PRO }
+// SOLO-PRO echo "BOOKTROVATO: $testo_book\n";
+// SOLO-PRO ok( strpos( $testo_book, 'Book en' ) !== false, 'Book senza lingua viene proposto come en' );
 
 /* Caso A: Gift Card con blocchi diversi ma nessun testo visibile: nessun sospetto. */
 ml_reset_scenario();
@@ -325,7 +342,7 @@ crea_post( 20, 'Contatti', $blk( 2, 'a' ), 'en' );
 crea_post( 4242, '', ' ', 'it' );
 mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
 mee_lang_scrivi_gruppo( array( 'it' => 4242 ) );
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+ml_lingue( array( 'it', 'en' ) );
 $problemi_bv = mee_lang_controllo_gruppi();
 $testo_bv = '';
 foreach ( $problemi_bv as $p ) {
@@ -335,48 +352,48 @@ foreach ( $problemi_bv as $p ) {
 }
 ok( strpos( $testo_bv, 'manca una lingua' ) === false || strpos( $testo_bv, '4242' ) === false, 'bozza vuota non genera avviso di lingua mancante' );
 
-/* Caso AFTER-import: gruppi gia' adottati da mee-lang (meta propri), nessuna fonte.
-   Book ha preso la lingua del sito (it) come Prenota: stessa lingua due volte,
-   quindi uno dei due e' «lingua da scegliere». */
-ml_reset_scenario();
-$blk = function ( $n, $extra = '' ) {
-	$s = '';
-	for ( $i = 0; $i < $n; $i++ ) {
-		$s .= "<!-- wp:paragraph -->\n<p>" . $extra . str_repeat( 'x', 10 ) . "</p>\n<!-- /wp:paragraph -->\n";
-	}
-	return $s;
-};
-$suspect_content = "<!-- wp:shortcode -->\n[mee-table]\n<!-- /wp:shortcode -->\n";
-$home_it_content = $blk( 7, 'homeit' );
-$home_en_content = $blk( 6, 'homeen' );
-$prenota_content = $blk( 2, 'prenota' ) . $suspect_content;
-
-crea_post( 10, 'Home', $home_it_content, 'it' );
-crea_post( 20, 'Home', $home_en_content, 'en' );
-crea_post( 30, 'Reservieren', $suspect_content, 'de' );
-crea_post( 40, 'Reserveer', $suspect_content, 'nl' );
-crea_post( 50, 'Reservar', $suspect_content, 'es' );
-crea_post( 60, 'Prenota', $prenota_content, 'it' );
-crea_post( 70, 'Book', $suspect_content, 'it' );
-
-mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20, 'de' => 30, 'nl' => 40, 'es' => 50 ) );
-mee_lang_scrivi_gruppo( array( 'it' => 60 ) );
-mee_lang_scrivi_gruppo( array( 'it' => 70 ) );
-
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de', 'nl', 'es' );
-
-$problemi_after = mee_lang_controllo_gruppi();
-$testo_after = '';
-foreach ( $problemi_after as $p ) {
-	if ( isset( $p['proposta'] ) ) { $testo_after .= ' ' . $p['proposta']; }
-	if ( isset( $p['testo'] ) )   { $testo_after .= ' ' . $p['testo']; }
-	if ( isset( $p['gruppi'] ) )  { $testo_after .= ' ' . $p['gruppi']; }
-}
-ok( ! empty( $problemi_after ), 'after import: la check propone comunque' );
-ok( strpos( $testo_after, 'Home it+en' ) !== false, 'after import: Home it+en' );
-foreach ( array( 'Prenota it', 'Reservieren de', 'Reserveer nl', 'Reservar es', 'Book choose language' ) as $pezzo ) {
-	ok( strpos( $testo_after, $pezzo ) !== false, "after import: nella proposta c'e " . $pezzo );
-}
+// SOLO-PRO /* Caso AFTER-import: gruppi gia' adottati da mee-lang (meta propri), nessuna fonte.
+// SOLO-PRO    Book ha preso la lingua del sito (it) come Prenota: stessa lingua due volte,
+// SOLO-PRO    quindi uno dei due e' «lingua da scegliere». Richiede de/nl/es: solo Pro. */
+// SOLO-PRO ml_reset_scenario();
+// SOLO-PRO $blk = function ( $n, $extra = '' ) {
+// SOLO-PRO 	$s = '';
+// SOLO-PRO 	for ( $i = 0; $i < $n; $i++ ) {
+// SOLO-PRO 		$s .= "<!-- wp:paragraph -->\n<p>" . $extra . str_repeat( 'x', 10 ) . "</p>\n<!-- /wp:paragraph -->\n";
+// SOLO-PRO 	}
+// SOLO-PRO 	return $s;
+// SOLO-PRO };
+// SOLO-PRO $suspect_content = "<!-- wp:shortcode -->\n[mee-table]\n<!-- /wp:shortcode -->\n";
+// SOLO-PRO $home_it_content = $blk( 7, 'homeit' );
+// SOLO-PRO $home_en_content = $blk( 6, 'homeen' );
+// SOLO-PRO $prenota_content = $blk( 2, 'prenota' ) . $suspect_content;
+// SOLO-PRO 
+// SOLO-PRO crea_post( 10, 'Home', $home_it_content, 'it' );
+// SOLO-PRO crea_post( 20, 'Home', $home_en_content, 'en' );
+// SOLO-PRO crea_post( 30, 'Reservieren', $suspect_content, 'de' );
+// SOLO-PRO crea_post( 40, 'Reserveer', $suspect_content, 'nl' );
+// SOLO-PRO crea_post( 50, 'Reservar', $suspect_content, 'es' );
+// SOLO-PRO crea_post( 60, 'Prenota', $prenota_content, 'it' );
+// SOLO-PRO crea_post( 70, 'Book', $suspect_content, 'it' );
+// SOLO-PRO 
+// SOLO-PRO mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20, 'de' => 30, 'nl' => 40, 'es' => 50 ) );
+// SOLO-PRO mee_lang_scrivi_gruppo( array( 'it' => 60 ) );
+// SOLO-PRO mee_lang_scrivi_gruppo( array( 'it' => 70 ) );
+// SOLO-PRO 
+// SOLO-PRO $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en', 'de', 'nl', 'es' );
+// SOLO-PRO 
+// SOLO-PRO $problemi_after = mee_lang_controllo_gruppi();
+// SOLO-PRO $testo_after = '';
+// SOLO-PRO foreach ( $problemi_after as $p ) {
+// SOLO-PRO 	if ( isset( $p['proposta'] ) ) { $testo_after .= ' ' . $p['proposta']; }
+// SOLO-PRO 	if ( isset( $p['testo'] ) )   { $testo_after .= ' ' . $p['testo']; }
+// SOLO-PRO 	if ( isset( $p['gruppi'] ) )  { $testo_after .= ' ' . $p['gruppi']; }
+// SOLO-PRO }
+// SOLO-PRO ok( ! empty( $problemi_after ), 'after import: la check propone comunque' );
+// SOLO-PRO ok( strpos( $testo_after, 'Home it+en' ) !== false, 'after import: Home it+en' );
+// SOLO-PRO foreach ( array( 'Prenota it', 'Reservieren de', 'Reserveer nl', 'Reservar es', 'Book choose language' ) as $pezzo ) {
+// SOLO-PRO 	ok( strpos( $testo_after, $pezzo ) !== false, "after import: nella proposta c'e " . $pezzo );
+// SOLO-PRO }
 
 
 /* [compito piu-lingue] Una pagina con blocchi in italiano, inglese e tedesco
@@ -525,7 +542,7 @@ crea_post( 20, 'Contatti', $testo_lungo, 'en' );
 crea_post( 30, 'Negozio', '', 'it' );
 mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
 mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+ml_lingue( array( 'it', 'en' ) );
 $GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 30;
 ok( ! $ml_ha_mancante_30(), 'WooCommerce shop page ID set: no lingua_mancante for empty page 30' );
 
@@ -538,7 +555,7 @@ crea_post( 30, 'Shop', '', 'it' );
 update_post_meta( 30, '_wp_page_template', 'default' );
 mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
 mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+ml_lingue( array( 'it', 'en' ) );
 $GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 0;
 ok( ! $ml_ha_mancante_30(), 'Shop slug leftover page: no lingua_mancante' );
 
@@ -550,7 +567,7 @@ crea_post( 20, 'Contatti', $testo_lungo, 'en' );
 crea_post( 30, 'About', $testo_lungo, 'it' );
 mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
 mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+ml_lingue( array( 'it', 'en' ) );
 $GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 0;
 ok( $ml_ha_mancante_30(), 'Normal page with text: lingua_mancante reported' );
 
@@ -562,7 +579,7 @@ crea_post( 20, 'Contatti', $testo_lungo, 'en' );
 crea_post( 30, 'Shop', $testo_lungo, 'it' );
 mee_lang_scrivi_gruppo( array( 'it' => 10, 'en' => 20 ) );
 mee_lang_scrivi_gruppo( array( 'it' => 30 ) );
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+ml_lingue( array( 'it', 'en' ) );
 $GLOBALS['__opzioni']['woocommerce_shop_page_id'] = 0;
 ok( $ml_ha_mancante_30(), 'Shop slug page with real text: lingua_mancante reported' );
 
@@ -571,7 +588,7 @@ $GLOBALS['__woo'] = false;
 /* [23/11/2026] Revisione wordpress.org: «Leave as is» e «Fix» vogliono manage_options come il pannello (prima edit_pages). */
 /* Mobile template / tdc_is_mobile_template test */
 ml_reset_scenario();
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'it', 'en' );
+ml_lingue( array( 'it', 'en' ) );
 $GLOBALS['__woo'] = false;
 crea_post( 10, 'Contatti', $testo_lungo, 'it' );
 crea_post( 20, 'Contatti', $testo_lungo, 'en' );
