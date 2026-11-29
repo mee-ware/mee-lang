@@ -622,9 +622,7 @@ function mee_lang_page_pannello() {
 		   sorgente da una parte e la traduzione dall'altra. Senza, resta
 		   l'elenco. La stanza la scrive editor.php: se non c'e' ancora, si
 		   torna all'elenco senza un errore in faccia al cliente. */
-		if ( (int) mee_lang_parametro_get( 'modifica' ) > 0 && function_exists( 'mee_lang_vista_editor' ) ) {
-			mee_lang_vista_editor();
-		} else {
+		if ( (int) mee_lang_parametro_get( 'modifica' ) > 0 ) {
 			mee_lang_vista_traduci();
 		}
 	} elseif ( 'seo' === $scheda ) {
@@ -1900,9 +1898,6 @@ function mee_lang_vista_traduci() {
 						<?php endif; ?>
 					<?php elseif ( 'ok' === $stato ) : ?>
 						<span class="mee-lang-pill mee-lang-pill-ok">&#10003; <?php esc_html_e( 'updated', 'mee-lang' ); ?></span>
-						<?php if ( $copia > 0 && function_exists( 'mee_lang_editor_url' ) ) : ?>
-							<a class="button mee-lang-bottone" href="<?php echo esc_url( mee_lang_editor_url( $id, $a, $da ) ); ?>"><?php esc_html_e( 'Write it yourself', 'mee-lang' ); ?></a>
-						<?php endif; ?>
 					<?php elseif ( function_exists( 'mee_lang_crea_traduzione' ) ) : ?>
 						<form method="post" action="<?php echo esc_url( $indirizzo ); ?>" class="mee-lang-inline">
 							<input type="hidden" name="action" value="mee_lang_traduci_copia" />
