@@ -20,6 +20,9 @@ function ok( $condizione, $descrizione ) {
 }
 
 $GLOBALS['__opzioni'] = array();
+/* Il Free e' bilingue: lingua del sito (en) piu' UNA sola lingua di
+   traduzione (it). Senza questa la coppia it non passa. */
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'it';
 $GLOBALS['__meta']    = array();
 function get_option( $nome, $difetto = false ) { return array_key_exists( $nome, $GLOBALS['__opzioni'] ) ? $GLOBALS['__opzioni'][ $nome ] : $difetto; }
 function update_option( $nome, $valore ) { $GLOBALS['__opzioni'][ $nome ] = $valore; return true; }
@@ -84,6 +87,18 @@ class wpdb_fonti {
 $GLOBALS['wpdb'] = new wpdb_fonti();
 $wpdb            = $GLOBALS['wpdb'];
 
+/* Il lettore chiama mee_lang_import_coppia(), che in produzione arriva da
+   import.php: qui la si carica davvero. Il suo guard in testa chiede
+   mee_lang_normalizza_codice (pannello.php): la si finge prima, con la stessa
+   identica regola, cosi' pannello.php resta fuori (WordPress NON si carica). */
+if ( ! function_exists( 'mee_lang_normalizza_codice' ) ) {
+	function mee_lang_normalizza_codice( $codice ) {
+		return sanitize_key( (string) $codice );
+	}
+}
+if ( ! function_exists( 'mee_lang_import_coppia' ) ) {
+	require __DIR__ . '/../includes/import.php';
+}
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/segmenti.php';
 require __DIR__ . '/../includes/lettori.php';
