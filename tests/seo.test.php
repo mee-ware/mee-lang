@@ -45,6 +45,7 @@ $GLOBALS['__corrente_id']    = 0;
 
 
 if ( ! function_exists( 'get_option' ) ) { function get_option( $n, $d = false ) { return $GLOBALS['__opzioni'][ $n ] ?? $d; } }
+if ( ! function_exists( 'update_option' ) ) { function update_option( $n, $v ) { $GLOBALS['__opzioni'][ $n ] = $v; return true; } }
 if ( ! function_exists( 'get_locale' ) ) { function get_locale() { return $GLOBALS['__locale']; } }
 if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
 if ( ! function_exists( 'add_filter' ) ) { function add_filter( $t, $c, $p = 10, $a = 1 ) { $GLOBALS['__filtri'][ $t ][] = $c; return true; } }
@@ -176,7 +177,7 @@ function presa( $funzione ) {
 /* =====================================================================
  * Il sito di prova: italiano (lingua del sito), tedesco, francese, inglese.
  * ================================================================== */
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'fr', 'en' );
+update_option( 'mee_lang_lingua_traduzione', 'de' );
 
 post_finto( 201, 'Chi siamo', 'chi-siamo', 'page' );
 post_finto( 202, 'Contatti', 'contatti', 'page' );
@@ -184,9 +185,8 @@ post_finto( 203, 'Bozza interna', 'bozza-interna', 'page', 'draft' );
 post_finto( 204, 'Articolo vecchio', 'articolo-vecchio', 'post' );
 post_finto( 301, 'Foto della sala', 'foto-sala', 'attachment' );
 
-/* Le pagine 201 e 202 hanno il gruppo delle quattro lingue: sono le lingue per
-   cui si puo' scrivere il loro SEO. */
-$gruppo = array( 'it' => 201, 'de' => 501, 'fr' => 502, 'en' => 503 );
+/* Le pagine 201 e 202 hanno il gruppo bilingue: it + de. */
+$gruppo = array( 'it' => 201, 'de' => 501 );
 $GLOBALS['__meta'][201]['mee_lang_gruppo'] = array( $gruppo );
 $GLOBALS['__meta'][202]['mee_lang_gruppo'] = array( $gruppo );
 $GLOBALS['__meta'][201]['mee_lang']        = array( 'it' );
@@ -210,22 +210,18 @@ ok( '' === mee_lang_seo_titolo( 201, 'it' ), 'il titolo di una lingua vuota e\' 
 ok( '' === mee_lang_seo_descrizione( 201, 'it' ), 'la descrizione di una lingua vuota e\' stringa vuota' );
 
 /* =====================================================================
- * 2. Salvo in de, poi in fr: il de c'e' ancora.
+ * 2. Salvo in de: si rilegge.
  * ================================================================== */
 echo "\n-- 2. non si cancellano le altre lingue --\n";
 ok( true === mee_lang_seo_salva( 201, 'de', 'Ueber uns', 'Wer wir sind, in einem Satz.' ), 'salva in tedesco' );
-ok( true === mee_lang_seo_salva( 201, 'fr', 'Qui sommes-nous', 'Qui nous sommes, en une phrase.' ), 'salva in francese' );
 
 $de = mee_lang_seo_leggi( 201, 'de' );
 ok( 'Ueber uns' === $de['titolo'], 'il titolo tedesco si rilegge' );
 ok( 'Wer wir sind, in einem Satz.' === $de['descrizione'], 'la descrizione tedesca si rilegge' );
 
-$fr = mee_lang_seo_leggi( 201, 'fr' );
-ok( 'Qui sommes-nous' === $fr['titolo'], 'il titolo francese si rilegge' );
-
 $mappa = get_post_meta( 201, 'mee_lang_seo', true );
-ok( is_array( $mappa ) && isset( $mappa['de'], $mappa['fr'] ), 'nel meta ci sono tutte e due le lingue' );
-ok( 'Ueber uns' === ( $mappa['de']['titolo'] ?? '' ), 'il tedesco non e\' stato sovrascritto dal francese' );
+ok( is_array( $mappa ) && isset( $mappa['de'] ), 'nel meta c\'e\' la lingua de' );
+ok( 'Ueber uns' === ( $mappa['de']['titolo'] ?? '' ), 'il titolo tedesco si e\' salvato' );
 
 /* La lingua italiana resta vuota: non si inventa niente. */
 ok( '' === mee_lang_seo_titolo( 201, 'it' ), 'la lingua italiana non ha un titolo nostro' );
@@ -260,8 +256,8 @@ ok( ! isset( $mappa_alt['xx'] ), 'e nel meta degli alt non c\'e\' nessun xx' );
  * 5. Una lingua senza testo torna stringa vuota, non il titolo del post.
  * ================================================================== */
 echo "\n-- 5. nessun ripiego inventato --\n";
-ok( '' === mee_lang_seo_titolo( 202, 'en' ), 'l\'inglese non ha titolo: torna stringa vuota' );
-ok( 'Contatti' !== mee_lang_seo_titolo( 202, 'en' ), 'e NON torna il titolo del post (sarebbe una bugia)' );
+ok( '' === mee_lang_seo_titolo( 204, 'de' ), 'il tedesco non ha titolo: torna stringa vuota' );
+ok( 'Articolo vecchio' !== mee_lang_seo_titolo( 204, 'de' ), 'e NON torna il titolo del post (sarebbe una bugia)' );
 
 /* =====================================================================
  * 6. L'alt della foto: il nostro, il ripiego nativo, il vuoto.
@@ -269,11 +265,6 @@ ok( 'Contatti' !== mee_lang_seo_titolo( 202, 'en' ), 'e NON torna il titolo del 
 echo "\n-- 6. l'alt text di una foto --\n";
 ok( 'Die Halle von innen' === mee_lang_alt_immagine( 301, 'de' ), 'il nostro alt tedesco vince' );
 ok( 'La sala del ristorante' === mee_lang_alt_immagine( 301, 'it' ), 'per la lingua del sito si ripiega su quello di WordPress' );
-ok( '' === mee_lang_alt_immagine( 301, 'en' ), 'per una lingua senza alt nostro torna vuoto' );
-
-/* Il ripiego vale solo per la lingua del sito: in francese non si mostra
-   l'italiano. */
-ok( '' === mee_lang_alt_immagine( 301, 'fr' ), 'in francese NON si mostra l\'alt italiano' );
 
 /* Se scriviamo un alt italiano nostro, vince il nostro anche sulla lingua del
    sito (il campo nativo resta li', non si cancella). */
@@ -285,10 +276,9 @@ ok( 'La sala del ristorante' === get_post_meta( 301, '_wp_attachment_image_alt',
  * 7. Salvare un alt non cancella le altre lingue.
  * ================================================================== */
 echo "\n-- 7. gli alt delle altre lingue restano --\n";
-mee_lang_alt_salva( 301, 'en', 'The dining room' );
-ok( 'The dining room' === mee_lang_alt_immagine( 301, 'en' ), 'l\'inglese si e\' salvato' );
+mee_lang_alt_salva( 301, 'it', 'La nostra sala' );
+ok( 'La nostra sala' === mee_lang_alt_immagine( 301, 'it' ), 'l\'italiano si e\' salvato' );
 ok( 'Die Halle von innen' === mee_lang_alt_immagine( 301, 'de' ), 'il tedesco c\'e\' ancora' );
-ok( 'La nostra sala' === mee_lang_alt_immagine( 301, 'it' ), 'e nemmeno l\'italiano e\' sparito' );
 
 /* =====================================================================
  * 8. Il titolo del documento.
@@ -353,9 +343,12 @@ echo "\n-- 10. il conteggio delle pagine --\n";
    ogni pagina pubblicata come incompleta. Il conto deve dire 2 in inglese e
    1 in francese, e non nominare l'italiano. */
 mee_lang_seo_salva( 201, 'it', 'Chi siamo', '' );
+mee_lang_seo_salva( 201, 'de', 'Ueber uns', 'Wer wir sind.' );
 mee_lang_seo_salva( 202, 'it', 'Contatti', 'Scrivici, ti rispondiamo noi.' );
-mee_lang_seo_salva( 202, 'de', 'Kontakt', 'Schreib uns, wir antworten.' );
-/* La 204 e' un articolo, non una pagina: nel conto delle pagine non entra. */
+/* Rimuoviamo il SEO de della 202 salvato nella sezione 3 per testare il conteggio */
+unset( $GLOBALS['__meta'][202]['mee_lang_seo'] );
+/* La 202 non ha SEO in de -> dovrebbe contare come mancante
+   La 204 e' un articolo, non una pagina: nel conto delle pagine non entra. */
 mee_lang_seo_salva( 204, 'it', 'Articolo', 'Un articolo.' );
 
 $GLOBALS['__query_get_posts']  = 0;
@@ -365,9 +358,7 @@ mee_lang_seo_dimentica_conteggi();
 $mancano = mee_lang_seo_quante_mancano( 'page' );
 ok( is_array( $mancano ), 'il conteggio torna un array' );
 ok( ! isset( $mancano['it'] ), 'la lingua del sito non entra nel conto (per l\'originale non salviamo mai un nostro meta SEO)' );
-ok( 2 === ( $mancano['en'] ?? -1 ), 'le due pagine senza niente in inglese si contano (en = 2)' );
-ok( 1 === ( $mancano['fr'] ?? -1 ), 'in francese manca solo la 202 (fr = 1)' );
-ok( ! isset( $mancano['de'] ), 'il tedesco ce l\'ha tutta: non compare nell\'elenco' );
+ok( 1 === ( $mancano['de'] ?? -1 ), 'la pagina 202 senza SEO in tedesco si conta (de = 1)' );
 
 /* Il conto non deve essere una query per pagina. */
 ok( 1 === $GLOBALS['__query_get_posts'], 'il conteggio costa UNA query, non una per pagina' );
@@ -416,7 +407,7 @@ ok( 125 === ( $consigli['alt'] ?? 0 ), 'l\'alt consigliato e\' 125 caratteri' );
  * 13. Le lingue del post: quelle del gruppo.
  * ================================================================== */
 echo "\n-- 13. le lingue del post --\n";
-ok( array( 'it', 'de', 'fr', 'en' ) === mee_lang_seo_lingue_del_post( 201 ), 'col gruppo si prendono le lingue del gruppo' );
+ok( array( 'it', 'de' ) === mee_lang_seo_lingue_del_post( 201 ), 'col gruppo si prendono le lingue del gruppo' );
 ok( array( 'it' ) === mee_lang_seo_lingue_del_post( 204 ), 'un articolo senza traduzioni ha solo la lingua del sito' );
 
 /* =====================================================================
@@ -437,8 +428,6 @@ ok( 'Chi siamo' === $riga201['titolo'], 'la riga porta il titolo VERO della pagi
 ok( is_array( $riga201['lingue'] ) && isset( $riga201['lingue']['de'] ), 'ogni riga porta le lingue del gruppo' );
 ok( true === ( $riga201['lingue']['de']['completo'] ?? null ), 'il tedesco della 201 e\' completo (titolo e descrizione)' );
 ok( 'Ueber uns' === ( $riga201['lingue']['de']['titolo'] ?? '' ), 'col titolo SEO dentro' );
-ok( false === ( $riga201['lingue']['en']['completo'] ?? null ), 'l\'inglese della 201 non e\' completo' );
-ok( '' === ( $riga201['lingue']['en']['titolo'] ?? 'x' ), 'e il titolo e\' vuoto, non inventato' );
 
 /* Niente suppress_filters nelle query: e' un errore del Plugin Check. */
 $con_suppress = false;
@@ -519,10 +508,10 @@ $GLOBALS['__locale'] = 'it_IT';
    WordPress: e' il caso di chi gli alt li ha gia' scritti in italiano.
    Prima si toglie la riga vuota salvata nella prova 9: il ripiego nativo vale
    quando per quella lingua non c'e' NESSUNA riga. */
-unset( $GLOBALS['__meta'][301]['mee_lang_alt'][0]['it'], $GLOBALS['__meta'][301]['mee_lang_alt'][0]['en'] );
+unset( $GLOBALS['__meta'][301]['mee_lang_alt'][0]['de'], $GLOBALS['__meta'][301]['mee_lang_alt'][0]['it'] );
 $GLOBALS['__corrente_id'] = 301;
 ok( 'La sala del ristorante' === mee_lang_alt_immagine( 301 ), 'in italiano l\'alt ripiega su quello di WordPress' );
-ok( '' === mee_lang_alt_immagine( 301, 'en' ), 'ma in inglese, se non c\'e\' il nostro, resta vuoto (niente italiano sotto un\'altra lingua)' );
+ok( '' === mee_lang_alt_immagine( 301, 'de' ), 'ma in tedesco, se non c\'e\' il nostro, resta vuoto (niente italiano sotto un\'altra lingua)' );
 
 /* La rotta REST degli alt scrive UNA lingua senza cancellare le altre. */
 if ( ! function_exists( 'rest_ensure_response' ) ) { function rest_ensure_response( $r ) { return $r; } }
@@ -533,18 +522,18 @@ if ( ! class_exists( 'WP_Error' ) ) {
 	}
 }
 $GLOBALS['__meta'][301]['mee_lang_alt'][0] = array( 'it' => 'Sala' );
-$risposta = mee_lang_alt_rotta_scrivi( array( 'id' => 301, 'lingua' => 'en', 'alt' => 'Dining room' ) );
-ok( is_array( $risposta ) && 'Dining room' === $risposta['alt'], 'la rotta REST scrive l\'alt in inglese e lo restituisce' );
+$risposta = mee_lang_alt_rotta_scrivi( array( 'id' => 301, 'lingua' => 'de', 'alt' => 'Speisesaal' ) );
+ok( is_array( $risposta ) && 'Speisesaal' === $risposta['alt'], 'la rotta REST scrive l\'alt in tedesco e lo restituisce' );
 ok( 'Sala' === mee_lang_alt_immagine( 301, 'it' ), 'e l\'alt italiano resta com\'era' );
 $errore = mee_lang_alt_rotta_scrivi( array( 'id' => 301, 'lingua' => 'xx', 'alt' => 'No' ) );
 ok( $errore instanceof WP_Error && 400 === $errore->stato, 'una lingua inventata e\' rifiutata con 400' );
 
 /* La rotta REST del SEO scrive titolo e descrizione di UNA lingua e non cancella il resto. */
 $GLOBALS['__meta'][302]['mee_lang_seo'][0] = array( 'it' => array( 'titolo' => 'Ciao', 'descrizione' => 'Descr it' ) );
-$r1 = mee_lang_seo_rotta_scrivi( array( 'id' => 302, 'lingua' => 'en', 'titolo' => 'Hello', 'descrizione' => 'Descr en' ) );
-ok( is_array( $r1 ) && 'Hello' === $r1['titolo'] && 'Descr en' === $r1['descrizione'], 'la rotta REST del SEO scrive titolo e descrizione in inglese' );
-$r2 = mee_lang_seo_rotta_scrivi( array( 'id' => 302, 'lingua' => 'en', 'titolo' => 'Hello 2' ) );
-ok( 'Hello 2' === $r2['titolo'] && 'Descr en' === $r2['descrizione'], 'scrivendo solo il titolo la descrizione resta com\'era' );
+$r1 = mee_lang_seo_rotta_scrivi( array( 'id' => 302, 'lingua' => 'de', 'titolo' => 'Hallo', 'descrizione' => 'Descr de' ) );
+ok( is_array( $r1 ) && 'Hallo' === $r1['titolo'] && 'Descr de' === $r1['descrizione'], 'la rotta REST del SEO scrive titolo e descrizione in tedesco' );
+$r2 = mee_lang_seo_rotta_scrivi( array( 'id' => 302, 'lingua' => 'de', 'titolo' => 'Hallo 2' ) );
+ok( 'Hallo 2' === $r2['titolo'] && 'Descr de' === $r2['descrizione'], 'scrivendo solo il titolo la descrizione resta com\'era' );
 $tt = mee_lang_seo_leggi( 302, 'it' );
 ok( 'Ciao' === $tt['titolo'] && 'Descr it' === $tt['descrizione'], 'e il SEO italiano resta intatto' );
 $e2 = mee_lang_seo_rotta_scrivi( array( 'id' => 302, 'lingua' => 'xx', 'titolo' => 'No' ) );
