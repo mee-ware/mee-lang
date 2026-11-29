@@ -20,6 +20,8 @@ function mee_lang_qtx_lingue() {
     if ( ! isset( $q_config['enabled_languages'] ) ) {
         return array();
     }
+    $coppia  = mee_lang_import_coppia( 'qtranslatex', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+    $ammesse = array( $coppia['base'], $coppia['seconda'] );
     $abilitate = (array) $q_config['enabled_languages'];
     $lingue    = array();
     foreach ( $abilitate as $lingua ) {
@@ -27,6 +29,10 @@ function mee_lang_qtx_lingue() {
             continue;
         }
         $lingua = trim( (string) $lingua );
+        $codice = mee_lang_qtx_codice_nostro( $lingua );
+        if ( '' !== $codice && ! in_array( $codice, $ammesse, true ) ) {
+            continue;
+        }
         if ( '' !== $lingua && ! in_array( $lingua, $lingue, true ) ) {
             $lingue[] = $lingua;
         }
