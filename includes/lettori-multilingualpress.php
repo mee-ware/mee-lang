@@ -326,6 +326,8 @@ function mee_lang_mlp_mappa_lingue() {
  * @return array
  */
 function mee_lang_mlp_lingue() {
+	$coppia  = mee_lang_import_coppia( 'multilingualpress', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ammesse = array( $coppia['base'], $coppia['seconda'] );
 	$fuori   = array();
 	$opzioni = mee_lang_mlp_impostazioni();
 	if ( ! is_array( $opzioni ) ) {
@@ -340,6 +342,9 @@ function mee_lang_mlp_lingue() {
 		$locale = mee_lang_mlp_locale_blog( $blog_id );
 		$codice = mee_lang_mlp_codice_da_locale( $locale );
 		if ( '' === $codice ) {
+			continue;
+		}
+		if ( ! in_array( $codice, $ammesse, true ) ) {
 			continue;
 		}
 		if ( isset( $fuori[ $codice ] ) ) {
