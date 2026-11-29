@@ -231,9 +231,16 @@ function mee_lang_subl_lingua_base() {
  * @return array
  */
 function mee_lang_subl_lingue() {
+	$coppia  = mee_lang_import_coppia( 'sublanguage', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ammesse = array( $coppia['base'], $coppia['seconda'] );
 	$fuori = array();
 	foreach ( mee_lang_subl_lingue_posts() as $lingua ) {
-		$slug = trim( (string) mee_lang_subl_campo( $lingua, 'post_name' ) );
+		$slug   = trim( (string) mee_lang_subl_campo( $lingua, 'post_name' ) );
+		$locale = mee_lang_subl_locale_lingua( $lingua );
+		$codice = mee_lang_subl_codice_nostro( $locale );
+		if ( '' !== $codice && ! in_array( $codice, $ammesse, true ) ) {
+			continue;
+		}
 		if ( '' !== $slug && ! in_array( $slug, $fuori, true ) ) {
 			$fuori[] = $slug;
 		}
