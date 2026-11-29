@@ -679,6 +679,19 @@ if ( ! function_exists( 'mee_lang_admin_testo_normalizzato' ) ) {
 		if ( function_exists( 'mee_lang_elementor_ha_dati' ) && function_exists( 'mee_lang_elementor_testi' ) && mee_lang_elementor_ha_dati( (int) $post->ID ) ) {
 			$t .= ' ' . implode( ' ', array_map( 'strval', (array) mee_lang_elementor_testi( (int) $post->ID ) ) );
 		}
+		// Estrai contenuto da attributi shortcode codificati (base64/urlencode, tipici di tagDiv)
+		if ( preg_match_all( '/[A-Za-z0-9+\/]{20,}={0,2}/', $t, $m ) ) {
+			foreach ( $m[0] as $chunk ) {
+				$dec = base64_decode( $chunk, true );
+				if ( false !== $dec && '' !== $dec ) {
+					$t .= ' ' . $dec;
+				}
+			}
+		}
+		$dec_url = urldecode( $t );
+		if ( $dec_url !== $t ) {
+			$t = $dec_url;
+		}
 		$t = function_exists( 'strip_shortcodes' ) ? strip_shortcodes( $t ) : preg_replace( '/\[[^\]]*\]/', ' ', $t );
 		$t = html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' );
 		return trim( preg_replace( '/\s+/u', ' ', mb_strtolower( $t, 'UTF-8' ) ) );
