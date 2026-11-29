@@ -41,6 +41,12 @@ function mee_lang_wg_dati_lingue() {
         if ( '' === $codice ) {
             continue;
         }
+        $codice_nostro = mee_lang_wg_codice_nostro( $codice );
+        $coppia        = mee_lang_import_coppia( 'wpglobus', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+        $ammesse       = array( $coppia['base'], $coppia['seconda'] );
+        if ( '' !== $codice_nostro && ! in_array( $codice_nostro, $ammesse, true ) ) {
+            continue;
+        }
         $nome = '';
         foreach ( array( 'name', 'language_name', 'native_name', 'english_name', 'label' ) as $campo ) {
             if ( isset( $meta[ $campo ] ) && is_scalar( $meta[ $campo ] ) ) {
