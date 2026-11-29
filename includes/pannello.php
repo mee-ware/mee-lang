@@ -3205,7 +3205,7 @@ function mee_lang_vista_importa() {
 
 <?php
 $mee_lang_candidate = array();
-$mee_lang_trovate   = mee_lang_lettore_chiama( $codice, 'lingue' );
+$mee_lang_trovate   = function_exists( 'mee_lang_lettore_chiama' ) ? mee_lang_lettore_chiama( $codice, 'lingue' ) : array();
 foreach ( is_array( $mee_lang_trovate ) ? $mee_lang_trovate : array() as $mee_lang_cod => $mee_lang_dato ) {
 	if ( (string) $mee_lang_cod !== mee_lang_sito() ) {
 		$mee_lang_candidate[ (string) $mee_lang_cod ] = ( is_array( $mee_lang_dato ) && isset( $mee_lang_dato['nome'] ) ) ? (string) $mee_lang_dato['nome'] : (string) $mee_lang_cod;

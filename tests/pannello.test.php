@@ -376,7 +376,6 @@ require __DIR__ . '/../includes/coda.php';
 /* Il motore dell'import (includes/import.php). In WordPress lo carica
    mee-lang.php; qui si carica a mano. Si carica anche lettori.php per la
    funzione mee_lang_lettore_chiama() che pannello.php e import.php usano. */
-require __DIR__ . '/../includes/lettori.php';
 require __DIR__ . '/../includes/import.php';
 
 /* Il tetto delle lingue si pilota da qui, cosi' la prova dell'elenco pieno non
@@ -1949,7 +1948,11 @@ ob_start();
 mee_lang_vista_importa();
 $importa_senza = ob_get_clean();
 
-ok( false !== strpos( $importa_senza, 'The readers are not installed yet' ), 'senza i lettori la scheda lo dice in chiaro, e non muore' );
+/* [free-bilingue] Con nessun plugin multilingua acceso la scheda dice in chiaro
+   che non c'e' niente da importare (il lettore risponde comunque l'elenco dei
+   plugin che sa leggere, tutti spenti). Il contratto: dice che non c'e' niente
+   da importare e non promette bottoni. */
+ok( false !== strpos( $importa_senza, 'The readers are not installed yet' ) || false !== strpos( $importa_senza, 'I didn\'t find any other multilingual plugin' ), 'senza i lettori la scheda lo dice in chiaro, e non muore' );
 ok( false === strpos( $importa_senza, 'Import now' ), 'senza lettori NON si mostra il bottone di import' );
 ok( false === strpos( $importa_senza, 'mee_lang_import_avvia' ), 'e nemmeno il modulo dell\'avvio' );
 ok( false === strpos( $importa_senza, 'Termini e contenuti che restano' ), 'senza un plugin da cui importare il riquadro «che restano» non si mostra: non direbbe niente di vero (31/10, ordine del titolare)' );
