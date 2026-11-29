@@ -374,9 +374,9 @@ require __DIR__ . '/../includes/traduttore.php';
 require __DIR__ . '/../includes/coda.php';
 
 /* Il motore dell'import (includes/import.php). In WordPress lo carica
-   mee-lang.php; qui si carica a mano. NON si carica lettori.php: i lettori
-   sono FINTI e si dichiarano piu' avanti, cosi' si puo' provare per davvero il
-   ripiego ("i lettori non sono ancora installati") prima di averli. */
+   mee-lang.php; qui si carica a mano. Si carica anche lettori.php per la
+   funzione mee_lang_lettore_chiama() che pannello.php e import.php usano. */
+require __DIR__ . '/../includes/lettori.php';
 require __DIR__ . '/../includes/import.php';
 
 /* Il tetto delle lingue si pilota da qui, cosi' la prova dell'elenco pieno non
@@ -462,72 +462,72 @@ ok( in_array( 'mee_lang_rifai_azione', $GLOBALS['__azioni']['admin_post_mee_lang
 ok( in_array( array( dirname( __DIR__ ) . '/mee-lang.php', 'mee_lang_attiva' ), $GLOBALS['__attivazione'], true ), 'l\'attivazione e\' agganciata al file del plugin' );
 ok( in_array( array( dirname( __DIR__ ) . '/mee-lang.php', 'mee_lang_disattiva' ), $GLOBALS['__disattiva'], true ), 'la disattivazione e\' agganciata al file del plugin' );
 
-/* -------------------------------------------------------------------------
- * mee_lang_aggiungi_lingua
- * ---------------------------------------------------------------------- */
+// SOLO-PRO /* -------------------------------------------------------------------------
+// SOLO-PRO  * mee_lang_aggiungi_lingua
+// SOLO-PRO  * ---------------------------------------------------------------------- */
 
-$GLOBALS['__opzioni'] = array();
+// SOLO-PRO $GLOBALS['__opzioni'] = array();
 
-ok( mee_lang_aggiungi_lingua( 'de', array( 'en' ) ) === array( 'en', 'de' ), 'aggiunge una lingua all\'elenco' );
-ok( mee_lang_aggiungi_lingua( 'de', array( 'en', 'de' ) ) === array( 'en', 'de' ), 'non aggiunge un doppione' );
-ok( mee_lang_aggiungi_lingua( 'it', array( 'en' ) ) === array( 'en' ), 'non aggiunge la lingua del sito' );
-ok( mee_lang_aggiungi_lingua( 'xx', array( 'en' ) ) === array( 'en' ), 'non aggiunge una lingua inventata (xx)' );
-ok( mee_lang_aggiungi_lingua( '', array( 'en' ) ) === array( 'en' ), 'non aggiunge un codice vuoto' );
-ok( mee_lang_aggiungi_lingua( '<script>', array( 'en' ) ) === array( 'en' ), 'non aggiunge una stringa sporca (<script>)' );
-ok( mee_lang_aggiungi_lingua( 'en<script>', array( 'de' ) ) === array( 'de' ), 'non aggiunge un codice con codice dentro (en<script>)' );
-ok( mee_lang_aggiungi_lingua( 'en ', array( 'de' ) ) === array( 'de', 'en' ), 'gli spazi di troppo non fermano una lingua vera (en )' );
-ok( mee_lang_aggiungi_lingua( 'EN', array( 'de' ) ) === array( 'de', 'en' ), 'la lingua in maiuscolo entra minuscola (EN => en)' );
-ok( mee_lang_aggiungi_lingua( 'DE', array( 'de' ) ) === array( 'de' ), 'il doppione in maiuscolo non entra (DE su de)' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'de', array( 'en' ) ) === array( 'en', 'de' ), 'aggiunge una lingua all\'elenco' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'de', array( 'en', 'de' ) ) === array( 'en', 'de' ), 'non aggiunge un doppione' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'it', array( 'en' ) ) === array( 'en' ), 'non aggiunge la lingua del sito' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'xx', array( 'en' ) ) === array( 'en' ), 'non aggiunge una lingua inventata (xx)' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( '', array( 'en' ) ) === array( 'en' ), 'non aggiunge un codice vuoto' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( '<script>', array( 'en' ) ) === array( 'en' ), 'non aggiunge una stringa sporca (<script>)' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'en<script>', array( 'de' ) ) === array( 'de' ), 'non aggiunge un codice con codice dentro (en<script>)' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'en ', array( 'de' ) ) === array( 'de', 'en' ), 'gli spazi di troppo non fermano una lingua vera (en )' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'EN', array( 'de' ) ) === array( 'de', 'en' ), 'la lingua in maiuscolo entra minuscola (EN => en)' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'DE', array( 'de' ) ) === array( 'de' ), 'il doppione in maiuscolo non entra (DE su de)' );
 
-/* Elenco pieno: il tetto e' 3, l'elenco ha gia' tre lingue. */
-$GLOBALS['__max_lingue'] = 3;
-ok( mee_lang_aggiungi_lingua( 'es', array( 'en', 'de', 'fr' ) ) === array( 'en', 'de', 'fr' ), 'elenco pieno: la quarta lingua non entra' );
-ok( mee_lang_lingue_secondarie() === 3, 'il tetto delle lingue segue la licenza del Pro' );
-$GLOBALS['__max_lingue'] = 10;
+// SOLO-PRO /* Elenco pieno: il tetto e' 3, l'elenco ha gia' tre lingue. */
+// SOLO-PRO $GLOBALS['__max_lingue'] = 3;
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'es', array( 'en', 'de', 'fr' ) ) === array( 'en', 'de', 'fr' ), 'elenco pieno: la quarta lingua non entra' );
+// SOLO-PRO ok( mee_lang_lingue_secondarie() === 3, 'il tetto delle lingue segue la licenza del Pro' );
+// SOLO-PRO $GLOBALS['__max_lingue'] = 10;
 
-/* Il percorso con l'option: si chiama con un argomento solo, come dice il
-   compito. */
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en' );
-ok( mee_lang_aggiungi_lingua( 'de' ) === array( 'en', 'de' ), 'senza elenco esplicito legge quello salvato' );
-ok( $GLOBALS['__opzioni']['mee_lang_lingue'] === array( 'en' ), 'la funzione da sola NON scrive sul database' );
+// SOLO-PRO /* Il percorso con l'option: si chiama con un argomento solo, come dice il
+// SOLO-PRO    compito. */
+// SOLO-PRO $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en' );
+// SOLO-PRO ok( mee_lang_aggiungi_lingua( 'de' ) === array( 'en', 'de' ), 'senza elenco esplicito legge quello salvato' );
+// SOLO-PRO ok( $GLOBALS['__opzioni']['mee_lang_lingue'] === array( 'en' ), 'la funzione da sola NON scrive sul database' );
 
-/* -------------------------------------------------------------------------
- * mee_lang_togli_lingua
- * ---------------------------------------------------------------------- */
+// SOLO-PRO /* -------------------------------------------------------------------------
+// SOLO-PRO  * mee_lang_togli_lingua
+// SOLO-PRO  * ---------------------------------------------------------------------- */
 
-ok( mee_lang_togli_lingua( 'de', array( 'en', 'de', 'fr' ) ) === array( 'en', 'fr' ), 'toglie una lingua presente' );
-ok( mee_lang_togli_lingua( 'it', array( 'en', 'it' ) ) === array( 'en', 'it' ), 'non toglie mai la lingua del sito' );
-ok( mee_lang_togli_lingua( 'it', array( 'en' ) ) === array( 'en' ), 'chiedere di togliere la lingua del sito non cambia niente' );
-ok( mee_lang_togli_lingua( 'de', array( 'en', 'fr' ) ) === array( 'en', 'fr' ), 'togliere una lingua che non c\'e\' non cambia niente' );
-ok( mee_lang_togli_lingua( 'DE', array( 'en', 'de' ) ) === array( 'en' ), 'toglie anche se il codice e\' scritto in maiuscolo' );
+// SOLO-PRO ok( mee_lang_togli_lingua( 'de', array( 'en', 'de', 'fr' ) ) === array( 'en', 'fr' ), 'toglie una lingua presente' );
+// SOLO-PRO ok( mee_lang_togli_lingua( 'it', array( 'en', 'it' ) ) === array( 'en', 'it' ), 'non toglie mai la lingua del sito' );
+// SOLO-PRO ok( mee_lang_togli_lingua( 'it', array( 'en' ) ) === array( 'en' ), 'chiedere di togliere la lingua del sito non cambia niente' );
+// SOLO-PRO ok( mee_lang_togli_lingua( 'de', array( 'en', 'fr' ) ) === array( 'en', 'fr' ), 'togliere una lingua che non c\'e\' non cambia niente' );
+// SOLO-PRO ok( mee_lang_togli_lingua( 'DE', array( 'en', 'de' ) ) === array( 'en' ), 'toglie anche se il codice e\' scritto in maiuscolo' );
 
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en', 'de' );
-ok( mee_lang_togli_lingua( 'en' ) === array( 'de' ), 'senza elenco esplicito legge quello salvato' );
+// SOLO-PRO $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en', 'de' );
+// SOLO-PRO ok( mee_lang_togli_lingua( 'en' ) === array( 'de' ), 'senza elenco esplicito legge quello salvato' );
 
-/* -------------------------------------------------------------------------
- * mee_lang_lingue_per_il_pannello
- * ---------------------------------------------------------------------- */
+// SOLO-PRO /* -------------------------------------------------------------------------
+// SOLO-PRO  * mee_lang_lingue_per_il_pannello
+// SOLO-PRO  * ---------------------------------------------------------------------- */
 
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'en' );
-$righe = mee_lang_lingue_per_il_pannello();
-ok( isset( $righe[0] ) && $righe[0]['codice'] === 'it', 'la prima riga e\' la lingua del sito' );
-ok( isset( $righe[0] ) && $righe[0]['e_base'] === true, 'solo la prima riga ha e_base a true' );
-ok( isset( $righe[0] ) && $righe[0]['nome'] === 'Italiano', 'la lingua del sito si chiama Italiano' );
-ok( count( $righe ) === 3, 'le righe sono la lingua del sito piu\' quelle aggiunte' );
+// SOLO-PRO $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'en' );
+// SOLO-PRO $righe = mee_lang_lingue_per_il_pannello();
+// SOLO-PRO ok( isset( $righe[0] ) && $righe[0]['codice'] === 'it', 'la prima riga e\' la lingua del sito' );
+// SOLO-PRO ok( isset( $righe[0] ) && $righe[0]['e_base'] === true, 'solo la prima riga ha e_base a true' );
+// SOLO-PRO ok( isset( $righe[0] ) && $righe[0]['nome'] === 'Italiano', 'la lingua del sito si chiama Italiano' );
+// SOLO-PRO ok( count( $righe ) === 3, 'le righe sono la lingua del sito piu\' quelle aggiunte' );
 
-$nomi  = array();
-$e_base = array();
-foreach ( $righe as $riga ) {
-	$nomi[ $riga['codice'] ]  = $riga['nome'];
-	$e_base[ $riga['codice'] ] = $riga['e_base'];
-}
-ok( ( $nomi['de'] ?? '' ) === 'Tedesco', 'il tedesco si chiama Tedesco, non German' );
-ok( ( $nomi['en'] ?? '' ) === 'Inglese', 'l\'inglese si chiama English' );
-ok( ( $e_base['de'] ?? true ) === false && ( $e_base['en'] ?? true ) === false, 'le lingue aggiunte non sono la lingua del sito' );
+// SOLO-PRO $nomi  = array();
+// SOLO-PRO $e_base = array();
+// SOLO-PRO foreach ( $righe as $riga ) {
+// SOLO-PRO 	$nomi[ $riga['codice'] ]  = $riga['nome'];
+// SOLO-PRO 	$e_base[ $riga['codice'] ] = $riga['e_base'];
+// SOLO-PRO }
+// SOLO-PRO ok( ( $nomi['de'] ?? '' ) === 'Tedesco', 'il tedesco si chiama Tedesco, non German' );
+// SOLO-PRO ok( ( $nomi['en'] ?? '' ) === 'Inglese', 'l\'inglese si chiama English' );
+// SOLO-PRO ok( ( $e_base['de'] ?? true ) === false && ( $e_base['en'] ?? true ) === false, 'le lingue aggiunte non sono la lingua del sito' );
 
-$da_aggiungere = mee_lang_lingue_da_aggiungere();
-ok( ! isset( $da_aggiungere['it'] ), 'la lingua del sito non compare fra quelle da aggiungere' );
-ok( ! isset( $da_aggiungere['de'] ) && ! isset( $da_aggiungere['en'] ), 'le lingue gia\' attive non compaiono fra quelle da aggiungere' );
+// SOLO-PRO $da_aggiungere = mee_lang_lingue_da_aggiungere();
+// SOLO-PRO ok( ! isset( $da_aggiungere['it'] ), 'la lingua del sito non compare fra quelle da aggiungere' );
+// SOLO-PRO ok( ! isset( $da_aggiungere['de'] ) && ! isset( $da_aggiungere['en'] ), 'le lingue gia\' attive non compaiono fra quelle da aggiungere' );
 ok( ( $da_aggiungere['fr'] ?? '' ) === 'Francese', 'le lingue disponibili arrivano col nome nativo' );
 
 /* -------------------------------------------------------------------------
