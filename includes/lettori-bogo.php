@@ -332,9 +332,14 @@ function mee_lang_bogo_locales_attivi() {
  * @return array
  */
 function mee_lang_bogo_mappa_lingue() {
+	$coppia = mee_lang_import_coppia( 'bogo', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ammesse = array( $coppia['base'], $coppia['seconda'] );
 	$mappa = array();
 	foreach ( mee_lang_bogo_locales_attivi() as $locale ) {
 		$codice = mee_lang_bogo_codice_da_locale( $locale );
+		if ( '' !== $codice && ! in_array( $codice, $ammesse, true ) ) {
+			continue;
+		}
 		$mappa[ (string) $locale ] = $codice;
 	}
 
@@ -350,8 +355,12 @@ function mee_lang_bogo_mappa_lingue() {
 		if ( '' === $locale ) {
 			continue;
 		}
+		$codice_post = mee_lang_bogo_codice_da_locale( $locale );
+		if ( '' !== $codice_post && ! in_array( $codice_post, $ammesse, true ) ) {
+			continue;
+		}
 		if ( ! array_key_exists( $locale, $mappa ) ) {
-			$mappa[ (string) $locale ] = mee_lang_bogo_codice_da_locale( $locale );
+			$mappa[ (string) $locale ] = $codice_post;
 		}
 	}
 
