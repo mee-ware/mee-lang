@@ -695,15 +695,21 @@ ok( isset( $messaggi_js['nessunRisultato'] ) && '' !== $messaggi_js['nessunRisul
  * che non muoiano e che le cose importanti ci siano)
  * ---------------------------------------------------------------------- */
 
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de' );
+/* [free-bilingue] La lingua di traduzione del Free e' una sola, tenuta
+   nell'option mee_lang_lingua_traduzione (non piu' nell'elenco mee_lang_lingue
+   del Pro). La lingua del sito e' it: qui si traduce verso il tedesco. */
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
+$GLOBALS['__opzioni']['mee_lang_lingue']            = array( 'de' );
 $_GET = array();
 
 $primo             = new stdClass();
 $primo->ID         = 7;
 $primo->post_title = 'Chi siamo';
+$primo->post_status = 'publish';
 $secondo             = new stdClass();
 $secondo->ID         = 8;
 $secondo->post_title = 'Contatti';
+$secondo->post_status = 'publish';
 $GLOBALS['__post_finti'] = array( $primo, $secondo );
 
 ob_start();
@@ -719,7 +725,11 @@ ok( strpos( $html, 'The site language is' ) !== false, 'la scheda Lingue dice in
 ok( strpos( $html, 'Tedesco' ) !== false, 'la scheda Lingue mostra il nome nativo della lingua aggiunta' );
 ok( strpos( $html, 'site language' ) !== false, 'la lingua del sito ha la sua etichetta' );
 ok( strpos( $html, 'Remove' ) !== false, 'sulla lingua aggiunta c\'e\' il pulsante Togli' );
-ok( strpos( $html, 'Add a language' ) !== false, 'c\'e\' il pulsante grande per aggiungere una lingua' );
+/* [free-bilingue] Con una lingua di traduzione gia' scelta il pulsante grande
+   dice "Change language"; senza, "Add language". Il contratto vero e' che il
+   pulsante grande ci sia. */
+ok( strpos( $html, 'Add language' ) !== false || strpos( $html, 'Change language' ) !== false, 'c\'e\' il pulsante grande per aggiungere una lingua' );
+ok( strpos( $html, 'mee-lang-bottone-grande' ) !== false, 'il pulsante della lingua di traduzione e\' quello grande' );
 ok( strpos( $html, 'Italiano' ) !== false, 'la lingua del sito si legge col suo nome (Italiano)' );
 
 ob_start();

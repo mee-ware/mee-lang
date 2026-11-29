@@ -945,6 +945,7 @@ function mee_lang_vista_lingue() {
 		<?php endforeach; ?>
 	</ul>
 
+	<?php
 	mee_lang_vista_lingua_di_traduzione( $righe, $da_aggiungere, $indirizzo );
 }
 
@@ -1729,8 +1730,10 @@ function mee_lang_vista_traduci() {
 						<?php foreach ( $attive as $colonna ) : ?>
 							<td>
 								<?php
+								$mee_out = '';
 								if ( $colonna === $sito_tabella ) {
 									$mee_out .= '<span class="mee-lang-punto mee-lang-punto-ok" title="' . esc_attr__( 'original', 'mee-lang' ) . '">&#9679;</span>';
+									echo $mee_out;
 									continue;
 								}
 								$id_copia = (int) mee_lang_id_copia( (int) $pagina->ID, $colonna );
@@ -1765,6 +1768,7 @@ function mee_lang_vista_traduci() {
 										$mee_out .= '<span class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated', 'mee-lang' ) . '">&mdash;</span>';
 									}
 								}
+								echo $mee_out;
 								?>
 							</td>
 						<?php endforeach; ?>
