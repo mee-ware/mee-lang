@@ -1605,7 +1605,7 @@ function mee_lang_controllo_gruppi_html() {
 		wp_localize_script( 'mee-lang-controllo-gruppi', 'meeLangControlloGruppi', array( 'nonce' => $nonce_tutti, 'ajaxurl' => $ajax_url_tutti ) );
 	}
 
-	ob_start();
+	$mee_out = '';
 	$gia_mostrati = array();
 	foreach ( $problemi as $problema ) {
 		$chiave = isset( $problema['chiave'] ) ? (string) $problema['chiave'] : ( isset( $problema['id'] ) ? (string) $problema['id'] : '' );
@@ -1616,7 +1616,7 @@ function mee_lang_controllo_gruppi_html() {
 		$gia_mostrati[ $chiave ] = true;
 		$scheda = mee_lang_scheda_calma( $problema, $indirizzo );
 		if ( '' !== $scheda ) {
-			echo $scheda; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside mee_lang_scheda_calma().
+			$mee_out .= $scheda; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside mee_lang_scheda_calma().
 			continue;
 		}
 		$testo  = '';
@@ -1625,10 +1625,10 @@ function mee_lang_controllo_gruppi_html() {
 		} elseif ( isset( $problema['proposta'] ) ) {
 			$testo = (string) $problema['proposta'];
 		}
-		echo '<div class="mee-lang-controllo-gruppo" data-mee-lang-tipo="' . esc_attr( isset( $problema['tipo'] ) ? (string) $problema['tipo'] : '' ) . '" style="border:1px solid #ccc;padding:10px;margin:10px 0;">';
-		echo '<p>' . esc_html( $testo ) . '</p>';
+		$mee_out .= '<div class="mee-lang-controllo-gruppo" data-mee-lang-tipo="' . esc_attr( isset( $problema['tipo'] ) ? (string) $problema['tipo'] : '' ) . '" style="border:1px solid #ccc;padding:10px;margin:10px 0;">';
+		$mee_out .= '<p>' . esc_html( $testo ) . '</p>';
 		if ( ! empty( $problema['proposta'] ) && $problema['proposta'] !== $testo ) {
-			echo '<p><strong>' . esc_html( (string) $problema['proposta'] ) . '</strong></p>';
+			$mee_out .= '<p><strong>' . esc_html( (string) $problema['proposta'] ) . '</strong></p>';
 		}
 		$perche_html = '';
 		if ( isset( $problema['perche'] ) && (string) $problema['perche'] !== '' ) {
@@ -1644,7 +1644,7 @@ function mee_lang_controllo_gruppi_html() {
 			foreach ( $righe_perche as $riga_perche ) {
 				$righe_escape[] = esc_html( $riga_perche );
 			}
-			echo wp_kses_post( '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>' );
+			$mee_out .= wp_kses_post( '<p style="font-size:0.9em;color:#555;margin:4px 0 8px;"><small>' . implode( '<br>', $righe_escape ) . '</small></p>' );
 		}
 		/* [24/11/2026] Ordine del titolare: prima di applicare, si deve poter
 		   leggere il problema e aprire la pagina per la review. */
@@ -1674,17 +1674,17 @@ function mee_lang_controllo_gruppi_html() {
 			$review_url = (string) get_permalink( $review_id );
 		}
 		if ( '' !== $review_url ) {
-			echo '<p><a class="button" href="' . esc_url( $review_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Edit page', 'mee-lang' ) . '</a></p>';
+			$mee_out .= '<p><a class="button" href="' . esc_url( $review_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Edit page', 'mee-lang' ) . '</a></p>';
 		}
 
 		if ( '' !== $indirizzo && '' !== $chiave ) {
 			$conferma = isset( $problema['tipo'] ) && 'termini_doppi' === (string) $problema['tipo'] ? ' onsubmit="return confirm(\'' . esc_js( __( 'Posts move to the category of the site language and the copies are hidden. Undo the import puts everything back. Continue?', 'mee-lang' ) ) . '\');"' : '';
-			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;"' . $conferma . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $conferma passa da esc_js
-			echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_correggi" />';
+			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;"' . $conferma . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $conferma passa da esc_js
+			$mee_out .= '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_correggi" />';
 			if ( function_exists( 'wp_nonce_field' ) ) {
 				wp_nonce_field( 'mee_lang_controllo_gruppi' );
 			}
-			echo '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
+			$mee_out .= '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
 
 			$membri_html = array();
 			if ( isset( $problema['applica'] ) && is_array( $problema['applica'] ) && isset( $problema['applica']['membri'] ) && is_array( $problema['applica']['membri'] ) ) {
@@ -1769,14 +1769,14 @@ function mee_lang_controllo_gruppi_html() {
 				} elseif ( ! empty( $mancanti_html ) ) {
 					$lingua_prescelta = (string) $mancanti_html[0];
 				}
-				echo '<p style="margin:4px 0;">';
-				echo '<label>' . esc_html( $titolo_tmp ) . '</label><br>';
-				echo '<select name="mee_lang_controllo_gruppi_lingua[' . esc_attr( (string) $mid_loop ) . ']">';
+				$mee_out .= '<p style="margin:4px 0;">';
+				$mee_out .= '<label>' . esc_html( $titolo_tmp ) . '</label><br>';
+				$mee_out .= '<select name="mee_lang_controllo_gruppi_lingua[' . esc_attr( (string) $mid_loop ) . ']">';
 				foreach ( $mancanti_html as $opzione_lingua ) {
-					echo '<option value="' . esc_attr( $opzione_lingua ) . '"' . selected( $opzione_lingua, $lingua_prescelta, false ) . '>' . esc_html( $opzione_lingua ) . '</option>';
+					$mee_out .= '<option value="' . esc_attr( $opzione_lingua ) . '"' . selected( $opzione_lingua, $lingua_prescelta, false ) . '>' . esc_html( $opzione_lingua ) . '</option>';
 				}
-				echo '</select>';
-				echo '</p>';
+				$mee_out .= '</select>';
+				$mee_out .= '</p>';
 				$indice_vuoto++;
 			}
 
@@ -1797,27 +1797,27 @@ function mee_lang_controllo_gruppi_html() {
 			}
 			$onclick_bottone = '' !== $vai_a ? ' onclick="window.location.href=\'' . esc_js( $vai_a ) . '\';return false;"' : '';
 			if ( $mostra_bottone_correggi ) {
-				echo '<button type="submit" class="button button-primary"' . $onclick_bottone . '>' . esc_html( $etichetta_bottone ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $onclick_bottone e' costruito con esc_js().
+				$mee_out .= '<button type="submit" class="button button-primary"' . $onclick_bottone . '>' . esc_html( $etichetta_bottone ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $onclick_bottone e' costruito con esc_js().
 			}
-			echo '</form>';
+			$mee_out .= '</form>';
 
-			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
-			echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_dismissa" />';
+			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
+			$mee_out .= '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_dismissa" />';
 			if ( function_exists( 'wp_nonce_field' ) ) {
 				wp_nonce_field( 'mee_lang_controllo_gruppi' );
 			}
-			echo '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
-			echo '<button type="submit" class="button">' . esc_html( __( 'Leave as is', 'mee-lang' ) ) . '</button>';
-			echo '</form>';
+			$mee_out .= '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
+			$mee_out .= '<button type="submit" class="button">' . esc_html( __( 'Leave as is', 'mee-lang' ) ) . '</button>';
+			$mee_out .= '</form>';
 		}
-		echo '</div>';
+		$mee_out .= '</div>';
 	}
 
 	if ( function_exists( 'mee_lang_mobile_registro_html' ) ) {
-		echo mee_lang_mobile_registro_html( $indirizzo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the function.
+		$mee_out .= mee_lang_mobile_registro_html( $indirizzo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the function.
 	}
-	echo mee_lang_scheda_bottone_ripristino( $indirizzo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the function.
-	return (string) ob_get_clean();
+	$mee_out .= mee_lang_scheda_bottone_ripristino( $indirizzo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the function.
+	return (string) $mee_out;
 }
 
 add_action( 'admin_post_mee_lang_controllo_gruppi_correggi', 'mee_lang_controllo_gruppi_correggi_azione' );
@@ -1839,9 +1839,7 @@ if ( ! function_exists( 'mee_lang_controllo_gruppi_carica_ajax' ) ) {
 			wp_send_json_error( array( 'messaggio' => esc_html__( 'The check could not run. Reload the page to try again.', 'mee-lang' ) ) );
 		}
 		$GLOBALS['mee_lang_controllo_forza'] = true;
-		ob_start();
 		$html = function_exists( 'mee_lang_controllo_gruppi_html' ) ? mee_lang_controllo_gruppi_html() : '';
-		ob_end_clean();
 		wp_send_json_success( array( 'html' => (string) $html ) );
 	}
 }
