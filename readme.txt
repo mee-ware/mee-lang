@@ -8,7 +8,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Finds errors in your multilingual site structure and explains clearly how to fix them. Calm guidance, one extra language, WooCommerce included.
+Bilingual translation for WordPress and WooCommerce: one real page per language, with hreflang and a multilingual structure check.
 
 == Description ==
 
