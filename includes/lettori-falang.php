@@ -253,12 +253,17 @@ function mee_lang_falang_dati_lingue() {
 
 /** Restituisce i codici delle lingue configurate (gli slug di Falang). */
 function mee_lang_falang_lingue() {
+	$coppia  = mee_lang_import_coppia( 'falang', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ammesse = array( $coppia['base'], $coppia['seconda'] );
 	$fuori = array();
 	foreach ( mee_lang_falang_dati_lingue() as $slug => $dato ) {
 		$locale = isset( $dato['locale'] ) ? (string) $dato['locale'] : '';
 		$codice = mee_lang_falang_codice_nostro( $locale );
 		if ( '' === $codice ) {
 			$codice = mee_lang_falang_codice_nostro( (string) $slug );
+		}
+		if ( '' !== $codice && ! in_array( $codice, $ammesse, true ) ) {
+			continue;
 		}
 		/* La lista delle lingue di un lettore di stringhe e' fatta di codici
 		   della FONTE, non dei nostri; si tengono tutti, anche quelli che non
