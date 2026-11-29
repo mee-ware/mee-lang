@@ -263,16 +263,14 @@ ok( mee_lang_gruppo( $id_it ) === array( 'it' => 1 ), 'senza meta: gruppo minimo
 update_post_meta( $id_it, 'mee_lang', 'it' );
 ok( mee_lang_gruppo( $id_it ) === array( 'it' => 1 ), 'con il meta lingua: gruppo minimo in quella lingua' );
 
-update_post_meta( $id_it, 'mee_lang_gruppo', array( 'it' => 1, 'en' => 2, 'fr' => 3, 'vuoto' => 0 ) );
-ok( mee_lang_gruppo( $id_it ) === array( 'it' => 1, 'en' => 2, 'fr' => 3 ), 'dal meta gruppo: le voci senza ID si buttano' );
+update_post_meta( $id_it, 'mee_lang_gruppo', array( 'it' => 1, 'en' => 2, 'vuoto' => 0 ) );
+ok( mee_lang_gruppo( $id_it ) === array( 'it' => 1, 'en' => 2 ), 'dal meta gruppo: le voci senza ID si buttano' );
 
 $id_en = post_finto( 2, 'About us', 'about-us' );
-$id_fr = post_finto( 3, 'Qui sommes-nous', 'qui-sommes-nous' );
 update_post_meta( $id_en, 'mee_lang', 'en' );
-update_post_meta( $id_fr, 'mee_lang', 'fr' );
-update_post_meta( $id_it, 'mee_lang_gruppo', array( 'it' => 1, 'en' => 2, 'fr' => 3 ) );
-update_post_meta( $id_en, 'mee_lang_gruppo', array( 'it' => 1, 'en' => 2, 'fr' => 3 ) );
-ok( mee_lang_lingue_del_gruppo( $id_en ) === array( 'it', 'en', 'fr' ), 'le lingue del gruppo sono tutte quelle del gruppo' );
+update_post_meta( $id_it, 'mee_lang_gruppo', array( 'it' => 1, 'en' => 2 ) );
+update_post_meta( $id_en, 'mee_lang_gruppo', array( 'it' => 1, 'en' => 2 ) );
+ok( mee_lang_lingue_del_gruppo( $id_en ) === array( 'it', 'en' ), 'le lingue del gruppo sono tutte quelle del gruppo' );
 ok( mee_lang_gruppo( 0 ) === array(), 'un ID senza senso non fa nascere un gruppo' );
 
 /* ---------------------------------------------------------------- *
@@ -353,13 +351,13 @@ ok( mee_lang_crea_traduzione( 20, 'xx' ) === 0, 'una lingua che non esiste non c
 ok( mee_lang_crea_traduzione( 0, 'de' ) === 0, 'un ID senza senso non crea niente' );
 
 /* Un ID morto nel gruppo non conta come traduzione: la lingua si puo' rifare. */
-update_post_meta( $id_orig, 'mee_lang_gruppo', array( 'it' => 20, 'de' => $id_de, 'es' => 7777 ) );
-ok( mee_lang_crea_traduzione( 20, 'es' ) > 0, 'un ID morto nel gruppo non blocca la lingua nuova' );
+update_post_meta( $id_orig, 'mee_lang_gruppo', array( 'it' => 20, 'de' => $id_de, 'en' => 7777 ) );
+ok( mee_lang_crea_traduzione( 20, 'en' ) > 0, 'un ID morto nel gruppo non blocca la lingua nuova' );
 
 /* Con un titolo tradotto il titolo e' quello. */
-$id_fr = mee_lang_crea_traduzione( 20, 'fr', 'Menu de Noel' );
-ok( $id_fr > 0 && get_post( $id_fr )->post_title === 'Menu de Noel', 'con un titolo tradotto si usa quello' );
-ok( get_post( $id_fr )->post_name === 'menu-di-natale-fr', 'lo slug resta originale + lingua' );
+$id_es = mee_lang_crea_traduzione( 20, 'es', 'Menù de Navidad' );
+ok( $id_es > 0 && get_post( $id_es )->post_title === 'Menù de Navidad', 'con un titolo tradotto si usa quello' );
+ok( get_post( $id_es )->post_name === 'menu-di-natale-es', 'lo slug resta originale + lingua' );
 
 $id_dsk_it = post_finto( 90, 'Menu', 'menu', 'publish', 'page', '<p>Menu</p>' );
 azzera_meta( $id_dsk_it );
@@ -381,14 +379,14 @@ ok( (int) get_post_meta( $id_dsk_en, 'tdc_mobile_template_id', true ) === $id_mo
  * 4. Link delle traduzioni                                         *
  * ---------------------------------------------------------------- */
 echo "link traduzioni\n";
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'es', 'fr' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
 
 /* [30/10/2026] Le copie nascono in BOZZA e una bozza risponde 404: il suo indirizzo NON
    deve finire in hreflang e nel selettore (visto su Playground: /de/chi-siamo/ in bozza
    era linkato da hreflang e da "Deutsch"). */
 $GLOBALS['__post'][ $id_orig ]->post_status = 'publish';
 $links_bozza = mee_lang_links_traduzioni( 20 );
-ok( ! isset( $links_bozza['de'], $links_bozza['fr'] ) && isset( $links_bozza['it'] ), 'le copie in bozza non compaiono fra i link (404 per il visitatore)' );
+ok( ! isset( $links_bozza['de'] ) && isset( $links_bozza['it'] ), 'le copie in bozza non compaiono fra i link (404 per il visitatore)' );
 foreach ( (array) get_post_meta( $id_orig, 'mee_lang_gruppo', true ) as $copia_id ) {
 	if ( isset( $GLOBALS['__post'][ (int) $copia_id ] ) ) {
 		$GLOBALS['__post'][ (int) $copia_id ]->post_status = 'publish';
@@ -396,15 +394,15 @@ foreach ( (array) get_post_meta( $id_orig, 'mee_lang_gruppo', true ) as $copia_i
 }
 
 $links = mee_lang_links_traduzioni( 20 );
-ok( count( $links ) === 4, 'ci sono i link delle quattro lingue (it, de, es, fr)' );
-ok( isset( $links['it'], $links['de'], $links['es'], $links['fr'] ), 'i link ci sono per it, de, es e fr' );
+ok( count( $links ) === 2, 'ci sono i link delle due lingue attive (it, de)' );
+ok( isset( $links['it'], $links['de'] ), 'i link ci sono per it e de' );
 ok( strpos( $links['de'], '/de/' ) !== false, 'l\'indirizzo tedesco e\' quello della copia tedesca' );
 
 /* [15/11/2026] Una lingua spenta non compare fra i link: niente hreflang verso una lingua che il plugin non gestisce. */
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'es';
 $links_spenta = mee_lang_links_traduzioni( 20 );
-ok( isset( $links_spenta['de'] ) && ! isset( $links_spenta['es'], $links_spenta['fr'] ), 'con una sola lingua attiva (de) i link di es e fr spariscono' );
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de', 'es', 'fr' );
+ok( isset( $links_spenta['it'], $links_spenta['es'] ) && ! isset( $links_spenta['de'] ), 'cambiando lingua attiva (de -> es) il link di de sparisce' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
 
 /* Una lingua senza post NON compare: niente ?lang= di ripiego. */
 update_post_meta( $id_orig, 'mee_lang_gruppo', array( 'it' => 20, 'de' => $id_de, 'pt' => 0 ) );
