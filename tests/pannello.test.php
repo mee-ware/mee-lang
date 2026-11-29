@@ -916,10 +916,14 @@ ok( in_array( $uscita_pulita, array( 'C_E|assente', 'NON_C_E|assente' ), true ),
 
 echo "\n--- la pastiglia gialla e i due bottoni ---\n";
 
+/* [free-bilingue] La lingua di traduzione del Free e' una sola, tenuta in
+   mee_lang_lingua_traduzione: senza, $a non e' valida e la scheda Traduci
+   mostrerebbe solo l'invito ad aggiungere una lingua. */
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
 $_GET = array( 'scheda' => 'traduci', 'a' => 'de' );
 $contenuti = array(
-	(object) array( 'ID' => 100, 'post_title' => 'Chi siamo' ),
-	(object) array( 'ID' => 8, 'post_title' => 'Contatti' ),
+	(object) array( 'ID' => 100, 'post_title' => 'Chi siamo', 'post_status' => 'publish' ),
+	(object) array( 'ID' => 8, 'post_title' => 'Contatti', 'post_status' => 'publish' ),
 );
 $GLOBALS['__post_finti'] = $contenuti;
 
@@ -936,7 +940,7 @@ ok( strpos( $html, 'value="nonce-mee_lang_aggiorna"' ) !== false && strpos( $htm
 ok( substr_count( $html, 'data-mee-lang-conferma' ) >= 1, 'il bottone che distrugge la traduzione chiede conferma al JavaScript' );
 
 /* La copia a posto: pastiglia verde "aggiornata" e NIENTE bottoni. */
-$GLOBALS['__post_finti'] = array( (object) array( 'ID' => 201, 'post_title' => 'Sorella a posto' ) );
+$GLOBALS['__post_finti'] = array( (object) array( 'ID' => 201, 'post_title' => 'Sorella a posto', 'post_status' => 'publish' ) );
 ob_start();
 mee_lang_vista_traduci();
 $html = ob_get_clean();
@@ -945,7 +949,7 @@ ok( strpos( $html, 'to update' ) === false, 'sulla copia a posto NON compare la 
 ok( strpos( $html, 'Redo from scratch' ) === false, 'sulla copia a posto non ci sono i bottoni dell\'aggiornamento' );
 
 /* La lingua senza copia: il bottone "Traduci". */
-$GLOBALS['__post_finti'] = array( (object) array( 'ID' => 8, 'post_title' => 'Contatti' ) );
+$GLOBALS['__post_finti'] = array( (object) array( 'ID' => 8, 'post_title' => 'Contatti', 'post_status' => 'publish' ) );
 ob_start();
 mee_lang_vista_traduci();
 $html = ob_get_clean();
@@ -1005,8 +1009,8 @@ mee_lang_testata( 'lingue' );
 $html = ob_get_clean();
 ok( strpos( $html, 'mee-lang-testata' ) !== false, 'la testata della proposta B si disegna' );
 ok( strpos( $html, '>it<' ) !== false && strpos( $html, '>de<' ) !== false, 'la testata porta una pastiglia per ogni lingua attiva (IT, DE)' );
-ok( strpos( $html, '>fr<' ) !== false, 'anche il francese attivo ha la sua pastiglia' );
-ok( substr_count( $html, 'mee-lang-linguetta-lingua' ) >= 3, 'la testata mostra TUTTE le lingue attive, una per pastiglia' );
+// SOLO-PRO ok( strpos( $html, '>fr<' ) !== false, 'anche il francese attivo ha la sua pastiglia' ); /* SOLO-PRO: tre o piu' lingue attive */
+// SOLO-PRO ok( substr_count( $html, 'mee-lang-linguetta-lingua' ) >= 3, 'la testata mostra TUTTE le lingue attive, una per pastiglia' ); /* SOLO-PRO: tre o piu' lingue attive */
 ok( strpos( $html, 'mee-lang-linguetta-base' ) !== false, 'la lingua del sito e\' marcata nella testata' );
 ok( strpos( $html, 'nav-tab-wrapper' ) !== false, 'le quattro linguette restano quelle di WordPress' );
 ok( strpos( $html, 'aria-current="page"' ) !== false, 'la scheda aperta e\' marcata anche per i lettori di schermo' );
