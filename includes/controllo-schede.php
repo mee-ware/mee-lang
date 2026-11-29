@@ -101,7 +101,7 @@ function mee_lang_scheda_calma( $problema, $indirizzo ) {
 		$nonce_html = wp_nonce_field( 'mee_lang_controllo_gruppi', '_wpnonce', true, false );
 	}
 
-	ob_start();
+	$mee_out = '';
 	if ( 'lingua_mancante' === $tipo ) {
 		$applica = isset( $problema['applica'] ) && is_array( $problema['applica'] ) ? $problema['applica'] : array();
 		$base = isset( $applica['base'] ) ? (int) $applica['base'] : 0;
@@ -109,13 +109,13 @@ function mee_lang_scheda_calma( $problema, $indirizzo ) {
 		$titolo = isset( $applica['titolo'] ) ? (string) $applica['titolo'] : '';
 		$L = mee_lang_scheda_nome_lingua( $lingua );
 
-		echo '<div class="mee-lang-controllo-gruppo mee-lang-scheda" data-mee-lang-tipo="lingua_mancante" style="background:#fff;color:#1d2327;border:1px solid #c3c4c7;padding:12px;margin:10px 0;">';
+		$mee_out .= '<div class="mee-lang-controllo-gruppo mee-lang-scheda" data-mee-lang-tipo="lingua_mancante" style="background:#fff;color:#1d2327;border:1px solid #c3c4c7;padding:12px;margin:10px 0;">';
 		/* translators: 1: title, 2: language name */
 		$titolo_stru = sprintf( __( '"%1$s" has no %2$s version', 'mee-lang' ), $titolo, $L );
 		/* translators: %s: card title */
-		echo '<p><strong>' . esc_html( sprintf( __( 'Worth checking (visitors not affected): %s', 'mee-lang' ), $titolo_stru ) ) . '</strong></p>';
+		$mee_out .= '<p><strong>' . esc_html( sprintf( __( 'Worth checking (visitors not affected): %s', 'mee-lang' ), $titolo_stru ) ) . '</strong></p>';
 
-		echo '<p>' . esc_html__( 'It exists in:', 'mee-lang' ) . ' ';
+		$mee_out .= '<p>' . esc_html__( 'It exists in:', 'mee-lang' ) . ' ';
 		$gruppo_ids = array();
 		if ( $base > 0 && function_exists( 'mee_lang_gruppo' ) ) {
 			$gruppo_ids = mee_lang_gruppo( $base );
@@ -133,35 +133,35 @@ function mee_lang_scheda_calma( $problema, $indirizzo ) {
 				}
 			}
 		}
-		echo wp_kses_post( implode( ', ', $elementi_gruppo ) );
-		echo '</p>';
+		$mee_out .= wp_kses_post( implode( ', ', $elementi_gruppo ) );
+		$mee_out .= '</p>';
 
 		/* translators: %s: language name */
-		echo '<p>' . esc_html( sprintf( __( 'Visitors today: this page cannot be read in %s yet. The existing versions keep working.', 'mee-lang' ), $L ) ) . '</p>';
+		$mee_out .= '<p>' . esc_html( sprintf( __( 'Visitors today: this page cannot be read in %s yet. The existing versions keep working.', 'mee-lang' ), $L ) ) . '</p>';
 
 		if ( '' !== $indirizzo ) {
-			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;">';
-			echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_correggi" />';
-			echo '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
-			echo $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;margin-right:8px;">';
+			$mee_out .= '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_correggi" />';
+			$mee_out .= '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
+			$mee_out .= $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			/* translators: %s: language name */
-			echo '<button type="submit" class="button button-primary">' . esc_html( sprintf( __( 'Create %s draft', 'mee-lang' ), $L ) ) . '</button>';
-			echo '</form>';
+			$mee_out .= '<button type="submit" class="button button-primary">' . esc_html( sprintf( __( 'Create %s draft', 'mee-lang' ), $L ) ) . '</button>';
+			$mee_out .= '</form>';
 
-			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
-			echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_dismissa" />';
-			echo '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
-			echo $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo '<button type="submit" class="button">' . esc_html__( 'Not needed', 'mee-lang' ) . '</button>';
-			echo '</form>';
+			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
+			$mee_out .= '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_dismissa" />';
+			$mee_out .= '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
+			$mee_out .= $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$mee_out .= '<button type="submit" class="button">' . esc_html__( 'Not needed', 'mee-lang' ) . '</button>';
+			$mee_out .= '</form>';
 		}
 
-		echo '<ul style="margin:10px 0 0 20px;list-style:disc;">';
+		$mee_out .= '<ul style="margin:10px 0 0 20px;list-style:disc;">';
 		/* translators: %s: language name */
-		echo '<li>' . esc_html( sprintf( __( 'Create %s draft: makes an unpublished copy for you to translate. Nothing changes on your site until you publish it. Undo: delete the draft.', 'mee-lang' ), $L ) ) . '</li>';
-		echo '<li>' . esc_html__( 'Not needed: hides this message. Undo: use "Show hidden messages again".', 'mee-lang' ) . '</li>';
-		echo '</ul>';
-		echo '</div>';
+		$mee_out .= '<li>' . esc_html( sprintf( __( 'Create %s draft: makes an unpublished copy for you to translate. Nothing changes on your site until you publish it. Undo: delete the draft.', 'mee-lang' ), $L ) ) . '</li>';
+		$mee_out .= '<li>' . esc_html__( 'Not needed: hides this message. Undo: use "Show hidden messages again".', 'mee-lang' ) . '</li>';
+		$mee_out .= '</ul>';
+		$mee_out .= '</div>';
 	} elseif ( 'due_lingue' === $tipo ) {
 		$id = isset( $problema['id_post'] ) ? (int) $problema['id_post'] : ( isset( $problema['applica']['post_id'] ) ? (int) $problema['applica']['post_id'] : 0 );
 		$lang = '';
@@ -176,7 +176,7 @@ function mee_lang_scheda_calma( $problema, $indirizzo ) {
 		}
 		$L = mee_lang_scheda_nome_lingua( $lang );
 
-		echo '<div class="mee-lang-controllo-gruppo mee-lang-scheda" data-mee-lang-tipo="due_lingue" style="background:#fff;color:#1d2327;border:1px solid #c3c4c7;padding:12px;margin:10px 0;">';
+		$mee_out .= '<div class="mee-lang-controllo-gruppo mee-lang-scheda" data-mee-lang-tipo="due_lingue" style="background:#fff;color:#1d2327;border:1px solid #c3c4c7;padding:12px;margin:10px 0;">';
 		$nome_pagina = function_exists( 'get_the_title' ) ? (string) get_the_title( $id ) : '';
 		if ( '' !== $nome_pagina ) {
 			$nome_pagina = html_entity_decode( $nome_pagina, ENT_QUOTES, 'UTF-8' );
@@ -187,14 +187,14 @@ function mee_lang_scheda_calma( $problema, $indirizzo ) {
 			/* translators: 1: page title, 2: language name */
 			$titolo_due = sprintf( __( 'Worth checking: "%1$s" (%2$s) shows the same text as the original', 'mee-lang' ), $nome_pagina, $L );
 		}
-		echo '<p><strong>' . esc_html( $titolo_due ) . '</strong></p>';
+		$mee_out .= '<p><strong>' . esc_html( $titolo_due ) . '</strong></p>';
 
 		/* translators: %s: language name */
-		echo '<p>' . esc_html( sprintf( __( 'The %s page contains the same text as the original: it is not translated yet.', 'mee-lang' ), $L ) ) . ' ';
+		$mee_out .= '<p>' . esc_html( sprintf( __( 'The %s page contains the same text as the original: it is not translated yet.', 'mee-lang' ), $L ) ) . ' ';
 		if ( $id > 0 ) {
-			echo wp_kses_post( mee_lang_scheda_link_gruppo( $id ) );
+			$mee_out .= wp_kses_post( mee_lang_scheda_link_gruppo( $id ) );
 		}
-		echo '</p>';
+		$mee_out .= '</p>';
 
 		$is_published = true;
 		if ( $id > 0 && function_exists( 'get_post_status' ) ) {
@@ -203,10 +203,10 @@ function mee_lang_scheda_calma( $problema, $indirizzo ) {
 			}
 		}
 		if ( ! $is_published ) {
-			echo '<p>' . esc_html__( 'Visitors today: nothing changes, this page is not published yet.', 'mee-lang' ) . '</p>';
+			$mee_out .= '<p>' . esc_html__( 'Visitors today: nothing changes, this page is not published yet.', 'mee-lang' ) . '</p>';
 		} else {
 			/* translators: %s: language name */
-			echo '<p>' . esc_html( sprintf( __( 'Visitors today: %s visitors read the untranslated text.', 'mee-lang' ), $L ) ) . '</p>';
+			$mee_out .= '<p>' . esc_html( sprintf( __( 'Visitors today: %s visitors read the untranslated text.', 'mee-lang' ), $L ) ) . '</p>';
 		}
 
 		$edit_url = '';
@@ -215,26 +215,26 @@ function mee_lang_scheda_calma( $problema, $indirizzo ) {
 		}
 		if ( '' !== $edit_url ) {
 			/* translators: %s: language name */
-			echo '<p><a class="button button-primary" href="' . esc_url( $edit_url ) . '" target="_blank" rel="noopener">' . esc_html( sprintf( __( 'Edit %s page', 'mee-lang' ), $L ) ) . '</a></p>';
+			$mee_out .= '<p><a class="button button-primary" href="' . esc_url( $edit_url ) . '" target="_blank" rel="noopener">' . esc_html( sprintf( __( 'Edit %s page', 'mee-lang' ), $L ) ) . '</a></p>';
 		}
 
 		if ( '' !== $indirizzo ) {
-			echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
-			echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_dismissa" />';
-			echo '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
-			echo $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo '<button type="submit" class="button">' . esc_html__( 'This is intentional', 'mee-lang' ) . '</button>';
-			echo '</form>';
+			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
+			$mee_out .= '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_dismissa" />';
+			$mee_out .= '<input type="hidden" name="mee_lang_controllo_gruppi_chiave" value="' . esc_attr( $chiave ) . '" />';
+			$mee_out .= $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$mee_out .= '<button type="submit" class="button">' . esc_html__( 'This is intentional', 'mee-lang' ) . '</button>';
+			$mee_out .= '</form>';
 		}
 
-		echo '<ul style="margin:10px 0 0 20px;list-style:disc;">';
+		$mee_out .= '<ul style="margin:10px 0 0 20px;list-style:disc;">';
 		/* translators: %s: language name */
-		echo '<li>' . esc_html( sprintf( __( 'Edit %s page: opens the editor so you can translate. Nothing changes until you save. Undo: use the page revisions.', 'mee-lang' ), $L ) ) . '</li>';
-		echo '<li>' . esc_html__( 'This is intentional: hides this message. Undo: use "Show hidden messages again".', 'mee-lang' ) . '</li>';
-		echo '</ul>';
-		echo '</div>';
+		$mee_out .= '<li>' . esc_html( sprintf( __( 'Edit %s page: opens the editor so you can translate. Nothing changes until you save. Undo: use the page revisions.', 'mee-lang' ), $L ) ) . '</li>';
+		$mee_out .= '<li>' . esc_html__( 'This is intentional: hides this message. Undo: use "Show hidden messages again".', 'mee-lang' ) . '</li>';
+		$mee_out .= '</ul>';
+		$mee_out .= '</div>';
 	}
-	return (string) ob_get_clean();
+	return (string) $mee_out;
 }
 
 function mee_lang_scheda_bottone_ripristino( $indirizzo ) {
@@ -249,13 +249,13 @@ function mee_lang_scheda_bottone_ripristino( $indirizzo ) {
 	if ( function_exists( 'wp_nonce_field' ) ) {
 		$nonce_html = wp_nonce_field( 'mee_lang_controllo_gruppi', '_wpnonce', true, false );
 	}
-	ob_start();
-	echo '<form method="post" action="' . esc_url( $indirizzo ) . '" style="margin:10px 0;">';
-	echo '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_ripristina" />';
-	echo $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	echo '<button type="submit" class="button">' . esc_html__( 'Show hidden messages again', 'mee-lang' ) . '</button>';
-	echo '</form>';
-	return (string) ob_get_clean();
+	$mee_out = '';
+	$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '" style="margin:10px 0;">';
+	$mee_out .= '<input type="hidden" name="action" value="mee_lang_controllo_gruppi_ripristina" />';
+	$mee_out .= $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	$mee_out .= '<button type="submit" class="button">' . esc_html__( 'Show hidden messages again', 'mee-lang' ) . '</button>';
+	$mee_out .= '</form>';
+	return (string) $mee_out;
 }
 
 function mee_lang_scheda_ripristina_azione() {
