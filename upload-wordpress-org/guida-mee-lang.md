@@ -101,9 +101,9 @@ Nella scheda **Importa**, mee-lang riconosce i plugin presenti e mostra
 "Vediamo cosa importerebbe": numero di gruppi, pagine, termini e lingue, **prima**
 di scrivere qualsiasi cosa.
 
-- Si possono importare: WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus,
-  Bogo, Falang, Sublanguage, MultilingualPress e i file esportati da Weglot
-  (CSV/XLIFF).
+- Si possono importare, **provati**: WPML, Polylang, Bogo, Falang e i file
+  esportati da Weglot (CSV/XLIFF). **In beta**: TranslatePress, qTranslate-XT,
+  WPGlobus, Sublanguage, MultilingualPress.
 - mee-lang **adotta** le pagine già tradotte, non le ricrea: scrive solo i suoi tre
   meta. Le fonti non si cancellano mai.
 - Alla fine dell'import il vecchio plugin **si spegne da solo** (non si disinstalla).

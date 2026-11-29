@@ -8,15 +8,17 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Complete bilingual translation plugin for WordPress and WooCommerce: your site language and one translation language.
+Finds errors in your multilingual site structure and explains clearly how to fix them. Calm guidance, one extra language, WooCommerce included.
 
 == Description ==
+
+**mee-lang finds errors in your multilingual site structure and explains clearly how to fix them, without alarm.** Each message says what was found, what visitors see today and what to do next.
 
 mee-lang Bilingual translates a WordPress and WooCommerce site into one additional language with real, indexed pages. It includes hreflang, title and meta description per language, JSON-LD structured data, Open Graph tags, a sitemap, per-page noindex, and a check for missing or double H1s.
 
 **GEO-ready, out of the box.** Every translation is a real page with one language per page, hreflang and structured data, so Google, ChatGPT and Perplexity understand it. No external service, no word limits, no hidden fees.
 
-**Coming from WPML, Polylang or another multilingual plugin? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import now". mee-lang adopts your existing translations, switches the old plugin off by itself (and its add-ons, such as WPML SEO), and turns on its own language switcher.
+**Coming from WPML, Polylang, Bogo, Falang or Weglot? Do NOT deactivate it first.** Keep it active, install and activate mee-lang, open mee-lang > Import and press "Import now". mee-lang adopts your existing translations, switches the old plugin off by itself (and its add-ons, such as WPML SEO), and turns on its own language switcher. Imports from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage and MultilingualPress are in beta.
 
 **WooCommerce is included:** products, variations, categories, tags, cart and checkout.
 
@@ -34,7 +36,7 @@ These are the complaints we read every week. mee-lang is built around them.
 * **"An update deleted my translations."** With mee-lang every translation is a normal WordPress page. Updates never touch your originals or your translated pages.
 * **"I have to buy more AI words."** You use your own translator key, or translate by hand for free.
 * **"My /en/ pages redirect in a loop" or "the wrong language shows up."** Each language has its own clean address and hreflang tags only for languages that really exist.
-* Import your existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot, with a preview before anything is written.
+* Import your existing translations from WPML, Polylang, Bogo, Falang or Weglot (tested), or as beta from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage or MultilingualPress, with a preview before anything is written.
 * **"After the import, Google sees a mess."** mee-lang gives every page one clean language URL and the right hreflang tags, and leaves the page text exactly as it was.
 
 = Why mee-lang =
@@ -48,7 +50,7 @@ These are the complaints we read every week. mee-lang is built around them.
 * **Your translator, your key.** Translate by hand, or connect DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model with your own API key. Nothing passes through our servers.
 * **Never pay twice for the same sentence.** A glossary and a translation memory are checked first: text already translated is reused, not sent again.
 * **Fast pages.** Your visitors never wait for a translation service: shop texts are read from local memory.
-* **Import from WPML or Polylang.** mee-lang imports translations, categories and tags from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and from the files you export from Weglot. It shows a preview first, keeps a copy of the original data and can be undone.
+* **Import from WPML or Polylang.** mee-lang imports translations, categories and tags from WPML, Polylang, Bogo, Falang and Weglot (tested), and as beta from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage and MultilingualPress. It shows a preview first, keeps a copy of the original data and can be undone.
 
 = Bilingual product and separate Pro plugin =
 
@@ -81,10 +83,10 @@ Filters: `mee_lang_lingue_attive`, `mee_lang_lingue_disponibili`, `mee_lang_forn
 
 == Installation ==
 
-= Moving from WPML, Polylang or another multilingual plugin =
+= Moving from WPML, Polylang, Bogo, Falang or Weglot =
 
 0. The plugin says so itself: until a translation language exists, every tab shows "First step: import the language", with the button that opens the Import tab.
-1. Leave WPML (or Polylang, TranslatePress...) ACTIVE. Do not deactivate it.
+1. Leave WPML (or Polylang, Bogo, Falang, Weglot, or a beta plugin such as qTranslate-XT, TranslatePress, WPGlobus, Sublanguage or MultilingualPress) ACTIVE. Do not deactivate it.
 2. Install and activate mee-lang. Your site keeps working with the old plugin.
 3. Go to mee-lang > Import and press "Import now". Wait for the progress bar to finish.
 4. At the end mee-lang deactivates the old plugin by itself, switches on its language switcher and keeps your home page in the site language.
@@ -131,9 +133,9 @@ Yes. Translate automatically, then open any translated page and correct it by ha
 
 No, the shop is built in.
 
-= Can I import translations I already made with WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang, Sublanguage or Weglot? =
+= Can I import translations I already made with WPML, Polylang, Bogo, Falang, Weglot or another multilingual plugin? =
 
-Yes. mee-lang reads the existing translations from WPML, Polylang, TranslatePress, qTranslate-XT, WPGlobus, Bogo, Falang and Sublanguage, and writes only its own meta. Weglot keeps translations in its own cloud: export them from Weglot as CSV or XLIFF and upload the files in the Import tab. Every translation is visible right after the import, and drafts stay drafts. At the end the old plugin is turned off, not deleted: "Undo the import" turns it back on and puts everything back as it was.
+Yes. mee-lang reads the existing translations from WPML, Polylang, Bogo, Falang and Weglot (tested), and writes only its own meta. Weglot keeps translations in its own cloud: export them from Weglot as CSV or XLIFF and upload the files in the Import tab. Imports from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage and MultilingualPress are in beta. Every translation is visible right after the import, and drafts stay drafts. At the end the old plugin is turned off, not deleted: "Undo the import" turns it back on and puts everything back as it was.
 
 = Does the import change my site? =
 
@@ -147,4 +149,4 @@ In Translate, choose "Strings": each sentence shows the plugin or theme it comes
 
 = 1.0.0 =
 
-First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, Open Graph tags for social previews, per‑page noindex, a wrong‑H1 check, a Google Search Console verification field, a sitemap with all languages, translation providers with client API key, WooCommerce inside, import from WPML, Polylang and eight other plugins. Menus follow the page language in block themes too: a link in the Navigation block that points to a page or an internal link points to the copy in the language being viewed, and stays as it was when that copy is missing or a draft. When the old plugin's default language differs from the WordPress site language, the import sets the site language to match it, so the site stays exactly as it was, and a notice says so at the end; "Undo the import" puts the setting back. Translations keep the same slug as the original in every language, as with WPML: saving a page never adds "-2" to its address. Post categories and tags are the same in every language, like a "Not translatable" taxonomy in WPML: the import merges the per-language copies into one term, old category addresses keep working, and "Undo the import" or uninstalling puts every post back in its old terms. Each category and tag keeps one description per language: the edit screen has a "Description" field for every translation language, and the old per-language descriptions come back on their own after the import. The hreflang x-default tag is always printed, as Google recommends. Category and tag archives now print their hreflang tags and the language switcher points to the same archive in each language.
+First release. hreflang engine, linked copies, six‑tab panel (Import, Languages, Translate, Shop, SEO, Settings), SEO tab (title, meta description and image alt text per language), JSON-LD for AI search, Open Graph tags for social previews, per‑page noindex, a wrong‑H1 check, a Google Search Console verification field, a sitemap with all languages, translation providers with client API key, WooCommerce inside, import from WPML, Polylang, Bogo, Falang and Weglot (tested), and from qTranslate-XT, TranslatePress, WPGlobus, Sublanguage and MultilingualPress (beta). Menus follow the page language in block themes too: a link in the Navigation block that points to a page or an internal link points to the copy in the language being viewed, and stays as it was when that copy is missing or a draft. When the old plugin's default language differs from the WordPress site language, the import sets the site language to match it, so the site stays exactly as it was, and a notice says so at the end; "Undo the import" puts the setting back. Translations keep the same slug as the original in every language, as with WPML: saving a page never adds "-2" to its address. Post categories and tags are the same in every language, like a "Not translatable" taxonomy in WPML: the import merges the per-language copies into one term, old category addresses keep working, and "Undo the import" or uninstalling puts every post back in its old terms. Each category and tag keeps one description per language: the edit screen has a "Description" field for every translation language, and the old per-language descriptions come back on their own after the import. The hreflang x-default tag is always printed, as Google recommends. Category and tag archives now print their hreflang tags and the language switcher points to the same archive in each language.
