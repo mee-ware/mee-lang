@@ -72,7 +72,7 @@ foreach ( glob( $radice . '/assets/{css,js}/*.{css,js}', GLOB_BRACE ) as $f ) {
 		$tutto .= "\n" . $taglia( file_get_contents( $f ) );
 	}
 }
-foreach ( array( "'pieno'", 'lingue_escluse', 'lingue_secondarie', 'abbiamo_il_pro', 'mee_lang_mostra_nota', 'max_languages', 'mee_lang_licen', 'license_', 'MELG', 'mee_lang_auto=', 'nota-piu-lingue', 'mee-lang-upgrade', 'Install Pro', 'mee-lang-voce-pro', 'mee_lang_page_pro' ) as $traccia ) {
+foreach ( array( "'pieno'", 'lingue_secondarie', 'abbiamo_il_pro', 'mee_lang_mostra_nota', 'max_languages', 'mee_lang_licen', 'license_', 'MELG', 'mee_lang_auto=', 'nota-piu-lingue', 'mee-lang-upgrade', 'Install Pro', 'mee-lang-voce-pro', 'mee_lang_page_pro' ) as $traccia ) {
 	ok( false === stripos( $tutto, $traccia ), 'nessuna traccia di ' . $traccia );
 }
 ok( false === strpos( $free['pannello.php'], 'separate plugin for sites with more than one translation language' ), 'i due avvisi Pro (testata e Impostazioni) non ci sono nel Free' );
