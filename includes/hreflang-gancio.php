@@ -130,7 +130,7 @@ function mee_lang_hreflang_chiudi() {
 		$nostri = (string) $memoria['nostri'];
 		$memoria['nostri'] = '';
 		if ( '' !== $nostri && false === stripos( ob_get_contents(), 'hreflang' ) ) {
-			echo $nostri;
+			echo $nostri; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		return;
 	}
@@ -140,7 +140,7 @@ function mee_lang_hreflang_chiudi() {
 		$memoria['aperto'] = false;
 		$memoria['nostri'] = '';
 		if ( '' !== $nostri && false === stripos( ob_get_contents(), 'hreflang' ) ) {
-			echo $nostri;
+			echo $nostri; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		return;
 	}
@@ -154,7 +154,7 @@ function mee_lang_hreflang_chiudi() {
 	$testa  = ob_get_clean();
 	if ( '' === $nostri ) {
 		if ( false !== $testa ) {
-			echo $testa;
+			echo $testa; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		return;
 	}
@@ -164,7 +164,7 @@ function mee_lang_hreflang_chiudi() {
 	if ( false !== stripos( $testa, 'hreflang' ) ) {
 		$nostri = '';
 	}
-	echo $testa . $nostri;
+	echo $testa . $nostri; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 
 /**
@@ -179,7 +179,7 @@ function mee_lang_hreflang_chiudi_tardi() {
 		$memoria['aperto'] = false;
 		$testa = ob_get_clean();
 		if ( false !== $testa ) {
-			echo $testa;
+			echo $testa; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		return;
 	}
@@ -187,9 +187,9 @@ function mee_lang_hreflang_chiudi_tardi() {
 	if ( '' !== $nostri && false === stripos( ob_get_contents(), 'hreflang' ) ) {
 		$testa = ob_get_clean();
 		if ( false !== $testa ) {
-			echo $testa . $nostri;
+			echo $testa . $nostri; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		} else {
-			echo $nostri;
+			echo $nostri; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}
 }

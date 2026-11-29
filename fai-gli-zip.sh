@@ -1,9 +1,13 @@
 #!/bin/bash
-# Two packages from one source: mee-lang.zip (Free) and mee-lang-pro.zip (Pro).
-# The source IS the Pro. The Free loses the Pro-only files and every block
-# between the SOLO-PRO and FINE-SOLO-PRO marks, so nothing is left to unlock.
-# Copied from mee-table-esperienze/fai-gli-zip.sh: zips in ~/Sviluppo_Locale,
-# .mo and .pot inside, .po outside.
+# Due pacchetti da un solo sorgente: mee-lang.zip (Free) e mee-lang-pro.zip (Pro).
+# Il sorgente E' il Pro. Il Free perde i file solo-Pro e ogni blocco fra i segni
+# SOLO-PRO e FINE-SOLO-PRO, cosi' non resta niente da sbloccare.
+# [free-bilingue] Sul ramo free-bilingue il Pro non esiste piu' come sorgente
+# (licenza e capacita' rimosse, non marcate): qui si costruisce SOLO il Free.
+# Se un giorno il sorgente Pro torna (licenza.php presente), il Pro si rifa' da
+# solo, senza toccare questo file.
+# Copiato da mee-table-esperienze/fai-gli-zip.sh: zip in ~/Sviluppo_Locale,
+# .mo e .pot dentro, .po fuori.
 set -euo pipefail
 QUI="$(cd "$(dirname "$0")" && pwd)"
 MODALITA="${1:-}"
@@ -21,6 +25,10 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 SOLO_PRO=(includes/capacita.php includes/licenza.php includes/editor-copia.php includes/editor-campi.php includes/traduzione-inline.php assets/js/editor-metabox.js assets/js/editor-inline-gutenberg.js)
+# [free-bilingue] Il Pro esiste come sorgente solo se c'e' includes/licenza.php.
+# Senza licenza il pacchetto Pro non si puo' costruire: si fa il solo Free.
+FACCIO_PRO=0
+[ -f "$QUI/includes/licenza.php" ] && FACCIO_PRO=1
 
 # [13/11/2026] NIENTE ZIP CON CORREZIONI IN SOSPESO (ordine del titolare):
 # prima si finiscono e si committano tutte le modifiche, poi si impacchetta
@@ -41,10 +49,14 @@ if ! cancello_robot "$QUI"; then
 	echo "ATTENZIONE: il robot non ha percorso questa versione (puoi lanciarlo a mano: bash tests/robot-bottoni.sh). Lo zip esce lo stesso."
 fi
 
-for SLUG in mee-lang mee-lang-pro; do
+for SLUG in mee-lang; do
 	mkdir -p "$TMP/$SLUG"
 	( cd "$QUI" && cp -R mee-lang.php uninstall.php readme.txt LICENSE includes assets languages "$TMP/$SLUG/" )
 done
+if [ "$FACCIO_PRO" = 1 ]; then
+	mkdir -p "$TMP/mee-lang-pro"
+	( cd "$QUI" && cp -R mee-lang.php uninstall.php readme.txt LICENSE includes assets languages "$TMP/mee-lang-pro/" )
+fi
 
 # Free: no Pro file, no Pro block.
 for F in "${SOLO_PRO[@]}"; do
@@ -68,6 +80,7 @@ if grep -rniE "$TRACCE" --include='*.php' --include='*.js' --include='*.css' --i
 fi
 
 # Pro: its own folder and its own name, so an update of the Free never overwrites it.
+if [ "$FACCIO_PRO" = 1 ]; then
 mv "$TMP/mee-lang-pro/mee-lang.php" "$TMP/mee-lang-pro/mee-lang-pro.php"
 perl -pi -e 's{^ \* Plugin Name: .*$}{ * Plugin Name: mee-lang Pro}' "$TMP/mee-lang-pro/mee-lang-pro.php"
 if ! grep -q '^ \* Plugin Name: mee-lang Pro$' "$TMP/mee-lang-pro/mee-lang-pro.php"; then
@@ -108,8 +121,9 @@ for f in "$TMP/mee-lang-pro/languages/"*; do
 		mee-lang.pot) mv "$f" "$(dirname "$f")/mee-lang-pro.pot" ;;
 	esac
 done
+fi
 
-for SLUG in mee-lang mee-lang-pro; do
+for SLUG in mee-lang; do
 	find "$TMP/$SLUG" -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
 	rm -f "$FUORI/$SLUG.zip"
 	( cd "$TMP" && zip -qr "$FUORI/$SLUG.zip" "$SLUG" -x '*.DS_Store' '*.po' )

@@ -1735,7 +1735,7 @@ function mee_lang_vista_traduci() {
 								$mee_out = '';
 								if ( $colonna === $sito_tabella ) {
 									$mee_out .= '<span class="mee-lang-punto mee-lang-punto-ok" title="' . esc_attr__( 'original', 'mee-lang' ) . '">&#9679;</span>';
-									echo $mee_out;
+									echo $mee_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- composto con esc_attr/esc_html
 									continue;
 								}
 								$id_copia = (int) mee_lang_id_copia( (int) $pagina->ID, $colonna );
@@ -1770,7 +1770,7 @@ function mee_lang_vista_traduci() {
 										$mee_out .= '<span class="mee-lang-punto mee-lang-punto-manca" title="' . esc_attr__( 'not translated', 'mee-lang' ) . '">&mdash;</span>';
 									}
 								}
-								echo $mee_out;
+								echo $mee_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- composto con esc_attr/esc_html
 								?>
 							</td>
 						<?php endforeach; ?>
@@ -2338,7 +2338,7 @@ function mee_lang_vista_seo() {
 				if ( ! empty( $testi_h1 ) ) {
 					$testi_accorciati = array();
 					foreach ( $testi_h1 as $t ) {
-						$t = trim( strip_tags( $t ) );
+						$t = trim( wp_strip_all_tags( $t ) );
 						if ( '' !== $t ) {
 							$testi_accorciati[] = wp_trim_words( $t, 10, '...' );
 						}
