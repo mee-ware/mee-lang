@@ -798,16 +798,18 @@ function mee_lang_avviso_da_aggiornare() {
 
 	$indirizzo = admin_url( 'admin.php' );
 
+	/* Una fascia sola, con dentro una riga per ogni promemoria: piu' avvisi
+	   impilati sembravano errori diversi, e non lo sono. */
+	echo '<div class="notice notice-warning mee-lang-avviso">';
 	foreach ( $righe as $riga ) {
-		echo '<div class="notice notice-warning mee-lang-avviso">';
 		echo '<p class="mee-lang-avviso-riga">';
 		echo '<span class="mee-lang-avviso-testo">' . esc_html( $riga['testo'] ) . '</span>';
 		echo '<a class="mee-lang-bottone mee-lang-bottone-avviso" href="' . esc_url( add_query_arg( array( 'page' => mee_lang_slug_pannello(), 'scheda' => $riga['scheda'] ), $indirizzo ) ) . '">';
 		echo esc_html__( 'See which', 'mee-lang' );
 		echo '</a>';
 		echo '</p>';
-		echo '</div>';
 	}
+	echo '</div>';
 }
 
 /**
