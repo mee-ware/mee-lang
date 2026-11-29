@@ -243,22 +243,18 @@ function risolvi_vecchie( $u, $vars ) {
 /* Dati finti                                                          */
 /* ------------------------------------------------------------------ */
 
-/* Attive: it (lingua del sito), de, en, nl. FR NON e' attiva. */
-update_option( 'mee_lang_lingue', array( 'de', 'en', 'nl' ) );
+/* Free bilingue: it (lingua del sito) + de. */
+update_option( 'mee_lang_lingua_traduzione', 'de' );
 
-/* 1/2/3: chi-siamo, con lo slug normale suffissato. */
+/* 1/2: chi-siamo, con lo slug normale suffissato. */
 post_finto( 1, 'Chi siamo', 'chi-siamo' );
 post_finto( 2, 'Uber uns', 'chi-siamo-de' );
-post_finto( 3, 'About us', 'chi-siamo-en' );
 update_post_meta( 1, 'mee_lang', 'it' );
 update_post_meta( 2, 'mee_lang', 'de' );
-update_post_meta( 3, 'mee_lang', 'en' );
 update_post_meta( 2, 'mee_lang_base', 1 );
-update_post_meta( 3, 'mee_lang_base', 1 );
-$gruppo123 = array( 'it' => 1, 'de' => 2, 'en' => 3 );
-update_post_meta( 1, 'mee_lang_gruppo', $gruppo123 );
-update_post_meta( 2, 'mee_lang_gruppo', $gruppo123 );
-update_post_meta( 3, 'mee_lang_gruppo', $gruppo123 );
+$gruppo12 = array( 'it' => 1, 'de' => 2 );
+update_post_meta( 1, 'mee_lang_gruppo', $gruppo12 );
+update_post_meta( 2, 'mee_lang_gruppo', $gruppo12 );
 
 /* 4/5: la home (page_on_front). */
 post_finto( 4, 'Benvenuti', 'home' );
@@ -423,14 +419,14 @@ ok( ( $v['error'] ?? '' ) === '404', 'regole nuove: /de/non-esiste/ (nessuna cop
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'prodotti' ) );
 ok( ( $v['error'] ?? '' ) === '404', 'regole nuove: /de/prodotti/ (copia in bozza) chiede 404' );
 
-$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'shop' ) );
-ok( 'product' === ( $v['post_type'] ?? '' ) && ! isset( $v['page_id'] ) && ! isset( $v['error'] ), '/nl/shop/ -> archivio prodotti' );
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'shop' ) );
+ok( 'product' === ( $v['post_type'] ?? '' ) && ! isset( $v['page_id'] ) && ! isset( $v['error'] ), '/de/shop/ -> archivio prodotti' );
 
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'shop/page/2' ) );
 ok( 'product' === ( $v['post_type'] ?? '' ) && (int) ( $v['paged'] ?? 0 ) === 2, '/de/shop/page/2/ -> archivio prodotti con paged' );
 
-$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'shop/feed' ) );
-ok( 'product' === ( $v['post_type'] ?? '' ) && 'feed' === ( $v['feed'] ?? '' ), '/nl/shop/feed/ -> archivio prodotti con feed' );
+$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'shop/feed' ) );
+ok( 'product' === ( $v['post_type'] ?? '' ) && 'feed' === ( $v['feed'] ?? '' ), '/de/shop/feed/ -> archivio prodotti con feed' );
 
 $v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'de', 'mee_lang_percorso' => 'chi-siamo/feed' ) );
 ok( (int) ( $v['p'] ?? $v['page_id'] ?? 0 ) === 2, '/de/chi-siamo/feed/ -> pagina tedesca con feed' );
@@ -444,7 +440,6 @@ ok( '404' === ( $v['error'] ?? '' ), '/de/altro/ -> 404' );
 echo "mee_lang_url_trova\n";
 
 ok( mee_lang_url_trova( 'chi-siamo', 'de' ) === 2, 'trova: chi-siamo + de = copia con suffisso' );
-ok( mee_lang_url_trova( 'chi-siamo', 'en' ) === 3, 'trova: chi-siamo + en = copia inglese' );
 ok( mee_lang_url_trova( 'contatti', 'de' ) === 7, 'trova: copia rinominata via gruppo' );
 ok( mee_lang_url_trova( 'servizi', 'de' ) === 9, 'trova: copia senza meta via gruppo' );
 ok( mee_lang_url_trova( 'prezzi', 'de' ) === 11, 'trova: rinominata e senza meta via gruppo' );
@@ -468,7 +463,6 @@ echo "permalink\n";
 
 ok( get_permalink( 1 ) === 'https://sito.test/chi-siamo/', 'LA LINGUA BASE NON SI PREFISSA: la pagina italiana resta /chi-siamo/' );
 ok( get_permalink( 2 ) === 'https://sito.test/de/chi-siamo/', 'la copia tedesca si vede come /de/chi-siamo/ (avuto ' . get_permalink( 2 ) . ')' );
-ok( get_permalink( 3 ) === 'https://sito.test/en/chi-siamo/', 'la copia inglese si vede come /en/chi-siamo/' );
 ok( get_permalink( 5 ) === 'https://sito.test/de/', 'la home tedesca si vede come /de/ (avuto ' . get_permalink( 5 ) . ')' );
 ok( get_permalink( 9 ) === 'https://sito.test/servizi-de/', 'un post senza meta lingua non viene toccato' );
 
@@ -481,29 +475,6 @@ echo "ogni copia tiene il suo slug\n";
 /* [5/11/2026] breedartstudios.net: /it/servizi/ diventava /it/services/ e girava in tondo con WPML. */
 ok( get_permalink( 7 ) === home_url( '/de/kontakt/' ), 'la copia rinominata tiene il suo slug (avuto ' . get_permalink( 7 ) . ')' );
 ok( get_permalink( 2 ) === home_url( '/de/chi-siamo/' ), 'la copia con lo stesso slug resta uguale' );
-
-
-echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
-
-/* ------------------------------------------------------------------ */
-/* Scenario noweapon: pagina tradotta con slug "shop" in nl (ID 4179)    */
-/* ------------------------------------------------------------------ */
-$GLOBALS['__post'][4179] = (object) array(
-    'ID' => 4179, 'post_type' => 'page', 'post_status' => 'publish',
-    'post_title' => 'Shop NL', 'post_content' => '', 'post_excerpt' => '',
-    'post_name' => 'shop', 'post_author' => 1,
-);
-$GLOBALS['__meta'][4179]['mee_lang'] = array( 'nl' );
-if ( ! function_exists( 'mee_lang_lingua_del_post' ) ) {
-    function mee_lang_lingua_del_post( $id ) { return (int) $id === 4179 ? 'nl' : ''; }
-}
-if ( ! function_exists( 'mee_lang_url_trova' ) ) {
-    function mee_lang_url_trova( $percorso, $lingua ) { return 'shop' === $percorso && 'nl' === $lingua ? 4179 : 0; }
-}
-$v = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'shop' ) );
-$ok = ( $v['post_type'] ?? '' ) === 'product' && ! isset( $v['page_id'] ) && ! isset( $v['error'] );
-echo ( $ok ? '  ok   ' : '  NO   ' ) . "/nl/shop/ -> archivio prodotti anche con pagina nl slug shop\n";
-$ko += $ok ? 0 : 1;
 
 echo $ko === 0 ? "TUTTO VERDE\n" : "$ko prove ROSSE\n";
 exit( $ko === 0 ? 0 : 1 );
