@@ -153,7 +153,7 @@ update_post_meta( $id_en, 'mee_lang_base', 20 );
 update_post_meta( $id_en, 'mee_lang_gruppo', array( 'it' => 20, 'en' => 21 ) );
 
 vai_su( 20 );
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en', 'de' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 
 /* ---------------------------------------------------------------- *
  * 1. La catena di priorita'                                        *
@@ -167,7 +167,7 @@ ok( mee_lang_lingua_corrente() === 'en', 'sulla copia: la lingua della copia' );
 
 /* Il meta del post viene PRIMA di ?lang=: una pagina che sa la sua lingua non
    si fa spostare dall'indirizzo. */
-$GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'en', 'de' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 $_GET['lang'] = 'de';
 ok( mee_lang_lingua_corrente() === 'en', 'il meta del post vince su ?lang=' );
 unset( $_GET['lang'] );
