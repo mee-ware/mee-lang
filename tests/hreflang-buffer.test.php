@@ -6,6 +6,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 $GLOBALS['__azioni'] = array();
 function add_action( $g, $f, $p = 10 ) { $GLOBALS['__azioni'][ $g ][] = $f; }
 function add_filter() {}
+function apply_filters() { return func_get_arg(1); }
 function is_singular() { return true; }
 function is_tax() { return false; }
 function is_category() { return false; }
