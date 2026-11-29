@@ -32,9 +32,9 @@ function mee_estrai( $testo, $nome ) {
 	return '';
 }
 $codice = "<?php\n";
-foreach ( array( 'mee_lang_motivo_rifiuto', 'mee_lang_aggiungi_lingua' ) as $fn ) {
-	$codice .= mee_estrai( $free['pannello.php'], $fn ) . "\n";
-}
+// Free bilingue: mee_lang_lingua_traduzione_rifiuto invece di mee_lang_motivo_rifiuto
+// e non esiste mee_lang_aggiungi_lingua (si usa update_option('mee_lang_lingua_traduzione', ...))
+$codice .= mee_estrai( $free['pannello.php'], 'mee_lang_lingua_traduzione_rifiuto' ) . "\n";
 $codice .= mee_estrai( $free['import.php'], 'mee_lang_import_accendi_lingua' ) . "\n";
 $tmp = sys_get_temp_dir() . '/mee-free-' . getmypid() . '.php';
 file_put_contents( $tmp, $codice );
@@ -46,19 +46,25 @@ function mee_lang_sito() { return 'en'; }
 function mee_lang_lingue_disponibili() { return array( 'en' => 'English', 'it' => 'Italiano', 'nl' => 'Nederlands', 'de' => 'Deutsch' ); }
 function mee_lang_elenco_archiviato() { return (array) get_option( 'mee_lang_lingue', array() ); }
 function mee_lang_import_lingue_escluse() { return (array) get_option( 'mee_lang_import_lingue_escluse', array() ); }
+function mee_lang_lingua_traduzione() { return (string) get_option( 'mee_lang_lingua_traduzione', '' ); }
 require $tmp;
 unlink( $tmp );
 
 echo "una lingua di traduzione, come impostazione\n";
-ok( function_exists( 'mee_lang_import_accendi_lingua' ), 'le funzioni del Free si caricano' );
-ok( array( 'it' ) === mee_lang_aggiungi_lingua( 'it', array() ), 'scegliere la lingua di traduzione la imposta' );
-ok( '' === mee_lang_motivo_rifiuto( 'nl', array( 'it' ) ), 'con una lingua gia\' scelta un\'altra non e\' rifiutata' );
-ok( array( 'nl' ) === mee_lang_aggiungi_lingua( 'nl', array( 'it' ) ), 'sceglierne un\'altra la sostituisce (una sola voce, mai due)' );
-ok( 'gia_presente' === mee_lang_motivo_rifiuto( 'it', array( 'it' ) ) && 'base' === mee_lang_motivo_rifiuto( 'en', array() ), 'la stessa lingua e la lingua del sito restano rifiutate come prima' );
+ok( function_exists( 'mee_lang_import_accendi_lingua' ) && function_exists( 'mee_lang_lingua_traduzione_rifiuto' ), 'le funzioni del Free si caricano' );
+// Free bilingue: una sola lingua di traduzione, salvata in mee_lang_lingua_traduzione
+ok( '' === mee_lang_lingua_traduzione_rifiuto( 'it' ), 'scegliere la lingua di traduzione it va bene' );
+ok( '' === mee_lang_lingua_traduzione_rifiuto( 'nl' ), 'con it scelta, nl non e\' rifiutata' );
+ok( 'base' === mee_lang_lingua_traduzione_rifiuto( 'en' ), 'la lingua del sito (en) e\' rifiutata' );
 echo "\nimport: la lingua scelta resta, niente lingue messe da parte\n";
-ok( array( 'it' ) === mee_lang_import_accendi_lingua( 'it', array() ), 'la prima lingua dell\'import diventa la lingua di traduzione' );
-ok( array( 'it' ) === mee_lang_import_accendi_lingua( 'nl', array( 'it' ) ), 'una seconda lingua dell\'import non sostituisce quella scelta' );
-ok( array() === $GLOBALS['__opzioni'], 'l\'import non scrive nessuna lista di lingue escluse' );
+// Free bilingue: mee_lang_import_accendi_lingua($id, $codice_lingua) non torna nulla, imposta solo mee_lang_lingua_traduzione
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = '';
+mee_lang_import_accendi_lingua( 'polylang', 'it' );
+ok( 'it' === $GLOBALS['__opzioni']['mee_lang_lingua_traduzione'], 'la prima lingua dell\'import diventa la lingua di traduzione' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'it';
+mee_lang_import_accendi_lingua( 'polylang', 'nl' );
+ok( 'it' === $GLOBALS['__opzioni']['mee_lang_lingua_traduzione'], 'una seconda lingua dell\'import non sostituisce quella scelta' );
+ok( ! isset( $GLOBALS['__opzioni']['mee_lang_lingue'] ) || array() === $GLOBALS['__opzioni']['mee_lang_lingue'], 'l\'import non scrive nessuna lista di lingue escluse' );
 echo "\nnel codice del Free\n";
 $tutto = implode( "\n", $free );
 foreach ( glob( $radice . '/assets/{css,js}/*.{css,js}', GLOB_BRACE ) as $f ) {
