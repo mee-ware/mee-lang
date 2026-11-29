@@ -881,7 +881,7 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 		   pagine collegate ma solo l'inglese attivo. Solo le lingue che hanno
 		   davvero una pagina (una prima versione accendeva tutto l'elenco di
 		   WPML, spagnolo compreso, che Breed non ha). Stessa regola del
-		   pannello (mee_lang_aggiungi_lingua): oltre il tetto delle lingue la
+		   pannello: oltre il tetto delle lingue la
 		   lingua resta spenta. */
 		/* Le lingue si accendono tramite mee_lang_import_accendi_lingua( $id, $seconda ). */
 
@@ -1663,7 +1663,7 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 		   qTranslate non hanno pagine, solo stringhe, e senza questo passo
 		   spento il vecchio plugin /it/ e /nl/ davano 301/404. Solo le lingue
 		   che hanno davvero stringhe e dentro il tetto delle lingue. */
-		if ( ! empty( $accendere ) && function_exists( 'mee_lang_aggiungi_lingua' ) && true ) {
+		if ( ! empty( $accendere ) ) {
 			$prima_lingue = mee_lang_lingua_traduzione();
 			$dopo_lingue  = $prima_lingue;
 			foreach ( array_keys( $accendere ) as $lingua_usata ) {
