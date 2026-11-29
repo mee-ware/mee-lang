@@ -323,8 +323,9 @@ function mee_lang_wpml_codici_ignoti() {
 	$usate = array();
 	if ( mee_lang_wpml_tabella_esiste( 'icl_translations' ) ) {
 		$tabella = mee_lang_wpml_tabella( 'icl_translations' );
+		$coppia = mee_lang_import_coppia( 'wpml', array( 'seconda' => mee_lang_lingua_traduzione() ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- tabella da $wpdb->prefix, WHERE gia' preparato
-		$usate = (array) $wpdb->get_col( "SELECT DISTINCT language_code FROM {$tabella} WHERE " . mee_lang_wpml_where_tipi() );
+		$usate = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT language_code FROM {$tabella} WHERE " . mee_lang_wpml_where_tipi() . " AND language_code IN (%s,%s)", $coppia['base'], $coppia['seconda'] ) );
 	}
 	$fuori = array();
 	foreach ( mee_lang_wpml_mappa_lingue() as $codice => $nostro ) {
@@ -455,7 +456,8 @@ function mee_lang_wpml_non_originali() {
 	}
 	$tabella = mee_lang_wpml_tabella( 'icl_translations' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- nome tabella costruito col prefisso di WordPress
-	$ids = $wpdb->get_col( $wpdb->prepare( "SELECT element_id FROM {$tabella} WHERE element_type LIKE %s AND language_code <> %s", 'post\_%', $base ) );
+	$coppia = mee_lang_import_coppia( 'wpml', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ids    = $wpdb->get_col( $wpdb->prepare( "SELECT element_id FROM {$tabella} WHERE element_type LIKE %s AND language_code IN (%s,%s)", 'post\\_%', $coppia['base'], $coppia['seconda'] ) );
 
 	return array_map( 'intval', (array) $ids );
 }
@@ -1083,7 +1085,8 @@ function mee_lang_wpml_sole() {
 	$base    = (string) mee_lang_wpml_lingua_base();
 	$where   = mee_lang_wpml_where_tipi();
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name built from $wpdb->prefix
-	$righe = $wpdb->get_results( $wpdb->prepare( "SELECT t.element_id, t.language_code FROM {$tabella} t INNER JOIN {$wpdb->posts} p ON p.ID = t.element_id WHERE {$where} AND p.post_status = 'publish' AND t.language_code <> %s AND (SELECT COUNT(*) FROM {$tabella} a WHERE a.trid = t.trid) = 1", $base ) );
+	$coppia = mee_lang_import_coppia( 'wpml', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$righe  = $wpdb->get_results( $wpdb->prepare( "SELECT t.element_id, t.language_code FROM {$tabella} t INNER JOIN {$wpdb->posts} p ON p.ID = t.element_id WHERE {$where} AND p.post_status = 'publish' AND t.language_code IN (%s,%s) AND (SELECT COUNT(*) FROM {$tabella} a WHERE a.trid = t.trid) = 1", $coppia['base'], $coppia['seconda'] ) );
 	$fuori = array();
 	foreach ( (array) $righe as $riga ) {
 		$fuori[ (int) $riga->element_id ] = (string) $riga->language_code;
