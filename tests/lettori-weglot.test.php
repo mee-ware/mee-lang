@@ -46,9 +46,25 @@ function wp_upload_dir() {
 	return array( 'basedir' => $mee_lang_test_upload_base );
 }
 
+/* Il lettore chiama mee_lang_import_coppia(), che in produzione arriva da
+   import.php: qui la si carica davvero. Il suo guard in testa chiede
+   mee_lang_normalizza_codice (pannello.php): la si finge prima, con la stessa
+   identica regola, cosi' pannello.php resta fuori (WordPress NON si carica). */
+if ( ! function_exists( 'mee_lang_normalizza_codice' ) ) {
+	function mee_lang_normalizza_codice( $codice ) {
+		return sanitize_key( (string) $codice );
+	}
+}
+if ( ! function_exists( 'mee_lang_import_coppia' ) ) {
+	require __DIR__ . '/../includes/import.php';
+}
 require __DIR__ . '/../includes/lingue.php';
 require __DIR__ . '/../includes/lettori.php';
 require __DIR__ . '/../includes/lettori-weglot.php';
+
+/* Il Free e' bilingue: lingua del sito (en) piu' UNA sola lingua di
+   traduzione (fr). L'it di Weglot resta fuori. */
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'fr';
 
 echo "== 1. riconoscimento ==\n";
 $GLOBALS['__wg2_presente'] = true;
@@ -59,10 +75,10 @@ ok( mee_lang_wg2_presente(), 'presente con impostazioni' );
 
 echo "== 2. lingue e base ==\n";
 $lingue = mee_lang_wg2_lingue();
-ok( array( 'en', 'fr', 'it' ) === $lingue, 'tre lingue lette: ' . json_encode( $lingue ) );
+ok( array( 'en', 'fr' ) === $lingue, 'coppia bilingue letta (en, fr), l\'it resta fuori: ' . json_encode( $lingue ) );
 ok( 'en' === mee_lang_wg2_lingua_base(), 'lingua base en' );
 $mappa = mee_lang_wg2_mappa_lingue();
-ok( 'en' === ( $mappa['en'] ?? '' ) && 'fr' === ( $mappa['fr'] ?? '' ) && 'it' === ( $mappa['it'] ?? '' ), 'mappa lingue' );
+ok( 'en' === ( $mappa['en'] ?? '' ) && 'fr' === ( $mappa['fr'] ?? '' ) && ! isset( $mappa['it'] ), 'mappa lingue sulla coppia bilingue' );
 
 echo "== 3. stringhe normalizzate dalla cache locale ==\n";
 $GLOBALS['__wg2_stringhe'] = array(
@@ -79,7 +95,7 @@ ok( 1 === count( $small ) && 'Welcome' === ( $small[0]['originale'] ?? '' ), 'pa
 
 echo "== 4. dry run ==\n";
 $dry = mee_lang_wg2_dry_run();
-ok( array( 'fr', 'it' ) === $dry['lingue'], 'dry_run lingue fr,it: ' . json_encode( $dry['lingue'] ) );
+ok( array( 'fr' ) === $dry['lingue'], 'dry_run lingue fr (la base en non si conta): ' . json_encode( $dry['lingue'] ) );
 ok( 2 === $dry['stringhe'], 'dry_run stringhe 2' );
 ok( 0 === $dry['gruppi'], 'zero gruppi' );
 
