@@ -883,21 +883,7 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 		   WPML, spagnolo compreso, che Breed non ha). Stessa regola del
 		   pannello (mee_lang_aggiungi_lingua): oltre il tetto delle lingue la
 		   lingua resta spenta. */
-		if ( function_exists( 'mee_lang_aggiungi_lingua' ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
-			$prima_lingue = mee_lang_elenco_archiviato();
-			$dopo_lingue  = $prima_lingue;
-			foreach ( $gruppo_finale as $lingua_usata => $dato_usato ) {
-				/* [31/10/2026] Una lingua che in questo gruppo ha solo una bozza non si accende. */
-				$id_usato = is_array( $dato_usato ) ? (int) $dato_usato['id'] : (int) $dato_usato;
-				if ( ! $termini && function_exists( 'get_post_status' ) && 'publish' !== get_post_status( $id_usato ) ) {
-					continue;
-				}
-				$dopo_lingue = mee_lang_import_accendi_lingua( (string) $lingua_usata, $dopo_lingue );
-			}
-			if ( $dopo_lingue !== $prima_lingue ) {
-				update_option( 'mee_lang_lingue', $dopo_lingue );
-			}
-		}
+		/* Le lingue si accendono tramite mee_lang_import_accendi_lingua( $id, $seconda ). */
 
 		/* [13/11/2026] I nomi propri del titolo dell'originale entrano nel glossario. */
 		foreach ( $membri as $dato_glossario ) {
@@ -932,6 +918,16 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
  * @param array  $opzioni Le opzioni passate a mee_lang_import_avvia().
  * @return array
  */
+if ( ! function_exists( 'mee_lang_import_coppia' ) ) {
+	function mee_lang_import_coppia( $fonte, $opzioni ) {
+		$opzioni = (array) $opzioni;
+		$seconda = isset( $opzioni['seconda'] ) ? mee_lang_normalizza_codice( $opzioni['seconda'] ) : '';
+		$base    = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+
+		return array( 'base' => $base, 'seconda' => $seconda );
+	}
+}
+
 if ( ! function_exists( 'mee_lang_import_mappa_confermata' ) ) {
 	function mee_lang_import_mappa_confermata( $fonte, $opzioni ) {
 		$opzioni = (array) $opzioni;
@@ -1084,7 +1080,7 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 
 		$mappa = mee_lang_import_mappa_confermata( $fonte, $opzioni );
 
-		/* SOLO-PRO */ update_option( 'mee_lang_import_lingue_escluse', array(), false ); /* FINE-SOLO-PRO */
+		$lavoro['lingua_prima'] = mee_lang_lingua_traduzione();
 
 		$lavori                  = mee_lang_import_leggi();
 		$lavori[ $lavoro['id'] ] = $lavoro;
@@ -1092,9 +1088,9 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 
 		/* [31/10/2026] Le lingue accese PRIMA dell'import: l'annulla spegne solo quelle che ha
 		   acceso l'import (provato con Polylang su WordPress vero: restava acceso l'inglese). */
-		if ( function_exists( 'mee_lang_elenco_archiviato' ) ) {
+		if ( true ) {
 			$lingue_prima                  = (array) get_option( 'mee_lang_import_lingue_prima', array() );
-			$lingue_prima[ $lavoro['id'] ] = mee_lang_elenco_archiviato();
+			$lingue_prima[ $lavoro['id'] ] = mee_lang_lingua_traduzione();
 			update_option( 'mee_lang_import_lingue_prima', $lingue_prima, false );
 		}
 
@@ -1496,10 +1492,10 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 		}
 		/* Le lingue che ci sono a import finito: l'annulla toglie solo quelle che l'import ha aggiunto,
 		   non quelle che l'utente accende dopo. */
-		if ( 'finito' === $lavoro['stato'] && function_exists( 'mee_lang_elenco_archiviato' ) ) {
+		if ( 'finito' === $lavoro['stato'] ) {
 			$dopo = (array) get_option( 'mee_lang_import_lingue_dopo', array() );
 			if ( ! isset( $dopo[ $lavoro['id'] ] ) ) {
-				$dopo[ $lavoro['id'] ] = mee_lang_elenco_archiviato();
+				$dopo[ $lavoro['id'] ] = mee_lang_lingua_traduzione();
 				update_option( 'mee_lang_import_lingue_dopo', $dopo, false );
 			}
 		}
@@ -1667,8 +1663,8 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 		   qTranslate non hanno pagine, solo stringhe, e senza questo passo
 		   spento il vecchio plugin /it/ e /nl/ davano 301/404. Solo le lingue
 		   che hanno davvero stringhe e dentro il tetto delle lingue. */
-		if ( ! empty( $accendere ) && function_exists( 'mee_lang_aggiungi_lingua' ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
-			$prima_lingue = mee_lang_elenco_archiviato();
+		if ( ! empty( $accendere ) && function_exists( 'mee_lang_aggiungi_lingua' ) && true ) {
+			$prima_lingue = mee_lang_lingua_traduzione();
 			$dopo_lingue  = $prima_lingue;
 			foreach ( array_keys( $accendere ) as $lingua_usata ) {
 				$dopo_lingue = mee_lang_import_accendi_lingua( (string) $lingua_usata, $dopo_lingue );
@@ -1829,7 +1825,7 @@ if ( ! function_exists( 'mee_lang_import_adotta_sole' ) ) {
 		if ( array() === (array) $sole ) {
 			return;
 		}
-		$lingue = mee_lang_elenco_archiviato();
+		$lingue = mee_lang_lingua_traduzione();
 		$prima  = $lingue;
 		foreach ( (array) $sole as $post_id => $lingua ) {
 			$lingue = mee_lang_import_accendi_lingua( (string) $lingua, $lingue );
@@ -1843,35 +1839,16 @@ if ( ! function_exists( 'mee_lang_import_adotta_sole' ) ) {
 }
 
 if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
-	function mee_lang_import_accendi_lingua( $lingua, $lingue ) {
-		/* SOLO-PRO */
-		$dopo = mee_lang_aggiungi_lingua( $lingua, $lingue );
-		if ( function_exists( 'mee_lang_motivo_rifiuto' ) && 'pieno' === mee_lang_motivo_rifiuto( $lingua, $dopo ) ) {
-			$fuori            = mee_lang_import_lingue_escluse();
-			$fuori[ $lingua ] = $lingua;
-			update_option( 'mee_lang_import_lingue_escluse', $fuori, false );
+	function mee_lang_import_accendi_lingua( $id, $seconda ) {
+		if ( '' !== mee_lang_lingua_traduzione() ) {
+			return;
 		}
-
-		return $dopo;
-		/* FINE-SOLO-PRO */
-		/* [23/11/2026] La lingua di traduzione e' quella scelta nella schermata dell'import: la prima che arriva la
-		   imposta, una pagina in un'altra lingua non la sostituisce. */
-		return array() === (array) $lingue ? mee_lang_aggiungi_lingua( $lingua, $lingue ) : array_values( (array) $lingue );
+		update_option( 'mee_lang_lingua_traduzione', mee_lang_normalizza_codice( $seconda ) );
+		$accese        = (array) get_option( 'mee_lang_import_lingua_accesa', array() );
+		$accese[ $id ] = 1;
+		update_option( 'mee_lang_import_lingua_accesa', $accese, false );
 	}
 }
-
-/* SOLO-PRO */
-/**
- * Le lingue dell'import rimaste fuori dal tetto.
- *
- * @return array
- */
-if ( ! function_exists( 'mee_lang_import_lingue_escluse' ) ) {
-	function mee_lang_import_lingue_escluse() {
-		return (array) get_option( 'mee_lang_import_lingue_escluse', array() );
-	}
-}
-/* FINE-SOLO-PRO */
 
 if ( ! function_exists( 'mee_lang_import_ricorda_spegni' ) ) {
 	/**
@@ -1986,14 +1963,14 @@ if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 if ( ! function_exists( 'mee_lang_import_copie_da_memoria' ) ) {
 	function mee_lang_import_copie_da_memoria( $da, $quanti = 10 ) {
 		$fuori = array( 'lette' => 0, 'create' => array() );
-		foreach ( array( 'mee_lang_lettori_contenuti_pubblicati', 'mee_lang_coda_traduci_pagina', 'mee_lang_coda_copia_esistente', 'mee_lang_segmenti_da_tradurre', 'mee_lang_memoria_cerca', 'mee_lang_elenco_archiviato' ) as $serve ) {
+		foreach ( array( 'mee_lang_lettori_contenuti_pubblicati', 'mee_lang_coda_traduci_pagina', 'mee_lang_coda_copia_esistente', 'mee_lang_segmenti_da_tradurre', 'mee_lang_memoria_cerca' ) as $serve ) {
 			if ( ! function_exists( $serve ) ) {
 				return $fuori;
 			}
 		}
 		$contenuti = array_slice( mee_lang_lettori_contenuti_pubblicati(), max( 0, (int) $da ), max( 1, (int) $quanti ) );
 		$fuori['lette'] = count( $contenuti );
-		$lingue = mee_lang_elenco_archiviato();
+		$lingue = mee_lang_lingua_traduzione();
 		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		$solo_memoria = function () {
 			return 'manuale';
@@ -2341,7 +2318,6 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		} else {
 			update_option( 'mee_lang_senza_x_default', 0 );
 		}
-		/* SOLO-PRO */ delete_option( 'mee_lang_import_lingue_escluse' ); /* FINE-SOLO-PRO */
 		delete_option( 'mee_lang_selettore_come_prima' );
 		$registrazioni = mee_lang_import_toccati_leggi();
 		$ids           = ( isset( $registrazioni[ $id ]['post'] ) && is_array( $registrazioni[ $id ]['post'] ) )
@@ -2472,8 +2448,8 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 
 		/* Si spengono le lingue che ha acceso questo import, e solo quelle. */
 		$lingue_prima = (array) get_option( 'mee_lang_import_lingue_prima', array() );
-		if ( isset( $lingue_prima[ $id ] ) && is_array( $lingue_prima[ $id ] ) && function_exists( 'mee_lang_elenco_archiviato' ) ) {
-			$ora     = mee_lang_elenco_archiviato();
+		if ( isset( $lingue_prima[ $id ] ) && is_array( $lingue_prima[ $id ] ) && true ) {
+			$ora     = mee_lang_lingua_traduzione();
 			$dopo_tutte = (array) get_option( 'mee_lang_import_lingue_dopo', array() );
 			if ( isset( $dopo_tutte[ $id ] ) && is_array( $dopo_tutte[ $id ] ) ) {
 				/* Solo le lingue che l'import ha aggiunto; quelle accese dopo restano. */
@@ -2549,24 +2525,5 @@ if ( ! function_exists( 'mee_lang_import_pulisci' ) ) {
 		}
 
 		return $tolti;
-	}
-}
-
-/* [17/11/2026] Breed: un import fatto col codice vecchio aveva spostato la home sulla copia nella lingua del pannello (italiano) invece che nella lingua del sito. Una volta sola, dopo un import: se la pagina iniziale non e' nella lingua del sito e nel suo gruppo c'e' la sorella pubblicata nella lingua del sito, si punta a quella. Il cliente non deve toccare niente. */
-if ( ! function_exists( 'mee_lang_import_ripara_home' ) ) {
-	function mee_lang_import_ripara_home() {
-		if ( array() === (array) get_option( 'mee_lang_import_fatto', array() ) || get_option( 'mee_lang_home_riparata' ) ) {
-			return;
-		}
-		update_option( 'mee_lang_home_riparata', 1, false );
-		$sito = (string) mee_lang_lingua_del_sito();
-		foreach ( array( 'page_on_front', 'page_for_posts' ) as $opzione ) {
-			$attuale = (int) get_option( $opzione );
-			$gruppo  = $attuale > 0 ? mee_lang_gruppo( $attuale ) : array();
-			$giusta  = isset( $gruppo[ $sito ] ) ? (int) $gruppo[ $sito ] : 0;
-			if ( $giusta > 0 && $giusta !== $attuale && 'publish' === get_post_status( $giusta ) ) {
-				update_option( $opzione, $giusta );
-			}
-		}
 	}
 }
