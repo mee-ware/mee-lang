@@ -2065,6 +2065,7 @@ function mee_lang_seo_pastiglie( $lingue ) {
 	if ( ! is_array( $lingue ) ) {
 		return;
 	}
+	$mee_out = '';
 	foreach ( $lingue as $codice => $dati ) {
 		$completo = is_array( $dati ) && ! empty( $dati['completo'] );
 		$classe   = $completo ? 'mee-lang-pill-ok' : 'mee-lang-pill-aggiornare';
@@ -2075,6 +2076,7 @@ function mee_lang_seo_pastiglie( $lingue ) {
 		$mee_out .= esc_html( mee_lang_sigla( $codice ) . ': ' . $parola );
 		$mee_out .= '</span>';
 	}
+	echo $mee_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- composto con esc_attr/esc_html
 }
 
 /**
@@ -2240,7 +2242,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 						<p class="mee-lang-seo-anteprima">
 							<?php
 							if ( function_exists( 'wp_get_attachment_image' ) ) {
-								$mee_out .= wp_get_attachment_image( $attachment_id, array( 64, 64 ), true, array( 'class' => 'mee-lang-seo-mini', 'alt' => '' ) );
+								echo wp_get_attachment_image( $attachment_id, array( 64, 64 ), true, array( 'class' => 'mee-lang-seo-mini', 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup di WordPress
 							}
 							?>
 						</p>
