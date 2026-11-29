@@ -53,7 +53,6 @@ function mee_lang_carica( $file ) {
    post tradotti, poi la lingua della richiesta, e per ultimo chi stampa nella
    pagina. L'hreflang viene per ultimo perche' usa tutti gli altri. */
 mee_lang_carica( 'lingue.php' );
-/* SOLO-PRO */ mee_lang_carica( 'capacita.php' ); /* FINE-SOLO-PRO */
 mee_lang_carica( 'relazioni.php' );
 /* Gli elenchi di pagine del tema (menu) non devono mostrare le copie delle
    altre lingue: elenchi.php si appoggia a relazioni.php per sapere la lingua
@@ -174,7 +173,6 @@ mee_lang_carica( 'termini-descrizione.php' ); // [20/11/2026] descrizione della 
 
 mee_lang_carica( 'attivazione.php' );
 mee_lang_carica( 'pannello.php' );
-/* SOLO-PRO */ mee_lang_carica( 'licenza.php' ); /* FINE-SOLO-PRO */
 /* [9/10/2026] La stanza per tradurre a mano: la scrive il lead dopo la
    rabbia giusta del titolare (il pulsante "Traduci" creava la copia vuota e
    non c'era NESSUN posto dove scrivere la traduzione). Sta dopo pannello.php
