@@ -750,10 +750,11 @@ if ( ! function_exists( 'mee_lang_import_nomi_nel_glossario' ) ) {
  *
  * @param array $gruppo Un gruppo normalizzato dal lettore.
  * @param array $lingue Mappa codice_fonte => codice_mee_lang.
+ * @param string $lavoro_id ID del lavoro di import.
  * @return bool
  */
 if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
-	function mee_lang_import_adotta_gruppo( $gruppo, $lingue ) {
+	function mee_lang_import_adotta_gruppo( $gruppo, $lingue, $lavoro_id = '' ) {
 		mee_lang_import_ultimi_toccati( array() );
 
 		$membri = mee_lang_import_membri_validi( $gruppo, $lingue );
@@ -894,6 +895,19 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 		}
 
 		mee_lang_import_ultimi_toccati( $scritti );
+
+		/* Le lingue usate da questo gruppo si accendono in mee-lang.
+		   Accendiamo solo le lingue che hanno davvero una pagina in questo gruppo. */
+		if ( is_array( $lingue ) && ! empty( $lingue ) ) {
+			foreach ( $membri as $lingua_fonte => $dato ) {
+				if ( isset( $lingue[ $lingua_fonte ] ) && '' !== $lingue[ $lingua_fonte ] ) {
+					$lingua_mee = mee_lang_normalizza_codice( $lingue[ $lingua_fonte ] );
+					if ( '' !== (string) $lavoro_id && $lingua_mee !== mee_lang_sito() ) {
+						mee_lang_import_accendi_lingua( $lavoro_id, $lingua_mee );
+					}
+				}
+			}
+		}
 
 		/* [5/11/2026] L'import non cambia nessun indirizzo, quindi non nasce nessun redirect: scriverne
 		   mandava /it/servizi/ su /services/ e, con WPML acceso, in un giro senza fine (breedartstudios.net). */
@@ -1078,7 +1092,7 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 		   scambierebbe l'originale per inglese. */
 		mee_lang_import_allinea_lingua_sito( $lavoro['id'], $fonte );
 
-		$mappa = mee_lang_import_coppia( $fonte, $opzioni );
+		$mappa = mee_lang_import_mappa_confermata( $fonte, $opzioni );
 
 		$lavoro['lingua_prima'] = mee_lang_lingua_traduzione();
 
@@ -1326,7 +1340,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 				foreach ( $letto as $gruppo ) {
 					$lavoro['fatti']++;
 
-					$esito = mee_lang_import_adotta_gruppo( $gruppo, $mappa );
+					$esito = mee_lang_import_adotta_gruppo( $gruppo, $mappa, $lavoro['id'] );
 					if ( $esito ) {
 						$ids = mee_lang_import_ultimi_toccati();
 						if ( array() !== $ids ) {
@@ -1377,7 +1391,7 @@ if ( ! function_exists( 'mee_lang_import_un_pezzo' ) ) {
 			} else {
 				foreach ( $gruppi_termine as $gruppo_termine ) {
 					$lavoro['fatti']++;
-					if ( mee_lang_import_adotta_gruppo( $gruppo_termine, $mappa ) ) {
+					if ( mee_lang_import_adotta_gruppo( $gruppo_termine, $mappa, $lavoro['id'] ) ) {
 						$ids = mee_lang_import_ultimi_toccati();
 						if ( $ids ) {
 							$termini_toccati = array();
@@ -1840,13 +1854,19 @@ if ( ! function_exists( 'mee_lang_import_adotta_sole' ) ) {
 
 if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
 	function mee_lang_import_accendi_lingua( $id, $seconda ) {
-		if ( '' !== mee_lang_lingua_traduzione() ) {
-			return;
+		$seconda = mee_lang_normalizza_codice( $seconda );
+		if ( '' === $seconda || $seconda === mee_lang_sito() ) {
+			return (string) get_option( 'mee_lang_lingua_traduzione', '' );
 		}
-		update_option( 'mee_lang_lingua_traduzione', mee_lang_normalizza_codice( $seconda ) );
+		$attuale = (string) get_option( 'mee_lang_lingua_traduzione', '' );
+		if ( '' !== $attuale ) {
+			return $attuale;
+		}
+		update_option( 'mee_lang_lingua_traduzione', $seconda );
 		$accese        = (array) get_option( 'mee_lang_import_lingua_accesa', array() );
 		$accese[ $id ] = 1;
 		update_option( 'mee_lang_import_lingua_accesa', $accese, false );
+		return $seconda;
 	}
 }
 
@@ -1918,33 +1938,167 @@ if ( ! function_exists( 'mee_lang_import_spegni_fonte' ) ) {
 			update_option( 'mee_lang_import_selettore_acceso', $id, false );
 		}
 
-		/* [1/11/2026] LA HOME E' LA PAGINA NELLA LINGUA DEL SITO. Polylang tiene come pagina
-		   iniziale quella della SUA lingua predefinita: su srwebdemo era la copia inglese (401) e
-		   dopo l'import «/» apriva l'inglese col testo italiano. Si punta alla sorella nella lingua
-		   del sito; l'annulla rimette il valore di prima. */
-		$prima = array();
-		/* [17/11/2026] Il vecchio plugin e' ancora agganciato in questa richiesta: get_locale()
-		   dice la lingua del pannello (Breed: it_IT, la home e' finita sulla copia italiana 7596).
-		   La lingua del sito e' la base del vecchio plugin, come in mee_lang_import_allinea_lingua_sito(). */
-		$sito = function_exists( 'mee_lang_lettore_lingua_base' ) ? (string) mee_lang_lettore_lingua_base( $fonte ) : '';
+		/* [29/11/2026] Revisione wordpress.org (Review ID AUTO mee-lang/breedartstudios/6Nov26/T6
+		   29Nov26/4.4, punto 3): PRIMA qui si riscrivevano da sole page_on_front/page_for_posts
+		   (Polylang teneva la home della SUA lingua, su srwebdemo la copia inglese). Il revisore
+		   contesta la scrittura automatica: puo' sovrascrivere la pagina scelta dall'utente senza
+		   conferma. Adesso NON si scrive piu' nulla qui: il disallineamento si RILEVA e si PROPONE
+		   con un avviso e il pulsante «Correggi» (vedi mee_lang_import_home_da_correggere() e
+		   mee_lang_import_home_correggi_azione()), che applica solo dopo il clic dell'utente. */
+	}
+}
+
+if ( ! function_exists( 'mee_lang_import_home_da_correggere' ) ) {
+	/**
+	 * [29/11/2026] Rileva (senza scrivere) la pagina iniziale e la pagina degli articoli
+	 * disallineate: l'opzione punta a una copia di lingua diversa da quella del sito, mentre
+	 * nel gruppo esiste la sorella giusta e pubblicata. Non cambia niente: propone soltanto.
+	 *
+	 * @return array lista di array( 'opzione' => string, 'attuale' => int, 'giusta' => int ).
+	 */
+	function mee_lang_import_home_da_correggere() {
+		$fuori = array();
+		$sito  = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		if ( '' === $sito ) {
-			$sito = (string) mee_lang_lingua_del_sito();
+			return $fuori;
+		}
+		if ( ! function_exists( 'get_option' ) || ! function_exists( 'mee_lang_gruppo' ) ) {
+			return $fuori;
 		}
 		foreach ( array( 'page_on_front', 'page_for_posts' ) as $opzione ) {
 			$attuale = (int) get_option( $opzione );
-			$gruppo  = $attuale > 0 ? mee_lang_gruppo( $attuale ) : array();
-			$giusta  = isset( $gruppo[ $sito ] ) ? (int) $gruppo[ $sito ] : 0;
-			if ( $giusta > 0 && $giusta !== $attuale && 'publish' === get_post_status( $giusta ) ) {
-				$prima[ $opzione ] = $attuale;
-				update_option( $opzione, $giusta );
+			if ( $attuale <= 0 ) {
+				continue;
+			}
+			$gruppo = (array) mee_lang_gruppo( $attuale );
+			/* La pagina e' gia' nella lingua del sito: nessun disallineamento. */
+			if ( ! isset( $gruppo[ $sito ] ) || (int) $gruppo[ $sito ] === $attuale ) {
+				continue;
+			}
+			$giusta = (int) $gruppo[ $sito ];
+			if ( $giusta > 0 && 'publish' === get_post_status( $giusta ) ) {
+				$fuori[] = array(
+					'opzione' => $opzione,
+					'attuale' => $attuale,
+					'giusta'  => $giusta,
+				);
 			}
 		}
-		if ( array() !== $prima ) {
-			$cambiate        = (array) get_option( 'mee_lang_import_home_cambiata', array() );
-			$cambiate[ $id ] = $prima;
-			update_option( 'mee_lang_import_home_cambiata', $cambiate, false );
-		}
+		return $fuori;
 	}
+}
+
+if ( ! function_exists( 'mee_lang_import_home_avviso' ) ) {
+	/**
+	 * [29/11/2026] L'avviso con il pulsante «Correggi»: mostra il disallineamento (prima/dopo)
+	 * e non scrive nulla finche' l'utente non preme il pulsante. Stesso schema degli avvisi del
+	 * controllo gruppi (nonce + manage_options + admin-post).
+	 *
+	 * @return string HTML dell'avviso, vuoto se non c'e' niente da correggere.
+	 */
+	function mee_lang_import_home_avviso() {
+		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+		$problemi = mee_lang_import_home_da_correggere();
+		if ( array() === $problemi ) {
+			return '';
+		}
+
+		$indirizzo  = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : '';
+		$nonce_html = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( 'mee_lang_import_home_correggi', '_wpnonce', true, false ) : '';
+
+		$out  = '<div class="notice notice-warning" style="padding:12px;margin:10px 0;">';
+		$out .= '<p><strong>' . esc_html__( 'The front page is in the wrong language', 'mee-lang' ) . '</strong></p>';
+		$out .= '<p>' . esc_html__( 'The imported old plugin left the front page (or the posts page) pointing to a page in another language. Nothing is changed on its own: press Fix to point it to the copy in the site language.', 'mee-lang' ) . '</p>';
+
+		foreach ( $problemi as $problema ) {
+			$opzione = (string) $problema['opzione'];
+			$attuale = (int) $problema['attuale'];
+			$giusta  = (int) $problema['giusta'];
+			$nome_op = ( 'page_on_front' === $opzione )
+				? __( 'Front page', 'mee-lang' )
+				: __( 'Posts page', 'mee-lang' );
+
+			$prima = function_exists( 'get_the_title' ) ? (string) get_the_title( $attuale ) : '';
+			$dopo  = function_exists( 'get_the_title' ) ? (string) get_the_title( $giusta ) : '';
+			$prima = html_entity_decode( $prima, ENT_QUOTES, 'UTF-8' );
+			$dopo  = html_entity_decode( $dopo, ENT_QUOTES, 'UTF-8' );
+
+			$out .= '<p>' . esc_html( $nome_op ) . ': <strong>' . esc_html( $prima ) . '</strong> &rarr; <strong>' . esc_html( $dopo ) . '</strong></p>';
+
+			if ( '' !== $indirizzo ) {
+				$out .= '<form method="post" action="' . esc_url( $indirizzo ) . '" style="display:inline-block;">';
+				$out .= '<input type="hidden" name="action" value="mee_lang_import_home_correggi" />';
+				$out .= '<input type="hidden" name="mee_lang_opzione" value="' . esc_attr( $opzione ) . '" />';
+				$out .= '<input type="hidden" name="mee_lang_giusta" value="' . esc_attr( $giusta ) . '" />';
+				$out .= $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				$out .= '<button type="submit" class="button button-primary">' . esc_html__( 'Fix', 'mee-lang' ) . '</button>';
+				$out .= '</form> ';
+			}
+		}
+
+		$out .= '<p style="margin-top:6px;">' . esc_html__( 'Fix: points the option to the copy in the site language. Undo: open Settings, Reading and pick the page you want.', 'mee-lang' ) . '</p>';
+		$out .= '</div>';
+
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'mee_lang_import_home_correggi_azione' ) ) {
+	/**
+	 * [29/11/2026] Applica la correzione SOLO dopo il clic dell'utente: nonce, permesso
+	 * amministratore e rilettura del disallineamento prima di scrivere. Non tocca altro.
+	 *
+	 * @return void
+	 */
+	function mee_lang_import_home_correggi_azione() {
+		if ( function_exists( 'check_admin_referer' ) ) {
+			check_admin_referer( 'mee_lang_import_home_correggi' );
+		}
+		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
+			if ( function_exists( 'wp_die' ) ) {
+				wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), '', array( 'response' => 403 ) );
+			}
+			return;
+		}
+
+		$opzione = isset( $_POST['mee_lang_opzione'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_opzione'] ) ) : '';
+		$giusta  = isset( $_POST['mee_lang_giusta'] ) ? absint( wp_unslash( $_POST['mee_lang_giusta'] ) ) : 0;
+		if ( ! in_array( $opzione, array( 'page_on_front', 'page_for_posts' ), true ) ) {
+			$opzione = '';
+		}
+
+		/* Si rilegge il disallineamento vero: si scrive solo se la pagina giusta esiste ancora,
+		   e' pubblicata e appartiene ancora al gruppo. Cosi' un modulo vecchio non rovina nulla. */
+		$da_correggere = mee_lang_import_home_da_correggere();
+		foreach ( $da_correggere as $problema ) {
+			if ( (string) $problema['opzione'] !== $opzione || (int) $problema['giusta'] !== $giusta ) {
+				continue;
+			}
+			$prima = (int) get_option( $opzione );
+			if ( function_exists( 'update_option' ) ) {
+				update_option( $opzione, $giusta );
+			}
+			if ( function_exists( 'error_log' ) ) {
+				error_log( sprintf( 'mee-lang: %s corretto da %d a %d su richiesta dell\'utente', $opzione, $prima, $giusta ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
+			break;
+		}
+
+		if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
+			mee_lang_controllo_cache_pulisci();
+		}
+		$redirect = function_exists( 'admin_url' ) ? admin_url( 'admin.php?page=mee-lang&scheda=importa' ) : '';
+		if ( function_exists( 'wp_safe_redirect' ) ) {
+			wp_safe_redirect( $redirect );
+		}
+		exit;
+	}
+}
+
+if ( function_exists( 'add_action' ) ) {
+	add_action( 'admin_post_mee_lang_import_home_correggi', 'mee_lang_import_home_correggi_azione' );
 }
 
 /**
