@@ -1,0 +1,9 @@
+Additional Information for Reviewers:
+
+This submission addresses the feedback received on 29/11/2026 (Review ID AUTO mee-lang/breedartstudios/6Nov26/T6 29Nov26/4.4). The following three corrections have been implemented:
+
+1.  The Free version is now bilingual per project, removing code that previously managed and limited language selection.
+2.  Each output buffer is now correctly closed within its function scope, preventing issues with shutdown closures.
+3.  Automatic repair of main pages has been replaced by a user confirmation prompt.
+
+The plugin has been tested on a clean WordPress installation with WP_DEBUG enabled.
