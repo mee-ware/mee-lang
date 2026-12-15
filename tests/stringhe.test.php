@@ -77,6 +77,8 @@ $GLOBALS['__memoria'] = array(
 	'Leggi tutto|it|en' => 'Read more',
 	'Search|en|de'      => 'Suchen',
 	'Order notes|en|en' => 'Notes about your order',
+	'Prenota|en|en'    => 'Book now',
+	'%d comment|en|en' => '%d comment (en)',
 );
 $GLOBALS['__opzioni'] = array();
 if ( ! function_exists( 'mee_lang_memoria_cerca' ) ) {
@@ -111,6 +113,15 @@ ok( gt( 'Leggi tutto', 'Read more' ) === 'Read more', 'sulla copia inglese «Leg
 ok( gt( 'Cerca', 'Search' ) === 'Cerca', 'un testo che la memoria non ha resta com\'e\' (mai una chiamata di rete)' );
 ok( gt( 'Add to cart', 'Add to cart', 'woocommerce' ) === 'Add to cart', 'WooCommerce senza traduzione in memoria resta com\'e\'' );
 ok( gt( 'Order notes', 'Order notes', 'woocommerce' ) === 'Notes about your order', 'WooCommerce: una frase FUORI dalle 16 del negozio si traduce dalla memoria' );
+ok( gt( 'Prenota', 'Book' ) === 'Book now', 'una traduzione salvata con lingua di partenza inglese si mostra in pubblico anche se il testo dei cataloghi è in italiano' );
+ok( has_filter( 'gettext_with_context' ) === true, 'il filtro per i testi con contesto è agganciato' );
+ok( apply_filters( 'gettext_with_context', 'Prenota', 'Book', 'pulsante', 'twentytwentyfive' ) === 'Book now', 'un testo con contesto si traduce dalla memoria in pubblico' );
+ok( has_filter( 'ngettext' ) === true, 'il filtro per singolare e plurale è agganciato' );
+ok( apply_filters( 'ngettext', '%d commento', '%d comment', '%d comments', 1, 'twentytwentyfive' ) === '%d comment (en)', 'un testo singolare/plurale si traduce dalla memoria in pubblico' );
+ok( apply_filters( 'ngettext', '%d commento', '%d comment', '%d comments', 5, 'twentytwentyfive' ) === '%d comment (en)', 'la stessa traduzione si mostra anche al plurale' );
+ok( has_filter( 'ngettext_with_context' ) === true, 'il filtro per singolare/plurale con contesto è agganciato' );
+ok( apply_filters( 'ngettext_with_context', '%d commento', '%d comment', '%d comments', 2, 'titolo commenti', 'twentytwentyfive' ) === '%d comment (en)', 'un testo singolare/plurale con contesto si traduce dalla memoria in pubblico' );
+ok( apply_filters( 'ngettext', 'Nessun commento', 'One comment', '%d comments', 0, 'twentytwentyfive' ) === 'Nessun commento', 'un plurale mancante resta come è in pubblico' );
 ok( gt( '', '' ) === '', 'un testo vuoto resta vuoto' );
 
 if ( function_exists( 'mee_lang_stringhe_salva_viste' ) ) { mee_lang_stringhe_salva_viste(); }
@@ -119,6 +130,8 @@ ok( is_array( $viste ) && isset( $viste['en']['Cerca'] ), 'il testo mancante «C
 ok( ! isset( $viste['en']['Leggi tutto'] ), 'un testo gia\' tradotto NON finisce nell\'elenco' );
 ok( isset( $viste['en']['Add to cart'] ), 'WooCommerce: la frase mancante finisce nell\'elenco da tradurre' );
 ok( ! isset( $viste['en']['Order notes'] ), 'WooCommerce: la frase gia\' tradotta NON finisce nell\'elenco' );
+ok( isset( $viste['en']['Nessun commento'] ), 'il plurale mancante finisce nell\'elenco da tradurre' );
+ok( ! isset( $viste['en']['Prenota'] ), 'il testo con contesto gia\' tradotto NON finisce nell\'elenco' );
 
 $GLOBALS['__admin'] = true;
 ok( gt( 'Leggi tutto', 'Read more' ) === 'Leggi tutto', 'IN AMMINISTRAZIONE i testi non si toccano' );
