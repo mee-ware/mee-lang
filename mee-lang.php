@@ -2,7 +2,7 @@
 /**
  * Plugin Name: mee-lang – Bilingual Translation & hreflang for WooCommerce
  * Description: Bilingual WordPress and WooCommerce: one real page per language, hreflang included.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: mee-table

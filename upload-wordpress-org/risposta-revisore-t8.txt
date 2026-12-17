@@ -1,0 +1,16 @@
+Dear Reviewer,
+
+Thank you for your feedback dated 14 December 2026 (Review ID R mee-lang/breedartstudios/6Nov26/T8 14Dec26/4.5B1).
+
+We have addressed both points:
+
+1. Languages. mee-lang is bilingual by design: the site language plus one translation language, stored as a single option (mee_lang_lingua_traduzione). No code path processes additional languages, and there is no paid version, add-on, or filter that raises this limit. The ten import readers (WPML, Polylang, TranslatePress, MultilingualPress, Sublanguage, Weglot, Bogo, Falang, qTranslate-XT, WPGlobus) no longer read every language and filter out the extras: each reader returns at most the base language and one translation language. The user chooses the source language to import in the Import tab (saved per reader in mee_lang_<reader>_lingua_sorgente, protected by capability check and nonce, validated against the source plugin's languages). If nothing is chosen, only the source language matching the site's translation language is read; if none matches, nothing is imported. To build the selector, the reader lists only the source plugin's language codes; no content of other languages is read. The Import tab states that the other languages are not imported.
+
+2. Newspaper theme options. includes/tema-newspaper.php no longer writes the theme's td_options. Only an explicit list of translatable text keys (filter mee_lang_newspaper_chiavi_traducibili) is translated, and translations are stored in our own option mee_lang_newspaper_{language} (autoload off). They are overlaid on the original only on the front end, for the current translation language, and only string values are replaced. The options are removed on uninstall.
+
+The updated zip has been uploaded from the Add your plugin page. Tested on a clean WordPress install with WP_DEBUG enabled. Plugin Check: 0 errors.
+
+Please let us know if further clarification is needed.
+
+Best regards,
+Breed Art Studios

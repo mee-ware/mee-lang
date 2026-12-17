@@ -127,6 +127,15 @@ function mee_lang_newspaper_opzioni_per_lingua( $valore ) {
     if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
         return $valore;
     }
+    if ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) {
+        return $valore;
+    }
+    if ( function_exists( 'is_customize_preview' ) && is_customize_preview() ) {
+        return $valore;
+    }
+    if ( defined( 'WP_CLI' ) && WP_CLI ) {
+        return $valore;
+    }
     if ( ! function_exists( 'mee_lang_lingua_corrente' ) ) {
         return $valore;
     }
