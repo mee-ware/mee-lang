@@ -20,6 +20,7 @@ $GLOBALS['__opzioni'] = array();
 $GLOBALS['__meta']    = array();
 function get_option( $nome, $difetto = false ) { return array_key_exists( $nome, $GLOBALS['__opzioni'] ) ? $GLOBALS['__opzioni'][ $nome ] : $difetto; }
 function update_option( $nome, $valore ) { $GLOBALS['__opzioni'][ $nome ] = $valore; return true; }
+function delete_option( $nome ) { unset( $GLOBALS['__opzioni'][ $nome ] ); return true; }
 function apply_filters( $gancio, $valore ) { return $valore; }
 function get_locale() { return 'en_US'; }
 function get_post_types( $argomenti = array(), $uscita = 'names' ) { return array( 'post' => 'post', 'page' => 'page', 'attachment' => 'attachment' ); }
@@ -103,7 +104,7 @@ echo "== 5. CSV esportato da Weglot ==\n";
 unset( $GLOBALS['__wg2_stringhe'] );
 unset( $GLOBALS['__wg2_opzioni'] );
 unset( $GLOBALS['__wg2_presente'] );
-@unlink( $base_upload . '/mee-lang/weglot-righe.json' );
+delete_option( 'mee_lang_weglot_righe' );
 
 $csv = "word_from;word_to;quality;type;url\n" .
 	"Hello <wg-1>world</wg-1>;Ciao <wg-1>mondo</wg-1>;Automatic;Meta (SEO);https://example.com\n";

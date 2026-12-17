@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: mee-lang – Bilingual Translation & hreflang for WooCommerce
- * Description: Finds errors in your multilingual site structure and explains clearly how to fix them, without alarm. One extra language, hreflang and WooCommerce included.
+ * Description: Bilingual WordPress and WooCommerce: one real page per language, hreflang included.
  * Version: 1.0.0
  * Requires at least: 5.8
  * Requires PHP: 7.4

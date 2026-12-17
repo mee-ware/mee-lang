@@ -448,7 +448,7 @@ function mee_lang_bozze_avanti_azione() {
  */
 function mee_lang_pagine_da_rivedere_vista() {
 	$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
+	$attive = function_exists( 'mee_lang_due_lingue' ) ? mee_lang_due_lingue() : array();
 	$lingua = isset( $_GET['lingua'] ) ? mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_GET['lingua'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura
 	$indirizzo = admin_url( 'admin-post.php' );
 
@@ -592,7 +592,7 @@ function mee_lang_bozze_tabelle( $tipo = '', $lingua_filtro = '' ) {
 	<p class="mee-lang-nota" id="mee-lang-bozze"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide. Imported pages keep the status they had in the old plugin.', 'mee-lang' ); ?></p>
 	<?php
 	$sito = function_exists( 'mee_lang_sito' ) ? mee_lang_sito() : '';
-	foreach ( mee_lang_lingue_attive() as $codice ) {
+	foreach ( mee_lang_due_lingue() as $codice ) {
 		if ( $codice === $sito || ( '' !== $lingua_filtro && $codice !== $lingua_filtro ) ) {
 			continue;
 		}

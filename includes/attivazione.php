@@ -54,10 +54,6 @@ function mee_lang_versione_corrente() {
 function mee_lang_attiva() {
 	update_option( 'mee_lang_version', mee_lang_versione_corrente() );
 
-	if ( ! is_array( get_option( 'mee_lang_lingue', false ) ) ) {
-		add_option( 'mee_lang_lingue', array() );
-	}
-
 	/* Alla prima attivazione si apre la scheda Importa (se c'e' WPML/Polylang con dati): l'import parte
 	   solo col clic su «Import now» (revisione wordpress.org, 23/11/2026). */
 	update_option( 'mee_lang_import_automatico', 1 );
@@ -165,9 +161,10 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_selettore_scritta',
 			'mee_lang_selettore_evidenzia',
 			'mee_lang_quando_pronta',
-			/* [free-bilingue] Le lingue del Pro e la lingua di traduzione del Free. */
+			/* [free-bilingue] La lingua di traduzione impostata dalle versioni precedenti. */
 			'mee_lang_lingue',
 			'mee_lang_lingua_traduzione',
+			'mee_lang_weglot_righe',
 			/* [12/11/2026] Il codice di verifica di Google Search Console. */
 			'mee_lang_google_verifica',
 			/* [11/11/2026] Le lingue da rivedere prima di pubblicare. */

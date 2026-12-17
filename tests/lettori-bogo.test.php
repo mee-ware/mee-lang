@@ -170,7 +170,7 @@ ok( true === mee_lang_bogo_presente(), 'Bogo c\'e\'' );
 echo "== bogo: lingue ==\n";
 $lingue = mee_lang_bogo_lingue();
 ok( isset( $lingue['en'] ), 'inglese tra le lingue' );
-ok( isset( $lingue['de'] ), 'tedesco tra le lingue (l\'elenco resta quello della fonte)' );
+ok( ! isset( $lingue['de'] ), 'il tedesco resta fuori: una sola lingua di traduzione' );
 uguale( 'it', mee_lang_bogo_lingua_base(), 'la base e\' it' );
 
 echo "== bogo: gruppi ==\n";

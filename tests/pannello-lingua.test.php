@@ -31,7 +31,7 @@ function wp_nonce_url( $u, $a ) { return $u . '&_wpnonce=gettone-' . $a; }
 function check_admin_referer( $a ) { if ( 'gettone-' . $a !== ( $_GET['_wpnonce'] ?? '' ) ) { throw new Exception( 'gettone' ); } return true; }
 function wp_safe_redirect( $u ) { $GLOBALS['__redirect'] = $u; return true; }
 function mee_lang_lingua_del_sito() { return 'en'; }
-function mee_lang_lingue_attive() { return array( 'en', 'nl', 'it' ); }
+function mee_lang_due_lingue() { return array( 'en', 'nl', 'it' ); }
 function mee_lang_lingua_del_post( $id ) { return ''; }
 function mee_lang_nome_nativo( $c ) { return array( 'en' => 'English', 'nl' => 'Nederlands', 'it' => 'Italiano' )[ $c ] ?? $c; }
 function mee_lang_selettore_elenco() { return ''; }

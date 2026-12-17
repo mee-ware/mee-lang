@@ -250,7 +250,7 @@ function mee_lang_controllo_gruppi_usa_fonte() {
 	return (string) $GLOBALS['mee_lang_controllo_fonte'];
 }
 
-function mee_lang_controllo_gruppi_lingue_attive() {
+function mee_lang_controllo_gruppi_due_lingue() {
 	$fonte = mee_lang_controllo_gruppi_usa_fonte();
 	if ( '' !== $fonte ) {
 		if ( function_exists( 'mee_lang_import_mappa_lingue' ) ) {
@@ -269,8 +269,8 @@ function mee_lang_controllo_gruppi_lingue_attive() {
 			return array_values( $codici );
 		}
 	}
-	if ( function_exists( 'mee_lang_lingue_attive' ) ) {
-		return (array) mee_lang_lingue_attive();
+	if ( function_exists( 'mee_lang_due_lingue' ) ) {
+		return (array) mee_lang_due_lingue();
 	}
 	return array();
 }
@@ -782,7 +782,7 @@ function mee_lang_controllo_gruppi() {
 			$nuova_base_post = function_exists( 'get_post' ) ? get_post( $nuova_base ) : null;
 			$etichetta_nuova = is_object( $nuova_base_post ) && ! empty( $nuova_base_post->post_title ) ? (string) $nuova_base_post->post_title : (string) $nuova_base;
 
-			$attive_correnti = mee_lang_controllo_gruppi_lingue_attive();
+			$attive_correnti = mee_lang_controllo_gruppi_due_lingue();
 			$lingue_presenti_cluster = array();
 			foreach ( $componenti as $cid_tmp ) {
 				$cid_tmp = (int) $cid_tmp;
@@ -975,7 +975,7 @@ function mee_lang_controllo_gruppi() {
 		}
 	}
 
-	$attive = mee_lang_controllo_gruppi_lingue_attive();
+	$attive = mee_lang_controllo_gruppi_due_lingue();
 
 	foreach ( $gruppi as $gruppo ) {
 		if ( isset( $in_proposta[ (int) $gruppo['base_id'] ] ) || isset( $basi_in_proposta[ (int) $gruppo['base_id'] ] ) ) {
@@ -1714,7 +1714,7 @@ function mee_lang_controllo_gruppi_html() {
 			if ( '' !== $base_lang_html ) {
 				$lingue_usate[ $base_lang_html ] = true;
 			}
-			$attive_html = function_exists( 'mee_lang_controllo_gruppi_lingue_attive' ) ? (array) mee_lang_controllo_gruppi_lingue_attive() : array();
+			$attive_html = function_exists( 'mee_lang_controllo_gruppi_due_lingue' ) ? (array) mee_lang_controllo_gruppi_due_lingue() : array();
 			$sito_html = function_exists( 'mee_lang_controllo_gruppi_lingua_sito' ) ? strtolower( trim( (string) mee_lang_controllo_gruppi_lingua_sito() ) ) : '';
 			$mancanti_html = array();
 			foreach ( $attive_html as $attiva_tmp_html ) {

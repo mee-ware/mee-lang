@@ -24,6 +24,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Helper per trovare lo slug di una lingua dato il codice mee-lang.
+ *
+ * @param string $codice Codice mee-lang.
+ * @return string|null
+ */
+function mee_lang_subl_slug_da_codice( $codice ) {
+	foreach ( mee_lang_subl_lingue_posts() as $lingua ) {
+		$slug   = trim( (string) mee_lang_subl_campo( $lingua, 'post_name' ) );
+		$locale = mee_lang_subl_locale_lingua( $lingua );
+		if ( mee_lang_subl_codice_da_locale( $locale ) === $codice ) {
+			return $slug;
+		}
+	}
+	return null;
+}
+
+/**
  * L'oggetto Sublanguage attivo, se c'e'.
  *
  * @return object|null
@@ -234,22 +251,25 @@ function mee_lang_subl_lingua_base() {
  * @return array
  */
 function mee_lang_subl_lingue() {
-	$coppia  = mee_lang_import_coppia( 'sublanguage', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-	$ammesse = array( $coppia['base'], $coppia['seconda'] );
-	$fuori = array();
-	foreach ( mee_lang_subl_lingue_posts() as $lingua ) {
-		$slug   = trim( (string) mee_lang_subl_campo( $lingua, 'post_name' ) );
-		$locale = mee_lang_subl_locale_lingua( $lingua );
-		$codice = mee_lang_subl_codice_nostro( $locale );
-		if ( '' !== $codice && ! in_array( $codice, $ammesse, true ) ) {
-			continue;
-		}
-		if ( '' !== $slug && ! in_array( $slug, $fuori, true ) ) {
-			$fuori[] = $slug;
+	$base_slug = mee_lang_subl_lingua_base();
+	if ( '' === $base_slug ) {
+		return array();
+	}
+
+	$lingue_attive = array( $base_slug );
+	$sorgente_scelta = trim( (string) get_option( 'mee_lang_subl_lingua_sorgente', '' ) );
+
+	if ( ! empty( $sorgente_scelta ) ) {
+		$lingue_attive[] = $sorgente_scelta;
+	} else {
+		$traduzione_codice = mee_lang_lingua_traduzione();
+		$slug_traduzione = mee_lang_subl_slug_da_codice( $traduzione_codice );
+		if ( null !== $slug_traduzione && $slug_traduzione !== $base_slug ) {
+			$lingue_attive[] = $slug_traduzione;
 		}
 	}
 
-	return $fuori;
+	return array_unique( $lingue_attive );
 }
 
 /**

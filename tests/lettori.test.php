@@ -716,20 +716,25 @@ query_contiene( 'get_var', 'xyz_icl_languages', 'vale per tutte le tabelle' );
 
 echo "== WPML: le lingue passano dal locale (prove 2 e 3) ==\n";
 mondo_wpml();
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'pt-br';
 $lingue = mee_lang_wpml_lingue();
 ok( isset( $lingue['pt-br'] ), 'pt_BR diventa pt-br' );
 ok( ! isset( $lingue['pt'] ), 'pt_BR NON diventa pt (sarebbe un\'altra lingua)' );
-ok( isset( $lingue['zh-hant'] ), 'zh_Hant diventa zh-hant' );
-ok( ! isset( $lingue['zh'] ), 'zh_Hant NON diventa zh' );
 uguale( 'pt_BR', isset( $lingue['pt-br']['locale'] ) ? $lingue['pt-br']['locale'] : '', 'il locale intero viene conservato' );
-uguale( 'zh_Hant', isset( $lingue['zh-hant']['locale'] ) ? $lingue['zh-hant']['locale'] : '', 'anche per il cinese tradizionale' );
-ok( isset( $lingue['it'], $lingue['en'] ), 'le lingue normali ci sono' );
+ok( isset( $lingue['it'] ), 'la lingua del sito c\'e\' sempre' );
+ok( ! isset( $lingue['en'] ), 'una terza lingua non passa: il Free e\' bilingue' );
 ok( ! isset( $lingue['fr'] ), 'la lingua nascosta (hidden_languages) non entra (prova 3)' );
 ok( ! isset( $lingue['de'] ), 'la lingua spenta (active = 0) non entra' );
 ok( ! isset( $lingue['zz'] ), 'la lingua che non conosciamo non entra' );
 query_contiene( 'get_results', 'icl_languages', 'le lingue si leggono da icl_languages' );
 query_contiene( 'get_results', 'default_locale', 'si legge default_locale: e\' li\' che vivono pt_BR e zh_Hant' );
 query_contiene( 'get_results', 'english_name', 'si legge anche english_name, per il nome da mostrare' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'zh-hant';
+$lingue = mee_lang_wpml_lingue();
+ok( isset( $lingue['zh-hant'] ), 'zh_Hant diventa zh-hant' );
+ok( ! isset( $lingue['zh'] ), 'zh_Hant NON diventa zh' );
+uguale( 'zh_Hant', isset( $lingue['zh-hant']['locale'] ) ? $lingue['zh-hant']['locale'] : '', 'anche per il cinese tradizionale' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = '';
 uguale( array( 'zz' ), mee_lang_wpml_codici_ignoti(), 'la lingua che non conosciamo si conta fra le ignorate' );
 $GLOBALS['__lingue_con_pagine'] = array( 'en', 'it' );
 uguale( array(), mee_lang_wpml_codici_ignoti(), 'una lingua senza pagine non si segnala (Breed: 31 lingue WPML mai usate)' );
@@ -851,7 +856,7 @@ uguale(
 	'il preventivo ha tutte le voci del contratto, ignote_post in coda'
 );
 uguale( 'it', $dry['base'], 'la lingua di default e\' it' );
-uguale( 4, count( $dry['lingue'] ), 'quattro lingue attive e riconosciute' );
+uguale( 1, count( $dry['lingue'] ), 'senza lingua di traduzione c\'e\' solo la lingua base: il Free e\' a due lingue' );
 uguale( 6, $dry['gruppi'], 'sei gruppi nella fonte' );
 uguale( 3, $dry['orfani'], 'tre avanzi (erano quattro)' );
 uguale( 6, $dry['post'], 'sei post da portare dentro (erano quattro: il 46 ne porta due)' );
@@ -923,12 +928,13 @@ $GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
 $lingue = mee_lang_pll_lingue();
 ok( isset( $lingue['de'] ), 'il locale letto dal term meta _locale vale come quello della description' );
 uguale( 'de_DE', isset( $lingue['de']['locale'] ) ? $lingue['de']['locale'] : '', 'il locale del term meta viene conservato' );
-uguale( array( 'zz' ), mee_lang_pll_codici_ignoti(), 'e si conta fra le ignorate' );
+uguale( array(), mee_lang_pll_codici_ignoti(), 'le lingue fuori dalla coppia non si guardano piu\' (niente ignorate)' );
 uguale( 'it', mee_lang_pll_lingua_base(), 'la lingua di default e\' default_lang mappato' );
 
 echo "== Polylang: i gruppi leggono la description serializzata (prova 15) ==\n";
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 $gruppi = mee_lang_pll_gruppi( 0, 50 );
-uguale( 2, count( $gruppi ), 'due gruppi buoni' );
+uguale( 1, count( $gruppi ), 'un gruppo buono: la coppia it + en' );
 uguale( 'polylang:term:100', $gruppi[0]['chiave'], 'la chiave dice il termine della fonte' );
 uguale( 'polylang', $gruppi[0]['fonte'], 'la fonte e\' polylang' );
 uguale( array( 'lingua' => 'it', 'id' => 10 ), $gruppi[0]['base'], 'base sulla lingua di default' );
@@ -937,9 +943,9 @@ uguale(
 	$gruppi[0]['membri'],
 	'codice => ID letto dalla description serializzata (prova 15)'
 );
-uguale( array( 'lingua' => 'en', 'id' => 40 ), $gruppi[1]['base'], 'senza la lingua di default: ID piu\' basso' );
-uguale( 4, mee_lang_pll_quanti_orfani(), 'gli avanzi sono quattro' );
-uguale( 4, mee_lang_pll_quanti_post(), 'i post da portare dentro sono quattro' );
+
+uguale( 5, mee_lang_pll_quanti_orfani(), 'gli avanzi sono cinque con la coppia it + en' );
+uguale( 2, mee_lang_pll_quanti_post(), 'i post da portare dentro sono due (la coppia it + en del gruppo 100)' );
 uguale( 6, mee_lang_pll_quanti_gruppi(), 'i gruppi nella fonte sono sei' );
 $chiavi = array();
 foreach ( $gruppi as $gruppo ) {
@@ -952,18 +958,19 @@ ok( ! in_array( 'polylang:term:105', $chiavi, true ), 'una serializzazione che n
 
 echo "== Polylang: la paginazione ==\n";
 mondo_polylang();
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 $primi = mee_lang_pll_gruppi( 0, 1 );
 uguale( 1, count( $primi ), 'con quanti = 1 torna un gruppo solo' );
 uguale( 'polylang:term:100', $primi[0]['chiave'], 'il primo gruppo e\' il primo termine' );
 $saltato = mee_lang_pll_gruppi( 1, 1 );
 uguale( array(), $saltato, 'saltando il primo si legge il secondo termine, che e\' un avanzo' );
-$dopo = mee_lang_pll_gruppi( 3, 3 );
-uguale( 1, count( $dopo ), 'saltandone tre si arriva al secondo gruppo buono' );
-uguale( 'polylang:term:104', $dopo[0]['chiave'], 'e\' quello giusto (la ripresa a meta\' import)' );
+$dopo = mee_lang_pll_gruppi( 1, 3 );
+uguale( array(), $dopo, 'oltre il gruppo buono non c\'e\' altro: la coppia it + en ne fa uno solo' );
 uguale( array(), mee_lang_pll_gruppi( 0, 0 ), 'con quanti = 0 non si legge niente' );
 
 echo "== Polylang: niente stringhe, termini e commenti solo contati ==\n";
 mondo_polylang();
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 uguale( array(), mee_lang_pll_stringhe(), 'Polylang non ha stringhe in tabella' );
 uguale( 0, mee_lang_pll_quante_stringhe(), 'quindi il numero e\' zero' );
 uguale( 0, mee_lang_pll_quanti_commenti(), 'Polylang non collega i commenti: zero, non un numero inventato' );
@@ -976,8 +983,8 @@ uguale(
 );
 uguale( 0, $dry['stringhe'], 'senza stringhe' );
 uguale( 6, $dry['gruppi'], 'i gruppi nella fonte sono sei' );
-uguale( 4, $dry['orfani'], 'quattro avanzi' );
-uguale( 4, $dry['post'], 'quattro post da portare dentro' );
+uguale( 5, $dry['orfani'], 'cinque avanzi con la coppia it + en' );
+uguale( 2, $dry['post'], 'due post da portare dentro con la coppia it + en' );
 uguale( 0, $dry['ignote_post'], 'in questo mondo finto non c\'e\' nessuna pagina dietro una lingua ignota' );
 uguale( 2, $dry['termini'], 'due termini tradotti, solo contati' );
 
@@ -1007,7 +1014,7 @@ uguale( 'WPML', $lettori['wpml']['nome'], 'il nome per il pannello' );
 uguale( 'Polylang', $lettori['polylang']['nome'], 'il nome per il pannello' );
 uguale( '', $lettori['wpml']['nota'], 'la nota e\' vuota, come da contratto' );
 uguale( array( 'wpml' ), mee_lang_lettori_presenti(), 'le fonti presenti' );
-uguale( 4, count( mee_lang_lettore_lingue( 'wpml' ) ), 'le quattro lingue attive passano dallo smistatore' );
+uguale( 1, count( mee_lang_lettore_lingue( 'wpml' ) ), 'senza lingua di traduzione passa solo la base, dallo smistatore' );
 uguale( 6, mee_lang_lettore_quanti_gruppi( 'wpml' ), 'i gruppi passano dallo smistatore' );
 uguale( 3, mee_lang_lettore_orfani( 'wpml' ), 'gli avanzi passano dallo smistatore' );
 uguale( 3, count( mee_lang_lettore_gruppi( 'wpml', 0, 50 ) ), 'i gruppi passano dallo smistatore' );
@@ -1026,8 +1033,9 @@ $lettori = mee_lang_lettori();
 ok( true === $lettori['polylang']['presente'], 'Polylang presente con option e tassonomia' );
 ok( false === $lettori['wpml']['presente'], 'WPML non presente se le tabelle non ci sono' );
 uguale( array( 'polylang' ), mee_lang_lettori_presenti(), 'solo Polylang e\' presente' );
-uguale( 2, count( mee_lang_lettore_gruppi( 'polylang', 0, 50 ) ), 'i gruppi di Polylang passano dallo smistatore' );
-uguale( 4, mee_lang_lettore_orfani( 'polylang' ), 'gli avanzi di Polylang passano dallo smistatore' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
+uguale( 1, count( mee_lang_lettore_gruppi( 'polylang', 0, 50 ) ), 'il gruppo di Polylang passa dallo smistatore (coppia it + en)' );
+uguale( 5, mee_lang_lettore_orfani( 'polylang' ), 'gli avanzi di Polylang passano dallo smistatore' );
 
 echo "== la mappa delle lingue per il pannello (prova 18) ==\n";
 mondo_wpml();
@@ -1040,7 +1048,8 @@ ok( isset( $mappa['fr'] ), 'anche le lingue nascoste sono nella mappa: il pannel
 ok( isset( $mappa['de'] ), 'e anche quelle spente' );
 mondo_polylang();
 $mappa = mee_lang_import_mappa_lingue( 'polylang' );
-uguale( 'pt-br', isset( $mappa['br'] ) ? $mappa['br'] : 'MANCA', 'per Polylang la chiave e\' lo slug del termine' );
+uguale( '', isset( $mappa['br'] ) ? $mappa['br'] : '', 'le lingue fuori dalla coppia non sono nella mappa di Polylang' );
+ok( isset( $mappa['it'] ), 'nella mappa c\'e\' la lingua del sito' );
 uguale( '', isset( $mappa['zz'] ) ? $mappa['zz'] : 'MANCA', 'e le lingue ignote tornano vuote anche qui' );
 uguale( array(), mee_lang_import_mappa_lingue( 'non-esiste' ), 'fonte inventata: mappa vuota' );
 

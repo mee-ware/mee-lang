@@ -1,4 +1,4 @@
-mee-lang is a multilingual plugin published by mee-table (Breed Art Studios). It runs entirely inside the customer's own WordPress installation: no account, no licence key and no server of ours is needed. The site administrator picks a translation provider with their own API key, or translates by hand.
+mee-lang is a bilingual plugin published by mee-table (Breed Art Studios). It runs entirely inside the customer's own WordPress installation: no account, no licence key and no server of ours is needed. The site administrator picks a translation provider with their own API key, or translates by hand.
 
 Data: everything (translations, language groups, imported data, settings, the list of old addresses with their 301 redirects) stays in the customer's own WordPress database. When the administrator chooses a provider, the text to translate, the language pair and the administrator's own API key are sent directly from the WordPress site to that provider; nothing passes through our servers. The "External services" section of readme.txt lists every such call and its terms.
 
@@ -10,7 +10,7 @@ Page builders: optional modules read the text inside Elementor data, BeTheme, Br
 
 Bundled third-party code: none.
 
-Licence: GPLv2 or later. The plugin is complete and works without an account or a licence key: the site language and one translation language are handled entirely by this plugin, with no licence check, no blocked feature, no quota and no time limit. More languages are added by a separate add-on plugin, hosted outside WordPress.org.
+Licence: GPLv2 or later. The plugin is complete and works without an account or a licence key: the site language and one translation language are handled entirely by this plugin, with no licence check, no blocked feature, no quota and no time limit.
 
 
 Corrections after the review of 6 November 2026

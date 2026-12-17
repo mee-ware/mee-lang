@@ -113,7 +113,7 @@ function ok( $cond, $desc ) { global $ko; if ( $cond ) { echo "  ok   $desc\n"; 
 
 /* [free-bilingue] Il Free non ha una lista di lingue: ha la lingua del sito
    (it) e UNA lingua di traduzione, salvata in mee_lang_lingua_traduzione.
-   mee_lang_controllo_gruppi_lingue_attive() legge da li', non piu' da
+   mee_lang_controllo_gruppi_due_lingue() legge da li', non piu' da
    mee_lang_lingue. */
 function ml_lingue( $lingue ) {
 	$sito = 'it';

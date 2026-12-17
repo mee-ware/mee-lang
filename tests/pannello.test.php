@@ -599,7 +599,7 @@ ok( mee_lang_percentuale( 20, 12 ) === 100, 'piu\' tradotte che contenuti non sf
 $GLOBALS['__opzioni'] = array();
 mee_lang_attiva();
 ok( get_option( 'mee_lang_version' ) === MEE_LANG_VERSION, 'l\'attivazione scrive la versione' );
-ok( get_option( 'mee_lang_lingue' ) === array(), 'l\'attivazione crea l\'elenco lingue vuoto' );
+ok( false === get_option( 'mee_lang_lingue', false ), 'bilingue: l\'attivazione non crea nessun elenco di lingue' );
 
 $GLOBALS['__opzioni'] = array();
 $GLOBALS['__opzioni']['mee_lang_lingue'] = array( 'de' );
@@ -1353,7 +1353,7 @@ ok( strpos( $html, 'mee-lang-pill-aggiornare' ) !== false && strpos( $html, 'de:
 echo "\n--- l'elenco, la riga che si apre, i campi ---\n";
 
 /* [free-bilingue] La lingua di traduzione e' una sola: mee_lang_lingua_traduzione.
-   Senza, mee_lang_lingue_attive() vede solo la lingua del sito (it) e i campi
+   Senza, mee_lang_due_lingue() vede solo la lingua del sito (it) e i campi
    per il tedesco non comparirebbero. */
 $GLOBALS['__opzioni']   = array( 'mee_lang_lingua_traduzione' => 'de', 'mee_lang_lingue' => array( 'de' ) );
 $GLOBALS['__puo']       = true;
@@ -2119,8 +2119,8 @@ $GLOBALS['__opzioni']      = array( 'mee_lang_lingue' => array(), 'mee_lang_impo
 ob_start();
 mee_lang_vista_importa();
 $importa_una = ob_get_clean();
-ok( false !== strpos( $importa_una, 'name="mee_lang_tieni"' ), 'una lingua: c\'e\' il menu per scegliere la lingua da importare' );
-ok( 1 === preg_match( '/The other \d+ languages are not imported; they stay in the old plugin/', $importa_una ), 'una lingua: dice quante lingue restano nel vecchio plugin' );
+ok( false !== strpos( $importa_una, 'name="mee_lang_seconda"' ), 'bilingue: c\'e\' il menu per scegliere la lingua di traduzione' );
+ok( false === strpos( $importa_una, 'not imported' ), 'bilingue: nessuna frase su lingue escluse' );
 ok( false !== strpos( $importa_una, 'name="mee_lang_spegni_fonte" value="1" checked' ) && false !== strpos( $importa_una, 'name="mee_lang_spegni_fonte" value="0"' ), 'una lingua: la casella «spegni il vecchio plugin» c\'e\' ed e\' accesa di serie' );
 ok( false !== strpos( $importa_una, 'Turn off the old plugin and its add-ons when the import finishes (recommended)' ), 'una lingua: la casella dice cosa fa' );
 $GLOBALS['__max_lingue'] = $mee_lang_max_prima;
@@ -2275,7 +2275,7 @@ ok( false !== strpos( $indirizzo_imp, 'mee_lang_esito=import_avviato' ), 'e si t
 ok( false !== strpos( $indirizzo_imp, 'scheda=importa' ), 'sulla scheda Importa' );
 $mappa_salvata = (array) get_option( 'mee_lang_import_lingue' );
 $mappa_lavoro  = reset( $mappa_salvata );
-// SOLO-PRO ok( is_array( $mappa_lavoro ) && 'de' === ( $mappa_lavoro['xx'] ?? '' ), 'la lingua confermata a mano arriva al motore (xx => de)' ); /* SOLO-PRO: conferma a mano di PIU' lingue ignote; nel Free si sceglie una sola lingua con mee_lang_tieni */
+// SOLO-PRO ok( is_array( $mappa_lavoro ) && 'de' === ( $mappa_lavoro['xx'] ?? '' ), 'la lingua confermata a mano arriva al motore (xx => de)' ); /* SOLO-PRO: conferma a mano di PIU' lingue ignote; nel Free si sceglie la lingua di traduzione con mee_lang_seconda */
 // SOLO-PRO ok( array_key_exists( 'zz', (array) $mappa_lavoro ) && '' === $mappa_lavoro['zz'], '"non importare questa lingua" resta una scelta valida (zz => vuoto)' ); /* SOLO-PRO: come sopra */
 
 echo "\n--- la barra di avanzamento dell'import ---\n";

@@ -4,74 +4,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Verifica se un valore testuale puo essere tradotto.
- */
-function mee_lang_newspaper_e_testo_traducibile( $valore ) {
-    if ( ! is_string( $valore ) ) {
-        return false;
-    }
-
-    $valore = trim( $valore );
-
-    if ( $valore === '' ) {
-        return false;
-    }
-
-    if ( ! preg_match( '/\p{L}/u', $valore ) ) {
-        return false;
-    }
-
-    if ( filter_var( $valore, FILTER_VALIDATE_URL ) ) {
-        return false;
-    }
-
-    if ( preg_match( '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $valore ) ) {
-        return false;
-    }
-
-    if ( strpos( $valore, 'td_' ) === 0 ) {
-        return false;
-    }
-
-    return true;
-}
-
-/**
- * Traduce ricorsivamente stringhe e array.
- */
-function mee_lang_newspaper_traduci_valore( $valore, $da, $a ) {
-    if ( is_string( $valore ) ) {
-        if ( ! mee_lang_newspaper_e_testo_traducibile( $valore ) ) {
-            return $valore;
-        }
-
-        $tradotto = mee_lang_traduci_testo( $valore, $da, $a );
-
-        if ( ! is_string( $tradotto ) || trim( $tradotto ) === '' ) {
-            return $valore;
-        }
-
-        return $tradotto;
-    }
-
-    if ( is_array( $valore ) ) {
-        if ( empty( $valore ) ) {
-            return $valore;
-        }
-
-        $risultato = array();
-
-        foreach ( $valore as $chiave => $elemento ) {
-            $risultato[ $chiave ] = mee_lang_newspaper_traduci_valore( $elemento, $da, $a );
-        }
-
-        return $risultato;
-    }
-
-    return $valore;
-}
-
-/**
  * Traduce i post meta del tema con chiave che inizia per td_.
  */
 function mee_lang_newspaper_traduci_meta_post( $post_origine_id, $post_traduzione_id, $da, $a ) {
@@ -104,7 +36,15 @@ function mee_lang_newspaper_traduci_meta_post( $post_origine_id, $post_traduzion
         $nuovi_valori = array();
 
         foreach ( $valori as $valore ) {
-            $nuovi_valori[] = mee_lang_newspaper_traduci_valore( maybe_unserialize( $valore ), $da, $a );
+            $valore_unser = maybe_unserialize( $valore );
+            if ( is_string( $valore_unser ) && trim( $valore_unser ) !== '' ) {
+                $tradotto = mee_lang_traduci_testo( $valore_unser, $da, $a );
+                if ( is_string( $tradotto ) && trim( $tradotto ) !== '' ) {
+                    $nuovi_valori[] = $tradotto;
+                    continue;
+                }
+            }
+            $nuovi_valori[] = $valore_unser;
         }
 
         delete_post_meta( $post_traduzione_id, $chiave );
@@ -116,7 +56,21 @@ function mee_lang_newspaper_traduci_meta_post( $post_origine_id, $post_traduzion
 }
 
 /**
- * Traduce le opzioni globali del tema td_options.
+ * Restituisce la lista consentita (allowlist) delle chiavi di opzione traducibili per il tema Newspaper.
+ */
+function mee_lang_newspaper_chiavi_traducibili() {
+    $chiavi = array(
+        'footer_text',
+        'footer_email',
+        'top_bar_text',
+    );
+
+    return apply_filters( 'mee_lang_newspaper_chiavi_traducibili', $chiavi );
+}
+
+/**
+ * Traduce le opzioni globali del tema td_options usando un allowlist.
+ * Salva le traduzioni esclusivamente in una opzione dedicata del plugin (mee_lang_newspaper_{lang}).
  */
 function mee_lang_newspaper_traduci_opzioni_globali( $da, $a ) {
     if ( $da === $a ) {
@@ -129,21 +83,50 @@ function mee_lang_newspaper_traduci_opzioni_globali( $da, $a ) {
         return;
     }
 
-    $tradotte = mee_lang_newspaper_traduci_valore( $opzioni, $da, $a );
+    $chiavi_consentite = mee_lang_newspaper_chiavi_traducibili();
 
-    if ( ! is_array( $tradotte ) || empty( $tradotte ) ) {
+    if ( ! is_array( $chiavi_consentite ) || empty( $chiavi_consentite ) ) {
         return;
     }
 
-    $chiave_opzione = 'td_options_' . sanitize_key( $a );
+    $tradotte = array();
+
+    foreach ( $chiavi_consentite as $chiave ) {
+        if ( isset( $opzioni[ $chiave ] ) && is_string( $opzioni[ $chiave ] ) ) {
+            $testo = trim( $opzioni[ $chiave ] );
+            if ( $testo !== '' ) {
+                $tradotto = mee_lang_traduci_testo( $testo, $da, $a );
+                if ( is_string( $tradotto ) && trim( $tradotto ) !== '' ) {
+                    $tradotte[ $chiave ] = trim( $tradotto );
+                }
+            }
+        }
+    }
+
+    if ( empty( $tradotte ) ) {
+        return;
+    }
+
+    $chiave_opzione = 'mee_lang_newspaper_' . sanitize_key( $a );
 
     update_option( $chiave_opzione, $tradotte, false );
 }
 
 /**
- * Restituisce le opzioni td_options tradotte per la lingua corrente, se disponibili.
+ * Filtra le opzioni td_options sovrapponendo le traduzioni salvate dal plugin per la lingua corrente.
  */
 function mee_lang_newspaper_opzioni_per_lingua( $valore ) {
+    /* Solo front-end: in admin, AJAX e REST il pannello del tema legge e salva
+       td_options, e non deve vedere i valori tradotti. */
+    if ( function_exists( 'is_admin' ) && is_admin() ) {
+        return $valore;
+    }
+    if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+        return $valore;
+    }
+    if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+        return $valore;
+    }
     if ( ! function_exists( 'mee_lang_lingua_corrente' ) ) {
         return $valore;
     }
@@ -153,11 +136,24 @@ function mee_lang_newspaper_opzioni_per_lingua( $valore ) {
     if ( ! is_string( $lingua ) || $lingua === '' ) {
         return $valore;
     }
+    if ( function_exists( 'mee_lang_lingua_del_sito' ) && $lingua === mee_lang_lingua_del_sito() ) {
+        return $valore;
+    }
 
-    $tradotte = get_option( 'td_options_' . sanitize_key( $lingua ) );
+    $tradotte = get_option( 'mee_lang_newspaper_' . sanitize_key( $lingua ) );
 
-    if ( is_array( $tradotte ) && ! empty( $tradotte ) ) {
-        return $tradotte;
+    if ( ! is_array( $tradotte ) || empty( $tradotte ) ) {
+        return $valore;
+    }
+
+    if ( ! is_array( $valore ) ) {
+        $valore = array();
+    }
+
+    foreach ( $tradotte as $chiave => $testo_tradotto ) {
+        if ( is_string( $testo_tradotto ) && trim( $testo_tradotto ) !== '' ) {
+            $valore[ $chiave ] = $testo_tradotto;
+        }
     }
 
     return $valore;

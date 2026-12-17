@@ -1,9 +1,10 @@
 Additional Information for Reviewers:
 
-This submission addresses the feedback received on 29/11/2026 (Review ID AUTO mee-lang/breedartstudios/6Nov26/T6 29Nov26/4.4). The following three corrections have been implemented:
+This submission addresses the review of 14/12/2026 (ID AUTO mee-lang/breedartstudios/6Nov26/T8 14Dec26/4.5B1).
 
-1.  The Free version is now bilingual per project, removing code that previously managed and limited language selection.
-2.  Each output buffer is now correctly closed within its function scope, preventing issues with shutdown closures.
-3.  Automatic repair of main pages has been replaced by a user confirmation prompt.
+mee-lang is bilingual by design: the site language plus one translation language. There is no code that handles more languages, no paid version or add-on that unlocks more, and no hook for raising the limit.
 
-The plugin has been tested on a clean WordPress installation with WP_DEBUG enabled.
+1. Import readers: the ten readers (WPML, Polylang, TranslatePress, MultilingualPress, Sublanguage, Weglot, Bogo, Falang, qTranslate-XT, WPGlobus) no longer read every language of the source plugin and filter out the extras. Each reader returns at most the base language and one translation language. The user chooses the source language to import in the Import tab (saved per reader in mee_lang_<reader>_lingua_sorgente, protected by capability check and nonce, validated against the source languages); when nothing is chosen, only the source language that corresponds to the site's translation language is read. The Import tab states that the other languages are not imported.
+2. tema-newspaper.php: it no longer writes the theme's option. Only an explicit list of translatable text keys (filter mee_lang_newspaper_chiavi_traducibili) is translated; translations are stored in our own option mee_lang_newspaper_{language}, never in td_options; they are overlaid on the original only on the front end, for the current translation language; the options are removed on uninstall.
+
+Tested on a clean WordPress install with WP_DEBUG enabled. Plugin Check: 0 errors.

@@ -80,7 +80,7 @@ if ( ! function_exists( 'mee_lang_descrizione_campi' ) ) {
 			return;
 		}
 		wp_nonce_field( 'mee_lang_descrizione', 'mee_lang_descrizione_nonce' );
-		foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
+		foreach ( (array) mee_lang_due_lingue() as $lingua ) {
 			$pannello = function_exists( 'mee_lang_descrizione_lingua_pannello' ) ? mee_lang_descrizione_lingua_pannello() : '';
 			if ( $lingua === $pannello || ( $lingua === mee_lang_lingua_del_sito() && '' === $pannello ) ) {
 				continue;
@@ -101,7 +101,7 @@ if ( ! function_exists( 'mee_lang_descrizione_salva' ) ) {
 			return;
 		}
 		$valori = isset( $_POST['mee_lang_descrizione'] ) ? array_map( 'wp_kses_post', (array) wp_unslash( $_POST['mee_lang_descrizione'] ) ) : array();
-		$attive = (array) mee_lang_lingue_attive();
+		$attive = (array) mee_lang_due_lingue();
 		foreach ( $valori as $lingua => $testo ) {
 			$lingua = sanitize_key( $lingua );
 			if ( in_array( $lingua, $attive, true ) && $lingua !== mee_lang_lingua_del_sito() ) {

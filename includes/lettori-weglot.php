@@ -59,118 +59,41 @@ function mee_lang_wg2_impostazioni() {
 	return array();
 }
 
-/** Restituisce i codici delle lingue configurate. */
-function mee_lang_wg2_lingue() {
-	if ( function_exists( 'weglot_get_original_language' ) && function_exists( 'weglot_get_destination_languages' ) ) {
-		$lingue = array();
-		$base   = trim( (string) weglot_get_original_language() );
-		if ( '' !== $base ) {
-			$lingue[] = $base;
-		}
-		$destinazioni = weglot_get_destination_languages();
-		if ( is_array( $destinazioni ) ) {
-			foreach ( $destinazioni as $codice ) {
-				if ( is_scalar( $codice ) ) {
-					$codice = trim( (string) $codice );
-					if ( '' !== $codice && ! in_array( $codice, $lingue, true ) ) {
-						$lingue[] = $codice;
-					}
-				}
-			}
-		}
-		if ( array() !== $lingue ) {
-			$coppia  = mee_lang_import_coppia( 'weglot', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-			$ammesse = array( $coppia['base'], $coppia['seconda'] );
-			$filtrate = array();
-			foreach ( $lingue as $codice ) {
-				$nostro = mee_lang_wg2_codice_nostro( (string) $codice );
-				if ( '' !== $nostro && ! in_array( $nostro, $ammesse, true ) ) {
-					continue;
-				}
-				$filtrate[] = $codice;
-			}
-			return array_values( array_unique( $filtrate ) );
-		}
+/** Helper per recuperare la lingua sorgente configurata o dedotta. */
+function mee_lang_wg2_get_sorgente_configurata() {
+	$sorgente = trim( (string) get_option( 'mee_lang_wg2_lingua_sorgente', '' ) );
+	if ( ! empty( $sorgente ) ) {
+		return $sorgente;
 	}
-	if ( ! mee_lang_wg2_presente() ) {
-		if ( isset( $GLOBALS['__wg2_lingue'] ) && is_array( $GLOBALS['__wg2_lingue'] ) ) {
-			return array_values( array_unique( $GLOBALS['__wg2_lingue'] ) );
-		}
+	$base = mee_lang_wg2_lingua_base();
+	if ( mee_lang_wg2_codice_nostro( $base ) === mee_lang_lingua_traduzione() ) {
+		return $base;
+	}
+	return '';
+}
 
+/** Restituisce i codici delle lingue configurate (massimo due). */
+function mee_lang_wg2_lingue() {
+	$base = mee_lang_wg2_lingua_base();
+	if ( empty( $base ) ) {
 		return array();
 	}
-	if ( isset( $GLOBALS['__wg2_lingue'] ) && is_array( $GLOBALS['__wg2_lingue'] ) ) {
-		return array_values( array_unique( $GLOBALS['__wg2_lingue'] ) );
+
+	$lingue = array( $base );
+	$sorgente = mee_lang_wg2_get_sorgente_configurata();
+	$target = mee_lang_lingua_traduzione();
+
+	// Se la sorgente scelta e' diversa dalla base, la aggiungiamo come prima
+	if ( ! empty( $sorgente ) && $sorgente !== $base ) {
+		array_unshift( $lingue, $sorgente );
 	}
 
-	$impostazioni = mee_lang_wg2_impostazioni();
-	$lingue       = array();
-	if ( isset( $impostazioni['language_from'] ) && is_scalar( $impostazioni['language_from'] ) ) {
-		$base = trim( (string) $impostazioni['language_from'] );
-		if ( '' !== $base && ! in_array( $base, $lingue, true ) ) {
-			$lingue[] = $base;
-		}
-	} elseif ( isset( $impostazioni['original_language'] ) && is_scalar( $impostazioni['original_language'] ) ) {
-		$base = trim( (string) $impostazioni['original_language'] );
-		if ( '' !== $base && ! in_array( $base, $lingue, true ) ) {
-			$lingue[] = $base;
-		}
+	// Aggiungiamo la lingua di traduzione se diversa dalle esistenti
+	if ( ! empty( $target ) && ! in_array( $target, $lingue, true ) ) {
+		$lingue[] = $target;
 	}
 
-	if ( isset( $impostazioni['languages'] ) && is_array( $impostazioni['languages'] ) ) {
-		foreach ( $impostazioni['languages'] as $chiave => $valore ) {
-			if ( is_int( $chiave ) && is_array( $valore ) && isset( $valore['language_to'] ) ) {
-				$codice = $valore['language_to'];
-			} elseif ( is_int( $chiave ) ) {
-				$codice = is_scalar( $valore ) ? $valore : '';
-			} else {
-				$codice = is_array( $valore ) && isset( $valore['language_to'] ) ? $valore['language_to'] : $chiave;
-			}
-			if ( ! is_scalar( $codice ) ) {
-				continue;
-			}
-			$codice = trim( (string) $codice );
-			if ( '' === $codice || 'active' === strtolower( $codice ) ) {
-				continue;
-			}
-			if ( ! in_array( $codice, $lingue, true ) ) {
-				$lingue[] = $codice;
-			}
-		}
-	}
-	if ( isset( $impostazioni['destination_language'] ) && is_array( $impostazioni['destination_language'] ) ) {
-		foreach ( $impostazioni['destination_language'] as $dato ) {
-			if ( is_array( $dato ) && isset( $dato['language_to'] ) && is_scalar( $dato['language_to'] ) ) {
-				$codice = trim( (string) $dato['language_to'] );
-				if ( '' !== $codice && ! in_array( $codice, $lingue, true ) ) {
-					$lingue[] = $codice;
-				}
-			} elseif ( is_scalar( $dato ) ) {
-				$codice = trim( (string) $dato );
-				if ( '' !== $codice && ! in_array( $codice, $lingue, true ) ) {
-					$lingue[] = $codice;
-				}
-			}
-		}
-	}
-	if ( empty( $lingue ) ) {
-		$lingue = isset( $GLOBALS['__wg2_lingue'] ) && is_array( $GLOBALS['__wg2_lingue'] )
-			? $GLOBALS['__wg2_lingue']
-			: array();
-	}
-
-	$coppia  = mee_lang_import_coppia( 'weglot', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-	$ammesse = array( $coppia['base'], $coppia['seconda'] );
-	$filtrate = array();
-	foreach ( $lingue as $codice ) {
-		$nostro = mee_lang_wg2_codice_nostro( (string) $codice );
-		if ( '' !== $nostro && ! in_array( $nostro, $ammesse, true ) ) {
-			continue;
-		}
-		$filtrate[] = $codice;
-	}
-
-	return array_values( array_unique( array_filter( array_map( 'strval', $filtrate ) ) ) );
+	return array_slice( array_unique( $lingue ), 0, 2 );
 }
 
 /** Restituisce la lingua di default della fonte. */
@@ -191,11 +114,6 @@ function mee_lang_wg2_lingua_base() {
 	if ( isset( $impostazioni['original_language'] ) && is_scalar( $impostazioni['original_language'] ) ) {
 		return trim( (string) $impostazioni['original_language'] );
 	}
-	$lingue = mee_lang_wg2_lingue();
-	if ( ! empty( $lingue ) ) {
-		return (string) $lingue[0];
-	}
-
 	return '';
 }
 

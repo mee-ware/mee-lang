@@ -5,7 +5,7 @@ scritte fra virgolette come si vedono davvero nel plugin.
 
 ## 1. Cosa fa
 
-mee-lang traduce il sito in più lingue creando, per ogni pagina, una **pagina
+mee-lang rende il sito bilingue (la lingua del sito più una lingua di traduzione) creando, per ogni pagina, una **pagina
 WordPress vera**: stessi contenuti, stesso editor, indirizzi separati (`/it/...`).
 Non è un traduttore "al volo" che nasconde il testo: quello che vedono i visitatori
 è un post vero, che Google indicizza e che si può correggere a mano come qualunque
@@ -19,15 +19,14 @@ Tre cose che cambiano rispetto agli altri plugin:
 - dopo un import da un altro plugin, mee-lang **controlla** le traduzioni e
   propone le correzioni (vedi il punto 6).
 
-## 2. Installazione e prime lingue
+## 2. Installazione e lingua di traduzione
 
 1. Plugin > Aggiungi nuovo > Carica plugin, scegliere lo zip, Installa, Attiva.
 2. Si apre il menu **mee-lang**. La prima scheda è **Lingue**.
 3. In "Aggiungi lingua" scegliere la lingua da affiancare a quella del sito e
    premere "Aggiungi lingua".
 
-Il piano gratuito copre la lingua del sito più una. Con il piano a pagamento
-(componente mee-lang Pro) si aggiungono le altre lingue.
+mee-lang lavora sempre su due lingue: quella del sito e quella scelta qui.
 
 ## 3. Le sei schede
 
@@ -98,7 +97,7 @@ caso). Non cancella l'originale e non pubblica niente.
 ## 7. Importare da WPML, Polylang e gli altri
 
 Nella scheda **Importa**, mee-lang riconosce i plugin presenti e mostra
-"Vediamo cosa importerebbe": numero di gruppi, pagine, termini e lingue, **prima**
+"Vediamo cosa importerebbe": numero di gruppi, pagine e termini nelle due lingue, **prima**
 di scrivere qualsiasi cosa.
 
 - Si possono importare, **provati**: WPML, Polylang, Bogo, Falang e i file
@@ -113,8 +112,8 @@ di scrivere qualsiasi cosa.
 
 ## 8. SEO per lingua
 
-- Ogni lingua ha il suo indirizzo e i suoi tag hreflang, **solo per le lingue che
-  esistono davvero** (niente tag fantasma).
+- Le due lingue hanno ciascuna il suo indirizzo e i suoi tag hreflang, **solo per le
+  pagine tradotte davvero** (niente tag fantasma).
 - La scheda **SEO** tiene titolo, meta descrizione e alt delle foto per lingua, con
   il contatore di caratteri; con un plugin SEO già attivo mee-lang gli passa i suoi
   testi, senza mettere una seconda meta description nella stessa pagina.
@@ -123,9 +122,8 @@ di scrivere qualsiasi cosa.
 
 ## 9. Domande frequenti
 
-**Serve un abbonamento?** No per due lingue. Le altre lingue richiedono il
-componente mee-lang Pro (un sito, licenza a vita). La chiave del fornitore di
-traduzione è del cliente o si traduce a mano.
+**Serve un abbonamento?** No. mee-lang è gratuito e bilingue: lingua del sito più
+una. La chiave del fornitore di traduzione è del cliente o si traduce a mano.
 
 **Se disinstallo perdo le traduzioni?** No: sono pagine WordPress normali.
 Disinstallando si cancellano le impostazioni e la chiave; la tabella della memoria

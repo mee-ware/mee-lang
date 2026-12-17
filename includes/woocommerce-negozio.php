@@ -279,7 +279,7 @@ if ( ! function_exists( 'mee_lang_woo_cassa_risolvi' ) ) {
 		if ( '' === $lingua || '' === $percorso || $lingua === mee_lang_woo_lingua_base() ) {
 			return $vars;
 		}
-		if ( ! function_exists( 'mee_lang_lingue_attive' ) || ! in_array( $lingua, (array) mee_lang_lingue_attive(), true ) ) {
+		if ( ! function_exists( 'mee_lang_due_lingue' ) || ! in_array( $lingua, (array) mee_lang_due_lingue(), true ) ) {
 			return $vars;
 		}
 
@@ -345,7 +345,7 @@ if ( ! function_exists( 'mee_lang_woo_url_con_lingua' ) ) {
 			return $url;
 		}
 		$resto  = substr( $url, strlen( $casa ) );
-		$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
 		if ( preg_match( '#^([a-z]{2}(?:-[a-z0-9]+)?)(?:/|$|\?)#i', $resto, $m ) && in_array( strtolower( $m[1] ), $attive, true ) ) {
 			$resto = ltrim( substr( $resto, strlen( $m[1] ) ), '/' );
 		}
@@ -393,7 +393,7 @@ if ( ! function_exists( 'mee_lang_woo_links_cassa' ) ) {
 			return $links;
 		}
 		$base = (int) $post_id;
-		if ( ! in_array( $base, mee_lang_woo_pagine_cassa_ids(), true ) || ! function_exists( 'mee_lang_lingue_attive' ) ) {
+		if ( ! in_array( $base, mee_lang_woo_pagine_cassa_ids(), true ) || ! function_exists( 'mee_lang_due_lingue' ) ) {
 			return $links;
 		}
 		$sito = mee_lang_woo_lingua_base();
@@ -407,7 +407,7 @@ if ( ! function_exists( 'mee_lang_woo_links_cassa' ) ) {
 			return $links;
 		}
 		$fuori = array();
-		foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
+		foreach ( (array) mee_lang_due_lingue() as $lingua ) {
 			$lingua = (string) $lingua;
 			if ( $lingua !== $sito && isset( $links[ $lingua ] ) ) {
 				$fuori[ $lingua ] = $links[ $lingua ];
@@ -1056,7 +1056,7 @@ if ( ! function_exists( 'mee_lang_woo_stato_prodotti' ) ) {
 	function mee_lang_woo_stato_prodotti( $lingue = array() ) {
 		$sito = mee_lang_woo_lingua_base();
 		if ( empty( $lingue ) ) {
-			$lingue = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array( $sito );
+			$lingue = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array( $sito );
 		}
 
 		$prodotti = array();
@@ -1116,13 +1116,13 @@ if ( ! function_exists( 'mee_lang_woo_stato_prodotti' ) ) {
  */
 if ( ! function_exists( 'mee_lang_woo_negozio_coda' ) ) {
 	function mee_lang_woo_negozio_coda() {
-		if ( ! function_exists( 'mee_lang_coda_crea' ) || ! function_exists( 'mee_lang_lingue_attive' ) ) {
+		if ( ! function_exists( 'mee_lang_coda_crea' ) || ! function_exists( 'mee_lang_due_lingue' ) ) {
 			return 0;
 		}
 
 		$sito   = mee_lang_woo_lingua_base();
 		$messe  = 0;
-		foreach ( (array) mee_lang_lingue_attive() as $codice ) {
+		foreach ( (array) mee_lang_due_lingue() as $codice ) {
 			$codice = strtolower( trim( (string) $codice ) );
 			if ( '' === $codice || $codice === $sito ) {
 				continue;
@@ -1197,7 +1197,7 @@ if ( ! function_exists( 'mee_lang_woo_salva_negozio' ) ) {
 
 		if ( 'frasi' === $fai ) {
 			$sito   = mee_lang_woo_lingua_base();
-			$attive = array_diff( array_map( 'strtolower', (array) mee_lang_lingue_attive() ), array( $sito ) );
+			$attive = array_diff( array_map( 'strtolower', (array) mee_lang_due_lingue() ), array( $sito ) );
 			$lista  = mee_lang_woo_frasi_da_mostrare( $attive );
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- il gettone e' controllato sopra (check_admin_referer)
 			$inviate = ( isset( $_POST['mee_lang_woo_frase'] ) && is_array( $_POST['mee_lang_woo_frase'] ) ) ? wp_unslash( $_POST['mee_lang_woo_frase'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ogni valore passa da sanitize_text_field qui sotto
@@ -1240,7 +1240,7 @@ if ( ! function_exists( 'mee_lang_woo_vista_negozio' ) ) {
 		$c_e_woo   = mee_lang_woo_negozio_c_e();
 		$acceso    = (bool) get_option( 'mee_lang_woocommerce', 1 );
 		$sito      = mee_lang_woo_lingua_base();
-		$attive    = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array( $sito );
+		$attive    = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array( $sito );
 		$indirizzo = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : '';
 
 		$lingue = array();
@@ -1435,12 +1435,12 @@ if ( ! function_exists( 'mee_lang_woo_pacchetti_lingua' ) ) {
 		if ( function_exists( 'mee_lang_woo_attivo' ) && ! mee_lang_woo_attivo() ) {
 			return;
 		}
-		if ( ! function_exists( 'mee_lang_lingue_attive' ) || ! function_exists( 'mee_lang_locale_di' ) ) {
+		if ( ! function_exists( 'mee_lang_due_lingue' ) || ! function_exists( 'mee_lang_locale_di' ) ) {
 			return;
 		}
 
 		$locali = array();
-		foreach ( (array) mee_lang_lingue_attive() as $codice ) {
+		foreach ( (array) mee_lang_due_lingue() as $codice ) {
 			$locale = (string) mee_lang_locale_di( $codice );
 			if ( '' !== $locale && 'en_US' !== $locale ) {
 				$locali[ $locale ] = $locale;

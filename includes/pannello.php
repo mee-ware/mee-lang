@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* Le funzioni delle lingue abitano in lingue.php. Se il bootstrap non l'ha
    ancora caricato lo facciamo qui: require_once non fa danno e il pannello
    non puo' morire per un require dimenticato. */
-if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+if ( ! function_exists( 'mee_lang_due_lingue' ) ) {
 	require_once __DIR__ . '/lingue.php';
 }
 
@@ -157,28 +157,9 @@ function mee_lang_normalizza_codice( $codice ) {
 
 
 /**
- * L'elenco delle lingue AGGIUNTE (le traduzioni), come sta nell'option.
- * La lingua del sito non e' in questo elenco: e' l'originale, c'e' sempre.
+ * Perche' un codice non va bene come lingua di traduzione. Torna '' quando va bene.
  */
-function mee_lang_lingue_archiviate() {
-	$scelte = get_option( 'mee_lang_lingue', array() );
-	if ( ! is_array( $scelte ) ) {
-		return array();
-	}
-	$pulite = array();
-	foreach ( $scelte as $codice ) {
-		$codice = mee_lang_normalizza_codice( $codice );
-		if ( '' !== $codice ) {
-			$pulite[] = $codice;
-		}
-	}
-	return array_values( array_unique( $pulite ) );
-}
-
-/**
- * Perche' una lingua di traduzione non si puo' scegliere. Torna '' quando si puo' fare.
- */
-function mee_lang_lingua_traduzione_rifiuto( $codice ) {
+function mee_lang_lingua_traduzione_non_valida( $codice ) {
 	$codice = mee_lang_normalizza_codice( $codice );
 	if ( '' === $codice ) {
 		return 'non_valida';
@@ -202,7 +183,7 @@ function mee_lang_imposta_lingua_traduzione_azione() {
 	$codice = isset( $_POST['mee_lang_lingua_traduzione'] )
 		? mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_POST['mee_lang_lingua_traduzione'] ) ) )
 		: '';
-	$motivo = mee_lang_lingua_traduzione_rifiuto( $codice );
+	$motivo = mee_lang_lingua_traduzione_non_valida( $codice );
 	if ( '' !== $motivo ) {
 		mee_lang_torna_al_pannello( 'lingue', $motivo );
 	}
@@ -227,11 +208,11 @@ function mee_lang_togli_lingua_traduzione_azione() {
 /**
  * La lingua del sito piu' quelle attive, in righe pronte per il modello:
  * array( 'codice', 'nome', 'e_base' ). La prima riga e' sempre la lingua del
- * sito con e_base a true (glielo mette mee_lang_lingue_attive).
+ * sito con e_base a true (glielo mette mee_lang_due_lingue).
  */
 function mee_lang_lingue_per_il_pannello() {
 	$righe = array();
-	foreach ( mee_lang_lingue_attive() as $codice ) {
+	foreach ( mee_lang_due_lingue() as $codice ) {
 		$righe[] = array(
 			'codice' => $codice,
 			'nome'   => mee_lang_nome_tradotto( $codice ),
@@ -246,7 +227,7 @@ function mee_lang_lingue_per_il_pannello() {
  * Il select del pannello mostra solo queste (chi e' gia' attivo non compare).
  */
 function mee_lang_lingue_da_aggiungere() {
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
+	$attive = function_exists( 'mee_lang_due_lingue' ) ? mee_lang_due_lingue() : array();
 	$resta  = array();
 	foreach ( array_keys( mee_lang_lingue_disponibili() ) as $codice ) {
 		if ( in_array( $codice, $attive, true ) ) {
@@ -599,8 +580,8 @@ function mee_lang_page_pannello() {
 	/* [8/11/2026] Ordine del titolare: si deve capire SUBITO che il primo passo
 	   e' importare. Se il plugin non ha ancora nessuna lingua di traduzione,
 	   ogni scheda lo dice in faccia, con il bottone che porta a Importa. */
-	if ( 'importa' !== $scheda && function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
-		$attive_ora = (array) mee_lang_lingue_attive();
+	if ( 'importa' !== $scheda && function_exists( 'mee_lang_due_lingue' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$attive_ora = (array) mee_lang_due_lingue();
 		$sito_ora   = (string) mee_lang_lingua_del_sito();
 		$altre_ora  = array_filter(
 			$attive_ora,
@@ -627,9 +608,9 @@ function mee_lang_page_pannello() {
 		   sorgente da una parte e la traduzione dall'altra. Senza, resta
 		   l'elenco. La stanza la scrive editor.php: se non c'e' ancora, si
 		   torna all'elenco senza un errore in faccia al cliente. */
-		if ( (int) mee_lang_parametro_get( 'modifica' ) > 0 ) {
-			mee_lang_vista_traduci();
-		}
+		/* [5/12/2026] Il Free non ha la stanza: l'elenco si mostra sempre.
+		   Il 29/11 era rimasto solo con `modifica`, e la scheda era vuota. */
+		mee_lang_vista_traduci();
 	} elseif ( 'seo' === $scheda ) {
 		mee_lang_vista_seo();
 	} elseif ( 'negozio' === $scheda && function_exists( 'mee_lang_woo_vista_negozio' ) ) {
@@ -671,7 +652,7 @@ function mee_lang_sigla( $codice ) {
  */
 function mee_lang_testata( $scheda = '' ) {
 	$sito  = mee_lang_sito();
-	$attive = mee_lang_lingue_attive();
+	$attive = mee_lang_due_lingue();
 
 	/* La lingua del sito per prima: e' l'originale, senza di lei non si parte. */
 	$ordine = array();
@@ -1081,7 +1062,7 @@ function mee_lang_lingua_valida( $codice, $ripiego = '' ) {
 	if ( '' === $codice ) {
 		return (string) $ripiego;
 	}
-	if ( in_array( $codice, mee_lang_lingue_attive(), true ) ) {
+	if ( in_array( $codice, mee_lang_due_lingue(), true ) ) {
 		return $codice;
 	}
 	return (string) $ripiego;
@@ -1265,7 +1246,7 @@ function mee_lang_percentuale( $parte, $totale ) {
  * contenuti con la spunta verde o il pulsante "Translate".
  */
 function mee_lang_vista_traduci() {
-	$attive = mee_lang_lingue_attive();
+	$attive = mee_lang_due_lingue();
 	$sito   = mee_lang_sito();
 	$tipi   = mee_lang_tipi_tendina_traduci();
 
@@ -1800,7 +1781,7 @@ function mee_lang_vista_traduci() {
 					<label class="mee-lang-per-lettori" for="mee-lang-bozze-lingua"><?php esc_html_e( 'Language', 'mee-lang' ); ?></label>
 					<select name="lingua_bozze" id="mee-lang-bozze-lingua" class="mee-lang-select" onchange="this.form.submit()">
 						<option value=""><?php esc_html_e( 'All languages', 'mee-lang' ); ?></option>
-						<?php foreach ( mee_lang_lingue_attive() as $cod_bozze ) : ?>
+						<?php foreach ( mee_lang_due_lingue() as $cod_bozze ) : ?>
 							<?php if ( $cod_bozze !== mee_lang_sito() ) : ?>
 								<option value="<?php echo esc_attr( $cod_bozze ); ?>" <?php selected( $cod_bozze, $lingua_bozze ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $cod_bozze ) ); ?></option>
 							<?php endif; ?>
@@ -2249,7 +2230,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 							}
 							?>
 						</p>
-						<?php foreach ( mee_lang_lingue_attive() as $codice ) : ?>
+						<?php foreach ( mee_lang_due_lingue() as $codice ) : ?>
 							<?php
 							$nome_campo = 'alt-' . $attachment_id . '-' . $codice;
 							$id_campo   = 'mee-lang-' . $nome_campo;
@@ -2285,7 +2266,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 function mee_lang_vista_seo() {
 	$motore = mee_lang_seo_motore_c_e();
 	$limiti = mee_lang_seo_limiti();
-	$attive = mee_lang_lingue_attive();
+	$attive = mee_lang_due_lingue();
 	$sito   = mee_lang_sito();
 	$tipi   = mee_lang_tipi_contenuto();
 
@@ -2555,7 +2536,7 @@ function mee_lang_vista_impostazioni() {
 	$salvata    = mee_lang_chiave_salvata();
 	$glossario  = (string) get_option( 'mee_lang_glossario', '' );
 	$lingua_tast = mee_lang_lingua_valida( get_option( 'mee_lang_lingua_chiave', '' ), mee_lang_sito() );
-	$attive      = mee_lang_lingue_attive();
+	$attive      = mee_lang_due_lingue();
 	$woo         = mee_lang_woocommerce_attivo();
 	$woo_acceso  = (bool) get_option( 'mee_lang_woocommerce', 1 );
 	$indirizzo   = admin_url( 'admin-post.php' );
@@ -3155,6 +3136,7 @@ function mee_lang_vista_importa() {
 			$ignote_post = isset( $prova['ignote_post'] ) ? (int) $prova['ignote_post'] : 0;
 			$scatola     = 'mee-lang-importa-prova-' . $codice;
 			$nome_fonte  = isset( $dati['nome'] ) ? (string) $dati['nome'] : strtoupper( $codice );
+			$mee_lang_opzioni_sorgente = array( 'wpml' => 'mee_lang_wpml_lingua_sorgente', 'polylang' => 'mee_lang_pll_lingua_sorgente', 'translatepress' => 'mee_lang_tp_lingua_sorgente', 'multilingualpress' => 'mee_lang_mlp_lingua_sorgente', 'sublanguage' => 'mee_lang_subl_lingua_sorgente', 'weglot' => 'mee_lang_wg2_lingua_sorgente', 'wpglobus' => 'mee_lang_wg_lingua_sorgente', 'qtranslatex' => 'mee_lang_qtx_lingua_sorgente', 'bogo' => 'mee_lang_bogo_lingua_sorgente', 'falang' => 'mee_lang_falang_lingua_sorgente' );
 			?>
 			<h2 class="mee-lang-titolo"><?php echo esc_html( sprintf( /* translators: %s: nome dell'altro plugin. */ __( 'What it would import from %s', 'mee-lang' ), $nome_fonte ) ); ?></h2>
 
@@ -3180,6 +3162,18 @@ function mee_lang_vista_importa() {
 				<input type="hidden" name="action" value="mee_lang_import_avvia" />
 				<input type="hidden" name="mee_lang_fonte" value="<?php echo esc_attr( $codice ); ?>" />
 				<?php wp_nonce_field( 'mee_lang_import_avvia' ); ?>
+
+				<?php if ( isset( $mee_lang_opzioni_sorgente[ $codice ] ) && ! empty( $mee_lang_candidate ) ) : ?>
+					<p class="mee-lang-scelta">
+						<label class="mee-lang-etichetta" for="mee-lang-sorgente-<?php echo esc_attr( $codice ); ?>"><?php echo esc_html( sprintf( /* translators: %s: plugin name. */ __( 'Source language of %s', 'mee-lang' ), $nome_fonte ) ); ?></label>
+						<select name="mee_lang_lingua_sorgente" id="mee-lang-sorgente-<?php echo esc_attr( $codice ); ?>" class="mee-lang-select">
+							<?php foreach ( $mee_lang_candidate as $mee_lang_cod => $mee_lang_nome ) : ?>
+								<option value="<?php echo esc_attr( $mee_lang_cod ); ?>" <?php selected( $mee_lang_cod, mee_lang_lingua_traduzione() ); ?>><?php echo esc_html( $mee_lang_nome ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<p class="mee-lang-nota"><?php esc_html_e( 'Only the selected source language is imported; the other languages are not imported.', 'mee-lang' ); ?></p>
+				<?php endif; ?>
 
 				<?php if ( ! empty( $ignote ) ) : ?>
 					<fieldset class="mee-lang-importa-lingue">
@@ -3224,18 +3218,17 @@ foreach ( is_array( $mee_lang_trovate ) ? $mee_lang_trovate : array() as $mee_la
 	}
 }
 ?>
-<?php if ( count( $mee_lang_candidate ) > 1 ) : ?>
+<?php if ( ! empty( $mee_lang_candidate ) ) : ?>
 	<fieldset class="mee-lang-importa-lingue">
-		<legend class="mee-lang-etichetta"><?php esc_html_e( 'Language to import', 'mee-lang' ); ?></legend>
-		<p class="mee-lang-nota"><?php esc_html_e( 'mee-lang works with your site language and one translation language. Choose the language to import. Your other languages are not imported: their pages stay in WordPress as they are and their data stays in the old plugin. «Undo the import» turns the old plugin back on with everything as it was.', 'mee-lang' ); ?></p>
+		<legend class="mee-lang-etichetta"><?php esc_html_e( 'Translation language', 'mee-lang' ); ?></legend>
+		<p class="mee-lang-nota"><?php esc_html_e( 'mee-lang is a bilingual plugin: a site has its own language and a translation language. Choose the translation language of your site. «Undo the import» turns the old plugin back on with everything as it was.', 'mee-lang' ); ?></p>
 		<p class="mee-lang-scelta">
-			<select name="mee_lang_tieni" id="mee-lang-tieni-<?php echo esc_attr( $codice ); ?>" class="mee-lang-select">
+			<select name="mee_lang_seconda" id="mee-lang-seconda-<?php echo esc_attr( $codice ); ?>" class="mee-lang-select">
 				<?php foreach ( $mee_lang_candidate as $mee_lang_cod => $mee_lang_nome ) : ?>
 					<option value="<?php echo esc_attr( $mee_lang_cod ); ?>"><?php echo esc_html( $mee_lang_nome ); ?></option>
 				<?php endforeach; ?>
 			</select>
 		</p>
-		<p class="mee-lang-nota"><?php echo esc_html( sprintf( /* translators: %d: how many languages of the old plugin are not imported. */ _n( 'The other %d language is not imported; it stays in the old plugin.', 'The other %d languages are not imported; they stay in the old plugin.', count( $mee_lang_candidate ) - 1, 'mee-lang' ), count( $mee_lang_candidate ) - 1 ) ); ?></p>
 	</fieldset>
 <?php endif; ?>
 <?php
@@ -3361,9 +3354,9 @@ $mee_lang_base_wp    = function_exists( 'mee_lang_wplang_impostato' ) && functio
 	   collegamento da controllare, e il bottone era solo una domanda senza
 	   risposta ("a cosa serve?"). */
 	$mee_lang_ha_lingue = false;
-	if ( function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+	if ( function_exists( 'mee_lang_due_lingue' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
 		$mee_lang_sito_qui = (string) mee_lang_lingua_del_sito();
-		foreach ( (array) mee_lang_lingue_attive() as $mee_lang_codice_qui ) {
+		foreach ( (array) mee_lang_due_lingue() as $mee_lang_codice_qui ) {
 			if ( (string) $mee_lang_codice_qui !== $mee_lang_sito_qui ) {
 				$mee_lang_ha_lingue = true;
 				break;
@@ -3700,9 +3693,8 @@ function mee_lang_import_prova_ajax() {
  * "Import now": avvia il lavoro a blocchi.
  *
  * La mappa delle lingue arriva dal modulo (`mee_lang_lingua[codice]`): l'utente
- * puo' confermare le lingue che non riconosciamo, o dire di non importarle. Una
- * lingua vuota vuol dire "non importare questa lingua", ed e' una scelta
- * legittima: i suoi membri si saltano e gli altri si adottano lo stesso.
+ * conferma i codici che non riconosciamo. La lingua di traduzione del sito
+ * bilingue arriva da `mee_lang_seconda`.
  */
 function mee_lang_import_avvia_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -3717,6 +3709,14 @@ function mee_lang_import_avvia_azione() {
 
 	$fonte  = mee_lang_normalizza_codice( isset( $_POST['mee_lang_fonte'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_fonte'] ) ) : '' );
 	$lingue = array();
+	$mee_lang_opzioni_sorgente = array( 'wpml' => 'mee_lang_wpml_lingua_sorgente', 'polylang' => 'mee_lang_pll_lingua_sorgente', 'translatepress' => 'mee_lang_tp_lingua_sorgente', 'multilingualpress' => 'mee_lang_mlp_lingua_sorgente', 'sublanguage' => 'mee_lang_subl_lingua_sorgente', 'weglot' => 'mee_lang_wg2_lingua_sorgente', 'wpglobus' => 'mee_lang_wg_lingua_sorgente', 'qtranslatex' => 'mee_lang_qtx_lingua_sorgente', 'bogo' => 'mee_lang_bogo_lingua_sorgente', 'falang' => 'mee_lang_falang_lingua_sorgente' );
+	if ( isset( $mee_lang_opzioni_sorgente[ $fonte ], $_POST['mee_lang_lingua_sorgente'] ) ) {
+		$mee_lang_sorgente = mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_POST['mee_lang_lingua_sorgente'] ) ) );
+		$mee_lang_lingue_fonte = function_exists( 'mee_lang_lettore_chiama' ) ? mee_lang_lettore_chiama( $fonte, 'lingue' ) : array();
+		if ( is_array( $mee_lang_lingue_fonte ) && isset( $mee_lang_lingue_fonte[ $mee_lang_sorgente ] ) && $mee_lang_sorgente !== mee_lang_sito() ) {
+			update_option( $mee_lang_opzioni_sorgente[ $fonte ], $mee_lang_sorgente, false );
+		}
+	}
 
 	if ( isset( $_POST['mee_lang_lingua'] ) && is_array( $_POST['mee_lang_lingua'] ) ) {
 		$confermate = array_map( 'sanitize_text_field', wp_unslash( $_POST['mee_lang_lingua'] ) );
@@ -3732,22 +3732,11 @@ function mee_lang_import_avvia_azione() {
 		}
 	}
 
-	/* [15/11/2026] Una sola lingua di traduzione: quella scelta resta, le altre lingue attive del vecchio plugin non si importano. Nel Pro il campo non c'e. */
-	if ( isset( $_POST['mee_lang_tieni'] ) ) {
-		$tieni   = mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_POST['mee_lang_tieni'] ) ) );
-		$trovate = mee_lang_lettore_chiama( $fonte, 'lingue' );
-		$mappa   = function_exists( 'mee_lang_import_mappa_lingue' ) ? mee_lang_import_mappa_lingue( $fonte ) : array();
-		foreach ( (array) $mappa as $codice_fonte => $nostro ) {
-			if ( '' !== $nostro && $nostro !== $tieni && $nostro !== mee_lang_sito() && is_array( $trovate ) && isset( $trovate[ $nostro ] ) ) {
-				$lingue[ sanitize_key( (string) $codice_fonte ) ] = '';
-			}
-		}
-	}
-
 	if ( function_exists( 'mee_lang_import_ricorda_spegni' ) ) {
 		mee_lang_import_ricorda_spegni( $fonte );
 	}
-	$seconda = isset( $_POST['mee_lang_tieni'] ) ? mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_POST['mee_lang_tieni'] ) ) ) : '';
+	/* La lingua di traduzione del sito bilingue: i lettori leggono solo la coppia lingua del sito + questa lingua. */
+	$seconda = isset( $_POST['mee_lang_seconda'] ) ? mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_POST['mee_lang_seconda'] ) ) ) : '';
 	$lavoro = function_exists( 'mee_lang_import_avvia' ) ? mee_lang_import_avvia( $fonte, 25, array( 'lingue' => $lingue, 'seconda' => $seconda ) ) : array();
 
 	if ( is_array( $lavoro ) && ! empty( $lavoro['id'] ) ) {
@@ -3759,7 +3748,7 @@ function mee_lang_import_avvia_azione() {
 
 /**
  * "Carica i file esportati da Weglot": riceve uno o piu file CSV/XLIFF, li analizza
- * e salva le righe nel JSON degli upload (wp_upload_dir()/mee-lang/weglot-righe.json).
+ * e salva le righe nel database (opzione mee_lang_weglot_righe).
  */
 function mee_lang_weglot_carica_azione() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -3969,10 +3958,7 @@ function mee_lang_salva_lingue() {
 		exit;
 	}
 	$codice = mee_lang_normalizza_codice( isset( $_POST['mee_lang_codice'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_codice'] ) ) : '' );
-	$prima  = mee_lang_lingue_archiviate();
 	$esito  = 'non_valida';
-
-	/* blocco "togli lingua" multilingua rimosso (free-bilingue) */
 
 	mee_lang_torna_al_pannello( 'lingue', $esito );
 }

@@ -159,10 +159,10 @@ if ( ! function_exists( 'mee_lang_selettore_voci' ) ) {
 		}
 
 		/* [20/11/2026] revisione Kimi: sull'archivio di una categoria unica il selettore non dipende dalla home tradotta. */
-		$unico = function_exists( 'is_category' ) && ( is_category() || is_tag() || is_tax() ) && function_exists( 'mee_lang_lingue_attive' );
+		$unico = function_exists( 'is_category' ) && ( is_category() || is_tag() || is_tax() ) && function_exists( 'mee_lang_due_lingue' );
 		$links = ( $post_id > 0 && function_exists( 'mee_lang_links_traduzioni' ) ) ? mee_lang_links_traduzioni( $post_id ) : array();
 		if ( $unico ) { // [20/11/2026] big-pickle: con la home tradotta in 2 lingue su 3 la terza mancava
-			$links = array_merge( array_fill_keys( (array) mee_lang_lingue_attive(), '' ), is_array( $links ) ? $links : array() );
+			$links = array_merge( array_fill_keys( (array) mee_lang_due_lingue(), '' ), is_array( $links ) ? $links : array() );
 		}
 		if ( ! is_array( $links ) || count( $links ) < 2 ) {
 			return array();

@@ -228,7 +228,7 @@ function mee_lang_lingua_traduzione() {
  * Le due lingue del sito: l'originale e, se impostata, quella di traduzione.
  * Serve a selettore, hreflang e sitemap.
  */
-function mee_lang_lingue_attive() {
+function mee_lang_due_lingue() {
 	$sito       = mee_lang_lingua_del_sito();
 	$traduzione = mee_lang_lingua_traduzione();
 	return ( '' === $traduzione ) ? array( $sito ) : array( $sito, $traduzione );

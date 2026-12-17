@@ -32,9 +32,9 @@ function mee_estrai( $testo, $nome ) {
 	return '';
 }
 $codice = "<?php\n";
-// Free bilingue: mee_lang_lingua_traduzione_rifiuto invece di mee_lang_motivo_rifiuto
+// Free bilingue: mee_lang_lingua_traduzione_non_valida invece di mee_lang_motivo_rifiuto
 // e non esiste mee_lang_aggiungi_lingua (si usa update_option('mee_lang_lingua_traduzione', ...))
-$codice .= mee_estrai( $free['pannello.php'], 'mee_lang_lingua_traduzione_rifiuto' ) . "\n";
+$codice .= mee_estrai( $free['pannello.php'], 'mee_lang_lingua_traduzione_non_valida' ) . "\n";
 $codice .= mee_estrai( $free['import.php'], 'mee_lang_import_accendi_lingua' ) . "\n";
 $tmp = sys_get_temp_dir() . '/mee-free-' . getmypid() . '.php';
 file_put_contents( $tmp, $codice );
@@ -51,11 +51,11 @@ require $tmp;
 unlink( $tmp );
 
 echo "una lingua di traduzione, come impostazione\n";
-ok( function_exists( 'mee_lang_import_accendi_lingua' ) && function_exists( 'mee_lang_lingua_traduzione_rifiuto' ), 'le funzioni del Free si caricano' );
+ok( function_exists( 'mee_lang_import_accendi_lingua' ) && function_exists( 'mee_lang_lingua_traduzione_non_valida' ), 'le funzioni del Free si caricano' );
 // Free bilingue: una sola lingua di traduzione, salvata in mee_lang_lingua_traduzione
-ok( '' === mee_lang_lingua_traduzione_rifiuto( 'it' ), 'scegliere la lingua di traduzione it va bene' );
-ok( '' === mee_lang_lingua_traduzione_rifiuto( 'nl' ), 'con it scelta, nl non e\' rifiutata' );
-ok( 'base' === mee_lang_lingua_traduzione_rifiuto( 'en' ), 'la lingua del sito (en) e\' rifiutata' );
+ok( '' === mee_lang_lingua_traduzione_non_valida( 'it' ), 'scegliere la lingua di traduzione it va bene' );
+ok( '' === mee_lang_lingua_traduzione_non_valida( 'nl' ), 'con it scelta, nl non e\' rifiutata' );
+ok( 'base' === mee_lang_lingua_traduzione_non_valida( 'en' ), 'la lingua del sito (en) e\' rifiutata' );
 echo "\nimport: la lingua scelta resta, niente lingue messe da parte\n";
 // Free bilingue: mee_lang_import_accendi_lingua($id, $codice_lingua) non torna nulla, imposta solo mee_lang_lingua_traduzione
 $GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = '';

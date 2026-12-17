@@ -48,6 +48,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Helper: recupera la lingua sorgente configurata o la deduce.
+ *
+ * @return string Codice lingua mee-lang.
+ */
+function mee_lang_pll_get_lingua_sorgente() {
+	$sorgente = trim( (string) get_option( 'mee_lang_pll_lingua_sorgente', '' ) );
+	if ( ! empty( $sorgente ) ) {
+		return $sorgente;
+	}
+	$traduzione = mee_lang_lingua_traduzione();
+	$base       = mee_lang_pll_lingua_base();
+	return ( $base !== $traduzione ) ? $base : '';
+}
+
+/**
  * Il codice mee-lang che corrisponde a un locale, con lo smistatore o senza.
  *
  * @param string $locale Locale WordPress, es. pt_BR.
@@ -286,6 +301,16 @@ function mee_lang_pll_mappa_lingue() {
 		$mappa[ $slug ] = $codice;
 	}
 
+	/* Free bilingue: solo la lingua del sito e quella di traduzione. */
+	$coppia_mappa  = mee_lang_import_coppia( 'polylang', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ammesse_mappa = array( $coppia_mappa['base'], $coppia_mappa['seconda'] );
+	foreach ( $mappa as $slug_mappa => $codice_mappa ) {
+		$corto_mappa = strtolower( substr( (string) $slug_mappa, 0, 2 ) );
+		if ( ! in_array( $codice_mappa, $ammesse_mappa, true ) && ! ( '' === $codice_mappa && ( in_array( $corto_mappa, $ammesse_mappa, true ) || in_array( (string) $slug_mappa, $ammesse_mappa, true ) ) ) ) {
+			unset( $mappa[ $slug_mappa ] );
+		}
+	}
+
 	return $mappa;
 }
 
@@ -295,8 +320,10 @@ function mee_lang_pll_mappa_lingue() {
  * @return array array( codice => array( 'locale' => ..., 'nome' => ... ) ).
  */
 function mee_lang_pll_lingue() {
-	$coppia  = mee_lang_import_coppia( 'polylang', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-	$ammesse = array( $coppia['base'], $coppia['seconda'] );
+	$sorgente = mee_lang_pll_get_lingua_sorgente();
+	$traduzione = mee_lang_lingua_traduzione();
+	$ammesse = array_filter( array( $sorgente, $traduzione ) );
+	
 	$fuori = array();
 	foreach ( mee_lang_pll_termini_lingua() as $termine ) {
 		$slug    = mee_lang_pll_campo( $termine, 'slug' );
@@ -305,10 +332,7 @@ function mee_lang_pll_lingue() {
 		if ( '' === $codice ) {
 			$codice = mee_lang_pll_codice_da_locale( $slug );
 		}
-		if ( '' === $codice ) {
-			continue; /* lingua che non conosciamo: non si indovina */
-		}
-		if ( ! in_array( $codice, $ammesse, true ) ) {
+		if ( '' === $codice || ! in_array( $codice, $ammesse, true ) ) {
 			continue;
 		}
 		$fuori[ $codice ] = array(

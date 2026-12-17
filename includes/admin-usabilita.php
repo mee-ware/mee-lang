@@ -32,7 +32,7 @@ function mee_lang_admin_usabilita_enqueue( $hook ) {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	if ( ! is_object( $screen ) || ! in_array( $screen->post_type, mee_lang_admin_usabilita_tipi(), true ) ) { return; }
 	$lingue = array();
-	foreach ( function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array() as $codice ) {
+	foreach ( function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array() as $codice ) {
 		$lingue[] = array( 'value' => (string) $codice, 'label' => function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $codice ) : strtoupper( (string) $codice ) );
 	}
 	$fonti = array();
@@ -58,7 +58,7 @@ function mee_lang_admin_usabilita_enqueue( $hook ) {
 add_action( 'admin_enqueue_scripts', 'mee_lang_admin_usabilita_enqueue' );
 
 function mee_lang_admin_usabilita_box( $post ) {
-	$lingue = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+	$lingue = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
 	$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 	$schermata = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	global $pagenow;
@@ -192,7 +192,7 @@ function mee_lang_admin_usabilita_salva( $post_id ) {
 	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) { return; }
 	if ( ! isset( $_POST['mee_lang_nuova_lingua'] ) ) { return; }
 	$lingua = sanitize_key( wp_unslash( $_POST['mee_lang_nuova_lingua'] ) );
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
 	if ( ! in_array( $lingua, $attive, true ) ) { return; }
 	$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 	$base_id = isset( $_POST['mee_lang_nuova_base'] ) ? absint( $_POST['mee_lang_nuova_base'] ) : 0;
@@ -205,7 +205,7 @@ function mee_lang_admin_usabilita_salva_rest( $post, $request, $creating ) {
 	$meta = $request->get_param( 'meta' );
 	if ( ! is_array( $meta ) || ! array_key_exists( 'mee_lang_editor_lingua', $meta ) || ! current_user_can( 'edit_post', $post->ID ) ) { return; }
 	$lingua = sanitize_key( (string) $meta['mee_lang_editor_lingua'] );
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
 	if ( in_array( $lingua, $attive, true ) ) {
 		update_post_meta( $post->ID, 'mee_lang', $lingua );
 		$base = isset( $meta['mee_lang_editor_base'] ) ? absint( $meta['mee_lang_editor_base'] ) : 0;

@@ -149,7 +149,7 @@ $wpdb->post = array(
 $GLOBALS['__meta'][2] = array( '_xx_post_title' => 'Xx' );
 $mappa = mee_lang_subl_mappa_lingue();
 ok( '' === (string) $mappa['xx'], 'codice sconosciuto resta vuoto' );
-ok( 1 === count( mee_lang_subl_raccogli() ), 'solo la lingua nota entra nel raccogli (la sconosciuta e\' scartata dalla mappa, ma il raccogli la conta ancora come slug): ' . count( mee_lang_subl_raccogli() ) );
+ok( 0 === count( mee_lang_subl_raccogli() ), 'nessuna lingua della coppia: en e\' la base e xx e\' sconosciuta, il raccogli non prende nulla: ' . count( mee_lang_subl_raccogli() ) );
 
 echo "\n" . ( 0 === $ko ? "TUTTO VERDE\n" : "$ko prove ROSSE\n" );
 exit( 0 === $ko ? 0 : 1 );

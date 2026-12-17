@@ -32,6 +32,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Helper: recupera i codici lingua ammessi (base + traduzione).
+ *
+ * @return array
+ */
+function _mee_lang_bogo_get_ammesse() {
+	$sorgente = trim( (string) get_option( 'mee_lang_bogo_lingua_sorgente', '' ) );
+	$traduzione = mee_lang_lingua_traduzione();
+	$locale_base = function_exists( 'bogo_get_default_locale' ) ? (string) bogo_get_default_locale() : ( function_exists( 'get_locale' ) ? (string) get_locale() : '' );
+	$base = mee_lang_bogo_codice_da_locale( $locale_base );
+
+	if ( ! empty( $sorgente ) ) {
+		return array_unique( array_filter( array( $sorgente, $traduzione ) ) );
+	}
+
+	return array_unique( array_filter( array( $base, $traduzione ) ) );
+}
+
+/**
  * Codice mee-lang da un locale WordPress.
  *
  * @param string $locale Locale WordPress.
@@ -335,8 +353,7 @@ function mee_lang_bogo_locales_attivi() {
  * @return array
  */
 function mee_lang_bogo_mappa_lingue() {
-	$coppia = mee_lang_import_coppia( 'bogo', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-	$ammesse = array( $coppia['base'], $coppia['seconda'] );
+	$ammesse = _mee_lang_bogo_get_ammesse();
 	$mappa = array();
 	foreach ( mee_lang_bogo_locales_attivi() as $locale ) {
 		$codice = mee_lang_bogo_codice_da_locale( $locale );
@@ -376,15 +393,15 @@ function mee_lang_bogo_mappa_lingue() {
  * @return array array( codice => array( 'locale' => ..., 'nome' => ... ) ).
  */
 function mee_lang_bogo_lingue() {
+	$ammesse = _mee_lang_bogo_get_ammesse();
 	$fuori = array();
+	
 	foreach ( mee_lang_bogo_locales_attivi() as $locale ) {
 		$codice = mee_lang_bogo_codice_da_locale( $locale );
-		if ( '' === $codice ) {
+		if ( '' === $codice || ! in_array( $codice, $ammesse, true ) || isset( $fuori[ $codice ] ) ) {
 			continue;
 		}
-		if ( isset( $fuori[ $codice ] ) ) {
-			continue;
-		}
+		
 		$nome = $locale;
 		if ( function_exists( 'bogo_get_language' ) ) {
 			$nome_lingua = bogo_get_language( $locale );
@@ -397,31 +414,17 @@ function mee_lang_bogo_lingue() {
 				$nome = (string) $lingue[ $locale ];
 			}
 		}
+		
 		if ( function_exists( 'mee_lang_nome_tradotto' ) ) {
 			$nativo = (string) mee_lang_nome_tradotto( $codice );
 			if ( '' !== $nativo && $nativo !== $codice ) {
 				$nome = $nativo;
 			}
 		}
+		
 		$fuori[ $codice ] = array(
 			'locale' => $locale,
 			'nome'   => '' !== $nome ? $nome : $locale,
-		);
-	}
-
-	/* Lingue che compaiono nei post ma non nelle attive: le si tiene comunque. */
-	foreach ( mee_lang_bogo_post_ids() as $id ) {
-		$locale = mee_lang_bogo_meta( $id, '_locale' );
-		if ( '' === $locale ) {
-			continue;
-		}
-		$codice = mee_lang_bogo_codice_da_locale( $locale );
-		if ( '' === $codice || isset( $fuori[ $codice ] ) ) {
-			continue;
-		}
-		$fuori[ $codice ] = array(
-			'locale' => $locale,
-			'nome'   => $locale,
 		);
 	}
 

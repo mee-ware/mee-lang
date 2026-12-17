@@ -113,10 +113,10 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 		return;
 	}
 	if ( 'mee_lang_traduzioni' === $colonna ) {
-		if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+		if ( ! function_exists( 'mee_lang_due_lingue' ) ) {
 			return;
 		}
-		$attive = mee_lang_lingue_attive();
+		$attive = mee_lang_due_lingue();
 		if ( ! is_array( $attive ) || empty( $attive ) ) {
 			return;
 		}
@@ -205,7 +205,7 @@ function mee_lang_admin_lingua_pannello() {
 	if ( 'all' === $scelta ) {
 		return '';
 	}
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
 	return ( '' !== $scelta && in_array( $scelta, $attive, true ) ) ? $scelta : $sito;
 }
 
@@ -231,10 +231,10 @@ add_action( 'admin_init', 'mee_lang_admin_salva_lingua_pannello' );
  * @return void
  */
 function mee_lang_admin_filtro() {
-	if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+	if ( ! function_exists( 'mee_lang_due_lingue' ) ) {
 		return;
 	}
-	$attive = mee_lang_lingue_attive();
+	$attive = mee_lang_due_lingue();
 	if ( ! is_array( $attive ) || count( $attive ) < 2 ) {
 		return;
 	}
@@ -427,7 +427,7 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		if ( $schermo && 'post' === $schermo->base ) {
 			return;
 		}
-		$attive_raw = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		$attive_raw = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
 		if ( count( $attive_raw ) < 2 ) {
 			return;
 		}

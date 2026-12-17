@@ -15,32 +15,46 @@ function mee_lang_qtx_presente() {
     return function_exists( 'qtranxf_split' ) || function_exists( 'qtranxf_use' );
 }
 
-/** Restituisce le lingue abilitate nella configurazione qTranslate. */
+/** Helper per recuperare la lingua sorgente configurata. */
+function mee_lang_qtx_get_sorgente_configurata() {
+    global $q_config;
+    $sorgente = trim( (string) get_option( 'mee_lang_qtx_lingua_sorgente', '' ) );
+    
+    if ( ! empty( $sorgente ) && isset( $q_config['enabled_languages'] ) && in_array( $sorgente, $q_config['enabled_languages'], true ) ) {
+        return $sorgente;
+    }
+    
+    // Se vuota, cerca la lingua che corrisponde alla lingua di traduzione
+    $target = mee_lang_lingua_traduzione();
+    if ( isset( $q_config['enabled_languages'] ) && is_array( $q_config['enabled_languages'] ) ) {
+        foreach ( $q_config['enabled_languages'] as $lingua ) {
+            if ( mee_lang_qtx_codice_nostro( $lingua ) === $target ) {
+                return $lingua;
+            }
+        }
+    }
+    return '';
+}
+
+/** Restituisce le lingue abilitate nella configurazione qTranslate (massimo due). */
 function mee_lang_qtx_lingue() {
     global $q_config;
 
-    // Senza il plugin la configurazione non esiste, quindi non c'e' nulla da leggere.
-    if ( ! isset( $q_config['enabled_languages'] ) ) {
+    if ( ! isset( $q_config['enabled_languages'] ) || ! isset( $q_config['default_language'] ) ) {
         return array();
     }
-    $coppia  = mee_lang_import_coppia( 'qtranslatex', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-    $ammesse = array( $coppia['base'], $coppia['seconda'] );
-    $abilitate = (array) $q_config['enabled_languages'];
-    $lingue    = array();
-    foreach ( $abilitate as $lingua ) {
-        if ( ! is_scalar( $lingua ) ) {
-            continue;
-        }
-        $lingua = trim( (string) $lingua );
-        $codice = mee_lang_qtx_codice_nostro( $lingua );
-        if ( '' !== $codice && ! in_array( $codice, $ammesse, true ) ) {
-            continue;
-        }
-        if ( '' !== $lingua && ! in_array( $lingua, $lingue, true ) ) {
-            $lingue[] = $lingua;
-        }
+
+    $base     = (string) $q_config['default_language'];
+    $sorgente = mee_lang_qtx_get_sorgente_configurata();
+    
+    $risultato = array( $base );
+    
+    // Se la sorgente e' diversa dalla base, aggiungiamola come seconda lingua
+    if ( ! empty( $sorgente ) && $sorgente !== $base ) {
+        $risultato[] = $sorgente;
     }
-    return $lingue;
+
+    return array_unique( $risultato );
 }
 
 /** Restituisce la lingua predefinita. */
@@ -92,11 +106,6 @@ function mee_lang_qtx_codice_nostro( $codice ) {
 
 /**
  * Estrae le coppie originale/traduzione presenti in un testo.
- *
- * Un testo senza i marcatori [:xx] NON e' tradotto: qtranxf_split() lo
- * restituirebbe uguale in ogni lingua e verrebbe importato come "traduzione"
- * identica all'originale. Il testo si divide in frasi con lo spezzatore comune
- * (la memoria delle traduzioni si cerca frase per frase).
  */
 function mee_lang_qtx_estrai_testo( $testo, $lingue, $base ) {
     $testo = (string) $testo;
@@ -121,8 +130,6 @@ function mee_lang_qtx_estrai_testo( $testo, $lingue, $base ) {
             $record[] = array(
                 'originale' => $coppia['originale'],
                 'tradotto'  => $coppia['tradotto'],
-                /* Codici della FONTE: li mappa il motore dell'import con la mappa
-                   confermata dall'utente (anche per le lingue che non conosciamo). */
                 'lingua_da' => $base,
                 'lingua_a'  => $codice,
             );
@@ -163,9 +170,7 @@ function mee_lang_qtx_quante_stringhe() {
 }
 
 /**
- * Le stringhe tradotte nella forma del motore dell'import: ($da, $quanti),
- * con $da = posizione di partenza. Prima la funzione prendeva (lingua, limite,
- * scarto) e il motore la chiamava con (0, 100): non leggeva niente.
+ * Le stringhe tradotte nella forma del motore dell'import.
  */
 function mee_lang_qtx_stringhe( $da = 0, $quanti = 100 ) {
     $da     = max( 0, (int) $da );

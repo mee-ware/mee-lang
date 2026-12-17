@@ -26,26 +26,34 @@ function mee_lang_tp_impostazioni() {
 /** Restituisce i codici delle lingue configurate. */
 function mee_lang_tp_lingue() {
     $impostazioni = mee_lang_tp_impostazioni();
-    $lingue      = isset( $impostazioni['translation-languages'] ) ? $impostazioni['translation-languages'] : array();
-    $lingue      = is_array( $lingue ) ? $lingue : array();
-    $coppia  = mee_lang_import_coppia( 'translatepress', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-    $ammesse = array( $coppia['base'], $coppia['seconda'] );
-    $fuori       = array();
-    foreach ( $lingue as $chiave => $valore ) {
-        $codice = is_int( $chiave ) ? $valore : $chiave;
-        $codice = is_string( $codice ) ? trim( $codice ) : '';
-        if ( '' === $codice ) {
-            continue;
-        }
-        $nostro = mee_lang_tp_codice_nostro( $codice );
-        if ( '' !== $nostro && ! in_array( $nostro, $ammesse, true ) ) {
-            continue;
-        }
-        $fuori[ $codice ] = true;
+    $base         = mee_lang_tp_lingua_base();
+    $disponibili  = isset( $impostazioni['translation-languages'] ) ? (array) $impostazioni['translation-languages'] : array();
+
+    if ( empty( $base ) || empty( $disponibili ) ) {
+        return array();
     }
 
-    return array_keys( $fuori );
+    // Recupera la scelta dell'utente o la lingua di traduzione corrente
+    $scelta = trim( (string) get_option( 'mee_lang_tp_lingua_sorgente', '' ) );
+    if ( empty( $scelta ) ) {
+        $target = mee_lang_lingua_traduzione();
+        foreach ( $disponibili as $codice ) {
+            if ( mee_lang_tp_codice_nostro( $codice ) === $target ) {
+                $scelta = $codice;
+                break;
+            }
+        }
+    }
+
+    // Se la scelta non e' tra le lingue disponibili, torna solo la base
+    if ( ! in_array( $scelta, $disponibili, true ) ) {
+        return array( $base );
+    }
+
+    // Ritorna base e scelta, senza duplicati
+    return array_unique( array( $base, $scelta ) );
 }
+
 /** Restituisce la lingua predefinita. */
 function mee_lang_tp_lingua_base() {
     $impostazioni = mee_lang_tp_impostazioni();

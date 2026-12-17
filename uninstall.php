@@ -98,6 +98,20 @@ foreach ( (array) $mee_lang_transient as $mee_lang_nome ) {
 	delete_option( $mee_lang_nome );
 }
 
+/* [17/12/2026] Cosa nostra creata dal Free: traduzioni del tema Newspaper e
+   lingua sorgente scelta nell'import. */
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- disinstallazione
+$mee_lang_resti = $wpdb->get_col(
+	$wpdb->prepare(
+		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+		$wpdb->esc_like( 'mee_lang_newspaper_' ) . '%',
+		$wpdb->esc_like( 'mee_lang_' ) . '%lingua_sorgente'
+	)
+);
+foreach ( (array) $mee_lang_resti as $mee_lang_resto ) {
+	delete_option( $mee_lang_resto );
+}
+
 /**
  * Il contenuto si cancella SOLO con il consenso esplicito.
  *

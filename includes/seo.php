@@ -1022,10 +1022,10 @@ function mee_lang_seo_righe( $tipo = 'page', $numero = 50 ) {
 	   traduzione (cioe' finche' non hai importato, o aggiunto una lingua a
 	   mano) questa lista deve essere VUOTA. Mostrare tutte le pagine del sito
 	   prima dell'import e' solo confusione. */
-	if ( function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+	if ( function_exists( 'mee_lang_due_lingue' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
 		$sito_qui  = (string) mee_lang_lingua_del_sito();
 		$altre_qui = array_filter(
-			(array) mee_lang_lingue_attive(),
+			(array) mee_lang_due_lingue(),
 			function ( $codice ) use ( $sito_qui ) {
 				return (string) $codice !== $sito_qui;
 			}

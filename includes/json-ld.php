@@ -14,15 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array Lista di codici lingua.
  */
 function mee_lang_ld_hreflang_lingue() {
-	if ( function_exists( 'mee_lang_lingue_disponibili' ) ) {
-		$lingue = mee_lang_lingue_disponibili();
-	} else {
-		/*
-		 * Questo ripiego va collegato alla funzione vera che gestisce
-		 * le lingue abilitate per il sito.
-		 */
-		$lingue = get_option( 'mee_lang_lingue', array() );
-	}
+	$lingue = function_exists( 'mee_lang_due_lingue' ) ? mee_lang_due_lingue() : array();
 
 	$codici = array();
 

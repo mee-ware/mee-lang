@@ -211,7 +211,7 @@ verifica( 'Geen onderdeel van een categorie' === get_term( 292, 'category' )->na
    e' una lingua attiva, quindi gli indirizzi /nl/ non si aprono e la lingua
    corrente resta quella del sito: quelle affermazioni sono da prova
    trilingue e si saltano qui. */
-if ( in_array( 'nl', mee_lang_lingue_attive(), true ) ) {
+if ( in_array( 'nl', mee_lang_due_lingue(), true ) ) {
 	$archivio_nl = mee_lang_url_risolvi( array( 'mee_lang_lingua' => 'nl', 'mee_lang_percorso' => 'geen-onderdeel-van-een-categorie' ) );
 	verifica( isset( $archivio_nl['taxonomy'], $archivio_nl['term'] ) && 'category' === $archivio_nl['taxonomy'] && 'geen-onderdeel-van-een-categorie' === $archivio_nl['term'] && ! isset( $archivio_nl['error'] ), 'l’archivio nl del termine tradotto si apre senza 404' );
 	/* [30/10/2026] Sulla copia di Breed /it/non-categorizzato/ arriva dalla regola degli ALLEGATI di

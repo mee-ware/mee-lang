@@ -38,7 +38,7 @@ if ( ! function_exists( 'mee_lang_url_lingua_regex' ) ) {
 		   trattino opzionale") prendeva anche "wp-json": le API di WordPress finivano
 		   lette come una lingua e l'editor non riusciva piu' a salvare ("la risposta
 		   non e' JSON valida"). Visto su WordPress vero, le prove in PHP non potevano. */
-		$codici = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		$codici = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
 		$codici = array_values( array_filter( array_map( 'strtolower', array_map( 'strval', $codici ) ) ) );
 		if ( empty( $codici ) ) {
 			return '(?!)'; // nessuna lingua attiva: la regola non deve prendere niente
@@ -239,7 +239,7 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 		if ( ! isset( $_SERVER['REQUEST_URI'] ) || ! is_string( $_SERVER['REQUEST_URI'] ) ) {
 			return array( '', '' );
 		}
-		if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+		if ( ! function_exists( 'mee_lang_due_lingue' ) ) {
 			return array( '', '' );
 		}
 
@@ -259,7 +259,7 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 		}
 
 		$forse  = strtolower( trim( (string) $pezzi[0] ) );
-		$attive = mee_lang_lingue_attive();
+		$attive = mee_lang_due_lingue();
 		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 
 		/* La lingua del sito NON si mette davanti all'indirizzo: /it/chi-siamo/
@@ -379,7 +379,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 			return $vars;
 		}
 
-		if ( ! function_exists( 'mee_lang_lingue_attive' ) || ! in_array( $lingua, mee_lang_lingue_attive(), true ) ) {
+		if ( ! function_exists( 'mee_lang_due_lingue' ) || ! in_array( $lingua, mee_lang_due_lingue(), true ) ) {
 			return $vars;
 		}
 

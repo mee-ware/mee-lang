@@ -1206,8 +1206,8 @@ if ( ! function_exists( 'mee_lang_prova_fornitore' ) ) {
 if ( ! function_exists( 'mee_lang_lingua_di_prova' ) ) {
 	function mee_lang_lingua_di_prova() {
 		$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
-		if ( function_exists( 'mee_lang_lingue_attive' ) ) {
-			foreach ( (array) mee_lang_lingue_attive() as $codice ) {
+		if ( function_exists( 'mee_lang_due_lingue' ) ) {
+			foreach ( (array) mee_lang_due_lingue() as $codice ) {
 				$codice = strtolower( trim( (string) $codice ) );
 				if ( '' !== $codice && $codice !== $sito ) {
 					return $codice;

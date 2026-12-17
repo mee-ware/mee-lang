@@ -254,26 +254,46 @@ function mee_lang_falang_dati_lingue() {
 	return $fuori;
 }
 
-/** Restituisce i codici delle lingue configurate (gli slug di Falang). */
-function mee_lang_falang_lingue() {
-	$coppia  = mee_lang_import_coppia( 'falang', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-	$ammesse = array( $coppia['base'], $coppia['seconda'] );
-	$fuori = array();
+/** Helper: trova lo slug di Falang dato un codice mee-lang. */
+function mee_lang_falang_slug_da_codice( $codice_cercato ) {
 	foreach ( mee_lang_falang_dati_lingue() as $slug => $dato ) {
-		$locale = isset( $dato['locale'] ) ? (string) $dato['locale'] : '';
-		$codice = mee_lang_falang_codice_nostro( $locale );
-		if ( '' === $codice ) {
-			$codice = mee_lang_falang_codice_nostro( (string) $slug );
+		if ( mee_lang_falang_codice_nostro( $dato['locale'] ) === $codice_cercato ) {
+			return $slug;
 		}
-		if ( '' !== $codice && ! in_array( $codice, $ammesse, true ) ) {
-			continue;
+	}
+	return '';
+}
+
+/** Restituisce i codici delle lingue configurate (base + una traduzione). */
+function mee_lang_falang_lingue() {
+	$dati        = mee_lang_falang_dati_lingue();
+	$base_slug   = mee_lang_falang_lingua_base();
+	$trad_codice = mee_lang_lingua_traduzione();
+	$scelta      = trim( (string) get_option( 'mee_lang_falang_lingua_sorgente', '' ) );
+
+	$scelto = '';
+	if ( '' !== $scelta && isset( $dati[ $scelta ] ) ) {
+		$scelto = $scelta;
+	} else {
+		foreach ( $dati as $slug => $dato ) {
+			if ( $slug !== $base_slug && mee_lang_falang_codice_nostro( $dato['locale'] ) === $trad_codice ) {
+				$scelto = $slug;
+				break;
+			}
 		}
-		/* La lista delle lingue di un lettore di stringhe e' fatta di codici
-		   della FONTE, non dei nostri; si tengono tutti, anche quelli che non
-		   conosciamo (il preventivo li segnala fra le ignorate). */
-		$fuori[ (string) $slug ] = array(
-			'locale' => $locale,
-			'nome'   => isset( $dato['nome'] ) ? (string) $dato['nome'] : (string) $slug,
+	}
+
+	$fuori = array();
+	if ( isset( $dati[ $base_slug ] ) ) {
+		$fuori[ $base_slug ] = array(
+			'locale' => $dati[ $base_slug ]['locale'],
+			'nome'   => $dati[ $base_slug ]['nome'],
+		);
+	}
+	if ( '' !== $scelto && $scelto !== $base_slug && isset( $dati[ $scelto ] ) ) {
+		$fuori[ $scelto ] = array(
+			'locale' => $dati[ $scelto ]['locale'],
+			'nome'   => $dati[ $scelto ]['nome'],
 		);
 	}
 

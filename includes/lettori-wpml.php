@@ -259,12 +259,18 @@ function mee_lang_wpml_mappa_lingue() {
 /**
  * Le lingue di WPML nella forma normalizzata di mee-lang.
  *
- * Contano solo le lingue ATTIVE (icl_languages.active = 1) e non nascoste.
+ * Al massimo DUE lingue, non tutto l'elenco di WPML: la lingua base del
+ * sito e UNA lingua di traduzione scelta dall'utente nell'opzione
+ * 'mee_lang_wpml_lingua_sorgente' (codice mee-lang). Se l'opzione e' vuota,
+ * si prende l'unica lingua WPML attiva il cui codice mee-lang e' uguale a
+ * mee_lang_lingua_traduzione(); se nessuna corrisponde, torna solo la base.
  *
  * @return array array( codice => array( 'locale' => ..., 'nome' => ... ) ).
  */
 function mee_lang_wpml_lingue() {
-	$fuori    = array();
+	/* Mappa di tutte le lingue attive e non nascoste: serve solo a
+	   trovare locale e nome delle due lingue da restituire. */
+	$mappe    = array();
 	$nascoste = mee_lang_wpml_lingue_nascoste();
 	$locales  = mee_lang_wpml_locale_per_codice();
 
@@ -288,10 +294,30 @@ function mee_lang_wpml_lingue() {
 		if ( '' === $codice ) {
 			continue;
 		}
-		$fuori[ $codice ] = array(
+		$mappe[ $codice ] = array(
 			'locale' => $locale,
 			'nome'   => mee_lang_wpml_nome_lingua( $codice, isset( $riga['english_name'] ) ? (string) $riga['english_name'] : '' ),
 		);
+	}
+
+	$fuori = array();
+
+	// Prima la lingua base del sito (default WPML), se e' tra le attive.
+	$base = mee_lang_wpml_lingua_base();
+	if ( '' !== $base && isset( $mappe[ $base ] ) ) {
+		$fuori[ $base ] = $mappe[ $base ];
+	}
+
+	// Poi UNA lingua di traduzione: quella scelta dall'utente nell'opzione
+	// 'mee_lang_wpml_lingua_sorgente'; se non l'ha scelta, l'unica lingua
+	// attiva che corrisponde a mee_lang_lingua_traduzione(). Nessuna
+	// corrispondenza: restano solo la base.
+	$seconda = trim( (string) get_option( 'mee_lang_wpml_lingua_sorgente', '' ) );
+	if ( '' === $seconda ) {
+		$seconda = mee_lang_lingua_traduzione();
+	}
+	if ( '' !== $seconda && isset( $mappe[ $seconda ] ) && ! isset( $fuori[ $seconda ] ) ) {
+		$fuori[ $seconda ] = $mappe[ $seconda ];
 	}
 
 	return $fuori;

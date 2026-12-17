@@ -879,11 +879,8 @@ if ( ! function_exists( 'mee_lang_import_adotta_gruppo' ) ) {
 
 		/* [25/10/2026] Le lingue usate da questo gruppo si accendono anche in
 		   mee-lang. Sulla copia di Breed, spento WPML, /it/ e /nl/ davano 404:
-		   pagine collegate ma solo l'inglese attivo. Solo le lingue che hanno
-		   davvero una pagina (una prima versione accendeva tutto l'elenco di
-		   WPML, spagnolo compreso, che Breed non ha). Stessa regola del
-		   pannello: oltre il tetto delle lingue la
-		   lingua resta spenta. */
+		   pagine collegate ma solo l'inglese attivo. La lingua di traduzione
+		   si imposta solo se ha davvero una pagina. */
 		/* Le lingue si accendono tramite mee_lang_import_accendi_lingua( $id, $seconda ). */
 
 		/* [13/11/2026] I nomi propri del titolo dell'originale entrano nel glossario. */
@@ -938,6 +935,7 @@ if ( ! function_exists( 'mee_lang_import_coppia' ) ) {
 		$seconda = isset( $opzioni['seconda'] ) ? mee_lang_normalizza_codice( $opzioni['seconda'] ) : '';
 		$base    = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 
+		/* Questo plugin gestisce la lingua del sito e una lingua di traduzione. */
 		return array( 'base' => $base, 'seconda' => $seconda );
 	}
 }
@@ -947,10 +945,31 @@ if ( ! function_exists( 'mee_lang_import_mappa_confermata' ) ) {
 		$opzioni = (array) $opzioni;
 		$mappa   = array();
 
+		/* Questo plugin importa solo la lingua del sito e la lingua di traduzione
+		   scelta: la mappa tiene soltanto quella coppia, nient'altro. */
+		$base_mappa    = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+		$seconda_grezza = isset( $opzioni['seconda'] ) && '' !== (string) $opzioni['seconda']
+			? (string) $opzioni['seconda']
+			: ( function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '' );
+		$seconda_mappa = function_exists( 'mee_lang_normalizza_codice' )
+			? mee_lang_normalizza_codice( $seconda_grezza )
+			: strtolower( trim( $seconda_grezza ) );
+		$ammesse_mappa = array( $base_mappa, $seconda_mappa );
+
 		if ( function_exists( 'mee_lang_import_mappa_lingue' ) ) {
 			$dedotta = mee_lang_import_mappa_lingue( $fonte );
 			if ( is_array( $dedotta ) ) {
-				$mappa = $dedotta;
+				foreach ( $dedotta as $codice_fonte_dedotta => $codice_nostro_dedotto ) {
+					$codice_nostro_dedotto = (string) $codice_nostro_dedotto;
+					$corto_dedotto         = strtolower( substr( (string) $codice_fonte_dedotta, 0, 2 ) );
+					if ( '' !== $codice_nostro_dedotto && ! in_array( $codice_nostro_dedotto, $ammesse_mappa, true ) ) {
+						continue;
+					}
+					if ( '' === $codice_nostro_dedotto && ! in_array( $corto_dedotto, $ammesse_mappa, true ) && ! in_array( (string) $codice_fonte_dedotta, $ammesse_mappa, true ) ) {
+						continue;
+					}
+					$mappa[ $codice_fonte_dedotta ] = $codice_nostro_dedotto;
+				}
 			}
 		}
 
@@ -966,6 +985,14 @@ if ( ! function_exists( 'mee_lang_import_mappa_confermata' ) ) {
 				   questa lingua" (stringa vuota) invece si', ed e' una scelta
 				   legittima dell'utente. */
 				if ( '' !== $nostro && array() !== $disponibili && ! isset( $disponibili[ $nostro ] ) ) {
+					continue;
+				}
+				/* Solo la coppia del sito bilingue entra nella mappa. */
+				$corto_confermato = strtolower( substr( $codice_fonte, 0, 2 ) );
+				if ( '' !== $nostro && ! in_array( $nostro, $ammesse_mappa, true ) ) {
+					continue;
+				}
+				if ( '' === $nostro && ! in_array( $corto_confermato, $ammesse_mappa, true ) && ! in_array( $codice_fonte, $ammesse_mappa, true ) ) {
 					continue;
 				}
 				$mappa[ $codice_fonte ] = $nostro;
@@ -1106,6 +1133,13 @@ if ( ! function_exists( 'mee_lang_import_avvia' ) ) {
 			$lingue_prima                  = (array) get_option( 'mee_lang_import_lingue_prima', array() );
 			$lingue_prima[ $lavoro['id'] ] = mee_lang_lingua_traduzione();
 			update_option( 'mee_lang_import_lingue_prima', $lingue_prima, false );
+		}
+
+		/* La lingua di traduzione scelta nel pannello si accende PRIMA che i
+		   lettori leggano: leggono solo la coppia del sito bilingue. Se il sito
+		   ne ha gia' una, resta quella. L'annulla la spegne. */
+		if ( isset( $opzioni['seconda'] ) && '' !== (string) $opzioni['seconda'] ) {
+			mee_lang_import_accendi_lingua( $lavoro['id'], (string) $opzioni['seconda'] );
 		}
 
 		/* La mappa confermata vive in un'option sua: e' piccola (una riga per
@@ -1676,15 +1710,11 @@ if ( ! function_exists( 'mee_lang_import_stringhe' ) ) {
 		   mee-lang, come per le pagine collegate: TranslatePress, WPGlobus e
 		   qTranslate non hanno pagine, solo stringhe, e senza questo passo
 		   spento il vecchio plugin /it/ e /nl/ davano 301/404. Solo le lingue
-		   che hanno davvero stringhe e dentro il tetto delle lingue. */
+		   che hanno davvero stringhe, nella coppia del sito bilingue. */
 		if ( ! empty( $accendere ) ) {
-			$prima_lingue = mee_lang_lingua_traduzione();
-			$dopo_lingue  = $prima_lingue;
+			$dopo_lingue = mee_lang_lingua_traduzione();
 			foreach ( array_keys( $accendere ) as $lingua_usata ) {
 				$dopo_lingue = mee_lang_import_accendi_lingua( (string) $lingua_usata, $dopo_lingue );
-			}
-			if ( $dopo_lingue !== $prima_lingue ) {
-				update_option( 'mee_lang_lingue', $dopo_lingue );
 			}
 		}
 
@@ -1819,13 +1849,6 @@ if ( ! function_exists( 'mee_lang_altro_plugin_attivo' ) ) {
  * @param string $id    L'id del lavoro.
  */
 /**
- * [5/11/2026] Accende una lingua dell'import e segna quelle che il tetto non consente. Se ne resta
- * fuori una, il vecchio plugin non si spegne: spento, tutta quella lingua darebbe 404 (copia di Breed).
- *
- * @param string $lingua La lingua da accendere.
- * @param array  $lingue L'elenco attuale.
- * @return array Il nuovo elenco.
- */
 /**
  * [5/11/2026] Le pagine senza traduzioni: prendono la loro lingua e restano al loro indirizzo.
  * L'annulla le ripulisce come le altre.
@@ -1840,13 +1863,9 @@ if ( ! function_exists( 'mee_lang_import_adotta_sole' ) ) {
 			return;
 		}
 		$lingue = mee_lang_lingua_traduzione();
-		$prima  = $lingue;
 		foreach ( (array) $sole as $post_id => $lingua ) {
 			$lingue = mee_lang_import_accendi_lingua( (string) $lingua, $lingue );
 			update_post_meta( (int) $post_id, 'mee_lang', (string) $lingua );
-		}
-		if ( $lingue !== $prima ) {
-			update_option( 'mee_lang_lingue', $lingue );
 		}
 		mee_lang_import_registra_toccati( $id, array_keys( (array) $sole ) );
 	}
@@ -1873,7 +1892,7 @@ if ( ! function_exists( 'mee_lang_import_accendi_lingua' ) ) {
 if ( ! function_exists( 'mee_lang_import_ricorda_spegni' ) ) {
 	/**
 	 * [23/11/2026] La casella «Turn off the old plugin...» della schermata dell'import: tolta, il vecchio plugin
-	 * resta acceso a import finito. Senza casella nel modulo (Pro con piu' lingue) si spegne come prima.
+	 * resta acceso a import finito. Senza casella nel modulo si spegne come prima.
 	 * La chiama mee_lang_import_avvia_azione() dopo check_admin_referer() e current_user_can().
 	 *
 	 * @param string $fonte La fonte dell'import.
@@ -2600,20 +2619,13 @@ if ( ! function_exists( 'mee_lang_import_annulla' ) ) {
 		unset( $creati[ $id ] );
 		update_option( 'mee_lang_import_copie_create', $creati, false );
 
-		/* Si spengono le lingue che ha acceso questo import, e solo quelle. */
+		/* Se la lingua di traduzione l'ha impostata questo import, l'annulla la toglie; se c'era prima, resta. */
 		$lingue_prima = (array) get_option( 'mee_lang_import_lingue_prima', array() );
-		if ( isset( $lingue_prima[ $id ] ) && is_array( $lingue_prima[ $id ] ) && true ) {
-			$ora     = mee_lang_lingua_traduzione();
+		if ( array_key_exists( $id, $lingue_prima ) && '' === (string) $lingue_prima[ $id ] ) {
 			$dopo_tutte = (array) get_option( 'mee_lang_import_lingue_dopo', array() );
-			if ( isset( $dopo_tutte[ $id ] ) && is_array( $dopo_tutte[ $id ] ) ) {
-				/* Solo le lingue che l'import ha aggiunto; quelle accese dopo restano. */
-				$aggiunte = array_diff( $dopo_tutte[ $id ], $lingue_prima[ $id ] );
-				$tornano  = array_values( array_diff( $ora, $aggiunte ) );
-			} else {
-				$tornano = array_values( array_intersect( $ora, $lingue_prima[ $id ] ) );
-			}
-			if ( $tornano !== $ora ) {
-				update_option( 'mee_lang_lingue', $tornano );
+			$dopo       = isset( $dopo_tutte[ $id ] ) ? (string) $dopo_tutte[ $id ] : '';
+			if ( '' !== $dopo && mee_lang_lingua_traduzione() === $dopo ) {
+				delete_option( 'mee_lang_lingua_traduzione' );
 			}
 		}
 		unset( $lingue_prima[ $id ] );

@@ -21,6 +21,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Helper per ottenere le due lingue ammesse (base e traduzione).
+ *
+ * @return array
+ */
+function mee_lang_mlp_get_coppia_ammissibile() {
+	$sorgente_scelta = trim( (string) get_option( 'mee_lang_mlp_lingua_sorgente', '' ) );
+	$traduzione      = mee_lang_lingua_traduzione();
+	$opzioni         = mee_lang_mlp_impostazioni();
+	$codici_disponibili = array();
+
+	foreach ( $opzioni as $dati ) {
+		$locale = isset( $dati['lang'] ) ? $dati['lang'] : '';
+		$codice = mee_lang_mlp_codice_da_locale( $locale );
+		if ( ! empty( $codice ) ) {
+			$codici_disponibili[ $codice ] = true;
+		}
+	}
+
+	$base = '';
+	if ( ! empty( $sorgente_scelta ) && isset( $codici_disponibili[ $sorgente_scelta ] ) ) {
+		$base = $sorgente_scelta;
+	} else {
+		foreach ( array_keys( $codici_disponibili ) as $codice ) {
+			if ( $codice === $traduzione ) {
+				continue;
+			}
+			$base = $codice;
+			break;
+		}
+	}
+
+	return array( 'base' => $base, 'traduzione' => $traduzione );
+}
+
+/**
  * Il codice mee-lang che corrisponde a un locale, con lo smistatore o senza.
  *
  * @param string $locale Locale WordPress, es. en_US.
@@ -310,6 +345,9 @@ function mee_lang_mlp_mappa_lingue() {
 		return $mappa;
 	}
 
+	$coppia = mee_lang_mlp_get_coppia_ammissibile();
+	$ammesse = array_filter( array( $coppia['base'], $coppia['traduzione'] ) );
+
 	foreach ( $opzioni as $blog_id => $dati ) {
 		$blog_id = (int) $blog_id;
 		if ( $blog_id <= 0 ) {
@@ -317,7 +355,10 @@ function mee_lang_mlp_mappa_lingue() {
 		}
 		$locale = mee_lang_mlp_locale_blog( $blog_id );
 		$codice = mee_lang_mlp_codice_da_locale( $locale );
-		$mappa[ $blog_id ] = $codice;
+		
+		if ( ! empty( $codice ) && in_array( $codice, $ammesse, true ) ) {
+			$mappa[ $blog_id ] = $codice;
+		}
 	}
 
 	return $mappa;
@@ -329,37 +370,28 @@ function mee_lang_mlp_mappa_lingue() {
  * @return array
  */
 function mee_lang_mlp_lingue() {
-	$coppia  = mee_lang_import_coppia( 'multilingualpress', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-	$ammesse = array( $coppia['base'], $coppia['seconda'] );
-	$fuori   = array();
+	$coppia = mee_lang_mlp_get_coppia_ammissibile();
+	$ammesse = array_filter( array( $coppia['base'], $coppia['traduzione'] ) );
+	$risultato = array();
 	$opzioni = mee_lang_mlp_impostazioni();
+
 	if ( ! is_array( $opzioni ) ) {
-		return $fuori;
+		return $risultato;
 	}
 
-	foreach ( $opzioni as $blog_id => $dati ) {
-		$blog_id = (int) $blog_id;
-		if ( $blog_id <= 0 ) {
-			continue;
-		}
-		$locale = mee_lang_mlp_locale_blog( $blog_id );
+	foreach ( $opzioni as $dati ) {
+		$locale = isset( $dati['lang'] ) ? $dati['lang'] : '';
 		$codice = mee_lang_mlp_codice_da_locale( $locale );
-		if ( '' === $codice ) {
-			continue;
+		
+		if ( ! empty( $codice ) && in_array( $codice, $ammesse, true ) && ! isset( $risultato[ $codice ] ) ) {
+			$risultato[ $codice ] = array(
+				'locale' => $locale,
+				'nome'   => function_exists( 'mee_lang_nome_tradotto' ) ? (string) mee_lang_nome_tradotto( $codice ) : $codice,
+			);
 		}
-		if ( ! in_array( $codice, $ammesse, true ) ) {
-			continue;
-		}
-		if ( isset( $fuori[ $codice ] ) ) {
-			continue;
-		}
-		$fuori[ $codice ] = array(
-			'locale' => $locale,
-			'nome'   => function_exists( 'mee_lang_nome_tradotto' ) ? (string) mee_lang_nome_tradotto( $codice ) : $codice,
-		);
 	}
 
-	return $fuori;
+	return $risultato;
 }
 
 /**
@@ -368,28 +400,8 @@ function mee_lang_mlp_lingue() {
  * @return string
  */
 function mee_lang_mlp_lingua_base() {
-	$blog_corrente = 0;
-	if ( function_exists( 'get_current_blog_id' ) ) {
-		$blog_corrente = (int) get_current_blog_id();
-	}
-	if ( 0 === $blog_corrente ) {
-		$blog_corrente = 1;
-	}
-
-	$mappa = mee_lang_mlp_mappa_lingue();
-	if ( isset( $mappa[ $blog_corrente ] ) && '' !== (string) $mappa[ $blog_corrente ] ) {
-		return (string) $mappa[ $blog_corrente ];
-	}
-
-	$primo = '';
-	foreach ( $mappa as $codice ) {
-		if ( '' !== (string) $codice ) {
-			$primo = (string) $codice;
-			break;
-		}
-	}
-
-	return $primo;
+	$coppia = mee_lang_mlp_get_coppia_ammissibile();
+	return (string) $coppia['base'];
 }
 
 /**

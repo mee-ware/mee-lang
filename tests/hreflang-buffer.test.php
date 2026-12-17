@@ -11,7 +11,7 @@ function is_tax() { return false; }
 function is_category() { return false; }
 function is_tag() { return false; }
 function mee_lang_post_corrente_id() { return 5; }
-function mee_lang_lingue_attive() { return array( 'en', 'it' ); }
+function mee_lang_due_lingue() { return array( 'en', 'it' ); }
 function mee_lang_links_traduzioni( $id ) { return array( 'en' => 'https://x/a/', 'it' => 'https://x/it/a/' ); }
 function mee_lang_lingue_del_gruppo( $id ) { return array( 'en', 'it' ); }
 function mee_lang_lingua_del_sito() { return 'en'; }

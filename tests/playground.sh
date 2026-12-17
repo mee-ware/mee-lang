@@ -159,7 +159,7 @@ echo 'CORE ' . wp_json_encode( array(
     'url_en' => get_permalink( $chi_en ),
     'url_de' => get_permalink( $chi_de ),
     'lingua_sito' => mee_lang_lingua_del_sito(),
-    'lingue' => mee_lang_lingue_attive(),
+    'lingue' => mee_lang_due_lingue(),
     'tabella' => mee_lang_memoria_tabella(),
 ) ) . "\\n";
 """

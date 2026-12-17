@@ -238,7 +238,7 @@ async function annulla(n) {
     // [15/11/2026] «c'e' un'immagine rotta»: la bandierina e' un'emoji, WordPress la cambia in un'immagine che non carica se manca wp-exclude-emoji
     if (barra.immagini > 0) rosso(9, 'barra nera: ' + barra.immagini + ' immagini al posto della bandierina (icona rotta)');
     else if (barra.sopra.trim() && barra.dentro.length >= 1) verde(9, 'barra nera: in vista «' + barra.sopra.trim() + '», dentro ' + barra.dentro.join(', '));
-    else rosso(9, 'barra nera: selettore a tendina atteso, trovato in vista «' + barra.sopra.trim() + '» e dentro ' + barra.dentro.length + ' lingue. Dati: ' + php('wp_json_encode(array("altro"=>mee_lang_altro_plugin_attivo(),"attive"=>mee_lang_lingue_attive(),"home"=>(int)get_option("page_on_front"),"links"=>mee_lang_links_traduzioni((int)get_option("page_on_front"))))'));
+    else rosso(9, 'barra nera: selettore a tendina atteso, trovato in vista «' + barra.sopra.trim() + '» e dentro ' + barra.dentro.length + ' lingue. Dati: ' + php('wp_json_encode(array("altro"=>mee_lang_altro_plugin_attivo(),"attive"=>mee_lang_due_lingue(),"home"=>(int)get_option("page_on_front"),"links"=>mee_lang_links_traduzioni((int)get_option("page_on_front"))))'));
     }
 
     /* 6. Pagine nella lingua sbagliata */
@@ -635,7 +635,7 @@ async function annulla(n) {
         let quante = contaFrasi(raccolte);
         if (!quante) {
           try {
-            const lingua = php('(function(){foreach((array)mee_lang_lingue_attive() as $l){if((string)$l!==(string)mee_lang_lingua_del_sito())return (string)$l;}return "";})()');
+            const lingua = php('(function(){foreach((array)mee_lang_due_lingue() as $l){if((string)$l!==(string)mee_lang_lingua_del_sito())return (string)$l;}return "";})()');
             const links = lingua ? JSON.parse(php('wp_json_encode(array_values(array_map("get_permalink", get_posts(array("post_type"=>array("page","post"),"numberposts"=>3,"post_status"=>"publish","fields"=>"ids","meta_key"=>"mee_lang","meta_value"=>"' + lingua + '")))))') || '[]') : [];
             for (const u of links) { try { await apri(u, 'pagina tradotta per raccogliere le frasi'); } catch (e) { /* una pagina che non si apre non ferma il contratto */ } }
           } catch (e) { guasti.push('non sono riuscito a visitare le pagine tradotte: ' + String(e.message).slice(0, 120)); }
@@ -668,8 +668,8 @@ async function annulla(n) {
         if (esame17.righe < 1) guasti.push('17: nessuna riga ha il menu della lingua della frase');
         if (esame17.campoNellaSua > 0) guasti.push('17: ' + esame17.campoNellaSua + ' righe hanno un campo nella lingua della frase stessa');
         const extra17 = await pagina.evaluate(() => ({ bozze: !!document.querySelector('.mee-lang-tabella-lingue input[name="bozze"]'), tendina: !!document.querySelector('#mee-lang-tabella-dominio'), sezioni: document.querySelectorAll('tr.mee-lang-sezione').length }));
-        const lingueIt = php('implode(",",array_map(function($f){return mee_lang_stringa_lingua($f,mee_lang_lingue_attive(),mee_lang_lingua_del_sito());},array("Dom","Lun","Aggiungi pagina","Nuova pagina","Nuovo articolo")))');
-        const conDominio = php('count(array_filter(array_map("mee_lang_stringa_dominio",mee_lang_frasi_raccolte(mee_lang_lingue_attive()))))');
+        const lingueIt = php('implode(",",array_map(function($f){return mee_lang_stringa_lingua($f,mee_lang_due_lingue(),mee_lang_lingua_del_sito());},array("Dom","Lun","Aggiungi pagina","Nuova pagina","Nuovo articolo")))');
+        const conDominio = php('count(array_filter(array_map("mee_lang_stringa_dominio",mee_lang_frasi_raccolte(mee_lang_due_lingue()))))');
         console.log('CONTRATTO17 bozze ' + extra17.bozze + ', tendina plugin ' + extra17.tendina + ', sezioni ' + extra17.sezioni + ', lingue: ' + lingueIt + ', frasi con plugin: ' + conDominio);
         if (extra17.bozze) guasti.push('17: la casella Show drafts compare su Strings');
         if (!extra17.tendina) guasti.push('17: manca la tendina del plugin');
@@ -690,7 +690,7 @@ async function annulla(n) {
             /* il salvataggio fa un reindirizzamento: si aspetta che finisca, se no il contratto dopo (13) trova la pagina ancora in navigazione */
             await pagina.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
             await pagina.waitForTimeout(1500);
-            const trovato = await aspetta(async () => 'trovato' === php('(function(){$h="' + (m17 ? m17[1] : '') + '";$t="' + (m17 ? m17[2] : '') + '";foreach(mee_lang_frasi_raccolte(mee_lang_lingue_attive()) as $fr){if(md5($fr)!==$h){continue;}$r=mee_lang_memoria_cerca((string)$fr,mee_lang_stringa_lingua((string)$fr,mee_lang_lingue_attive(),mee_lang_lingua_del_sito()),$t);return (is_array($r)&&false!==strpos((string)$r["tradotto"],"ROBOT-17"))?"trovato":"assente";}return "assente";})()'), 30000, 2000);
+            const trovato = await aspetta(async () => 'trovato' === php('(function(){$h="' + (m17 ? m17[1] : '') + '";$t="' + (m17 ? m17[2] : '') + '";foreach(mee_lang_frasi_raccolte(mee_lang_due_lingue()) as $fr){if(md5($fr)!==$h){continue;}$r=mee_lang_memoria_cerca((string)$fr,mee_lang_stringa_lingua((string)$fr,mee_lang_due_lingue(),mee_lang_lingua_del_sito()),$t);return (is_array($r)&&false!==strpos((string)$r["tradotto"],"ROBOT-17"))?"trovato":"assente";}return "assente";})()'), 30000, 2000);
             console.log('CONTRATTO17 memoria: ROBOT-17 ' + (trovato ? 'trovato' : 'assente'));
             if (!trovato) guasti.push('dopo il salvataggio la memoria non contiene ROBOT-17');
           }
