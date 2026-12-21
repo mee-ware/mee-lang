@@ -213,27 +213,6 @@ if ( ! function_exists( 'mee_lang_termine_fuso_dallo_slug' ) ) {
 	}
 }
 
-/**
- * La fusione parte da sola, UNA volta, alla prima apertura del pannello su un sito gia'
- * importato (con il vecchio plugin spento). L'opzione tiene la versione che l'ha fatta.
- *
- * @return int Le copie fuse.
- */
-if ( ! function_exists( 'mee_lang_fusione_automatica' ) ) {
-	function mee_lang_fusione_automatica() {
-		if ( '' !== (string) get_option( 'mee_lang_fusione_fatta', '' ) || array() === (array) get_option( 'mee_lang_import_fatto', array() ) ) {
-			return 0;
-		}
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return 0;
-		}
-		$fusi = mee_lang_fondi_tutti_i_termini();
-		update_option( 'mee_lang_fusione_fatta', function_exists( 'mee_lang_versione' ) ? (string) mee_lang_versione() : '1', false );
-		return $fusi;
-	}
-	add_action( 'admin_init', 'mee_lang_fusione_automatica' );
-}
-
 /** La carta del controllo struttura, per rifarla a mano (null se non c'e' niente da fondere). */
 if ( ! function_exists( 'mee_lang_termini_doppi_problema' ) ) {
 	function mee_lang_termini_doppi_problema() {

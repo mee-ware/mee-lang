@@ -18,7 +18,6 @@ mee-lang makes your site bilingual: the site language plus one translation langu
 * **WooCommerce included.** Products, variations, categories, cart and checkout.
 * **Your translator, your key.** Translate by hand, or with DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model. A glossary and a translation memory avoid paying twice.
 * **Clear checks.** mee-lang finds errors in your bilingual structure and says how to fix them.
-* **Import.** Moving from WPML, Polylang, Bogo, Falang or Weglot (beta: qTranslate-XT, TranslatePress, WPGlobus, Sublanguage, MultilingualPress)? The import brings your site language plus one second language, with a preview first and "Undo the import" after.
 
 == Installation ==
 
@@ -28,12 +27,6 @@ mee-lang makes your site bilingual: the site language plus one translation langu
 2. In mee-lang > Languages, add the translation language.
 3. In Settings, pick a provider and paste your API key, or choose "By hand".
 4. In Translate, press the button.
-
-= Moving from another translation plugin =
-
-1. Keep the old plugin active.
-2. Install and activate mee-lang, open mee-lang > Import and press "Import now".
-3. At the end mee-lang turns the old plugin off. "Undo the import" puts everything back.
 
 == External services ==
 
@@ -55,10 +48,6 @@ No. mee-lang is complete for a bilingual site. The translation provider's API ke
 = Do I keep my translations if I uninstall? =
 
 Yes. They are normal WordPress pages.
-
-= Does the import change my site? =
-
-Pages, addresses and redirects stay as they are, and "Undo the import" restores the old plugin.
 
 == Changelog ==
 

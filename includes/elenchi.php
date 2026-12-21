@@ -38,9 +38,6 @@ function mee_lang_elenco_solo_lingua( $pagine, $argomenti = array() ) {
 	if ( ! is_array( $pagine ) || empty( $pagine ) ) {
 		return $pagine;
 	}
-	if ( function_exists( 'mee_lang_import_in_corso' ) && mee_lang_import_in_corso() ) {
-		return $pagine;
-	}
 	if ( function_exists( 'is_admin' ) && is_admin() ) {
 		return $pagine;
 	}
@@ -96,9 +93,6 @@ function mee_lang_elenco_solo_lingua( $pagine, $argomenti = array() ) {
  */
 function mee_lang_elenco_query_lingua( $query ) {
 	if ( ! is_object( $query ) || ! method_exists( $query, 'set' ) ) {
-		return;
-	}
-	if ( function_exists( 'mee_lang_import_in_corso' ) && mee_lang_import_in_corso() ) {
 		return;
 	}
 	if ( function_exists( 'is_admin' ) && is_admin() ) {

@@ -6,9 +6,6 @@
     "includes/lingua-corrente.php"
   ],
   "robot:1": [
-    "includes/import.php",
-    "includes/import-background.php",
-    "includes/lettori-*.php",
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/attivazione.php",
     "includes/controllo-*.php",
@@ -25,9 +22,6 @@
     "tests/robot-bottoni.sh"
   ],
   "robot:2": [
-    "includes/import.php",
-    "includes/import-background.php",
-    "includes/lettori-*.php",
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/attivazione.php",
     "includes/controllo-*.php",
@@ -39,9 +33,6 @@
     "tests/robot-bottoni.sh"
   ],
   "robot:3": [
-    "includes/import.php",
-    "includes/import-background.php",
-    "includes/lettori-*.php",
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/attivazione.php",
     "assets/js/pannello.js",
@@ -51,9 +42,6 @@
     "tests/robot-bottoni.sh"
   ],
   "robot:4": [
-    "includes/import.php",
-    "includes/import-background.php",
-    "includes/lettori-*.php",
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/attivazione.php",
     "includes/woocommerce.php",
@@ -69,8 +57,6 @@
     "tests/robot-bottoni.sh"
   ],
   "robot:5": [
-    "includes/import.php",
-    "includes/lettori-wpml.php",
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/attivazione.php",
     "assets/js/pannello.js",
@@ -81,12 +67,9 @@
   ],
   "robot:6": [
     "includes/controllo-*.php",
-    "includes/import.php",
-    "includes/lettori-*.php",
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/relazioni.php",
     "includes/lingue.php",
-    "assets/js/controllo-gruppi.js",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
     "tests/robot-bottoni.js#comune",
@@ -126,7 +109,6 @@
   ],
   "robot:10": [
     "includes/pannello.php",
-    "includes/import.php",
     "includes/relazioni.php",
     "includes/lingue.php",
     "includes/admin-colonne.php",
@@ -288,8 +270,6 @@
     "fai-gli-zip.sh"
   ],
   "dump:import": [
-    "includes/import.php",
-    "includes/lettori-*.php",
     "includes/attivazione.php",
     "mee-lang.php#senza-carica",
     "includes/lingue.php",

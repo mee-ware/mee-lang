@@ -121,7 +121,6 @@ mee_lang_carica( 'admin-usabilita.php' );
 mee_lang_carica( 'controllo-schede.php' );
 mee_lang_carica( 'controllo-avvisi.php' );
 mee_lang_carica( 'mobile-collega.php' );
-mee_lang_carica( 'controllo-gruppi.php' );
 
 /* Tradurre la pagina sulla pagina, sotto ogni paragrafo (26/10/2026). */
 mee_lang_carica( 'traduzione-inline.php' );
@@ -136,29 +135,7 @@ mee_lang_carica( 'memoria.php' );
 mee_lang_carica( 'traduttore.php' );
 mee_lang_carica( 'coda.php' );
 
-/* L'import da WPML, Polylang e gli altri: prima i lettori (che leggono e basta,
-   la fonte non si tocca mai), poi lo smistatore, e per ultimo il motore che
-   adotta i post esistenti. Stessa regola: se un modulo non c'e', chi lo usa
-   ha la sua guardia function_exists() e il plugin va avanti. */
-mee_lang_carica( 'lettori-wpml.php' );
-mee_lang_carica( 'lettori-polylang.php' );
-/* [17/10/2026] IL TERZO LETTORE: TranslatePress. Ordine del titolare: «dobbiamo importare
-   la TranslatePress», e chi arriva da li' non deve rifare niente a mano. */
-mee_lang_carica( 'lettori-translatepress.php' );
-/* [17/10/2026] Gli altri due lettori: WPGlobus e qTranslate. Entrambi tengono le traduzioni
-   dentro il contenuto dei post, quindi si legge con la LORO API quando sono attivi. */
-mee_lang_carica( 'lettori-wpglobus.php' );
-mee_lang_carica( 'lettori-qtranslatex.php' );
-mee_lang_carica( 'lettori-sublanguage.php' );
-mee_lang_carica( 'lettori-weglot.php' );
-mee_lang_carica( 'lettori-multilingualpress.php' );
-/* [31/10/2026] Il lettore di Bogo (post separati collegati da _original_post). */
-mee_lang_carica( 'lettori-bogo.php' );
-mee_lang_carica( 'lettori-falang.php' );
-mee_lang_carica( 'lettori.php' );
-mee_lang_carica( 'import.php' );
-/* [11/11/2026] L'import continua da solo con il cron, anche a browser chiuso. */
-mee_lang_carica( 'import-background.php' );
+
 
 /* WooCommerce: prima i prodotti (che si appoggiano a relazioni, lingue,
    memoria e traduttore, gia' caricati), poi la vetrina, che usa anche i
