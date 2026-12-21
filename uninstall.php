@@ -98,8 +98,8 @@ foreach ( (array) $mee_lang_transient as $mee_lang_nome ) {
 	delete_option( $mee_lang_nome );
 }
 
-/* [17/12/2026] Cosa nostra creata dal Free: traduzioni del tema Newspaper e
-   lingua sorgente scelta nell'import. */
+/* [17/12/2026] Cosa nostra creata dal Free: traduzioni del tema Newspaper
+   e le opzioni rimaste da versioni precedenti. */
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- disinstallazione
 $mee_lang_resti = $wpdb->get_col(
 	$wpdb->prepare(
