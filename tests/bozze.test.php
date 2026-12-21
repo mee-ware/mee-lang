@@ -128,7 +128,7 @@ ok( false !== strpos( $bozze, "'pulita' === \$voce['stato']" ), '«pubblica le p
 ok( false !== strpos( $bozze, "'mee_lang_esito'  => 'bozze_rivedute'" ) && false !== strpos( $bozze, '\'mee_lang_quante\' => $fatte' ), '«Controlla le pagine»: il redirect porta esito bozze_rivedute e quante' );
 ok( false !== strpos( $bozze, 'get_post_meta( $id_post, \'mee_lang\', true )' ), '«Controlla le pagine» tocca solo i post con il meta mee_lang' );
 ok( false !== strpos( $bozze, 'Showing the first 200 pages.' ) && false !== strpos( $bozze, 'count( $pagine ) >= 200' ), 'l\'elenco tagliato a 200 lo dice' );
-ok( false !== strpos( $bozze, 'Imported pages keep the status they had in the old plugin.' ), 'la nota delle bozze dice che le pagine importate tengono il loro stato' );
+ok( false !== strpos( $bozze, 'Translations start as drafts: nothing goes live until you decide.' ) && false === stripos( $bozze, 'import' ), 'la nota delle bozze dice che le traduzioni nascono in bozza' );
 
 echo $ko ? "{$ko} prove ROSSE\n" : "TUTTO VERDE: bozze tradotte\n";
 exit( $ko ? 1 : 0 );
