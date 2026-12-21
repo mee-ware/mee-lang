@@ -1,1 +1,0 @@
-Bilingual WordPress translation: a real page per language, WooCommerce included, hreflang and AI-search ready.

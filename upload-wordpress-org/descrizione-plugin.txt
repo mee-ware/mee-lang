@@ -1,5 +1,0 @@
-mee-lang – Bilingual Translation & hreflang for WooCommerce is a free plugin for sites and stores in two languages: the site language plus one translation language.
-
-Each translation is a real WordPress page with its own address, so Google can index it and you can edit it like any other page. mee-lang prints the hreflang tags, translates WooCommerce products and categories, and checks common SEO errors in both languages.
-
-Translate the texts by hand, or with DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model, with a glossary and a translation memory that avoid paying twice. A separate plugin, mee-lang Pro, adds more than one translation language and an importer from WPML, Polylang and other multilingual plugins.
