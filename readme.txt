@@ -54,3 +54,7 @@ Yes. They are normal WordPress pages.
 = 1.0.0 =
 
 First release.
+
+== Contributors ==
+
+Built with Claude Code (Anthropic) and DeepSeek.
