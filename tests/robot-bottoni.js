@@ -134,101 +134,28 @@ async function annulla(n) {
     await pagina.waitForURL((u) => !u.href.includes('wp-login.php'), { timeout: 240000, waitUntil: 'commit' }).catch(() => {}); // il primo admin dopo il ripristino e' lento
     if (pagina.url().includes('wp-login.php')) { console.log('NON PROVATO: login'); await browser.close(); process.exit(2); }
 
-    /* 1. Partenza */
-    let undoPendente = !!SOLO && deve(2); /* con SOLO il contratto 1 e' saltato e non lo imposta: lo stato salvato e' gia' dopo l'import, l'Undo si fa in fondo */
-    if (salta(1)) {
-      // contratto 1 saltato
-    } else {
+    /* 1. Partenza: il plugin si apre su Lingue, la scheda Import non c'e' piu' */
     wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms', 'wp-seo-multilingual']);
-    wpRaw(['option', 'delete', 'mee_lang_import_fatto']);
-    /* Partenza senza Undo da provare: via anche il segno dell'import vivo, altrimenti la scheda Importa rispegne WPML (ed e' giusto che lo faccia). */
-    if (!deve(2) && php('get_option("mee_lang_import_lingue", null) === null ? "assente" : "presente"') === 'presente') wpRaw(['option', 'delete', 'mee_lang_import_lingue']);
-    t = await apri(IMPORTA, 'scheda Importa (partenza)');
+    t = await apri(BASE + '/wp-admin/admin.php?page=mee-lang', 'scheda Lingue (partenza)');
     const attivi0 = plugAttivi();
     if (!attivi0.includes('sitepress-multilingual-cms')) rosso(1, 'WPML atteso attivo dopo wp plugin activate, trovato spento');
-    else verde(1, 'WPML e WPML SEO attivi, opzione cancellata, scheda Importa aperta');
-    if (deve(2) && await haBottone('Undo the import')) {
-      await annulla(2);
-      await apri(IMPORTA, 'scheda Importa (dopo undo)');
-    } else { undoPendente = !deve(2) ? false : true; if (!deve(2) && SOLO) salta(2); }
+    else if (t.includes('Import now') || t.includes(T_PROVA)) rosso(1, 'la scheda Import c\'e\' ancora');
+    else verde(1, 'WPML attivo, il pannello si apre su Lingue e la scheda Import non c\'e\' piu\'');
+    /* 2, 3, 4, 5: l'importatore non c'e' piu': niente anteprima, niente Import now, il vecchio plugin non viene spento */
+    t = await apri(IMPORTA, 'scheda Import (non deve esistere)');
+    const p345 = [];
+    if (t.includes('Import now') || t.includes(T_PROVA)) p345.push('la scheda Import esiste ancora');
+    if (!plugAttivi().includes('sitepress-multilingual-cms')) p345.push('WPML spento: non deve piu\' spegnerlo nessuno');
+    if (p345.length) p345.forEach((x) => rosso(3, x));
+    else { verde(3, 'nessuna anteprima'); verde(4, 'nessun Import now'); verde(5, 'WPML lasciato acceso'); }
+    /* 10: tabella delle lingue (la parte che resta del vecchio contratto 10) */
+    if (!salta(10)) {
+      await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate (tabella)');
+      const tab = await pagina.evaluate(() => { const r = [...document.querySelectorAll('.mee-lang-tabella-lingue tbody tr td:first-child')].map((e) => e.textContent.trim()); const tendine = document.querySelectorAll('select[name="mee_lang_tipo"]').length; return { righe: r.length, doppie: r.filter((x, i) => x && r.indexOf(x) !== i), tendina: tendine > 0, tendine }; });
+      if (tab.righe > 0 && tab.doppie.length === 0 && tab.tendina && tab.tendine === 1) verde(10, 'tabella delle lingue: ' + tab.righe + ' righe, nessun titolo ripetuto, tendina unica');
+      else rosso(10, 'tabella delle lingue: ' + tab.righe + ' righe, titoli ripetuti: ' + tab.doppie.slice(0, 5).join(', ') + ', tendine ' + tab.tendine);
     }
 
-    /* 3. Anteprima */
-    if (salta(3)) {
-      // saltato
-    } else if (!(await haBottone(T_PROVA))) nonProvato(3, 'il bottone «' + T_PROVA + '» non c\'e\'');
-    else {
-      await bottone(T_PROVA).click();
-      const scatola = pagina.locator('.mee-lang-importa-prova').first();
-      const ok = await aspetta(async () => (await scatola.innerText()).includes('Importing'), 120000, 1500);
-      const s = await scatola.innerText().catch(() => '');
-      if (!ok) rosso(3, 'entro 120s la scatola doveva contenere «Importing», trovato: «' + s.slice(0, 160).replace(/\n/g, ' ') + '»');
-      else if (s.includes('already imported')) rosso(3, 'la scatola contiene «already imported»: «' + s.slice(0, 160).replace(/\n/g, ' ') + '»');
-      else verde(3, 'anteprima: «' + s.slice(0, 80).replace(/\n/g, ' ') + '»');
-      await scansiona('dopo anteprima');
-    }
-
-    /* 4. Import now */
-    let importFinitoOk = false;
-    if (salta(4)) {
-      // saltato
-    } else if (!(await haBottone('Import now'))) nonProvato(4, 'il bottone «Import now» non c\'e\'');
-    else {
-      await bottone('Import now').click();
-      await pagina.waitForTimeout(3000);
-      let finito = false;
-      const limite = Date.now() + 15 * 60000;
-      let giro = 0;
-      while (Date.now() < limite && !finito) {
-        await pause(10000);
-        giro++;
-        if (giro % 6 === 0) { try { await pagina.goto(IMPORTA, { waitUntil: 'domcontentloaded', timeout: 120000 }); } catch (e) { /* riprova al giro dopo */ } }
-        finito = (await testo()).includes('Import complete');
-      }
-      if (!finito) rosso(4, 'entro 15 minuti doveva comparire «Import complete», non comparso');
-      else {
-        const p = [];
-        const att = plugAttivi();
-        const sp = att.filter((x) => x === 'sitepress-multilingual-cms' || x === 'wp-seo-multilingual' || x === 'woocommerce-multilingual' || x.startsWith('wpml-'));
-        if (sp.length) p.push('plugin WPML attesi spenti, ancora attivi: ' + sp.join(', '));
-        if (!att.includes('woocommerce')) p.push('woocommerce atteso attivo, trovato spento');
-        t = await apri(IMPORTA, 'scheda Importa (dopo import)');
-        if (t.includes(T_PROVA)) p.push('la scheda mostra ancora «' + T_PROVA + '»');
-        if (t.includes('Import now')) p.push('la scheda mostra ancora «Import now»');
-        if (!t.includes('Undo the import')) p.push('«Undo the import» non visibile');
-        if (p.length) p.forEach((x) => rosso(4, x)); else { verde(4, 'import finito, WPML spento, woocommerce attivo, scheda pulita, Undo visibile'); importFinitoOk = true; }
-        if (SALVA_DOPO_IMPORT && importFinitoOk && SNAPSHOT_PATH) {
-          try {
-            wpRaw(['db', 'export', SNAPSHOT_PATH]);
-            const st = require('fs').statSync(SNAPSHOT_PATH);
-            console.log('SNAPSHOT dopo l\'import salvato: ' + st.size);
-          } catch (e) {
-            nonProvato(4, 'snapshot dopo import fallito: ' + String(e && e.message ? e.message : e));
-          }
-        }
-        if (process.env.MEE_DIAG) console.log('DIAG\n' + require('child_process').execSync('wp eval-file ' + process.env.MEE_DIAG + ' 2>&1', { cwd: process.env.WP_DIR }).toString()); // diagnosi a import fatto, solo se richiesta
-        // contratto 10 [15/11/2026]: a import fatto la tabella delle lingue ha UNA riga per pagina e la tendina «What» (Pages, Posts, Products)
-        if (!salta(10)) {
-        await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate (tabella)');
-        const tab = await pagina.evaluate(() => { const t = [...document.querySelectorAll('.mee-lang-tabella-lingue tbody tr td:first-child strong')].map((e) => e.textContent.trim()); return { righe: t.length, doppie: [...new Set(t.filter((x, i) => t.indexOf(x) !== i))], tendina: !!document.querySelector('#mee-lang-tabella-cosa'), tendine: document.querySelectorAll('select[name=cosa], select[name=mee_lang_tipo]').length }; });
-        if (tab.righe > 0 && tab.doppie.length === 0 && tab.tendina && tab.tendine === 1) verde(10, 'tabella delle lingue: ' + tab.righe + ' righe, nessun titolo ripetuto, tendina What presente');
-        else rosso(10, 'tabella delle lingue: ' + tab.righe + ' righe, titoli ripetuti: ' + tab.doppie.slice(0, 5).join(', ') + ', tendina What: ' + (tab.tendina ? 'si' : 'NO') + ', tendine di scelta del tipo: ' + tab.tendine + ' (deve essere 1)');
-        }
-      }
-    }
-
-    /* 5. Riaccendo WPML a mano */
-    if (salta(5)) {
-      // saltato
-    } else {
-    wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms']);
-    t = await apri(IMPORTA, 'scheda Importa (WPML riacceso)');
-    const p5 = [];
-    if (plugAttivi().includes('sitepress-multilingual-cms')) p5.push('WPML atteso di nuovo spento, trovato attivo');
-    if (t.includes(T_PROVA)) p5.push('la scheda propone di nuovo «' + T_PROVA + '»');
-    if (t.includes('Import now')) p5.push('la scheda mostra «Import now»');
-    if (p5.length) p5.forEach((x) => rosso(5, x)); else verde(5, 'WPML riacceso a mano viene rispento, nessuna anteprima, nessun Import now');
-    }
     // contratto 9 [13/11/2026]: nella barra nera il selettore e' un menu a tendina, lingua attuale in vista e le altre dentro
     if (salta(9)) {
       // saltato
@@ -866,11 +793,6 @@ async function annulla(n) {
     }
     }
 
-    /* Undo rimandato: se all'inizio non c'era nulla da annullare, ora si prova */
-    if (undoPendente && deve(2)) {
-      await apri(IMPORTA, 'scheda Importa (per Undo)');
-      if (await haBottone('Undo the import')) await annulla(2); else nonProvato(2, 'nessun «Undo the import» disponibile, ne\' all\'inizio ne\' dopo l\'import');
-    }
   } catch (e) {
     try { await pagina.screenshot({ path: '/tmp/robot-errore.png' }); } catch (e2) { /* niente */ }
     nonProvato('?', 'il robot si e\' fermato: ' + String(e && e.message ? e.message : e).slice(0, 900).replace(/\n/g, ' | '));
