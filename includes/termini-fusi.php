@@ -222,7 +222,7 @@ if ( ! function_exists( 'mee_lang_termini_doppi_problema' ) ) {
 		}
 		/* translators: %d: how many categories or tags exist in one copy per language. */
 		$testo  = sprintf( _n( '%d category or tag exists in one copy per language. Merge the copies into one?', '%d categories and tags exist in one copy per language. Merge the copies into one?', $quanti, 'mee-lang' ), $quanti );
-		$perche = __( 'A category is the same in every language. Posts of every copy move to the category of the site language and the copies are hidden. «Undo the import» puts everything back. Product categories are not touched.', 'mee-lang' );
+		$perche = __( 'A category is the same in every language. Posts of every copy move to the category of the site language and the copies are hidden. Product categories are not touched.', 'mee-lang' );
 		return array(
 			'id'      => 'termini_doppi',
 			'chiave'  => 'termini_doppi',

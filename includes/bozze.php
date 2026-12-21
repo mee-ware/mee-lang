@@ -589,7 +589,7 @@ function mee_lang_rivedi_pagine_azione() {
  */
 function mee_lang_bozze_tabelle( $tipo = '', $lingua_filtro = '' ) {
 	?>
-	<p class="mee-lang-nota" id="mee-lang-bozze"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide. Imported pages keep the status they had in the old plugin.', 'mee-lang' ); ?></p>
+	<p class="mee-lang-nota" id="mee-lang-bozze"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide.', 'mee-lang' ); ?></p>
 	<?php
 	$sito = function_exists( 'mee_lang_sito' ) ? mee_lang_sito() : '';
 	foreach ( mee_lang_due_lingue() as $codice ) {

@@ -387,7 +387,7 @@ if ( ! function_exists( 'mee_lang_redirect_html' ) ) {
 		$elenco = mee_lang_redirect_elenco( 100 );
 		$fuori  = '<div class="mee-lang-redirect">';
 		$fuori .= '<h2 class="mee-lang-titolo">' . esc_html( ( 1 === (int) $quanti ? __( 'One old address points to the new one (301)', 'mee-lang' ) : sprintf( /* translators: %d: quanti indirizzi vecchi. */ _n( '%d old address points to the new one (301)', '%d old addresses point to the new one (301)', $quanti, 'mee-lang' ), $quanti ) ) ) . '</h2>';
-		$fuori .= '<p class="mee-lang-nota">' . esc_html__( 'Anyone arriving with an old address is sent to the new one with a permanent redirect, not a 404. To stop one, undo the import.', 'mee-lang' ) . '</p>';
+		$fuori .= '<p class="mee-lang-nota">' . esc_html__( 'Anyone arriving with an old address is sent to the new one with a permanent redirect, not a 404. To stop one, remove it.', 'mee-lang' ) . '</p>';
 		$fuori .= '<details><summary class="mee-lang-nota">' . esc_html__( 'See the addresses', 'mee-lang' ) . '</summary><ul class="mee-lang-redirect-elenco">';
 		foreach ( $elenco as $vecchio => $nuovo ) {
 			$fuori .= '<li><code>' . esc_html( $vecchio ) . '</code> &#8594; <code>' . esc_html( $nuovo ) . '</code></li>';
