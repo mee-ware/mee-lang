@@ -57,4 +57,4 @@ First release.
 
 == Contributors ==
 
-Built with Claude Code (Anthropic) and DeepSeek.
+Built with Claude Code (Anthropic), DeepSeek, OpenMausBot, Codex and Freehand.
