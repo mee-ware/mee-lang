@@ -178,39 +178,11 @@ function mee_lang_wg2_quanti_orfani() {
 }
 
 /** Legge la cache locale di Weglot o i fake dei test. */
-/** Percorso del file JSON con le righe esportate da Weglot. */
-function mee_lang_wg2_percorso_righe() {
-	$base = '';
-	if ( function_exists( 'wp_upload_dir' ) ) {
-		$caricamenti = wp_upload_dir();
-		if ( is_array( $caricamenti ) ) {
-			if ( isset( $caricamenti['basedir'] ) && is_scalar( $caricamenti['basedir'] ) ) {
-				$base = (string) $caricamenti['basedir'];
-			} elseif ( isset( $caricamenti['path'] ) && is_scalar( $caricamenti['path'] ) ) {
-				$base = (string) $caricamenti['path'];
-			} elseif ( isset( $caricamenti['dir'] ) && is_scalar( $caricamenti['dir'] ) ) {
-				$base = (string) $caricamenti['dir'];
-			}
-		}
-	}
-	if ( '' === $base && isset( $GLOBALS['mee_lang_upload_dir'] ) && is_scalar( $GLOBALS['mee_lang_upload_dir'] ) ) {
-		$base = (string) $GLOBALS['mee_lang_upload_dir'];
-	}
-	if ( '' === $base ) {
-		$base = sys_get_temp_dir();
-	}
-
-	return rtrim( $base, '/\\' ) . '/mee-lang/weglot-righe.json';
-}
-
 /** Legge le righe dal JSON (o dal fake globale dei test vecchi). */
 function mee_lang_wg2_leggi_righe() {
-	$percorso = mee_lang_wg2_percorso_righe();
-	$fuori    = array();
-	if ( is_string( $percorso ) && file_exists( $percorso ) ) {
-		$grezzo = file_get_contents( $percorso );
-		$dati   = is_string( $grezzo ) ? json_decode( $grezzo, true ) : null;
-		if ( is_array( $dati ) ) {
+	$fuori = array();
+	$dati  = get_option( 'mee_lang_wg2_righe', array() );
+	if ( is_array( $dati ) && array() !== $dati ) {
 			foreach ( $dati as $riga ) {
 				$riga = (array) $riga;
 				$fuori[] = array(
@@ -221,8 +193,7 @@ function mee_lang_wg2_leggi_righe() {
 				);
 			}
 
-			return $fuori;
-		}
+		return $fuori;
 	}
 
 	if ( isset( $GLOBALS['__wg2_stringhe'] ) && is_array( $GLOBALS['__wg2_stringhe'] ) ) {
@@ -475,14 +446,9 @@ function mee_lang_wg2_parse_file( $origine, $nome_file = '' ) {
 
 /** Salva sovrascrivendo il JSON. */
 function mee_lang_wg2_salva_righe( $righe, $accoda = false ) {
-	$percorso = mee_lang_wg2_percorso_righe();
-	$dir      = dirname( $percorso );
-	if ( is_string( $dir ) && '' !== $dir && ! is_dir( $dir ) ) {
-		wp_mkdir_p( $dir );
-	}
 	$tutte = is_array( $righe ) ? $righe : array();
-	if ( $accoda && file_exists( $percorso ) ) {
-		$vecchie = json_decode( (string) file_get_contents( $percorso ), true );
+	if ( $accoda ) {
+		$vecchie = get_option( 'mee_lang_wg2_righe', array() );
 		if ( is_array( $vecchie ) ) {
 			$tutte = array_merge( $vecchie, $tutte );
 		}
@@ -498,7 +464,7 @@ function mee_lang_wg2_salva_righe( $righe, $accoda = false ) {
 			'lingua_a'  => isset( $riga['lingua_a'] ) ? (string) $riga['lingua_a'] : ( isset( $riga['lingua_to'] ) ? (string) $riga['lingua_to'] : ( isset( $riga['to'] ) ? (string) $riga['to'] : '' ) ),
 		);
 	}
-	@file_put_contents( $percorso, wp_json_encode( $normalizzate ) );
+	update_option( 'mee_lang_wg2_righe', $normalizzate, false );
 
 	return count( $normalizzate );
 }
@@ -507,9 +473,6 @@ function mee_lang_wg2_salva_righe( $righe, $accoda = false ) {
 
 /** Rimuove il file delle righe (annulla). */
 function mee_lang_wg2_cancella_righe() {
-	$percorso = mee_lang_wg2_percorso_righe();
-	if ( is_string( $percorso ) && file_exists( $percorso ) ) {
-		wp_delete_file( $percorso );
-	}
+	delete_option( 'mee_lang_wg2_righe' );
 	return true;
 }

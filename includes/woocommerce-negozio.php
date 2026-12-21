@@ -1533,7 +1533,6 @@ if ( ! defined( 'MEE_LANG_WOO_NEGOZIO' ) ) {
 	   dell'idea: WPML/Polylang non rimandano all'originale, vedi il commit. */
 	add_filter( 'request', 'mee_lang_woo_cassa_risolvi', 6 );
 	add_action( 'template_redirect', 'mee_lang_woo_cassa_senza_rimando', 0 );
-	add_action( 'shutdown', 'mee_lang_woo_pacchetti_lingua' );
 	add_filter( 'page_link', 'mee_lang_woo_cassa_page_link', 20, 2 );
 	add_filter( 'mee_lang_links_traduzioni', 'mee_lang_woo_links_cassa', 10, 2 );
 

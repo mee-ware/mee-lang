@@ -111,6 +111,7 @@ $mee_lang_resti = $wpdb->get_col(
 foreach ( (array) $mee_lang_resti as $mee_lang_resto ) {
 	delete_option( $mee_lang_resto );
 }
+delete_option( 'mee_lang_wg2_righe' );
 
 /**
  * Il contenuto si cancella SOLO con il consenso esplicito.

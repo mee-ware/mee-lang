@@ -286,7 +286,9 @@ function mee_lang_pll_nome_lingua( $codice, $nome ) {
  * @return array
  */
 function mee_lang_pll_mappa_lingue() {
-	$mappa = array();
+	$coppia  = mee_lang_import_coppia( 'polylang', array( 'seconda' => mee_lang_lingua_traduzione() ) );
+	$ammesse = array( $coppia['base'], $coppia['seconda'] );
+	$mappa   = array();
 	foreach ( mee_lang_pll_termini_lingua() as $termine ) {
 		$slug = mee_lang_pll_campo( $termine, 'slug' );
 		if ( '' === $slug ) {
@@ -298,17 +300,11 @@ function mee_lang_pll_mappa_lingue() {
 			   (uno slug che e' gia' un nostro codice, es. 'de', vale). */
 			$codice = mee_lang_pll_codice_da_locale( $slug );
 		}
-		$mappa[ $slug ] = $codice;
-	}
-
-	/* Free bilingue: solo la lingua del sito e quella di traduzione. */
-	$coppia_mappa  = mee_lang_import_coppia( 'polylang', array( 'seconda' => mee_lang_lingua_traduzione() ) );
-	$ammesse_mappa = array( $coppia_mappa['base'], $coppia_mappa['seconda'] );
-	foreach ( $mappa as $slug_mappa => $codice_mappa ) {
-		$corto_mappa = strtolower( substr( (string) $slug_mappa, 0, 2 ) );
-		if ( ! in_array( $codice_mappa, $ammesse_mappa, true ) && ! ( '' === $codice_mappa && ( in_array( $corto_mappa, $ammesse_mappa, true ) || in_array( (string) $slug_mappa, $ammesse_mappa, true ) ) ) ) {
-			unset( $mappa[ $slug_mappa ] );
+		$corto = strtolower( substr( (string) $slug, 0, 2 ) );
+		if ( ! in_array( $codice, $ammesse, true ) && ! ( '' === $codice && in_array( $corto, $ammesse, true ) ) ) {
+			continue;
 		}
+		$mappa[ $slug ] = $codice;
 	}
 
 	return $mappa;
