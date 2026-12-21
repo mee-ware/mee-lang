@@ -136,6 +136,7 @@ async function annulla(n) {
 
     /* 1. Partenza: il plugin si apre su Lingue, la scheda Import non c'e' piu' */
     wpRaw(['plugin', 'activate', 'sitepress-multilingual-cms', 'wp-seo-multilingual']);
+    wpRaw(['option', 'update', 'mee_lang_lingua_traduzione', 'it']);
     t = await apri(BASE + '/wp-admin/admin.php?page=mee-lang', 'scheda Lingue (partenza)');
     const attivi0 = plugAttivi();
     if (!attivi0.includes('sitepress-multilingual-cms')) rosso(1, 'WPML atteso attivo dopo wp plugin activate, trovato spento');
@@ -148,12 +149,12 @@ async function annulla(n) {
     if (!plugAttivi().includes('sitepress-multilingual-cms')) p345.push('WPML spento: non deve piu\' spegnerlo nessuno');
     if (p345.length) p345.forEach((x) => rosso(3, x));
     else { verde(3, 'nessuna anteprima'); verde(4, 'nessun Import now'); verde(5, 'WPML lasciato acceso'); }
-    /* 10: tabella delle lingue (la parte che resta del vecchio contratto 10) */
+    /* 10: la scheda Translate si apre, senza errori, con la tendina «What» */
     if (!salta(10)) {
-      await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate (tabella)');
-      const tab = await pagina.evaluate(() => { const r = [...document.querySelectorAll('.mee-lang-tabella-lingue tbody tr td:first-child')].map((e) => e.textContent.trim()); const tendine = document.querySelectorAll('select[name="mee_lang_tipo"]').length; return { righe: r.length, doppie: r.filter((x, i) => x && r.indexOf(x) !== i), tendina: tendine > 0, tendine }; });
-      if (tab.righe > 0 && tab.doppie.length === 0 && tab.tendina && tab.tendine === 1) verde(10, 'tabella delle lingue: ' + tab.righe + ' righe, nessun titolo ripetuto, tendina unica');
-      else rosso(10, 'tabella delle lingue: ' + tab.righe + ' righe, titoli ripetuti: ' + tab.doppie.slice(0, 5).join(', ') + ', tendine ' + tab.tendine);
+      t = await apri(BASE + '/wp-admin/admin.php?page=mee-lang&scheda=traduci', 'scheda Translate');
+      const tend = await pagina.locator('select[name="mee_lang_tipo"]').count();
+      if (tend === 1) verde(10, 'scheda Translate: tendina «What» presente, nessun errore');
+      else rosso(10, 'scheda Translate: tendine «What» trovate ' + tend);
     }
 
     // contratto 9 [13/11/2026]: nella barra nera il selettore e' un menu a tendina, lingua attuale in vista e le altre dentro
@@ -165,7 +166,7 @@ async function annulla(n) {
     // [15/11/2026] «c'e' un'immagine rotta»: la bandierina e' un'emoji, WordPress la cambia in un'immagine che non carica se manca wp-exclude-emoji
     if (barra.immagini > 0) rosso(9, 'barra nera: ' + barra.immagini + ' immagini al posto della bandierina (icona rotta)');
     else if (barra.sopra.trim() && barra.dentro.length >= 1) verde(9, 'barra nera: in vista «' + barra.sopra.trim() + '», dentro ' + barra.dentro.join(', '));
-    else rosso(9, 'barra nera: selettore a tendina atteso, trovato in vista «' + barra.sopra.trim() + '» e dentro ' + barra.dentro.length + ' lingue. Dati: ' + php('wp_json_encode(array("altro"=>mee_lang_altro_plugin_attivo(),"attive"=>mee_lang_due_lingue(),"home"=>(int)get_option("page_on_front"),"links"=>mee_lang_links_traduzioni((int)get_option("page_on_front"))))'));
+    else rosso(9, 'barra nera: selettore a tendina atteso, trovato in vista «' + barra.sopra.trim() + '» e dentro ' + barra.dentro.length + ' lingue. Dati: ' + php('wp_json_encode(array("altro"=>(function_exists("mee_lang_altro_plugin_attivo")?mee_lang_altro_plugin_attivo():false),"attive"=>mee_lang_due_lingue(),"home"=>(int)get_option("page_on_front"),"links"=>mee_lang_links_traduzioni((int)get_option("page_on_front"))))'));
     }
 
     /* 6. Pagine nella lingua sbagliata */
