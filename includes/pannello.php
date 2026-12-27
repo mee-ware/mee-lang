@@ -879,15 +879,7 @@ function mee_lang_vista_lingua_di_traduzione( $righe, $da_aggiungere, $indirizzo
 			</button>
 		<?php endif; ?>
 	</form>
-	<p class="mee-lang-nota">
-		<?php
-		printf(
-			/* translators: %s: link to mee-lang Pro. */
-			esc_html__( 'This edition handles the site language and one translation language. Sites that need more than one translation language use %s, a separate plugin.', 'mee-lang' ),
-			'<a href="' . esc_url( 'https://mee-table.com/mee-lang' ) . '" target="_blank" rel="noopener">' . esc_html__( 'mee-lang Pro', 'mee-lang' ) . '</a>'
-		);
-		?>
-	</p>
+	<p class="mee-lang-nota"><?php esc_html_e( 'mee-lang is bilingual: the site language plus one translation language. That is the whole scope of this plugin, and every feature works for that pair, free.', 'mee-lang' ); ?></p>
 	<?php
 }
 

@@ -11,7 +11,7 @@
  * Text Domain: mee-lang
  * Domain Path: /languages
  *
- * mee-lang: un plugin multilingue che sta sul sito del cliente e non chiama
+ * mee-lang: un plugin bilingue che sta sul sito del cliente e non chiama
  * nessun server nostro. La lingua la decide il cliente, il fornitore di
  * traduzione pure, e la chiave API resta sua.
  */

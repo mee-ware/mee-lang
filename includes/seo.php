@@ -93,7 +93,7 @@ function mee_lang_seo_lingua_corrente() {
 }
 
 /**
- * Una lingua e' vera? (esiste in mee_lang_lingue_disponibili(), lingue.php)
+ * Una lingua e' vera (la coppia attiva: lingua del sito + UNA di traduzione)?
  *
  * E' l'unica porta d'ingresso delle scritture: una lingua inventata ("xx")
  * non entra nel database nemmeno se qualcuno la manda a mano dal pannello.
@@ -103,11 +103,10 @@ function mee_lang_seo_lingua_vera( $lingua ) {
 	if ( '' === $lingua ) {
 		return false;
 	}
-	if ( ! function_exists( 'mee_lang_lingue_disponibili' ) ) {
-		return false;
+	if ( function_exists( 'mee_lang_due_lingue' ) ) {
+		return in_array( $lingua, (array) mee_lang_due_lingue(), true );
 	}
-	$disponibili = mee_lang_lingue_disponibili();
-	return is_array( $disponibili ) && isset( $disponibili[ $lingua ] );
+	return false;
 }
 
 /**
@@ -193,6 +192,10 @@ function mee_lang_seo_lingue_del_post( $post_id ) {
 		if ( is_array( $del_gruppo ) ) {
 			$lingue = $del_gruppo;
 		}
+	}
+	/* Elenco chiuso: i campi SEO e i controlli esistono solo per la coppia attiva. */
+	if ( function_exists( 'mee_lang_due_lingue' ) ) {
+		$lingue = array_values( array_intersect( $lingue, (array) mee_lang_due_lingue() ) );
 	}
 
 	if ( empty( $lingue ) ) {

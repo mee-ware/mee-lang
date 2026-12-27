@@ -380,18 +380,6 @@ msgstr "Create copy and write it here"
 msgid "Questo contenuto non ha testo da tradurre."
 msgstr "This content has no text to translate."
 
-#: includes/editor.php:512 includes/pannello.php:479
-msgid "Affianca le colonne"
-msgstr "Side by side columns"
-
-#: includes/editor.php:514
-msgid ""
-"Impilate si segue meglio; affiancate si vede tutto insieme. Scegli tu: la "
-"scelta resta."
-msgstr ""
-"Stacked is easier to follow; side by side lets you see everything together. "
-"Choose what you prefer: the choice is saved."
-
 #: includes/editor.php:579
 msgid "Un campo lasciato vuoto non cancella niente: la frase che c'era resta."
 msgstr "An empty field does not delete anything: the previous phrase remains."
@@ -705,10 +693,6 @@ msgstr ""
 #: includes/pannello.php:1760
 msgid "Nessun contenuto trovato."
 msgstr "No content found."
-
-#: includes/pannello.php:480
-msgid "Impila le colonne"
-msgstr "Stack columns"
 
 #: includes/pannello.php:484
 msgid "Lunghezza giusta."
@@ -1845,3 +1829,7 @@ msgstr "Full name (Nederlands)"
 
 msgid "Sigla (nl)"
 msgstr "Short code (nl)"
+
+#: includes/pannello.php:882
+msgid "mee-lang is bilingual: the site language plus one translation language. That is the whole scope of this plugin, and every feature works for that pair, free."
+msgstr ""

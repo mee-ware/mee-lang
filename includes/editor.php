@@ -11,8 +11,8 @@
  * di Zurigo/Edimburgo, arXiv 2011.05978) e dalle lamentele vere dei traduttori
  * (O'Brien 2017, Dublin City University). Cosa dice, in due righe:
  * - sorgente e traduzione IMPILATI (sopra/sotto) sono piu' veloci da seguire;
- * - ma con i blocchi lunghi l'affiancato perde l'allineamento, e allora si
- *   lascia scegliere: qui c'e' il bottone "Affianca / Impila";
+ * - i blocchi lunghi si seguono meglio impilati (sopra sorgente, sotto copia),
+ *   per questo la stanza lavora impilata;
  * - la segmentazione FRASE PER FRASE e' il secondo irritante piu' odiato dei
  *   CAT tool: qui i blocchi sono per CAMPO (titolo, estratto) e per PARAGRAFO,
  *   mai per frase. Un paragrafo e' un blocco solo.

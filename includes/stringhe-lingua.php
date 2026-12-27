@@ -8,3 +8,7 @@
  * Il dominio di ogni frase sta nell'opzione mee_lang_stringhe_dominio. Le traduzioni che il plugin ha gia'
  * nei suoi cataloghi .mo/.po si propongono nei campi.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}

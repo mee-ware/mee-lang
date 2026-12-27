@@ -38,8 +38,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * niente che la bandiera di un altro paese (una bandiera sbagliata offende, una
  * mancante no).
  *
- * Il filtro `mee_lang_selettore_bandiere` serve a chi vuole cambiare una
- * bandiera senza aspettare una versione nuova del plugin.
+ * Elenco chiuso: non esiste alcun filtro per cambiarle; le bandiere si
+ * mostrano comunque solo per la coppia attiva (lingua del sito + traduzione).
  *
  * @return array codice => emoji.
  */
@@ -82,12 +82,8 @@ if ( ! function_exists( 'mee_lang_selettore_bandiere' ) ) {
 			'zh-hans' => "\xF0\x9F\x87\xA8\xF0\x9F\x87\xB3", // Cina (semplificato)
 		);
 
-		/**
-		 * Filtro: l'elenco delle bandierine.
-		 *
-		 * @param array $bandiere codice lingua => emoji.
-		 */
-		return (array) apply_filters( 'mee_lang_selettore_bandiere', $bandiere );
+		/* Elenco chiuso: nessuna estensione esterna (le bandiere si mostrano solo per la coppia attiva). */
+		return $bandiere;
 	}
 }
 

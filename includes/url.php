@@ -94,7 +94,8 @@ if ( ! function_exists( 'mee_lang_url_lingua_dal_percorso' ) ) {
 			return '';
 		}
 		$codice = strtolower( trim( $codice ) );
-		if ( ! function_exists( 'mee_lang_lingue_disponibili' ) || ! isset( mee_lang_lingue_disponibili()[ $codice ] ) ) {
+		$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+		if ( ! in_array( $codice, $attive, true ) ) {
 			return '';
 		}
 		return $codice;

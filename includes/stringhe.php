@@ -444,6 +444,10 @@ if ( ! function_exists( 'mee_lang_stringhe_ai_azione' ) ) {
 
 		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		$lingua = strtolower( sanitize_key( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' ) );
+		$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+		if ( '' !== $lingua && ! in_array( $lingua, (array) $attive, true ) ) {
+			$lingua = '';
+		}
 		$da     = max( 0, absint( isset( $_POST['stringhe_da'] ) ? wp_unslash( $_POST['stringhe_da'] ) : 0 ) );
 
 		if ( '' !== $lingua && function_exists( 'mee_lang_traduci_testo' ) && function_exists( 'mee_lang_memoria_salva' ) ) {

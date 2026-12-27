@@ -9,7 +9,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-15T12:32:04+00:00\n"
+"POT-Creation-Date: 2026-12-27 12:00+0000
+"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mee-lang\n"
@@ -662,14 +663,6 @@ msgstr ""
 msgid "This content has no text to translate."
 msgstr ""
 
-#: includes/editor.php:535
-msgid "Side by side columns"
-msgstr ""
-
-#: includes/editor.php:537
-msgid "Stacked is easier to follow; side by side shows everything at once. You choose: the choice stays."
-msgstr ""
-
 #: includes/editor.php:602
 msgid "An empty field does not delete anything: the sentence that was there stays."
 msgstr ""
@@ -842,10 +835,6 @@ msgstr ""
 msgid "This plugin handles the site language and one translation language."
 msgstr ""
 
-#: includes/pannello.php:397
-msgid "Free works with two languages. For more languages, install Pro: it is a separate product."
-msgstr ""
-
 #: includes/pannello.php:399
 msgid "Language removed. Translated pages stay where they are."
 msgstr ""
@@ -976,15 +965,6 @@ msgstr ""
 msgid "mee-lang"
 msgstr ""
 
-#: includes/pannello.php:473
-#: includes/pannello.php:504
-#: includes/pannello.php:522
-#: includes/pannello.php:538
-#: includes/pannello.php:793
-#: includes/pannello.php:2843
-msgid "mee-lang Pro"
-msgstr ""
-
 #: includes/pannello.php:489
 #: includes/pannello.php:559
 msgid "mee-lang guide"
@@ -994,23 +974,10 @@ msgstr ""
 msgid "Guide"
 msgstr ""
 
-#: includes/pannello.php:505
-#: includes/pannello.php:823
-msgid "Install Pro"
-msgstr ""
-
 #: includes/pannello.php:535
 #: includes/pannello.php:556
 #: includes/pannello.php:680
 msgid "You don't have permission to open this page."
-msgstr ""
-
-#: includes/pannello.php:539
-msgid "mee-lang Pro is a separate plugin for sites with more than one translation language. It is installed instead of this one."
-msgstr ""
-
-#: includes/pannello.php:540
-msgid "Go to mee-lang Pro"
 msgstr ""
 
 #: includes/pannello.php:560
@@ -1134,14 +1101,6 @@ msgstr ""
 
 #: includes/pannello.php:809
 msgid "mee-lang: site languages"
-msgstr ""
-
-#: includes/pannello.php:810
-msgid "mee-lang Pro: site languages"
-msgstr ""
-
-#: includes/pannello.php:821
-msgid "mee-lang Pro is a separate plugin for sites with more than one translation language."
 msgstr ""
 
 #. translators: 1: quante pages, 2: il nome della lingua (Deutsch).
@@ -1791,12 +1750,6 @@ msgstr[1] ""
 msgid "I cannot read these plugins yet: %s."
 msgstr ""
 
-#. translators: %s: link to the Pro page.
-#: includes/pannello.php:2842
-#, php-format
-msgid "mee-lang Pro is a separate plugin for sites with more than one translation language: %s."
-msgstr ""
-
 #: includes/pannello.php:2923
 msgid "What I found"
 msgstr ""
@@ -2169,4 +2122,8 @@ msgstr[1] ""
 
 #: includes/pannello.php
 msgid "Show drafts"
+msgstr ""
+
+#: includes/pannello.php:882
+msgid "mee-lang is bilingual: the site language plus one translation language. That is the whole scope of this plugin, and every feature works for that pair, free."
 msgstr ""

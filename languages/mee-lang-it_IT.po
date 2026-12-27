@@ -646,18 +646,6 @@ msgstr "Crea la copia e scrivila qui"
 msgid "This content has no text to translate."
 msgstr "Questo contenuto non ha testo da tradurre."
 
-#: includes/editor.php:535
-msgid "Side by side columns"
-msgstr "Colonne affiancate"
-
-#: includes/editor.php:537
-msgid ""
-"Stacked is easier to follow; side by side shows everything at once. You "
-"choose: the choice stays."
-msgstr ""
-"In verticale è più facile da seguire; affiancate mostra tutto insieme. "
-"Scegli tu: la scelta resta."
-
 #: includes/editor.php:602
 msgid ""
 "An empty field does not delete anything: the sentence that was there stays."
@@ -847,14 +835,6 @@ msgstr "Questa lingua non è disponibile: scegline una dall'elenco."
 msgid "This plugin handles the site language and one translation language."
 msgstr "Questo plugin gestisce la lingua del sito e una lingua di traduzione."
 
-#: includes/pannello.php:397
-msgid ""
-"Free works with two languages. For more languages, install Pro: it is a "
-"separate product."
-msgstr ""
-"La versione gratuita funziona con due lingue. Per più lingue, installa Pro: "
-"è un prodotto separato."
-
 #: includes/pannello.php:399
 msgid "Language removed. Translated pages stay where they are."
 msgstr "Lingua rimossa. Le pagine tradotte restano dove sono."
@@ -1011,12 +991,6 @@ msgstr "Non c'è nulla da importare: scegli le tue lingue in \"Lingue\"."
 msgid "mee-lang"
 msgstr "mee-lang"
 
-#: includes/pannello.php:473 includes/pannello.php:504
-#: includes/pannello.php:522 includes/pannello.php:538
-#: includes/pannello.php:793 includes/pannello.php:2843
-msgid "mee-lang Pro"
-msgstr "mee-lang Pro"
-
 #: includes/pannello.php:489 includes/pannello.php:559
 msgid "mee-lang guide"
 msgstr "guida di mee-lang"
@@ -1025,26 +999,10 @@ msgstr "guida di mee-lang"
 msgid "Guide"
 msgstr "Guida"
 
-#: includes/pannello.php:505 includes/pannello.php:823
-msgid "Install Pro"
-msgstr "Installa Pro"
-
 #: includes/pannello.php:535 includes/pannello.php:556
 #: includes/pannello.php:680
 msgid "You don't have permission to open this page."
 msgstr "Non hai i permessi per aprire questa pagina."
-
-#: includes/pannello.php:539
-msgid ""
-"mee-lang Pro is a separate plugin for sites with more than one translation "
-"language. It is installed instead of this one."
-msgstr ""
-"mee-lang Pro è un plugin separato per siti con più di una lingua di "
-"traduzione. Si installa al posto di questo."
-
-#: includes/pannello.php:540
-msgid "Go to mee-lang Pro"
-msgstr "Vai a mee-lang Pro"
 
 #: includes/pannello.php:560
 msgid ""
@@ -1178,18 +1136,6 @@ msgstr "Vai a Importa"
 #: includes/pannello.php:809
 msgid "mee-lang: site languages"
 msgstr "mee-lang: lingue del sito"
-
-#: includes/pannello.php:810
-msgid "mee-lang Pro: site languages"
-msgstr "mee-lang Pro: lingue del sito"
-
-#: includes/pannello.php:821
-msgid ""
-"mee-lang Pro is a separate plugin for sites with more than one translation "
-"language."
-msgstr ""
-"mee-lang Pro è un plugin separato per siti con più di una lingua di "
-"traduzione."
 
 #. translators: 1: quante pages, 2: il nome della lingua (Deutsch).
 #: includes/pannello.php:864
@@ -1875,15 +1821,6 @@ msgstr[1] "Commenti tradotti (%d): restano dove sono."
 msgid "I cannot read these plugins yet: %s."
 msgstr "Non so ancora leggere questi plugin: %s."
 
-#. translators: %s: link to the Pro page.
-#: includes/pannello.php:2842
-msgid ""
-"mee-lang Pro is a separate plugin for sites with more than one translation "
-"language: %s."
-msgstr ""
-"mee-lang Pro è un plugin separato per siti con più di una lingua di "
-"traduzione: %s."
-
 #: includes/pannello.php:2923
 msgid "What I found"
 msgstr "Cosa ho trovato"
@@ -2353,3 +2290,7 @@ msgstr[1] ""
 #: includes/pannello.php
 msgid "Show drafts"
 msgstr "Mostra bozze"
+
+#: includes/pannello.php:882
+msgid "mee-lang is bilingual: the site language plus one translation language. That is the whole scope of this plugin, and every feature works for that pair, free."
+msgstr ""

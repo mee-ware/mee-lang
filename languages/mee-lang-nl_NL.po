@@ -665,18 +665,6 @@ msgstr "Maak de kopie en schrijf deze hier"
 msgid "This content has no text to translate."
 msgstr "Deze inhoud heeft geen tekst om te vertalen."
 
-#: includes/editor.php:535
-msgid "Side by side columns"
-msgstr "Kolommen naast elkaar"
-
-#: includes/editor.php:537
-msgid ""
-"Stacked is easier to follow; side by side shows everything at once. You "
-"choose: the choice stays."
-msgstr ""
-"Gestapeld is makkelijker te volgen; naast elkaar toont alles tegelijk. U "
-"kiest: de keuze blijft behouden."
-
 #: includes/editor.php:602
 msgid ""
 "An empty field does not delete anything: the sentence that was there stays."
@@ -881,14 +869,6 @@ msgstr "Deze taal is niet beschikbaar: kies er een uit de lijst."
 msgid "This plugin handles the site language and one translation language."
 msgstr "Deze plugin beheert de sitetaal en één vertalingstaal."
 
-#: includes/pannello.php:397
-msgid ""
-"Free works with two languages. For more languages, install Pro: it is a "
-"separate product."
-msgstr ""
-"Gratis werkt met twee talen. Installeer voor meer talen Pro: dit is een "
-"apart product."
-
 #: includes/pannello.php:399
 msgid "Language removed. Translated pages stay where they are."
 msgstr "Taal verwijderd. Vertaalde pagina's blijven staan waar ze zijn."
@@ -1048,12 +1028,6 @@ msgstr "Er viel niets te importeren: kies uw talen bij \"Talen\"."
 msgid "mee-lang"
 msgstr "mee-lang"
 
-#: includes/pannello.php:473 includes/pannello.php:504
-#: includes/pannello.php:522 includes/pannello.php:538
-#: includes/pannello.php:793 includes/pannello.php:2843
-msgid "mee-lang Pro"
-msgstr "mee-lang Pro"
-
 #: includes/pannello.php:489 includes/pannello.php:559
 msgid "mee-lang guide"
 msgstr "mee-lang handleiding"
@@ -1062,26 +1036,10 @@ msgstr "mee-lang handleiding"
 msgid "Guide"
 msgstr "Handleiding"
 
-#: includes/pannello.php:505 includes/pannello.php:823
-msgid "Install Pro"
-msgstr "Pro installeren"
-
 #: includes/pannello.php:535 includes/pannello.php:556
 #: includes/pannello.php:680
 msgid "You don't have permission to open this page."
 msgstr "U heeft geen toestemming om deze pagina te openen."
-
-#: includes/pannello.php:539
-msgid ""
-"mee-lang Pro is a separate plugin for sites with more than one translation "
-"language. It is installed instead of this one."
-msgstr ""
-"mee-lang Pro is een aparte plugin voor sites met meer dan één vertaaltaal. "
-"Deze wordt geïnstalleerd in plaats van deze."
-
-#: includes/pannello.php:540
-msgid "Go to mee-lang Pro"
-msgstr "Ga naar mee-lang Pro"
 
 #: includes/pannello.php:560
 msgid ""
@@ -1216,17 +1174,6 @@ msgstr "Ga naar Import"
 #: includes/pannello.php:809
 msgid "mee-lang: site languages"
 msgstr "mee-lang: sitetalen"
-
-#: includes/pannello.php:810
-msgid "mee-lang Pro: site languages"
-msgstr "mee-lang Pro: sitetalen"
-
-#: includes/pannello.php:821
-msgid ""
-"mee-lang Pro is a separate plugin for sites with more than one translation "
-"language."
-msgstr ""
-"mee-lang Pro is een aparte plugin voor sites met meer dan één vertaaltaal."
 
 #. translators: 1: quante pages, 2: il nome della lingua (Deutsch).
 #: includes/pannello.php:864
@@ -1942,16 +1889,6 @@ msgstr[1] "Vertaalde reacties (%d): blijven waar ze zijn."
 msgid "I cannot read these plugins yet: %s."
 msgstr "Ik kan deze plugins nog niet lezen: %s."
 
-#. translators: %s: link to the Pro page.
-#: includes/pannello.php:2842
-#, php-format
-msgid ""
-"mee-lang Pro is a separate plugin for sites with more than one translation "
-"language: %s."
-msgstr ""
-"mee-lang Pro is een aparte plugin voor websites met meer dan één "
-"vertaaltaal: %s."
-
 #: includes/pannello.php:2923
 msgid "What I found"
 msgstr "Wat ik heb gevonden"
@@ -2434,3 +2371,7 @@ msgstr "Veld Beschrijving: %s."
 
 msgid "The fields of the other languages are right below it. To edit only one language, pick it in the top bar."
 msgstr "De velden van de andere talen staan er direct onder. Kies een taal in de bovenste balk om alleen die te bewerken."
+
+#: includes/pannello.php:882
+msgid "mee-lang is bilingual: the site language plus one translation language. That is the whole scope of this plugin, and every feature works for that pair, free."
+msgstr ""

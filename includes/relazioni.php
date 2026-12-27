@@ -297,7 +297,14 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	if ( $post_id <= 0 || '' === $lingua ) {
 		return 0;
 	}
-	if ( ! isset( mee_lang_lingue_disponibili()[ $lingua ] ) ) {
+	/* Elenco chiuso: si puo' creare la copia solo per la lingua del sito o per
+	   l'UNICA lingua di traduzione. Qualunque altro codice, anche da un invio
+	   a mano, non produce niente. */
+	if ( function_exists( 'mee_lang_due_lingue' ) ) {
+		if ( ! in_array( $lingua, (array) mee_lang_due_lingue(), true ) ) {
+			return 0;
+		}
+	} elseif ( ! isset( mee_lang_lingue_disponibili()[ $lingua ] ) ) {
 		return 0;
 	}
 
@@ -887,8 +894,16 @@ function mee_lang_links_traduzioni( $post_id ) {
 		}
 		$links[ (string) $lingua ] = esc_url( $url );
 	}
-	/* Chi sa di pagine servite in ogni lingua anche senza copia (WooCommerce) le aggiunge. */
-	return function_exists( 'apply_filters' ) ? (array) apply_filters( 'mee_lang_links_traduzioni', $links, (int) $post_id ) : $links;
+	/* Le pagine senza copia servite in ogni lingua (carrello e cassa WooCommerce) passano
+	   da questo filtro. Elenco chiuso: qualunque cosa arrivi da qui viene riallineata
+	   alla coppia (lingua del sito + UNA lingua di traduzione): le chiavi che indicano
+	   altre lingue vengono scartate. */
+	$links = (array) apply_filters( 'mee_lang_links_traduzioni', $links, (int) $post_id );
+	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+	if ( array() !== $attive ) {
+		$links = array_intersect_key( $links, array_fill_keys( array_map( 'strval', $attive ), true ) );
+	}
+	return $links;
 }
 
 /**

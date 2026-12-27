@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Il codice lingua corrente, gia' ripulito.
  *
  * Il ?lang= dell'indirizzo e' dato di fuori (chiunque puo' scriverlo): si
- * accetta solo se dopo sanitize_key() e' un codice che mee-lang conosce. Un
+ * accetta solo se dopo sanitize_key() e' una delle due lingue attive. Un
  * ?lang=<script> o un ?lang=xx inventato NON passano: si scende alla lingua del
  * sito. Su questo si appoggiano il locale e gli hreflang, quindi un valore
  * sporco qui non deve arrivare da nessuna parte.
@@ -84,9 +84,8 @@ function mee_lang_lingua_corrente() {
 /**
  * La lingua chiesta con ?lang=, se e' una lingua vera.
  *
- * Si accetta il parametro solo quando e' un codice presente in
- * mee_lang_lingue_disponibili(): e' l'unica cosa che separa un indirizzo
- * normale da uno scherzo.
+ * Si accetta il parametro solo quando e' un codice della coppia attiva
+ * (lingua del sito o lingua di traduzione): terze lingue non passano.
  */
 function mee_lang_lingua_da_richiesta() {
 	$chiesa = null;
@@ -104,7 +103,10 @@ function mee_lang_lingua_da_richiesta() {
 	if ( '' === $codice ) {
 		return '';
 	}
-	if ( ! isset( mee_lang_lingue_disponibili()[ $codice ] ) ) {
+	/* Elenco chiuso: l'indirizzo puo' chiedere SOLO una delle due lingue attive
+	   (quella del sito o quella di traduzione), mai altre voci del catalogo. */
+	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+	if ( ! in_array( $codice, $attive, true ) ) {
 		return '';
 	}
 

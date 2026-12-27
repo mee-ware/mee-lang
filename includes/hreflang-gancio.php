@@ -25,6 +25,10 @@ function mee_lang_hreflang_del_post() {
 			return count( $traduzioni ) < 2 ? '' : mee_lang_hreflang_tags( array_keys( $traduzioni ), $traduzioni, mee_lang_lingua_del_sito() );
 		}
 		$gruppo = mee_lang_woo_termini_del_gruppo( (int) $termine->term_id );
+		if ( function_exists( 'mee_lang_due_lingue' ) ) {
+			$coppia = (array) mee_lang_due_lingue();
+			$gruppo = array_intersect_key( (array) $gruppo, array_fill_keys( array_map( 'strval', $coppia ), true ) );
+		}
 		if ( count( $gruppo ) < 2 ) {
 			return '';
 		}
@@ -52,7 +56,8 @@ function mee_lang_hreflang_del_post() {
 		return '';
 	}
 	$traduzioni   = mee_lang_links_traduzioni( $post_id );
-	$lingue       = array_values( array_unique( array_merge( mee_lang_lingue_del_gruppo( $post_id ), array_keys( (array) $traduzioni ) ) ) );
+	$coppia       = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+	$lingue       = array_values( array_intersect( $coppia, array_unique( array_merge( mee_lang_lingue_del_gruppo( $post_id ), array_keys( (array) $traduzioni ) ) ) ) );
 	$lingua_sito  = mee_lang_lingua_del_sito();
 
 	$con_indirizzo = 0;

@@ -819,26 +819,6 @@
 
 /* --- la stanza per tradurre a mano ------------------------------------- */
 
-/* La scelta "affiancate / impilate" e' una preferenza, non un comando: il
-   testo del bottone la racconta (lo cambia il JavaScript), il colore la
-   conferma. Niente !important: la classe sta sull'ID, che e' nostro. */
-/* SOLO-PRO */ #mee-lang-affianca[aria-pressed="true"], /* FINE-SOLO-PRO */
-.mee-lang-acceso {
-	background: #eff6ff;
-	border-color: #1e40af;
-	box-shadow: none;
-	color: #1e40af;
-}
-
-/* SOLO-PRO */ #mee-lang-affianca[aria-pressed="true"]:hover,
-#mee-lang-affianca[aria-pressed="true"]:focus, /* FINE-SOLO-PRO */
-.mee-lang-acceso:hover,
-.mee-lang-acceso:focus {
-	background: #d1fadf;
-	border-color: #1e40af;
-	color: #02693e;
-}
-
 /* Il link "torna all'elenco": si vede che e' un ritorno, non un titolo. */
 .mee-lang-ritorno {
 	font-size: 15px;
@@ -964,55 +944,10 @@
 	margin: 24px 0 0;
 }
 
-/* SOLO-PRO */
-/* AFFIANCATO: due colonne uguali con un po' d'aria in mezzo. La classe la
-   mette il JavaScript sul form#mee-lang-stanza. */
-.mee-lang-affiancata .mee-lang-blocco-colonne {
-	align-items: start;
-	display: grid;
-	gap: 20px;
-	grid-template-columns: 1fr 1fr;
-}
 
-.mee-lang-affiancata .mee-lang-blocco-sorgente,
-.mee-lang-affiancata .mee-lang-blocco-copia {
-	min-width: 0;
-}
-
-.mee-lang-affiancata .mee-lang-blocco-sorgente {
-	margin-bottom: 0;
-}
-
-/* Affiancate il filo non serve: le due colonne si vedono gia' separate. */
-.mee-lang-affiancata .mee-lang-blocco-copia {
-	border-top: 0;
-	margin-top: 0;
-	padding-top: 0;
-}
-/* FINE-SOLO-PRO */
-
-/* Sotto i 782px (il punto di rottura di WordPress) si torna SEMPRE impilati,
-   anche con la classe: due colonne strette sul telefono sono illeggibili.
-   Questo blocco viene DOPO le regole a due colonne qui sopra, quindi
-   le vince senza bisogno di !important. */
+/* Sotto i 782px (il punto di rottura di WordPress) la stanza resta
+   SEMPRE impilata: due colonne strette sul telefono sono illeggibili. */
 @media screen and (max-width: 782px) {
-	/* SOLO-PRO */
-	/* Le due colonne tornano una sola, e il filo di separazione riappare
-	   perche' senza colonne e' l'unico segno che divide sorgente e campo. */
-	.mee-lang-affiancata .mee-lang-blocco-colonne {
-		display: block;
-	}
-
-	.mee-lang-affiancata .mee-lang-blocco-sorgente {
-		margin-bottom: 12px;
-	}
-
-	.mee-lang-affiancata .mee-lang-blocco-copia {
-		border-top: 1px solid #e2e4e7;
-		margin-top: 12px;
-		padding-top: 12px;
-	}
-	/* FINE-SOLO-PRO */
 
 	/* La barra "Da / A / Cambia": i menu' e il bottone a tutta larghezza,
 	   impilati, dove il pollice arriva senza fatica. */
@@ -1054,36 +989,6 @@
 	}
 }
 
-/* SOLO-PRO */
-/* [9/11/2026] Il pulsante "Upgrade to Pro", come in Elementor: si vede, non
-   e' una riga nascosta. Sta dentro la testata blu, quindi bianco su blu. */
-.mee-lang-testata .mee-lang-nota-piu-lingue {
-	color: #ffffff;
-	line-height: 1.9;
-	margin: 0 0 14px;
-}
-
-.mee-lang-testata .mee-lang-nota-piu-lingue .mee-lang-upgrade {
-	margin: 0 4px;
-}
-
-.mee-lang-testata .mee-lang-nota a.mee-lang-upgrade {
-	background: #ffffff;
-	border-radius: 4px;
-	color: #12529c;
-	display: inline-block;
-	font-weight: 700;
-	line-height: 1.2;
-	padding: 4px 10px;
-	text-decoration: none;
-}
-
-.mee-lang-testata .mee-lang-nota a.mee-lang-upgrade:hover,
-.mee-lang-testata .mee-lang-nota a.mee-lang-upgrade:focus {
-	background: #eff6ff;
-	color: #0d3f78;
-}
-/* FINE-SOLO-PRO */
 
 /* [9/11/2026] Il punto interrogativo accanto al titolo: porta al passo della
    guida. Stesso cerchio di mee-class, cosi' i tre plugin si somigliano. */
@@ -1157,42 +1062,7 @@
 	visibility: visible;
 }
 
-/* SOLO-PRO */
-/* [9/11/2026] La voce «Install Pro» nel menu laterale, come Elementor Pro:
-   si vede che e' un'altra cosa, senza urlare. */
-#adminmenu .mee-lang-voce-pro {
-	color: #7dd3a0;
-	font-weight: 600;
-}
-/* FINE-SOLO-PRO */
 
-/* SOLO-PRO */
-/* [10/11/2026] Lo stato della licenza si vede a colpo d'occhio: verde attiva,
-   rosso non valida, grigio assente. Prima era una riga di testo uguale in tutti e tre i casi. */
-.mee-lang-licenza {
-	display: inline-block;
-	padding: 8px 14px;
-	border-radius: 6px;
-	border-left: 4px solid #a7aaad;
-	background: #f6f7f7;
-	font-weight: 600;
-}
-.mee-lang-licenza-ok {
-	border-left-color: #00a32a;
-	background: #edfaef;
-	color: #0a5c1e;
-}
-.mee-lang-licenza-no {
-	border-left-color: #d63638;
-	background: #fdf0f0;
-	color: #8a1f1f;
-}
-.mee-lang-licenza-vuota {
-	border-left-color: #a7aaad;
-	background: #f6f7f7;
-	color: #50575e;
-}
-/* FINE-SOLO-PRO */
 
 /* [10/11/2026] La voce doppia sotto il menu resta (serve a WordPress per il
    link giusto) ma non si vede: il menu ha gia' il nome nella voce principale. */

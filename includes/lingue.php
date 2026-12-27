@@ -7,8 +7,10 @@
  * generica, qui cambia solo il prefisso (mee_lang_) e sparisce ogni
  * assunzione sui locali e sugli shortcode di mee-table.
  *
- * Regola: mee-lang NON decide le lingue al posto del cliente. Questo file
- * dice soltanto QUALI lingue esistono al mondo e QUALI sono attive sul sito.
+ * Regola: mee-lang NON decide le lingue al posto del cliente. L'elenco qui
+ * sotto e' il catalogo delle lingue che il selettore puo' offrire (la lingua
+ * del sito piu' UNA lingua di traduzione) e NON puo' essere esteso da codice
+ * esterno: nessun filtro, add-on o edizione separata aggiunge voci qui.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -72,11 +74,11 @@ function mee_lang_lingue_disponibili() {
 		'zh' => 'Chinese',
 	);
 
-	/**
-	 * Filtro: un'agenzia o un cliente puo' aggiungere una lingua che non
-	 * abbiamo previsto senza aspettare una nuova versione del plugin.
-	 */
-	return apply_filters( 'mee_lang_lingue_disponibili', $lingue );
+	/* L'elenco e' chiuso: non esiste alcun filtro o altro meccanismo che permetta
+	   a codice esterno (add-on, mu-plugin) di aggiungere lingue. E' il catalogo
+	   usato dal selettore della lingua di traduzione; mee-lang permette UNA sola
+	   lingua di traduzione, qualunque cosa accada. */
+	return $lingue;
 }
 }
 
@@ -100,7 +102,7 @@ function mee_lang_locale_varianti() {
 		'zh_TW' => 'zh-hant',
 		'zh_HK' => 'zh-hant',
 	);
-	return apply_filters( 'mee_lang_locale_varianti', $varianti );
+	return $varianti;
 }
 }
 
@@ -203,7 +205,7 @@ function mee_lang_lingue_base() {
 		'zh' => 'zh_CN',
 	);
 
-	return apply_filters( 'mee_lang_lingue_base', $base );
+	return $base;
 }
 
 /**
@@ -226,7 +228,13 @@ function mee_lang_lingua_traduzione() {
 
 /**
  * Le due lingue del sito: l'originale e, se impostata, quella di traduzione.
- * Serve a selettore, hreflang e sitemap.
+ *
+ * mee-lang e' bilingue PER DESIGN: una lingua del sito piu' al massimo UNA
+ * lingua di traduzione (opzione mee_lang_lingua_traduzione, un valore solo).
+ * Non esiste alcuna impostazione, filtro, add-on o edizione a pagamento che
+ * alzi questo limite: dove il plugin lavora su elenchi di lingue, quell'elenco
+ * e' sempre questo paio, ed e' tutto. Tutte le funzionalita' lavorano per la
+ * coppia, gratis. Questa funzione serve a selettore, hreflang e sitemap.
  */
 function mee_lang_due_lingue() {
 	$sito       = mee_lang_lingua_del_sito();
