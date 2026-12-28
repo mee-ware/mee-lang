@@ -124,7 +124,7 @@ if ( ! function_exists( 'mee_lang_selettore_bandiera' ) ) {
  *
  * Non si offrono lingue che non hanno la traduzione di QUESTA pagina: sarebbe
  * un link che porta a casa, cioe' la cosa che fa impazzire chi naviga un sito
- * multilingua.
+ * a due lingue.
  *
  * Meno di due voci = nessuna scelta da fare = elenco vuoto (chi chiama decide
  * di non disegnare niente).

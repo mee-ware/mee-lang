@@ -108,10 +108,6 @@ if ( function_exists( 'add_action' ) ) {
 			if ( $has_conflict ) {
 				$chiave = md5( 'mobile_due_lingue_' . $m . '_' . implode( ',', array_keys( $lingue ) ) . '_' . $propria );
 
-				if ( function_exists( 'mee_lang_controllo_gruppi_dismissed' ) && in_array( $chiave, (array) mee_lang_controllo_gruppi_dismissed(), true ) ) {
-					continue;
-				}
-
 				$conflitti[] = array(
 					'id'     => $chiave,
 					'chiave' => $chiave,
@@ -128,6 +124,9 @@ if ( function_exists( 'add_action' ) ) {
 
 	/**
 	 * Link all mobile pages found in the map.
+	 *
+	 * Si esce subito se il collegamento e' stato spento: mai cambiare le
+	 * impostazioni del sito senza un gesto dell'utente.
 	 *
 	 * @return void
 	 */
@@ -148,31 +147,10 @@ if ( function_exists( 'add_action' ) ) {
 	}
 
 	/**
-	 * Perform first-time mobile linking on admin_init.
-	 *
-	 * @return void
+	 * Registrato l'esito del collegamento: lo si salva SOLO dopo un clic
+	 * nell'admin. Mai in automatico all'apertura: senza un gesto dell'utente
+	 * il plugin non tocca le impostazioni delle pagine phone.
 	 */
-	function mee_lang_mobile_prima_volta() {
-		if ( ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || ( defined( 'DOING_AJAX' ) && DOING_AJAX ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		if ( '1' === (string) get_option( 'mee_lang_mobile_collegate', '' ) ) {
-			return;
-		}
-
-		if ( mee_lang_mobile_spento() ) {
-			return;
-		}
-
-		mee_lang_mobile_collega_tutte();
-		update_option( 'mee_lang_mobile_collegate', '1' );
-	}
-	add_action( 'admin_init', 'mee_lang_mobile_prima_volta' );
 
 	/**
 	 * Sync mobile template when post meta changes.
@@ -263,29 +241,36 @@ if ( function_exists( 'add_action' ) ) {
 		if ( mee_lang_mobile_spento() ) {
 			$mee_out .= '<p>' . esc_html__( 'Phone page linking is turned off. Phone pages are left as they are.', 'mee-lang' ) . '</p>';
 			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
-			$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_riattiva" />';
-			wp_nonce_field( 'mee_lang_controllo_gruppi' );
-			$mee_out .= '<button type="submit" class="button button-primary">' . esc_html__( 'Turn back on', 'mee-lang' ) . '</button>';
+			$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_collega" />';
+			wp_nonce_field( 'mee_lang_mobile_collega' );
+			$mee_out .= '<button type="submit" class="button button-primary">' . esc_html__( 'Link phone pages', 'mee-lang' ) . '</button>';
 			$mee_out .= '</form>';
 		} else {
 			$prima = get_option( 'mee_lang_mobile_prima', array() );
 			$n = is_array( $prima ) ? count( $prima ) : 0;
-			if ( 0 === $n ) {
-				return '';
-			}
 
-			$mee_out .= '<h3>' . esc_html__( 'Done automatically', 'mee-lang' ) . '</h3>';
-			$mee_out .= '<p>';
-			/* translators: %d: number of phone pages */
-			$mee_out .= esc_html( sprintf( _n( 'Linked %d phone page to its language.', 'Linked %d phone pages to their languages.', $n, 'mee-lang' ), $n ) );
-			$mee_out .= '</p>';
-			$mee_out .= '<p>' . esc_html__( 'Opening a phone page address on a computer now leads to the matching page of your site. The content of your pages was not changed.', 'mee-lang' ) . '</p>';
-			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
-			$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_annulla" />';
-			wp_nonce_field( 'mee_lang_controllo_gruppi' );
-			$mee_out .= '<button type="submit" class="button">' . esc_html__( 'Undo', 'mee-lang' ) . '</button>';
-			$mee_out .= '</form>';
-			$mee_out .= '<p style="margin-top:8px;"><small>' . esc_html__( 'Undo: restores the previous language settings of the phone pages and turns this off.', 'mee-lang' ) . '</small></p>';
+			if ( 0 === $n ) {
+				/* Mai collegato: si offre il bottone, mai l'esecuzione da sola. */
+				$mee_out .= '<p>' . esc_html__( 'Phone pages are not linked yet. Link them when you are ready: nothing changes on your site until you press the button.', 'mee-lang' ) . '</p>';
+				$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
+				$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_collega" />';
+				wp_nonce_field( 'mee_lang_mobile_collega' );
+				$mee_out .= '<button type="submit" class="button button-primary">' . esc_html__( 'Link phone pages', 'mee-lang' ) . '</button>';
+				$mee_out .= '</form>';
+			} else {
+				$mee_out .= '<h3>' . esc_html__( 'Phone pages linked', 'mee-lang' ) . '</h3>';
+				$mee_out .= '<p>';
+				/* translators: %d: number of phone pages */
+				$mee_out .= esc_html( sprintf( _n( 'Linked %d phone page to its language.', 'Linked %d phone pages to their languages.', $n, 'mee-lang' ), $n ) );
+				$mee_out .= '</p>';
+				$mee_out .= '<p>' . esc_html__( 'Opening a phone page address on a computer now leads to the matching page of your site. The content of your pages was not changed.', 'mee-lang' ) . '</p>';
+				$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
+				$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_annulla" />';
+				wp_nonce_field( 'mee_lang_mobile_collega' );
+				$mee_out .= '<button type="submit" class="button">' . esc_html__( 'Undo', 'mee-lang' ) . '</button>';
+				$mee_out .= '</form>';
+				$mee_out .= '<p style="margin-top:8px;"><small>' . esc_html__( 'Undo: restores the previous language settings of the phone pages and turns this off.', 'mee-lang' ) . '</small></p>';
+			}
 		}
 
 		$mee_out .= '</div>';
@@ -293,17 +278,36 @@ if ( function_exists( 'add_action' ) ) {
 	}
 
 	/**
+	 * Handle admin post action to link (or relink) the mobile pages.
+	 *
+	 * Si esegue SOLO su un clic del bottone nella nostra schermata: mai in
+	 * automatico all'apertura dell'admin.
+	 *
+	 * @return void
+	 */
+	function mee_lang_mobile_collega_azione() {
+		check_admin_referer( 'mee_lang_mobile_collega' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), '', array( 'response' => 403 ) );
+		}
+		mee_lang_mobile_riattiva();
+		wp_safe_redirect( admin_url( 'admin.php?page=mee-lang&scheda=impostazioni' ) );
+		exit;
+	}
+	add_action( 'admin_post_mee_lang_mobile_collega', 'mee_lang_mobile_collega_azione' );
+
+	/**
 	 * Handle admin post action to undo mobile linking.
 	 *
 	 * @return void
 	 */
 	function mee_lang_mobile_annulla_azione() {
-		check_admin_referer( 'mee_lang_controllo_gruppi' );
+		check_admin_referer( 'mee_lang_mobile_collega' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), '', array( 'response' => 403 ) );
 		}
 		mee_lang_mobile_annulla();
-		wp_safe_redirect( admin_url( 'admin.php?page=mee-lang&scheda=importa' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=mee-lang&scheda=impostazioni' ) );
 		exit;
 	}
 	add_action( 'admin_post_mee_lang_mobile_annulla', 'mee_lang_mobile_annulla_azione' );
@@ -314,12 +318,12 @@ if ( function_exists( 'add_action' ) ) {
 	 * @return void
 	 */
 	function mee_lang_mobile_riattiva_azione() {
-		check_admin_referer( 'mee_lang_controllo_gruppi' );
+		check_admin_referer( 'mee_lang_mobile_collega' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to make this change.', 'mee-lang' ), '', array( 'response' => 403 ) );
 		}
 		mee_lang_mobile_riattiva();
-		wp_safe_redirect( admin_url( 'admin.php?page=mee-lang&scheda=importa' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=mee-lang&scheda=impostazioni' ) );
 		exit;
 	}
 	add_action( 'admin_post_mee_lang_mobile_riattiva', 'mee_lang_mobile_riattiva_azione' );

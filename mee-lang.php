@@ -118,8 +118,6 @@ mee_lang_carica( 'seo.php' );
    pagine e articoli e tendina per vedere una lingua sola (26/10/2026). */
 mee_lang_carica( 'admin-colonne.php' );
 mee_lang_carica( 'admin-usabilita.php' );
-mee_lang_carica( 'controllo-schede.php' );
-mee_lang_carica( 'controllo-avvisi.php' );
 mee_lang_carica( 'mobile-collega.php' );
 
 /* Tradurre la pagina sulla pagina, sotto ogni paragrafo (26/10/2026). */

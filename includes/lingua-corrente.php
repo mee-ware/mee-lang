@@ -3,9 +3,9 @@
  * mee-lang - la lingua della pagina che si sta guardando.
  *
  * Portato da mee-table-fixed/includes/lingue.php e dalla catena di priorita'
- * che mee-table usava nei suoi file di lingua (lingua del plugin multilingua,
- * poi il nostro dato, poi l'indirizzo), con il prefisso mee_lang_ e senza
- * nessuna assunzione sui corsi o sui locali di mee-table.
+ * che mee-table usava nei suoi file di lingua (lingua del plugin a due
+ * lingue, poi il nostro dato, poi l'indirizzo), con il prefisso mee_lang_ e
+ * senza nessuna assunzione sui corsi o sui locali di mee-table.
  *
  * Catena di priorita', nell'ordine (la prima che risponde vince):
  * 1. WPML attivo  -> apply_filters( 'wpml_current_language', null )

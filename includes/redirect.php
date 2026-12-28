@@ -516,7 +516,7 @@ if ( ! function_exists( 'mee_lang_redirect_cerca_tutto' ) ) {
  * ---------------------------------------------------------------------- */
 
 /**
- * Riserva: si torna alla scheda Importa con un avviso in una riga.
+ * Riserva: si torna alla scheda Impostazioni con un avviso in una riga.
  *
  * @param string $esito 'fatto' | 'niente' | 'permessi'.
  * @return void
@@ -526,7 +526,7 @@ if ( ! function_exists( 'mee_lang_redirect_torna' ) ) {
 		$destinazione = add_query_arg(
 			array(
 				'page'              => 'mee-lang',
-				'scheda'            => 'importa',
+				'scheda'            => 'impostazioni',
 				'mee_redirect'      => rawurlencode( (string) $esito ),
 			),
 			admin_url( 'admin.php' )

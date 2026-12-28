@@ -4,9 +4,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function mee_lang_hreflang_tags( $languages, $translations, $default_lang ) {
-    /* Elenco chiuso: anche se in futuro qualcuno passasse piu' lingue (gruppi
-       ereditati da import WPML, filtri esterni), i tag si scrivono solo per la
-       coppia attiva: lingua del sito + UNA lingua di traduzione. */
+    /* Elenco chiuso: anche se arrivassero lingue del gruppo ereditate da un
+       import (WPML) o da filtri esterni, i tag si scrivono solo per la coppia
+       attiva: lingua del sito + UNA lingua di traduzione. */
     $coppia = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
     if ( array() !== $coppia ) {
         $coppia    = array_map( 'strval', $coppia );

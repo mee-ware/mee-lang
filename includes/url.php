@@ -276,7 +276,7 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 }
 
 /**
- * [6/11/2026] Indirizzo senza prefisso con lo stesso slug in piu' lingue: conta la lingua del sito.
+ * [6/11/2026] Indirizzo senza prefisso con lo stesso slug nelle due lingue: conta la lingua del sito.
  *
  * Su Breed /madonne-ed-altro/ esiste in inglese, olandese e italiano: WordPress prendeva
  * l'ultima, cioe' la copia italiana. Le pagine dentro altre pagine si lasciano a WordPress.

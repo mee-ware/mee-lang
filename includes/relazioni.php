@@ -877,7 +877,8 @@ function mee_lang_quante_da_aggiornare() {
  */
 function mee_lang_links_traduzioni( $post_id ) {
 	$links = array();
-	/* [15/11/2026] Solo le lingue attive: una lingua spenta non ha un indirizzo da dare a Google ne' al visitatore. */
+	/* La coppia e' tutto: la lingua del sito e, se c'e', UNA lingua di traduzione.
+	   Niente elenchi: si lavora sulla coppia fissa di mee_lang_lingue_attive(). */
 	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 	foreach ( mee_lang_gruppo( $post_id ) as $lingua => $id ) {
 		if ( array() !== $attive && ! in_array( (string) $lingua, $attive, true ) ) {
@@ -899,7 +900,6 @@ function mee_lang_links_traduzioni( $post_id ) {
 	   alla coppia (lingua del sito + UNA lingua di traduzione): le chiavi che indicano
 	   altre lingue vengono scartate. */
 	$links = (array) apply_filters( 'mee_lang_links_traduzioni', $links, (int) $post_id );
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 	if ( array() !== $attive ) {
 		$links = array_intersect_key( $links, array_fill_keys( array_map( 'strval', $attive ), true ) );
 	}
