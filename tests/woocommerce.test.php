@@ -170,7 +170,8 @@ if ( ! function_exists( 'woo_prova_meta_query' ) ) {
 }
 if ( ! function_exists( 'get_posts' ) ) {
 	function get_posts( $args = array() ) {
-		$post_type   = (string) ( $args['post_type'] ?? 'post' );
+		$post_type   = $args['post_type'] ?? 'post';
+		$tipi_ammessi = is_array( $post_type ) ? array_map( 'strval', $post_type ) : array( (string) $post_type );
 		$post_status = (string) ( $args['post_status'] ?? 'publish' );
 		$parent      = array_key_exists( 'post_parent', $args ) ? (int) $args['post_parent'] : null;
 		$meta_key    = (string) ( $args['meta_key'] ?? '' );
@@ -178,7 +179,7 @@ if ( ! function_exists( 'get_posts' ) ) {
 		$ids         = array();
 
 		foreach ( $GLOBALS['__post'] as $id => $p ) {
-			if ( 'any' !== $post_type && (string) $p->post_type !== $post_type ) { continue; }
+			if ( ! in_array( 'any', $tipi_ammessi, true ) && ! in_array( (string) $p->post_type, $tipi_ammessi, true ) ) { continue; }
 			if ( 'any' !== $post_status && (string) $p->post_status !== $post_status ) { continue; }
 			if ( null !== $parent && (int) ( $p->post_parent ?? 0 ) !== $parent ) { continue; }
 			if ( '' !== $meta_key ) {
@@ -340,6 +341,8 @@ ok( in_array( 'product_cat', mee_lang_woo_tassonomie(), true ) && in_array( 'pro
  * ---------------------------------------------------------------- */
 echo "prodotto tradotto\n";
 
+// Bilingue: la lingua di traduzione e' una sola (qui il tedesco).
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
 $prod = post_finto( 100, 'Barolo Riserva', 'barolo-riserva' );
 update_post_meta( $prod, 'mee_lang', 'it' );
 update_post_meta( $prod, '_sku', 'BAR-001' );
@@ -368,11 +371,17 @@ ok( get_post_meta( $copia, '_sku', true ) === '', 'LO SKU NON SI COPIA (WooComme
 /* [8/10/2026] Il buco trovato dallo scrittore B: _downloadable_files non e'
    nella lista di relazioni.php:300-311, quindi il giro generico lo copiava sul
    prodotto tradotto. Si e' visto FALLIRE prima di correggerlo. */
-update_post_meta( $prod, '_downloadable_files', array( 'file-1.zip' ) );
-$copia_dig = mee_lang_woo_crea_traduzione( $prod, 'es' );
-ok( $copia_dig > 0, 'una seconda copia nasce per la prova dei file digitali' );
+/* Bilingue: $prod ha gia' la sua copia tedesca, quindi la prova usa un prodotto base nuovo. */
+$prod_dig = post_finto( 310, 'Vino digitale', 'vino-digitale' );
+update_post_meta( $prod_dig, 'mee_lang', 'it' );
+update_post_meta( $prod_dig, '_sku', 'DIG-1' );
+$GLOBALS['__tassonomie'][ $prod_dig ] = array( 'product_cat' );
+$GLOBALS['__termini'][ $prod_dig ]['product_cat'] = array( 5 );
+update_post_meta( $prod_dig, '_downloadable_files', array( 'file-1.zip' ) );
+$copia_dig = mee_lang_woo_crea_traduzione( $prod_dig, 'de' );
+ok( $copia_dig > 0, 'una copia nasce per la prova dei file digitali' );
 ok( get_post_meta( $copia_dig, '_downloadable_files', true ) === '', 'I FILE DIGITALI NON SI COPIANO sulla copia tradotta' );
-ok( get_post_meta( $prod, '_downloadable_files', true ) !== '', 'e l\'originale tiene i suoi' );
+ok( get_post_meta( $prod_dig, '_downloadable_files', true ) !== '', 'e l\'originale tiene i suoi' );
 
 /* La lista dei meta del negozio che non si copiano: se qualcuno la accorcia,
    questa prova cade. E' il contratto, non un dettaglio. */
@@ -436,10 +445,10 @@ update_post_meta( $v1, '_price', '15.00' );
 update_post_meta( $v2, '_sku', 'MAG-1-M' );
 update_post_meta( $v2, '_price', '15.00' );
 
-$copia2 = mee_lang_woo_crea_traduzione( $prod2, 'fr' );
-ok( $copia2 > 0, 'il prodotto francese nasce' );
+$copia2 = mee_lang_woo_crea_traduzione( $prod2, 'de' );
+ok( $copia2 > 0, 'il prodotto tedesco nasce' );
 
-$var_fatte = mee_lang_woo_crea_varianti( $prod2, $copia2, 'fr' );
+$var_fatte = mee_lang_woo_crea_varianti( $prod2, $copia2, 'de' );
 ok( count( mee_lang_woo_varianti_di( $copia2 ) ) === 2, 'le due varianti tradotte sono figlie del prodotto tradotto' );
 $var_tradotta = mee_lang_woo_variante_tradotta( $v1, $copia2 );
 ok( $var_tradotta > 0, 'la variante tradotta si ritrova dall\'originale' );
@@ -449,15 +458,15 @@ ok( get_post_meta( $var_tradotta, '_sku', true ) === '', 'anche la variante trad
 ok( get_post_meta( $var_tradotta, '_price', true ) === '15.00', 'il prezzo della variante si sincronizza' );
 
 $prima_conteggio = count( mee_lang_woo_varianti_di( $copia2 ) );
-$rifatte         = mee_lang_woo_crea_varianti( $prod2, $copia2, 'fr' );
+$rifatte         = mee_lang_woo_crea_varianti( $prod2, $copia2, 'de' );
 ok( count( $rifatte ) === 2, 'rifare le varianti ritrova le stesse due' );
 ok( count( mee_lang_woo_varianti_di( $copia2 ) ) === $prima_conteggio, 'e NON ne crea altre (idempotente)' );
 
 /* [31/10/2026] Una variante spenta resta spenta anche tradotta, e la segue quando cambia. */
 $v3 = post_finto( 203, 'Maglietta - XL', 'maglietta-xl', 'private', 'product_variation', $prod2 );
-mee_lang_woo_crea_varianti( $prod2, $copia2, 'fr' );
+mee_lang_woo_crea_varianti( $prod2, $copia2, 'de' );
 $v3_fr = mee_lang_woo_variante_tradotta( $v3, $copia2 );
-ok( $v3_fr > 0 && 'private' === get_post_status( $v3_fr ), 'la variante spenta nasce spenta anche in francese (non si vende per sbaglio)' );
+ok( $v3_fr > 0 && 'private' === get_post_status( $v3_fr ), 'la variante spenta nasce spenta anche in tedesco (non si vende per sbaglio)' );
 ok( 'publish' === get_post_status( mee_lang_woo_variante_tradotta( $v1, $copia2 ) ), 'quella accesa resta accesa' );
 wp_update_post( array( 'ID' => $v3, 'post_status' => 'publish' ) );
 mee_lang_woo_allinea_copie( $v3 );
@@ -553,7 +562,7 @@ echo "gancio della coda\n";
    WooCommerce. Il modulo ascolta `mee_lang_traduzione_creata` e finisce il
    lavoro. Qui si prova la funzione che il gancio chiama, che e' quella che
    conta: idempotente e muta su quello che non la riguarda. */
-$prod_quinto = post_finto( 500, 'Grappa', 'grappa' );
+$prod_quinto = post_finto( 900, 'Grappa', 'grappa' );
 update_post_meta( $prod_quinto, 'mee_lang', 'it' );
 update_post_meta( $prod_quinto, '_sku', 'GRA-1' );
 update_post_meta( $prod_quinto, '_regular_price', '22.00' );
@@ -562,17 +571,17 @@ $GLOBALS['__tassonomie'][ $prod_quinto ] = array( 'product_cat' );
 $GLOBALS['__termini'][ $prod_quinto ]['product_cat'] = array( 5 );
 
 /* Come fa la coda: la copia generica, poi il gancio. */
-$copia_coda = mee_lang_crea_traduzione( $prod_quinto, 'fr' );
+$copia_coda = mee_lang_crea_traduzione( $prod_quinto, 'de' );
 ok( $copia_coda > 0, 'la copia generica nasce (come farebbe la coda)' );
 ok( get_post_meta( $copia_coda, '_sku', true ) === '', 'lo SKU non arriva nemmeno sulla copia generica (lista nera di relazioni.php dal 28/11)' );
 
-ok( mee_lang_woo_dopo_copia( $copia_coda, $prod_quinto, 'fr' ) === true, 'il gancio finisce il lavoro sul prodotto' );
+ok( mee_lang_woo_dopo_copia( $copia_coda, $prod_quinto, 'de' ) === true, 'il gancio finisce il lavoro sul prodotto' );
 ok( get_post_meta( $copia_coda, '_sku', true ) === '', 'dopo il gancio lo SKU e\' sparito' );
 ok( get_post_meta( $copia_coda, '_downloadable_files', true ) === '', 'dopo il gancio i file digitali sono spariti' );
 ok( get_post_meta( $copia_coda, '_regular_price', true ) === '22.00', 'dopo il gancio il prezzo e\' quello giusto' );
 ok( $GLOBALS['__termini'][ $copia_coda ]['product_cat'][0] > 0 && $GLOBALS['__termini'][ $copia_coda ]['product_cat'][0] !== 5, 'dopo il gancio la copia ha il termine TRADOTTO' );
 
-ok( mee_lang_woo_dopo_copia( $copia_coda, $prod_quinto, 'fr' ) === false, 'chiamato due volte non rifa\' niente (idempotente)' );
+ok( mee_lang_woo_dopo_copia( $copia_coda, $prod_quinto, 'de' ) === false, 'chiamato due volte non rifa\' niente (idempotente)' );
 
 /* Su una pagina qualunque il gancio deve essere MUTO e non costare niente. */
 ok( mee_lang_woo_dopo_copia( $pagina, 0, 'de' ) === false, 'su una pagina il gancio non fa niente' );
