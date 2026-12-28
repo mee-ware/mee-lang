@@ -2,7 +2,7 @@
 /**
  * I campi di traduzione DENTRO la tela dell'editor di WordPress.
  *
- * [9/11/2026] Ordine del titolare: «rimetti il plugin come era il 1 novembre:
+ * [9/11/2026] «rimetti il plugin come era il 1 novembre:
  * solo due finestre una sotto l'altra nell'editor». Questo codice e' RIPRESO
  * PAROLA PER PAROLA da includes/admin-colonne.php del commit a006e02 (1/11):
  * non e' riscritto, e' riportato. Le due finestre sono: il testo originale
@@ -84,7 +84,7 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 				);
 			}
 		}
-		/* [26/10/2026] Ordine del titolare: «Deve avere il testo originale più sotto un riquadro
+		/* [26/10/2026] «Deve avere il testo originale più sotto un riquadro
 		   con la traduzione». Ogni pezzo di testo dell'originale, con la sua traduzione gia'
 		   scritta in OGNI lingua del gruppo: il JavaScript li abbina ai blocchi per TESTO, non per
 		   posizione (per posizione i blocchi dentro le colonne restavano vuoti). */
@@ -136,7 +136,6 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'salvato'       => __( 'Translation saved', 'mee-lang' ),
 			'errore'        => __( 'Translation NOT saved', 'mee-lang' ),
 			'traduciIn'     => __( 'Translation', 'mee-lang' ),
-			'aggiungiLingua' => __( '+ Add language', 'mee-lang' ),
 			'togliLingua'   => __( 'Remove', 'mee-lang' ),
 			'bottone'       => __( 'Save the translation', 'mee-lang' ),
 			/* [16/11/2026] Le tre frasi della riga URL (video, PDF, link): la riga

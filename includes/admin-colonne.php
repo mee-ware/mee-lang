@@ -2,7 +2,7 @@
 /**
  * mee-lang - la lingua si vede anche nel pannello di WordPress.
  *
- * Perche' esiste (26/10/2026, ordine del titolare): «come faccio a vedere quali
+ * Perche' esiste (26/10/2026): «come faccio a vedere quali
  * sono le pagine in quale lingua?». Fino a oggi la lingua di una pagina si
  * vedeva solo dal sito: nel pannello, l'elenco delle pagine mostrava le copie
  * una dietro l'altra senza dire quale fosse inglese e quale italiana.
@@ -113,11 +113,18 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 		return;
 	}
 	if ( 'mee_lang_traduzioni' === $colonna ) {
-		if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+		if ( ! function_exists( 'mee_lang_lingua_del_sito' ) ) {
 			return;
 		}
-		$attive = mee_lang_lingue_attive();
-		if ( ! is_array( $attive ) || empty( $attive ) ) {
+		/* Le due lingue della coppia, una per una: l'originale e l'unica traduzione. */
+		$attive = array( (string) mee_lang_lingua_del_sito() );
+		if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+			$trad_colonna = (string) mee_lang_lingua_traduzione();
+			if ( '' !== $trad_colonna && $trad_colonna !== $attive[0] ) {
+				$attive[] = $trad_colonna;
+			}
+		}
+		if ( empty( $attive ) ) {
 			return;
 		}
 		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
@@ -159,7 +166,7 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 			} elseif ( 'base' === $stato_cod ) {
 				$stato_testo = __( 'Original', 'mee-lang' );
 			} elseif ( $esiste && ( 'ok' === $stato_cod || '' === $stato_cod ) ) {
-				/* [9/11/2026] Ordine del titolare: una copia appena creata NON e'
+				/* [9/11/2026] una copia appena creata NON e'
 				   "aggiornata", e' ancora da tradurre. Se il testo della copia e'
 				   identico a quello della lingua base, nessuno ha ancora tradotto
 				   niente: dirlo "updated" era falso. */
@@ -205,8 +212,11 @@ function mee_lang_admin_lingua_pannello() {
 	if ( 'all' === $scelta ) {
 		return '';
 	}
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-	return ( '' !== $scelta && in_array( $scelta, $attive, true ) ) ? $scelta : $sito;
+	/* La lingua scelta deve essere una della coppia: l'originale o l'unica traduzione. */
+	if ( '' !== $scelta && $scelta !== $sito && ( ! function_exists( 'mee_lang_lingua_traduzione' ) || $scelta !== (string) mee_lang_lingua_traduzione() ) ) {
+		return $sito;
+	}
+	return ( '' !== $scelta ) ? $scelta : $sito;
 }
 
 /**
@@ -231,11 +241,18 @@ add_action( 'admin_init', 'mee_lang_admin_salva_lingua_pannello' );
  * @return void
  */
 function mee_lang_admin_filtro() {
-	if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+	if ( ! function_exists( 'mee_lang_lingua_del_sito' ) ) {
 		return;
 	}
-	$attive = mee_lang_lingue_attive();
-	if ( ! is_array( $attive ) || count( $attive ) < 2 ) {
+	/* Le due lingue della coppia: senza la traduzione il filtro non serve. */
+	$attive = array( (string) mee_lang_lingua_del_sito() );
+	if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+		$trad_filtro = (string) mee_lang_lingua_traduzione();
+		if ( '' !== $trad_filtro && $trad_filtro !== $attive[0] ) {
+			$attive[] = $trad_filtro;
+		}
+	}
+	if ( count( $attive ) < 2 ) {
 		return;
 	}
 
@@ -306,7 +323,7 @@ function mee_lang_admin_filtro_query( $query ) {
 /**
  * [26/10/2026] LA LINGUA SI VEDE DENTRO L'EDITOR, IN CIMA.
  *
- * Ordine del titolare: «se voglio editare, come edito? non c'e' neanche l'editor
+ * «se voglio editare, come edito? non c'e' neanche l'editor
  * della lingua... adesso dove vedo la lingua?». Aprendo una pagina l'editor di
  * WordPress non dice niente: ne' se e' l'originale, ne' in che lingua, ne' dove
  * sono le altre. Qui si mette una riga colorata sopra il contenuto.
@@ -337,7 +354,7 @@ function mee_lang_admin_barra_dentro( $schermo ) {
 
 /**
  * [27/10/2026] La bandierina nella barra nera in alto, nell'editor.
- * Ordine del titolare: «voglio la bandiera anche sopra». La barra in_admin_header resta
+ * «voglio la bandiera anche sopra». La barra in_admin_header resta
  * coperta dall'editor a blocchi; la barra di amministrazione di WordPress invece si vede.
  * Voce: bandierina e nome della lingua del contenuto; sotto, le altre lingue (si apre la copia).
  * Stessi dati della tendina qui sopra (mee_lang_gruppo), niente di nuovo.
@@ -366,7 +383,7 @@ function mee_lang_admin_barra_bandiera( $barra ) {
 	$bandiera = function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $codice ) : '';
 	/* [16/11/2026] Stessa impostazione del selettore nel resto del backend: con «sigla» si scrive il codice minuscolo (it), non il nome per esteso. */
 	$sigla    = 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' ); /* [17/11/2026] la barra nera segue le Impostazioni del selettore: Code (nl) o Full name. */
-	/* [28/11/2026] Ordine del titolare: «lle scritte devono essere caps come l'inglese»: sigla in maiuscolo (IT, NL, EN). */
+	/* [28/11/2026] «lle scritte devono essere caps come l'inglese»: sigla in maiuscolo (IT, NL, EN). */
 	$nome     = $sigla ? strtoupper( $codice ) : ( function_exists( 'mee_lang_nome_nativo' ) ? (string) mee_lang_nome_nativo( $codice ) : strtoupper( $codice ) );
 	$barra->add_node( array(
 		'id'    => 'mee-lang-bandiera',
@@ -409,7 +426,7 @@ add_action( 'admin_bar_menu', 'mee_lang_admin_barra_bandiera', 80 );
 
 
 /**
- * [12/11/2026] Ordine del titolare: il selettore lingue deve esserci ANCHE
+ * [12/11/2026] il selettore lingue deve esserci ANCHE
  * nel backend, ovunque. [13/11/2026] Niente menu «Languages» e niente nome
  * lungo: si mette IL selettore vero, identico a quello del sito (bandierine,
  * codici o nomi secondo le Impostazioni), direttamente nella barra nera.
@@ -427,7 +444,17 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		if ( $schermo && 'post' === $schermo->base ) {
 			return;
 		}
-		$attive_raw = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		/* Le due lingue della coppia, senza la traduzione la tendina non serve. */
+		$attive_raw = array();
+		if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+			$attive_raw[] = (string) mee_lang_lingua_del_sito();
+			if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+				$trad_raw = (string) mee_lang_lingua_traduzione();
+				if ( '' !== $trad_raw && $trad_raw !== $attive_raw[0] ) {
+					$attive_raw[] = $trad_raw;
+				}
+			}
+		}
 		if ( count( $attive_raw ) < 2 ) {
 			return;
 		}
@@ -440,7 +467,7 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 				'bandiera' => function_exists( 'mee_lang_selettore_bandiera' ) ? (string) mee_lang_selettore_bandiera( $cod ) : '',
 			);
 		}
-		/* [13/11/2026] Ordine del titolare: nel backend un menu a tendina come WPML: in vista la lingua
+		/* [13/11/2026] nel backend un menu a tendina come WPML: in vista la lingua
 		   attuale, dentro le altre. Bandierina, sigla o nome secondo le Impostazioni del selettore. */
 		$sigla       = 'sigla' === (string) get_option( 'mee_lang_selettore_scritta', 'nome' );
 		$bandiere    = (bool) get_option( 'mee_lang_selettore_bandiere', 1 );
@@ -459,7 +486,7 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 			return ( (string) $b['codice'] === (string) $attuale['codice'] ) <=> ( (string) $a['codice'] === (string) $attuale['codice'] );
 		} );
 		foreach ( $voci as $voce ) {
-			$scritta = $sigla && 'all' !== $voce['codice'] ? strtoupper( (string) $voce['codice'] ) : (string) $voce['nome']; // sigla maiuscola (IT, NL, EN), ordine del titolare del 28/11/2026
+			$scritta = $sigla && 'all' !== $voce['codice'] ? strtoupper( (string) $voce['codice'] ) : (string) $voce['nome']; // sigla maiuscola (IT, NL, EN)
 			/* [15/11/2026] La bandierina e' un'emoji: senza wp-exclude-emoji WordPress la cambia in un'immagine che non carica (icona rotta nella barra nera). */
 			$bandierina = ( $bandiere && '' !== (string) $voce['bandiera'] ) ? '<span class="wp-exclude-emoji">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '';
 			$e_attuale = (string) $voce['codice'] === (string) $attuale['codice'];
@@ -513,7 +540,7 @@ if ( ! defined( 'MEE_LANG_ADMIN_COLONNE' ) ) {
 /**
  * La copia ha ancora il testo della lingua base, cioe' nessuno l'ha tradotta?
  *
- * [9/11/2026] Nasce dall'ordine del titolare: una copia appena creata con
+ * [9/11/2026] Una copia appena creata con
  * "Translate" veniva mostrata come "aggiornata", ma la traduzione non c'e'
  * ancora. Si confrontano titolo e contenuto con l'originale.
  */

@@ -32,8 +32,18 @@ function mee_lang_admin_usabilita_enqueue( $hook ) {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	if ( ! is_object( $screen ) || ! in_array( $screen->post_type, mee_lang_admin_usabilita_tipi(), true ) ) { return; }
 	$lingue = array();
-	foreach ( function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array() as $codice ) {
-		$lingue[] = array( 'value' => (string) $codice, 'label' => function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $codice ) : strtoupper( (string) $codice ) );
+	/* Le due lingue della coppia, una per una: l'originale e l'unica traduzione. */
+	if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$coppia_usabilita = array( (string) mee_lang_lingua_del_sito() );
+		if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+			$trad_usabilita = (string) mee_lang_lingua_traduzione();
+			if ( '' !== $trad_usabilita && $trad_usabilita !== $coppia_usabilita[0] ) {
+				$coppia_usabilita[] = $trad_usabilita;
+			}
+		}
+		foreach ( $coppia_usabilita as $codice ) {
+			$lingue[] = array( 'value' => (string) $codice, 'label' => function_exists( 'mee_lang_nome_nativo' ) ? mee_lang_nome_nativo( $codice ) : strtoupper( (string) $codice ) );
+		}
 	}
 	$fonti = array();
 	foreach ( get_posts( array( 'post_type' => $screen->post_type, 'post_status' => array( 'publish', 'draft', 'private' ), 'numberposts' => 100, 'orderby' => 'title', 'order' => 'ASC' ) ) as $fonte ) {
@@ -58,7 +68,17 @@ function mee_lang_admin_usabilita_enqueue( $hook ) {
 add_action( 'admin_enqueue_scripts', 'mee_lang_admin_usabilita_enqueue' );
 
 function mee_lang_admin_usabilita_box( $post ) {
-	$lingue = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+	/* Le due lingue della coppia, per l'elenco nella editor box. */
+	$lingue = array();
+	if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$lingue[] = (string) mee_lang_lingua_del_sito();
+		if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+			$trad_box = (string) mee_lang_lingua_traduzione();
+			if ( '' !== $trad_box && $trad_box !== $lingue[0] ) {
+				$lingue[] = $trad_box;
+			}
+		}
+	}
 	$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 	$schermata = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	global $pagenow;
@@ -192,9 +212,9 @@ function mee_lang_admin_usabilita_salva( $post_id ) {
 	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) { return; }
 	if ( ! isset( $_POST['mee_lang_nuova_lingua'] ) ) { return; }
 	$lingua = sanitize_key( wp_unslash( $_POST['mee_lang_nuova_lingua'] ) );
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-	if ( ! in_array( $lingua, $attive, true ) ) { return; }
+	/* Solo le due lingue gestite: l'originale o l'unica traduzione. */
 	$sito = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
+	if ( $lingua !== $sito && ( ! function_exists( 'mee_lang_lingua_traduzione' ) || $lingua !== (string) mee_lang_lingua_traduzione() ) ) { return; }
 	$base_id = isset( $_POST['mee_lang_nuova_base'] ) ? absint( $_POST['mee_lang_nuova_base'] ) : 0;
 	update_post_meta( $post_id, 'mee_lang', $lingua );
 	if ( $base_id > 0 && $lingua !== $sito ) { mee_lang_admin_usabilita_collega( (int) $post_id, $lingua, $base_id ); }
@@ -205,8 +225,10 @@ function mee_lang_admin_usabilita_salva_rest( $post, $request, $creating ) {
 	$meta = $request->get_param( 'meta' );
 	if ( ! is_array( $meta ) || ! array_key_exists( 'mee_lang_editor_lingua', $meta ) || ! current_user_can( 'edit_post', $post->ID ) ) { return; }
 	$lingua = sanitize_key( (string) $meta['mee_lang_editor_lingua'] );
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-	if ( in_array( $lingua, $attive, true ) ) {
+	/* Solo le due lingue gestite: l'originale o l'unica traduzione. */
+	$sito_rest = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+	$lingua_ok = $lingua === $sito_rest || ( function_exists( 'mee_lang_lingua_traduzione' ) && $lingua === (string) mee_lang_lingua_traduzione() );
+	if ( $lingua_ok ) {
 		update_post_meta( $post->ID, 'mee_lang', $lingua );
 		$base = isset( $meta['mee_lang_editor_base'] ) ? absint( $meta['mee_lang_editor_base'] ) : 0;
 		if ( $base > 0 && $lingua !== ( function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '' ) ) {

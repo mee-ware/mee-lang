@@ -54,7 +54,7 @@ if ( ! defined( 'MEE_LANG_ASCOLTO' ) ) {
 				$lingua = (string) mee_lang_lingua_del_sito();
 			}
 
-			/* [5/11/2026] Ordine del titolare: un bottoncino piccolo a pillola, come «Luister» della NRC,
+			/* [5/11/2026] un bottoncino piccolo a pillola, come «Luister» della NRC,
 			   accanto al titolo della pagina (in home accanto al nome del sito). Qui nasce nascosto: lo
 			   script lo sposta accanto al titolo; se un titolo non c'e', resta nascosto (mai dietro un video). */
 			$icona  = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
@@ -178,7 +178,7 @@ if ( ! function_exists( 'mee_lang_ascolto_js' ) ) {
 			var voce = new SpeechSynthesisUtterance(testo.replace(/\s+/g, ' ').slice(0, 8000));
 			/* Il codice della lingua da solo (en, nl) va bene al browser: prima diventava en-IT, nl-IT. */
 			voce.lang = lingua;
-			/* [5/11/2026] Ordine del titolare: la voce migliore che il browser ha per la lingua.
+			/* [5/11/2026] la voce migliore che il browser ha per la lingua.
 			   Prima le «Natural» di Edge (250+ voci in rete), poi le Google di Chrome, poi le Premium
 			   ed Enhanced scaricate sul Mac; solo alla fine quella di serie, la piu' robotica. */
 			var tutte = window.speechSynthesis.getVoices() || [];

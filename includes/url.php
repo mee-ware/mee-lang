@@ -2,7 +2,7 @@
 /**
  * mee-lang - GLI INDIRIZZI delle pagine tradotte: /de/benvenuti/
  *
- * [9/10/2026] Ordine del titolare: l'indirizzo di una pagina tradotta NON e'
+ * [9/10/2026] l'indirizzo di una pagina tradotta NON e'
  * "benvenuti-de", e' "de/benvenuti". La lingua sta DAVANTI, come in WPML e
  * Polylang: e' quello che si vede nella barra del browser, negli hreflang e
  * nei link che si mandano a Google.
@@ -34,11 +34,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_lingua_regex' ) ) {
 	function mee_lang_url_lingua_regex() {
-		/* [24/10/2026] SOLO LE LINGUE ATTIVE. La regola di prima ("due lettere e un
-		   trattino opzionale") prendeva anche "wp-json": le API di WordPress finivano
-		   lette come una lingua e l'editor non riusciva piu' a salvare ("la risposta
-		   non e' JSON valida"). Visto su WordPress vero, le prove in PHP non potevano. */
-		$codici = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		/* [24/10/2026] SOLO LE DUE LINGUE GESTITE (del sito e di traduzione). La
+		   regola di prima ("due lettere e un trattino opzionale") prendeva anche
+		   "wp-json": le API di WordPress finivano lette come una lingua e l'editor
+		   non riusciva piu' a salvare ("la risposta non e' JSON valida"). Visto su
+		   WordPress vero, le prove in PHP non potevano. */
+		$codici = array();
+		if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+			$codici[] = (string) mee_lang_lingua_del_sito();
+			if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+				$codici[] = (string) mee_lang_lingua_traduzione();
+			}
+		}
 		$codici = array_values( array_filter( array_map( 'strtolower', array_map( 'strval', $codici ) ) ) );
 		if ( empty( $codici ) ) {
 			return '(?!)'; // nessuna lingua attiva: la regola non deve prendere niente
@@ -94,8 +101,10 @@ if ( ! function_exists( 'mee_lang_url_lingua_dal_percorso' ) ) {
 			return '';
 		}
 		$codice = strtolower( trim( $codice ) );
-		$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-		if ( ! in_array( $codice, $attive, true ) ) {
+		if ( ! function_exists( 'mee_lang_lingua_del_sito' ) ) {
+			return '';
+		}
+		if ( $codice !== (string) mee_lang_lingua_del_sito() && ( ! function_exists( 'mee_lang_lingua_traduzione' ) || $codice !== (string) mee_lang_lingua_traduzione() ) ) {
 			return '';
 		}
 		return $codice;
@@ -193,7 +202,7 @@ if ( ! function_exists( 'mee_lang_url_permalink' ) ) {
 		}
 		$percorso = ltrim( $percorso, '/' );
 
-		/* [5/11/2026] Ordine del titolare: «le importi come sono». Ogni copia tiene il SUO slug
+		/* [5/11/2026] «le importi come sono». Ogni copia tiene il SUO slug
 		   (/it/servizi/, non /it/services/). Dalla base resta solo il prefisso del tipo (Woo). */
 		$suo_slug = mee_lang_url_slug_base( $post );
 		if ( '' !== $percorso && '' !== $suo_slug ) {
@@ -240,7 +249,7 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 		if ( ! isset( $_SERVER['REQUEST_URI'] ) || ! is_string( $_SERVER['REQUEST_URI'] ) ) {
 			return array( '', '' );
 		}
-		if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+		if ( ! function_exists( 'mee_lang_lingua_del_sito' ) ) {
 			return array( '', '' );
 		}
 
@@ -259,14 +268,14 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 			return array( '', '' );
 		}
 
-		$forse  = strtolower( trim( (string) $pezzi[0] ) );
-		$attive = mee_lang_lingue_attive();
-		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+		$forse = strtolower( trim( (string) $pezzi[0] ) );
 
 		/* La lingua del sito NON si mette davanti all'indirizzo: /it/chi-siamo/
-		   non esiste, l'indirizzo italiano e' /chi-siamo/. Se il primo pezzo e'
-		   la lingua del sito si lascia stare: e' una pagina che si chiama cosi'. */
-		if ( ! in_array( $forse, $attive, true ) || $forse === $sito ) {
+		   non esiste, l'indirizzo italiano e' /chi-siamo/. Il prefisso puo' essere
+		   solo l'unica lingua di traduzione; qualunque altro primo pezzo e' una
+		   pagina che si chiama cosi'. */
+		$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+		if ( '' === $forse || $forse !== $traduzione ) {
 			return array( '', '' );
 		}
 
@@ -373,14 +382,14 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 					unset( $vars['p'], $vars['name'], $vars['pagename'] );
 				}
 			}
-			/* [20/11/2026] revisione Kimi, provato sulla copia di Breed: /en/qualsiasi-cosa/ dava la home con 200 (doppioni per Google). */
+			/* [20/11/2026] provato sulla copia di Breed: /en/qualsiasi-cosa/ dava la home con 200 (doppioni per Google). */
 			if ( $prefisso_scritto ) {
 				$vars['error'] = '404';
 			}
 			return $vars;
 		}
 
-		if ( ! function_exists( 'mee_lang_lingue_attive' ) || ! in_array( $lingua, mee_lang_lingue_attive(), true ) ) {
+		if ( ! function_exists( 'mee_lang_lingua_del_sito' ) || ( $lingua !== (string) mee_lang_lingua_del_sito() && ( ! function_exists( 'mee_lang_lingua_traduzione' ) || $lingua !== (string) mee_lang_lingua_traduzione() ) ) ) {
 			return $vars;
 		}
 
@@ -401,7 +410,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 		}
 
 		/* Un archivio tassonomico tradotto o l'archivio prodotti usa la stessa struttura, con la lingua davanti. */
-		/* [20/11/2026] big-pickle, provato sulla copia di Breed: /it/x/feed/, /it/x/embed/ e /it/2026/page/2/ davano 404 o 301. I suffissi di WordPress si staccano prima di cercare. */
+		/* [20/11/2026] provato sulla copia di Breed: /it/x/feed/, /it/x/embed/ e /it/2026/page/2/ davano 404 o 301. I suffissi di WordPress si staccano prima di cercare. */
 		$extra = array();
 		if ( preg_match( '#^(.+?)/page/(\d+)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['paged'] = (int) $m[2]; }
 		if ( preg_match( '#^(.+?)/(?:feed/)?(feed|rdf|rss|rss2|atom)$#', $percorso, $m ) ) { $percorso = $m[1]; $extra['feed'] = $m[2]; }
@@ -433,7 +442,7 @@ if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 		}
 
 		$slug_termine = basename( $percorso );
-		/* [20/11/2026] revisione Kimi, provato sulla copia di Breed: /it/shop/2026/ (prodotto) apriva la categoria 2026.
+		/* [20/11/2026] provato sulla copia di Breed: /it/shop/2026/ (prodotto) apriva la categoria 2026.
 		   Con piu' parti, l'archivio si apre solo se la parte prima e' la base delle categorie o una categoria madre. */
 		$parti = explode( '/', trim( (string) $percorso, '/' ) );
 		if ( count( $parti ) > 1 ) {
@@ -668,7 +677,7 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 		if ( ! function_exists( 'is_singular' ) || ! is_singular() ) {
 			return;
 		}
-		/* [20/11/2026] revisione Kimi, provato sulla copia di Breed: /articolo/feed/, /embed/ e /2/ finivano con un 301 sull'articolo. */
+		/* [20/11/2026] provato sulla copia di Breed: /articolo/feed/, /embed/ e /2/ finivano con un 301 sull'articolo. */
 		if ( is_feed() || is_embed() || is_trackback() || (int) get_query_var( 'page' ) > 1 || (int) get_query_var( 'cpage' ) > 0 ) {
 			return;
 		}

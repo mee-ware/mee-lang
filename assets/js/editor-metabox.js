@@ -1,7 +1,7 @@
 /*
  * mee-lang - i bottoni del riquadro di traduzione dentro l'editor.
  *
- * [26/10/2026] Ordine del titolare: «voglio editare la pagina direttamente nell'editor, con le
+ * [26/10/2026] «voglio editare la pagina direttamente nell'editor, con le
  * finestre affiancate dentro l'editor, e poter disabilitare le foto se danno fastidio».
  *
  * Questo file fa due cose sole:
@@ -142,7 +142,7 @@
 		});
 	});
 
-	/* [9/11/2026] Ordine del titolare: la traduzione si deve vedere aperta, non
+	/* [9/11/2026] la traduzione si deve vedere aperta, non
 	   dietro la linguetta «Meta Boxes». Se l'area dei riquadri e' chiusa, si apre. */
 	function apriRiquadri() {
 		var area = document.querySelector('.edit-post-layout__metaboxes');

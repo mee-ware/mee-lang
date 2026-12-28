@@ -166,7 +166,7 @@ function mee_lang_cosa_si_cancella() {
 			'mee_lang_lingue_rivedi_tutto',
 			'mee_lang_coda',
 			'mee_lang_db_version',
-			/* [1/11/2026] Scritte dal plugin ma mai pulite alla disinstallazione (revisione 24/10, F3). */
+			/* [1/11/2026] Scritte dal plugin ma mai pulite alla disinstallazione. */
 			'mee_lang_stringhe_da_tradurre',
 			'mee_lang_regole_versione',
 		),

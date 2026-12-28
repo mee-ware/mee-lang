@@ -426,7 +426,7 @@ if ( ! function_exists( 'mee_lang_tassonomie_termini' ) ) {
 }
 
 /**
- * [19/11/2026] Ordine del titolare: «La categoria e' unica e va applicata a tutte le lingue.»
+ * [19/11/2026] «La categoria e' unica e va applicata a tutte le lingue.»
  * Come «Not translatable» di WPML: una tassonomia non traducibile ha UN termine per tutte le
  * lingue, e il plugin non lo sostituisce, non lo rimappa e non lo copia. Di serie category e
  * post_tag; l'opzione mee_lang_tassonomie_non_traducibili cambia l'elenco. product_cat e
@@ -491,7 +491,7 @@ if ( ! function_exists( 'mee_lang_filtra_termini_per_lingua' ) ) {
 			if ( is_object( $termine ) && function_exists( 'get_term' ) ) {
 				$termine = get_term( $id );
 			} elseif ( ! is_object( $termine ) ) {
-				$termine = $id; // [20/11/2026] big-pickle: con fields=ids tornava l'ID nella lingua sbagliata
+				$termine = $id; // [20/11/2026] con fields=ids tornava l'ID nella lingua sbagliata
 			}
 			$fuori[] = $termine;
 		}

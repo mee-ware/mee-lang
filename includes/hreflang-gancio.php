@@ -12,35 +12,41 @@ function mee_lang_hreflang_del_post() {
 		if ( ! is_object( $termine ) || empty( $termine->term_id ) || ! function_exists( 'mee_lang_woo_termini_del_gruppo' ) ) {
 			return '';
 		}
-		if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( (string) $termine->taxonomy ) ) {
+			if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( (string) $termine->taxonomy ) ) {
+				$traduzioni = array();
+				$sito_term  = mee_lang_lingua_del_sito();
+				$coppia_ter = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+				foreach ( array( $sito_term, $coppia_ter ) as $lingua ) {
+					if ( '' === (string) $lingua ) {
+						continue;
+					}
+					$GLOBALS['mee_lang_lingua_link'] = (string) $lingua;
+					$link = get_term_link( (int) $termine->term_id, (string) $termine->taxonomy );
+					if ( ! is_wp_error( $link ) && is_string( $link ) && '' !== $link ) {
+						$traduzioni[ $lingua ] = $link;
+					}
+				}
+				unset( $GLOBALS['mee_lang_lingua_link'] );
+				return count( $traduzioni ) < 2 ? '' : mee_lang_hreflang_tags( array_keys( $traduzioni ), $traduzioni, mee_lang_lingua_del_sito() );
+			}
+			$gruppo = mee_lang_woo_termini_del_gruppo( (int) $termine->term_id );
+			if ( count( $gruppo ) < 2 ) {
+				return '';
+			}
 			$traduzioni = array();
-			foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
-				$GLOBALS['mee_lang_lingua_link'] = (string) $lingua;
-				$link = get_term_link( (int) $termine->term_id, (string) $termine->taxonomy );
+			$sito_gruppo  = mee_lang_lingua_del_sito();
+			$trad_gruppo  = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+			foreach ( $gruppo as $lingua => $term_id ) {
+				if ( (string) $lingua !== $sito_gruppo && (string) $lingua !== $trad_gruppo ) {
+					continue;
+				}
+				$link = get_term_link( (int) $term_id, (string) $termine->taxonomy );
 				if ( ! is_wp_error( $link ) && is_string( $link ) && '' !== $link ) {
 					$traduzioni[ $lingua ] = $link;
 				}
 			}
-			unset( $GLOBALS['mee_lang_lingua_link'] );
-			return count( $traduzioni ) < 2 ? '' : mee_lang_hreflang_tags( array_keys( $traduzioni ), $traduzioni, mee_lang_lingua_del_sito() );
-		}
-		$gruppo = mee_lang_woo_termini_del_gruppo( (int) $termine->term_id );
-		if ( function_exists( 'mee_lang_lingue_attive' ) ) {
-			$coppia = (array) mee_lang_lingue_attive();
-			$gruppo = array_intersect_key( (array) $gruppo, array_fill_keys( array_map( 'strval', $coppia ), true ) );
-		}
-		if ( count( $gruppo ) < 2 ) {
-			return '';
-		}
-		$traduzioni = array();
-		foreach ( $gruppo as $lingua => $term_id ) {
-			$link = get_term_link( (int) $term_id, (string) $termine->taxonomy );
-			if ( ! is_wp_error( $link ) && is_string( $link ) && '' !== $link ) {
-				$traduzioni[ $lingua ] = $link;
-			}
-		}
-		$lingue = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array_keys( $traduzioni );
-		return mee_lang_hreflang_tags( $lingue, $traduzioni, mee_lang_lingua_del_sito() );
+			$lingue = array_keys( $traduzioni );
+			return mee_lang_hreflang_tags( $lingue, $traduzioni, mee_lang_lingua_del_sito() );
 	}
 
 	$post_id = mee_lang_post_corrente_id();
@@ -52,13 +58,14 @@ function mee_lang_hreflang_del_post() {
 		return '';
 	}
 
-	if ( function_exists( 'mee_lang_lingue_attive' ) && count( (array) mee_lang_lingue_attive() ) < 2 ) {
-		return '';
-	}
-	$traduzioni   = mee_lang_links_traduzioni( $post_id );
-	$coppia       = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-	$lingue       = array_values( array_intersect( $coppia, array_unique( array_merge( mee_lang_lingue_del_gruppo( $post_id ), array_keys( (array) $traduzioni ) ) ) ) );
-	$lingua_sito  = mee_lang_lingua_del_sito();
+		if ( function_exists( 'mee_lang_lingua_traduzione' ) && '' === (string) mee_lang_lingua_traduzione() ) {
+			return '';
+		}
+		/* Le lingue escono gia' corrette a monte: mee_lang_links_traduzioni e
+		   mee_lang_lingue_del_gruppo danno solo originale e traduzione. */
+		$traduzioni   = mee_lang_links_traduzioni( $post_id );
+		$lingue       = array_values( array_unique( array_merge( mee_lang_lingue_del_gruppo( $post_id ), array_keys( (array) $traduzioni ) ) ) );
+		$lingua_sito  = mee_lang_lingua_del_sito();
 
 	$con_indirizzo = 0;
 	foreach ( $lingue as $lingua ) {

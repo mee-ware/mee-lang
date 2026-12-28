@@ -2,7 +2,7 @@
 /**
  * mee-lang - le bozze tradotte: rivederle e pubblicarle SENZA farlo a mano una per una.
  *
- * [28/10/2026] Ordine del titolare: dopo una traduzione di massa (500 pagine) non si
+ * [28/10/2026] dopo una traduzione di massa (500 pagine) non si
  * pubblica una pagina alla volta. REGOLA DURA che resta: mee-lang NON pubblica MAI niente
  * da solo. Qui dentro c'e' l'UNICO punto del plugin che porta una copia da bozza a
  * pubblicata (mee_lang_bozze_pubblica) e ci si arriva solo da un gesto esplicito
@@ -37,7 +37,7 @@ function mee_lang_quando_pronta() {
 /**
  * [11/11/2026] LE LINGUE CHE SI VOGLIONO RIVEDERE PRIMA DI PUBBLICARE.
  *
- * Ordine del titolare: «uno che non conosce la lingua non puo' giudicarla: metto
+ * «uno che non conosce la lingua non puo' giudicarla: metto
  * in revisione l'italiano e l'olandese, che so leggere, e lascio andare il
  * tedesco». Le lingue in questo elenco restano in bozza anche quando la scelta
  * generale e' «pubblica subito».
@@ -442,34 +442,31 @@ function mee_lang_bozze_avanti_azione() {
 /**
  * [11/11/2026] SCEGLIERE LE PAGINE UNA PER UNA.
  *
- * Ordine del titolare: «controlla le pagine, una per una». Si apre dalla scheda
+ * «controlla le pagine, una per una». Si apre dalla scheda
  * Translate col pulsante «Check pages, one by one»: prima si sceglie la lingua,
  * poi si spuntano le pagine che si vogliono rivedere, e quelle tornano in bozza.
  */
 function mee_lang_pagine_da_rivedere_vista() {
-	$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
+	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
 	$lingua = isset( $_GET['lingua'] ) ? mee_lang_normalizza_codice( sanitize_key( wp_unslash( $_GET['lingua'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- sola lettura
 	$indirizzo = admin_url( 'admin-post.php' );
 
 	echo '<h2 class="mee-lang-titolo">' . esc_html__( 'Check pages, one by one', 'mee-lang' ) . '</h2>';
 
-	/* Nessuna lingua scelta: si sceglie quale. */
-	if ( '' === $lingua || ! in_array( $lingua, $attive, true ) ) {
-		$altre = array_diff( $attive, array( $sito ) );
-		if ( empty( $altre ) ) {
+	/* Nessuna lingua scelta (o una che non e' quella di traduzione): si sceglie
+	   quale. C'e' solo UNA lingua da rivedere, quella di traduzione. */
+	if ( '' === $lingua || $lingua !== $traduzione ) {
+		if ( '' === $traduzione ) {
 			echo '<p class="mee-lang-nota">' . esc_html__( 'There is only one language: there is nothing to review.', 'mee-lang' ) . '</p>';
 			return;
 		}
 		echo '<p class="mee-lang-nota">' . esc_html__( 'Pick a language, then tick the pages you want to read again.', 'mee-lang' ) . '</p><ul>';
-		foreach ( $altre as $codice ) {
-			$nome = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $codice ) : strtoupper( $codice );
-			$link = add_query_arg(
-				array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'controlla' => 1, 'lingua' => $codice ),
-				admin_url( 'admin.php' )
-			);
-			echo '<li><a href="' . esc_url( $link ) . '">' . esc_html( $nome ) . '</a></li>';
-		}
+		$nome = function_exists( 'mee_lang_nome_tradotto' ) ? mee_lang_nome_tradotto( $traduzione ) : strtoupper( $traduzione );
+		$link = add_query_arg(
+			array( 'page' => mee_lang_slug_pannello(), 'scheda' => 'traduci', 'controlla' => 1, 'lingua' => $traduzione ),
+			admin_url( 'admin.php' )
+		);
+		echo '<li><a href="' . esc_url( $link ) . '">' . esc_html( $nome ) . '</a></li>';
 		echo '</ul>';
 		return;
 	}
@@ -591,11 +588,10 @@ function mee_lang_bozze_tabelle( $tipo = '', $lingua_filtro = '' ) {
 	?>
 	<p class="mee-lang-nota" id="mee-lang-bozze"><?php esc_html_e( 'Translations start as drafts: nothing goes live until you decide.', 'mee-lang' ); ?></p>
 	<?php
-	$sito = function_exists( 'mee_lang_sito' ) ? mee_lang_sito() : '';
-	foreach ( mee_lang_lingue_attive() as $codice ) {
-		if ( $codice === $sito || ( '' !== $lingua_filtro && $codice !== $lingua_filtro ) ) {
-			continue;
-		}
+	/* Una lingua sola da rivedere: la traduzione. Le bozze della lingua del
+	   sito non esistono (l'originale non e' una bozza di traduzione). */
+	$codice = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+	if ( '' !== $codice && ( '' === $lingua_filtro || $codice === $lingua_filtro ) ) {
 		$elenco = mee_lang_bozze_elenco( $codice );
 		if ( '' !== $tipo ) {
 			$elenco = array_values(
@@ -608,7 +604,7 @@ function mee_lang_bozze_tabelle( $tipo = '', $lingua_filtro = '' ) {
 			);
 		}
 		if ( empty( $elenco ) ) {
-			continue;
+			return;
 		}
 		?>
 		<h3 class="mee-lang-titolo" id="mee-lang-bozze-<?php echo esc_attr( $codice ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></h3>
