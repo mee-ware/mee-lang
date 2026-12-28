@@ -2,7 +2,9 @@
 # Robot dei bottoni di mee-lang su una COPIA locale del sito. Mai sul sito vero.
 # Prima copia il database, alla fine lo rimette com'era. Vedi tests/robot-bottoni.js.
 # php -S ha 6 processi (PHP_CLI_SERVER_WORKERS): con uno solo WordPress chiama se stesso e si blocca 30 secondi.
-T=/Users/test/Sviluppo_Locale/mee-lang/tests/_tmp-breed-woo
+# Percorsi relativi alla radice del repository; sovrascrivibili con MEE_REPO, MEE_ROBOT_DIR, MEE_NODE_PATH.
+REPO="${MEE_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+T="${MEE_ROBOT_DIR:-$REPO/tests/_tmp-breed-woo}"
 WP_DIR=$T/wp
 PORTA=9460
 INIZIO=$(date +%s)
@@ -83,7 +85,7 @@ wp user get robot-mee-lang >/dev/null 2>&1 || wp user create robot-mee-lang robo
 wp user get robot-mee-lang >/dev/null 2>&1 || { echo "NON PROVATO: utente robot non creato (vedi $T/robot-utente.log)"; tail -3 $T/robot-utente.log; exit 2; }
 wp user update robot-mee-lang --user_pass="$ROBOT_PASS" >/dev/null 2>&1
 
-NODE_PATH=/Users/test/Sviluppo_Locale/mee-table-fixed/node_modules WP_DIR="$WP_DIR" ROBOT_PASS="$ROBOT_PASS" SOLO="${SOLO:-}" SALVA_DOPO_IMPORT="${SALVA_DOPO_IMPORT:-}" SNAPSHOT_PATH="$T/robot-dopo-import.sql" node /Users/test/Sviluppo_Locale/mee-lang/tests/robot-bottoni.js
+NODE_PATH="${MEE_NODE_PATH:-$HOME/Sviluppo_Locale/mee-table-fixed/node_modules}" WP_DIR="$WP_DIR" ROBOT_PASS="$ROBOT_PASS" SOLO="${SOLO:-}" SALVA_DOPO_IMPORT="${SALVA_DOPO_IMPORT:-}" SNAPSHOT_PATH="$T/robot-dopo-import.sql" node "$REPO/tests/robot-bottoni.js"
 ESITO=$?
 echo "Esito $ESITO, durata totale $(( $(date +%s) - INIZIO ))s"
 exit $ESITO

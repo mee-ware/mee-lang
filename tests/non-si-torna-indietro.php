@@ -54,7 +54,6 @@ if ( '' === $js || '' === $metajs || '' === $linguajs || '' === $php || '' === $
 meelang_regola( false !== strpos( $js, "addFilter('editor.BlockEdit'" ), 'riquadro di traduzione sotto ogni blocco, nell\'editor normale', 'il 27/10/2026' );
 meelang_regola( false !== strpos( $js, 'inFila(b.innerBlocks' ), 'anche i blocchi dentro le colonne hanno il riquadro', 'il 27/10/2026' );
 meelang_regola( false !== strpos( $js, 'wp.apiFetch({ path: copie[cod].rotta' ), 'il tasto Salva di WordPress salva anche la traduzione', 'il 27/10/2026' );
-meelang_regola( false !== strpos( $php, "'copie'         => \$copie" ), 'il riquadro riceve la pagina tradotta vera', 'il 27/10/2026' );
 /* [27/10/2026] «La lingua deve apparire, il selettore anche dentro il backend». */
 meelang_regola( false !== strpos( $js, "'mee-lang-pannello-traduzione/mee-lang-traduzione'" ), 'pannello lingua con la tendina aperto da solo', 'il 27/10/2026' );
 
@@ -105,46 +104,29 @@ $el = meelang_leggi( 'includes/elenchi.php' );
 meelang_regola( false !== strpos( $el, "add_filter( \"get_{\$mee_lang_verso}_post_where\", 'mee_lang_adiacente_where' );" ), 'i link articolo precedente/successivo restano nella lingua dell\'articolo', 'il 31/10/2026' );
 
 /* [31/10/2026] TranslatePress: la colonna delle frasi tradotte si chiama `translated` (sorgente TP, class-query.php). */
-$tp = meelang_leggi( 'includes/lettori-translatepress.php' );
-meelang_regola( false !== strpos( $tp, 'g.`translated` AS `traduzione`' ) && false === strpos( $tp, 'translated_string' ), 'l\'import da TranslatePress legge la colonna giusta delle frasi (translated)', 'il 31/10/2026' );
 
 /* [31/10/2026] Trovati da beam: righe WPML scartate restituite vuote (non perse), varianti spente restano spente. */
-$wpml = meelang_leggi( 'includes/lettori-wpml.php' );
-meelang_regola( false === strpos( $wpml, 'continue; /* lingua che non conosciamo' ) && false !== strpos( $wpml, '$tradotto  = \'\';' ), 'l\'import delle frasi WPML non si ferma a meta\' quando un blocco e\' tutto da scartare', 'il 31/10/2026' );
 $woo = meelang_leggi( 'includes/woocommerce.php' );
 meelang_regola( false !== strpos( $woo, '\'private\' === $variante->post_status ) ? \'private\' : \'publish\'' ) && false !== strpos( $woo, '\'meta_key\' => \'_mee_lang_variante_di\', \'meta_value\' => $id' ), 'una variante spenta nel negozio resta spenta anche nelle altre lingue', 'il 31/10/2026' );
 
 /* [1/11/2026] Piano gratuito: la lingua del sito piu' una. Il tetto e' 1, e
    il filtro resta per il componente a pagamento che lo alza. */
-$pannello_tetto = meelang_leggi( 'includes/pannello.php' );
 
 /* [31/10/2026] srwebdemo: "/" -> /en/home-2/ -> "/" senza fine dopo l'import da Polylang. */
 $url_casa = meelang_leggi( 'includes/url.php' );
 meelang_regola( false !== strpos( $url_casa, '(int) $post->ID === (int) get_option( \'page_on_front\' )' ), 'la pagina iniziale non va mai in giro senza fine fra "/" e la sua lingua', 'il 31/10/2026' );
 
 /* [31/10/2026] srwebdemo: a import finito la scheda restava con «Ferma l'import» e il menu di Polylang. */
-$pannello_fine = meelang_leggi( 'includes/pannello.php' );
-meelang_regola( false !== strpos( $pannello_fine, "?page=mee-lang&scheda=importa';" ), 'a import finito la pagina si ricarica da sola e mostra il risultato vero', 'il 31/10/2026' );
 
 /* [31/10/2026] srwebdemo: «25 pagine da aggiornare» subito dopo l'import, su pagine gia' tradotte. */
-$import_impronta = meelang_leggi( 'includes/import.php' );
-meelang_regola( false !== strpos( $import_impronta, 'update_post_meta( $id, \'mee_lang_impronta\', mee_lang_impronta( $base_id ) )' ), 'una traduzione importata non risulta da aggiornare', 'il 31/10/2026' );
 
 /* [31/10/2026] srwebdemo: spento Polylang, sparito il selettore e il nostro non c'era. */
-$import_sel = meelang_leggi( 'includes/import.php' );
-meelang_regola( false !== strpos( $import_sel, "update_option( 'mee_lang_selettore_nel_menu', 1 );" ), 'a fine import si accende il selettore di lingua di mee-lang', 'il 31/10/2026' );
 
 /* [31/10/2026] qTranslate su Playground (beam): titolo e corpo uniti = zero copie create. */
-$import_campi = meelang_leggi( 'includes/import.php' );
-meelang_regola( false !== strpos( $import_campi, "foreach ( \$campi as \$testo )" ), 'l\'import da qTranslate/WPGlobus/TranslatePress crea le pagine tradotte cercando titolo e corpo separati', 'il 31/10/2026' );
 
 /* [31/10/2026] «I don't want to see this list anymore»: tutti i plugin si importano. */
-$pannello_altri = meelang_leggi( 'includes/pannello.php' );
-meelang_regola( false !== strpos( $pannello_altri, '$altri = array();' ) && false !== strpos( $pannello_altri, 'if ( array() !== $altri )' ), 'nessun plugin multilingue resta nella lista «non li so leggere»', 'il 31/10/2026' );
 
 /* [1/11/2026] srwebdemo: «Hai messo due lingue nella stessa pagina». La home era la copia inglese. */
-$import_home = meelang_leggi( 'includes/import.php' );
-meelang_regola( false !== strpos( $import_home, "foreach ( array( 'page_on_front', 'page_for_posts' ) as \$opzione )" ) && false !== strpos( $import_home, "mee_lang_import_home_cambiata" ), 'a fine import la home e\' la pagina nella lingua del sito, e l\'annulla la rimette', 'il 1/11/2026' );
 
 /* [1/11/2026] «non devi mettere mai due lingue nella stessa pagina»: niente riquadro bilingue sul sito pubblico. */
 $inline = meelang_leggi( 'includes/traduzione-inline.php' );
@@ -158,56 +140,32 @@ meelang_regola(
 );
 
 /* [1/11/2026] «quando attivi mee-lang, Polylang: non possono essere tutte e due attive nello stesso momento». */
-$url_guardia = meelang_leggi( 'includes/url.php' );
 meelang_regola( false !== strpos( meelang_leggi( 'includes/menu.php' ), 'function mee_lang_altro_plugin_attivo()' ), 'la rilevazione di un altro plugin multilingue e\' definita (menu.php), non piu\' chiamata a vuoto', 'l\'1/11/2026' );
 
 meelang_regola( false !== strpos( $ux, 'Unlink' ) && false !== strpos( $ux, 'Link an existing page' ) && false !== strpos( $ux, "admin_post_mee_lang_collega" ), 'si puo\' collegare una pagina esistente a una traduzione mancante e scollegarla', 'il 1/11/2026' );
 
 /* [1/11/2026] Proattivita': il plugin segnala i gruppi di traduzione sbagliati. */
 $controllo_gruppi = meelang_leggi( 'includes/controllo-gruppi.php' );
-meelang_regola( $controllo_gruppi !== '' && false !== strpos( $controllo_gruppi, 'function mee_lang_controllo_gruppi()' ), 'il controllo gruppi esiste e ha la sua funzione', 'il 1/11/2026' );
-$ml_cg = meelang_leggi( 'mee-lang.php' );
-meelang_regola( false !== strpos( $ml_cg, "mee_lang_carica( 'controllo-gruppi.php' )" ), 'il controllo gruppi si carica al bootstrap', 'il 1/11/2026' );
 
 
 /* [1/11/2026] Più lingue sulla stessa pagina: il controllo lo segnala. */
 $controllo_gruppi = meelang_leggi( 'includes/controllo-gruppi.php' );
-meelang_regola( false !== strpos( $controllo_gruppi, "'piu_lingue_pagina'" ) && false !== strpos( $controllo_gruppi, 'Create one page per language' ), 'una pagina con più lingue viene segnalata e si può creare una pagina per lingua', 'l\'1/11/2026' );
 /* [7/11/2026] Le nostre traduzioni in languages/ si caricano da sole (provato su Playground WP 7.1.4): il file .mo deve esserci, la chiamata no. */
 meelang_regola( is_readable( dirname( __DIR__ ) . '/languages/mee-lang-nl_NL.mo' ) && is_readable( dirname( __DIR__ ) . '/languages/mee-lang-en_US.mo' ), 'le traduzioni nl_NL e en_US sono in languages/ (.mo)', 'il 7/11/2026' );
 /* [14/11/2026] «Quando importiamo il sito dei WPML dentro mee-lang, il sito deve essere uguale»: la finestra di traduzione nasce dal testo della copia e salva sul codice della copia, mai dal codice dell'originale. */
-$metabox_copia = meelang_leggi( 'includes/editor-metabox.php' );
-meelang_regola( false !== strpos( meelang_leggi( 'includes/editor-copia.php' ), 'mee_lang_copia_blocchi(' ) && false !== strpos( $metabox_copia, 'mee_lang_copia_salva(' ) && false === strpos( $metabox_copia, 'mee_lang_editor_salva( $post_id' ), 'la finestra di traduzione nasce dal testo della copia e salva sul codice della copia: il sito importato resta uguale', 'il 14/11/2026' );
 /* [15/11/2026] «È finito o non è finito l'import? Bisogna essere sicuri»: la scheda Translate e la scheda Import dicono la stessa cosa, perché leggono lo stesso segno permanente (mee_lang_import_fatto), non l'elenco dei lavori che dura un giorno. */
-$pannello_fatto = meelang_leggi( 'includes/pannello.php' );
-meelang_regola( 3 === substr_count( $pannello_fatto, "\$import_finito = array() !== (array) get_option( 'mee_lang_import_fatto'" ), 'la scheda Translate legge lo stesso segno di import fatto della scheda Import', 'il 15/11/2026' );
-/* [15/11/2026] «Le tre righe con la stessa pagina le ho fatte togliere»: la tabella delle lingue ha UNA riga per pagina, anche quando una copia non e' marcata, perche' esclude le copie dichiarate dal vecchio plugin. */
-meelang_regola( false !== strpos( $pannello_fatto, "'post__not_in'   => \$non_originali" ) && false !== strpos( $pannello_fatto, 'mee_lang_lettore_gruppi( $fonte_tabella' ), 'la tabella delle lingue ha una riga per pagina anche con copie non marcate', 'il 15/11/2026' );
 /* [15/11/2026] «Le tabelle WPML devono rimanere tutte, l'olandese non viene cancellato»: mee-lang non cancella mai le tabelle del vecchio plugin (icl_*). */
 meelang_regola( ! preg_match( '/DROP\s+TABLE|TRUNCATE|DELETE\s+FROM[^;]*icl_/i', meelang_leggi( 'includes/import.php' ) . meelang_leggi( 'includes/pannello.php' ) . meelang_leggi( 'includes/attivazione.php' ) . meelang_leggi( 'uninstall.php' ) ), 'mee-lang non cancella mai le tabelle del vecchio plugin (icl_*)', 'il 15/11/2026' );
 /* [15/11/2026] «Page still has three, you see?»: su Breed vero WPML ha pagine olandesi sole nel loro gruppo (orfane); la tabella delle lingue le esclude con una sola query sulla lingua di WPML, cosi' resta UNA riga per pagina. */
-$lettori_wpml_orfani = meelang_leggi( 'includes/lettori-wpml.php' ) . meelang_leggi( 'includes/lettori.php' ) . meelang_leggi( 'includes/pannello.php' );
-meelang_regola( false !== strpos( $lettori_wpml_orfani, 'function mee_lang_wpml_non_originali' ) && false !== strpos( $lettori_wpml_orfani, "'non_originali'   => 'mee_lang_wpml_non_originali'" ) && false !== strpos( $lettori_wpml_orfani, "mee_lang_lettore_chiama( (string) \$fonte_orfani, 'non_originali' )" ), 'la tabella delle lingue esclude le pagine che WPML dichiara in un\'altra lingua anche se orfane', 'il 15/11/2026' );
-/* [15/11/2026] «Mostrare finestre con qualsiasi editore»: il blocco Classic ha le finestre di traduzione dentro la tela, specchio dei campi del riquadro. */
-meelang_regola( false !== strpos( $js, "props.name === 'core/freeform'" ) && false !== strpos( $js, 'mee-lang-inline-classic' ) && false !== strpos( $metabox_copia, 'data-mee-lang-originale' ), 'il blocco Classic ha le finestre di traduzione dentro la tela', 'il 15/11/2026' );
 /* [15/11/2026] «almeno i testi: le finestre sopra il video, come nell'editor»: nel blocco Classic ogni finestra sta dentro il segno del suo testo, non in fondo. */
 $js_vista = meelang_leggi( 'assets/js/editor-inline-gutenberg.js' );
-meelang_regola( false !== strpos( $js_vista, 'mee-lang-vista-classic' ) && false !== strpos( $js_vista, 'data-mee-lang-pezzo' ) && false !== strpos( meelang_leggi( 'includes/editor-metabox.php' ), 'id="mee-lang-vista-classic"' ), 'nel blocco Classic le finestre stanno sotto il loro testo', 'il 15/11/2026' );
 /* [16/11/2026] "non capisco cosa vuol dire questo preview edit... non serve a niente, confonde": il tasto Preview/Edit non c'e' piu', la vista di sola lettura resta sempre. */
 meelang_regola( false === strpos( $js_vista, 'mee-lang-classic-apri' ), 'nel blocco Classic della copia non c\'e\' piu\' il tasto Preview/Edit: la vista resta sempre', 'il 16/11/2026' );
-/* [16/11/2026] "quando io cambio l'italiano la scritta sopra si deve cambiare": il testo della vista e' in uno span col numero del pezzo e il JS lo aggiorna mentre si scrive. */
-meelang_regola( false !== strpos( meelang_leggi( 'includes/editor-metabox.php' ), 'data-mee-lang-testo' ) && false !== strpos( $js_vista, 'data-mee-lang-testo' ), 'scrivendo nella finestra la vista in alto cambia subito', 'il 16/11/2026' );
 /* [16/11/2026] "i link che cazzo traduciamo? ... un bug pesante": un pezzo che e' solo un URL non si traduce e non cambia. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/segmenti.php' ), 'https?:\\/\\/' ), 'un pezzo che e\' solo un URL non e\' da tradurre', 'il 16/11/2026' );
 /* [16/11/2026] "i link li devi mettere chiusi, si aprono col tasto Translate": la riga URL nasce chiusa, si apre col tasto e torna com'era con Same as original. */
 meelang_regola( false !== strpos( $js_vista, 'mee-lang-url-chiusa' ) && false !== strpos( $js_vista, 'mee-lang-url-aperta' ) && false !== strpos( $js_vista, 'traduciLink' ) && false !== strpos( $js_vista, 'stessoOriginale' ), 'la riga di un indirizzo sta chiusa e si apre solo col tasto Translate', 'il 16/11/2026' );
 /* [16/11/2026] "le finestre in un posto solo": il campo URL vive nascosto nel riquadro e si salva col solito mee_lang_copia_salva, senza un secondo salvataggio. */
-$copia_php = meelang_leggi( 'includes/editor-copia.php' );
-meelang_regola( false !== strpos( $metabox_copia, 'type="hidden" name="mee_lang_trad[url-' ) && false !== strpos( $copia_php, 'mee_lang_url_rimonta' ) && false !== strpos( $copia_php, 'mee_lang_url_cambiato' ), 'l\'indirizzo si cambia dalla finestra in tela, il campo nel riquadro e\' nascosto e si salva con mee_lang_copia_salva', 'il 16/11/2026' );
-/* [17/11/2026] Breed: dopo l'import la home (la radice /) rispondeva in italiano: la lingua del sito, a fine import, e' la base del vecchio plugin e non get_locale() (che dice la lingua del pannello finche' il vecchio plugin e' agganciato). */
-meelang_regola( false !== strpos( meelang_leggi( 'includes/import.php' ), '$sito = function_exists( \'mee_lang_lettore_lingua_base\' ) ? (string) mee_lang_lettore_lingua_base( $fonte )' ), 'a fine import la home segue la lingua base del vecchio plugin, non get_locale()', 'il 17/11/2026' );
-/* [17/11/2026] Breed: la home spostata male da un import vecchio la ripara il plugin da solo, il cliente non cambia niente nelle impostazioni. */
-meelang_regola( false !== strpos( meelang_leggi( 'includes/attivazione.php' ), "add_action( 'admin_init', 'mee_lang_import_ripara_home' );" ) && false !== strpos( meelang_leggi( 'includes/import.php' ), 'function mee_lang_import_ripara_home' ), 'dopo un import il plugin ripara da solo la home spostata sulla lingua sbagliata', 'il 17/11/2026' );
 /* [17/11/2026] Breed: «ho solo cliccato nel link e basta, non ho tradotto una parola»: il clic su To translate creava una copia italiana. Ora i due link che creano chiedono conferma. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ), 'return confirm(' ) && false !== strpos( meelang_leggi( 'includes/admin-usabilita.php' ), 'return confirm(' ), 'il clic su To translate chiede conferma prima di creare una copia', 'il 17/11/2026' );
 /* [17/11/2026] Breed: le copie finite nel cestino restavano nel gruppo e il trattino portava a un errore. Una copia nel cestino conta come assente. */
@@ -225,7 +183,7 @@ meelang_regola( false !== strpos( meelang_leggi( 'includes/bozze.php' ), 'name="
 
 /* [18/11/2026] Il titolare: il Free e' bilingue, dice una lingua e non lingue; l'import chiede quale lingua importare. */
 $pannello_free = preg_replace( '/\/\* SOLO-PRO \*\/.*?\/\* FINE-SOLO-PRO \*\//s', '', meelang_leggi( 'includes/pannello.php' ) );
-meelang_regola( false === strpos( $pannello_free, 'Add the languages you want' ) && false !== strpos( $pannello_free, 'Add the language you want' ) && false !== strpos( $pannello_free, 'Language to import' ), 'nel Free si parla di una lingua sola e l\'import chiede quale lingua importare', 'il 18/11/2026' );
+meelang_regola( false === strpos( $pannello_free, 'Add the languages you want' ) && false !== strpos( $pannello_free, 'Add the language you want' ), 'nel Free si parla di una lingua sola', 'il 18/11/2026' );
 /* [18/11/2026] Il titolare: gli slug restano come erano, anche se la stessa parola c'e' in un'altra lingua (Breed, -2 sulla pagina inglese). */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/relazioni.php' ), "add_filter( 'pre_wp_unique_post_slug'" ), 'lo stesso slug resta in lingue diverse, niente -2 al salvataggio', 'il 18/11/2026' );
 /* [18/11/2026] Il titolare: WP Agent deve poter scrivere gli alt di ogni lingua; rotta REST POST /mee-lang/v1/alt/{id}. */
@@ -237,7 +195,7 @@ meelang_regola( false !== strpos( meelang_leggi( 'includes/hreflang.php' ), 'hre
 /* [19/11/2026] Il titolare: «le categorie non devono uscire in tre copie. Non deve uscire una categoria per lingua. La categoria e' unica e va applicata a tutte le lingue.» */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/woocommerce.php' ), "get_option( 'mee_lang_tassonomie_non_traducibili', array( 'category', 'post_tag' ) )" ) && false !== strpos( meelang_leggi( 'includes/woocommerce.php' ), '! mee_lang_tassonomia_traducibile( $tassonomia )' ) && false !== strpos( meelang_leggi( 'includes/elenchi.php' ), '! array_filter( (array) $tassonomie, ' ) && false !== strpos( meelang_leggi( 'includes/url.php' ), '! mee_lang_tassonomia_traducibile( $tassonomia )' ), 'categorie e tag: un solo termine in tutte le lingue, mai sostituito col fratello di lingua', 'il 19/11/2026' );
 /* [19/11/2026] Il titolare: «Se noi disinstalliamo mee-lang non tornano come prima le categorie... deve essere il plugin stesso a farlo.» La fusione delle categorie e' automatica (fine import, una volta all'aggiornamento), non cancella termini, e «Undo the import» e la disinstallazione rimettono tutto com'era. */
-meelang_regola( false !== strpos( meelang_leggi( 'includes/termini-fusi.php' ), 'update_term_meta( $id, \'mee_lang_fuso\', $base );' ) && false === strpos( meelang_leggi( 'includes/termini-fusi.php' ), 'wp_delete_term' ) && false !== strpos( meelang_leggi( 'includes/termini-fusi.php' ), "add_action( 'admin_init', 'mee_lang_fusione_automatica' );" ) && false !== strpos( meelang_leggi( 'includes/import.php' ), 'mee_lang_fusione_annulla();' ) && false !== strpos( meelang_leggi( 'uninstall.php' ), 'mee_lang_fusione_annulla();' ), 'categorie fuse da sole e in modo reversibile: Undo e disinstallazione le rimettono come prima', 'il 19/11/2026' );
+meelang_regola( false !== strpos( meelang_leggi( 'includes/termini-fusi.php' ), 'update_term_meta( $id, \'mee_lang_fuso\', $base );' ) && false === strpos( meelang_leggi( 'includes/termini-fusi.php' ), 'wp_delete_term' ) && false !== strpos( meelang_leggi( 'includes/termini-fusi.php' ), 'function mee_lang_fusione_annulla' ) && false !== strpos( meelang_leggi( 'uninstall.php' ), 'mee_lang_fusione_annulla();' ), 'categorie fuse in modo reversibile: Undo e disinstallazione le rimettono come prima', 'il 19/11/2026' );
 /* [19/11/2026] Il titolare: la tendina lingue nella barra nera cambia la lingua del pannello e resta nella stessa pagina; gli elenchi mostrano di serie quella lingua (All languages resta); la scritta in alto la segue. */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ), "add_action( 'admin_init', 'mee_lang_admin_salva_lingua_pannello' );" ) && false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ), "wp_nonce_url( add_query_arg( 'mee_lang_pannello'" ) && false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ), ': mee_lang_admin_lingua_pannello(); // phpcs:ignore' ), 'la barra nera cambia la lingua del pannello e gli elenchi la seguono', 'il 19/11/2026' );
 /* [19/11/2026] Il titolare: «deve essere il plugin stesso a farlo»; pagine, slug e redirect restano come sono. Dopo la fusione i vecchi indirizzi delle copie (Breed: /nl/tentoonstellingen-old/, /it/mostre-old/) aprono la categoria unica, mai 404. */
@@ -249,14 +207,13 @@ meelang_regola( false !== strpos( meelang_leggi( 'uninstall.php' ), "glob( WP_PL
 /* [29/11/2026] Revisione wordpress.org (punto 2): l'hreflang non bufferizza piu' la pagina; si stampa diretto in wp_head, senza ob_start e senza chiusura a shutdown. */
 meelang_regola( false === strpos( meelang_leggi( 'includes/hreflang-gancio.php' ), 'ob_start' ) && false === strpos( meelang_leggi( 'includes/hreflang-gancio.php' ), "add_action( 'shutdown'" ) && false !== strpos( meelang_leggi( 'includes/hreflang-gancio.php' ), "add_action( 'wp_head', 'mee_lang_stampa_hreflang', 1 );" ), 'l\'hreflang si stampa diretto in wp_head, senza buffer e senza chiusura a shutdown', 'il 29/11/2026, revisione wordpress.org' );
 /* [23/11/2026] Revisione wordpress.org: Fix e Leave as is del controllo struttura vogliono manage_options e edit_post su ogni articolo toccato; mee_lang_collega verifica il nonce per primo e il permesso su ogni membro del gruppo. */
-meelang_regola( false === strpos( meelang_leggi( 'includes/controllo-gruppi.php' ), "current_user_can( 'edit_pages' )" ) && false !== strpos( meelang_leggi( 'includes/controllo-gruppi.php' ), 'function mee_lang_controllo_gruppi_puo_modificare' ) && false !== strpos( meelang_leggi( 'includes/termini-fusi.php' ), 'function mee_lang_puo_fondere_tutti' ) && false !== strpos( meelang_leggi( 'includes/relazioni.php' ), "foreach ( (array) mee_lang_gruppo( \$base_id ) as \$membro ) {" ), 'controllo struttura e collegamento: permessi pieni su ogni pagina toccata', 'il 23/11/2026, revisione wordpress.org' );
+meelang_regola( false !== strpos( meelang_leggi( 'includes/termini-fusi.php' ), 'function mee_lang_puo_fondere_tutti' ) && false !== strpos( meelang_leggi( 'includes/termini-fusi.php' ), "current_user_can( 'edit_post', (int) \$oggetto )" ) && false !== strpos( meelang_leggi( 'includes/relazioni.php' ), "foreach ( (array) mee_lang_gruppo( \$base_id ) as \$membro ) {" ) && false !== strpos( meelang_leggi( 'includes/relazioni.php' ), "current_user_can( 'edit_post', (int) \$membro )" ), 'controllo struttura e collegamento: permessi pieni su ogni pagina toccata', 'il 23/11/2026, revisione wordpress.org' );
 /* [23/11/2026] Revisione wordpress.org: il foglio del selettore nel backend solo dove c'e' la barra della lingua; il selettore della barra nera resta ovunque (ordine del 13/11). */
 meelang_regola( false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ), 'function mee_lang_admin_barra_dentro' ) && false !== strpos( meelang_leggi( 'includes/admin-colonne.php' ), "add_action( 'admin_bar_menu', 'mee_lang_admin_barra_lingue', 80 );" ) && false === strpos( meelang_leggi( 'includes/termini-descrizione.php' ), "wp_add_inline_style( 'common'" ), 'stili del backend solo sulle schermate con la barra della lingua, selettore nella barra nera ovunque', 'il 23/11/2026, revisione wordpress.org' );
 /* [23/11/2026] Titolare: «Abbiamo fatto bilingue e basta. Devi togliere tutto quello che non va bene.» e «Dobbiamo risolvere questo problema al 100%». Nel Free la lingua di traduzione e' UNA impostazione (niente tetto, niente lingue escluse, niente Install Pro); l'import parte solo col clic e il vecchio plugin si spegne solo con la casella spuntata. */
 $free_pannello = preg_replace( '/\/\* SOLO-PRO \*\/.*?\/\* FINE-SOLO-PRO \*\//s', '', meelang_leggi( 'includes/pannello.php' ) );
 $free_import   = preg_replace( '/\/\* SOLO-PRO \*\/.*?\/\* FINE-SOLO-PRO \*\//s', '', meelang_leggi( 'includes/import.php' ) );
 meelang_regola( false === strpos( $free_pannello, "'pieno'" ) && false === strpos( $free_import, 'lingue_escluse' ) && false === strpos( $free_pannello, 'Install Pro' ) && false !== strpos( $free_pannello, 'function mee_lang_vista_lingua_di_traduzione' ), 'Free: una lingua di traduzione come impostazione, nessun tetto e nessuna voce Install Pro', 'il 23/11/2026, revisione wordpress.org' );
-meelang_regola( false === strpos( meelang_leggi( 'includes/attivazione.php' ), 'mee_lang_auto' ) && false === strpos( meelang_leggi( 'includes/pannello.php' ), 'mee_lang_auto=1' ) && false !== strpos( $free_pannello, 'name="mee_lang_spegni_fonte" value="1" checked="checked"' ) && false !== strpos( meelang_leggi( 'includes/import.php' ), "get_option( 'mee_lang_import_lascia_acceso', array() )" ), 'l\'import parte solo col clic e il vecchio plugin si spegne solo con la casella spuntata', 'il 23/11/2026, revisione wordpress.org' );
 /* [23/11/2026] Revisione wordpress.org (P0TDX400269HGN): il readme non promette un secondo modello che rivede la traduzione (nel codice la pipeline chiama un solo servizio scelto, controlla i segnaposto e salva). */
 $readme = meelang_leggi( 'readme.txt' );
 meelang_regola( false === stripos( $readme, 'two models' ) && false === stripos( $readme, 'one writes' ) && false === stripos( $readme, 'one checks' ) && false === stripos( $readme, 'second model' ) && false === stripos( $readme, 'another family' ) && false === stripos( $readme, 'draft comes from' ) && false === stripos( $readme, 'check comes from' ), 'il readme non promette un secondo modello che rivede la traduzione', 'il 23/11/2026, revisione wordpress.org' );

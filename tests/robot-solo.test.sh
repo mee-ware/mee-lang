@@ -45,7 +45,8 @@ OSSL
 chmod +x "$TMP/bin/"*
 
 SCRIPT="$TMP/robot-bottoni.sh"
-sed "s|T=/Users/test/Sviluppo_Locale/mee-lang/tests/_tmp-breed-woo|T=$TMP|g; s|export PATH=\"/usr/local/bin:\$PATH\"|export PATH=\"$TMP/bin:/usr/local/bin:\$PATH\"|g" "$QUI/tests/robot-bottoni.sh" > "$SCRIPT"
+export MEE_REPO="$QUI"
+sed "s|^T=.*$|T=$TMP|; s|export PATH=\"/usr/local/bin:\$PATH\"|export PATH=\"$TMP/bin:/usr/local/bin:\$PATH\"|g" "$QUI/tests/robot-bottoni.sh" > "$SCRIPT"
 chmod +x "$SCRIPT"
 
 # (a) SOLO senza snapshot -> esce 2 con messaggio
