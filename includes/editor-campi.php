@@ -136,7 +136,6 @@ if ( ! defined( 'MEE_LANG_EDITOR_METABOX' ) ) {
 			'salvato'       => __( 'Translation saved', 'mee-lang' ),
 			'errore'        => __( 'Translation NOT saved', 'mee-lang' ),
 			'traduciIn'     => __( 'Translation', 'mee-lang' ),
-			'togliLingua'   => __( 'Remove', 'mee-lang' ),
 			'bottone'       => __( 'Save the translation', 'mee-lang' ),
 			/* [16/11/2026] Le tre frasi della riga URL (video, PDF, link): la riga
 			   sta chiusa, si apre col tasto Translate e torna com'era con Same as original. */

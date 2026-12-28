@@ -839,10 +839,6 @@ msgstr "You have already added all of them."
 msgid "Lingua da aggiungere"
 msgstr "Language to add"
 
-#: includes/pannello.php:861
-msgid "Aggiungi lingua"
-msgstr "Add language"
-
 #: includes/pannello.php:880
 msgid "Pagine"
 msgstr "Pages"
@@ -1756,9 +1752,6 @@ msgstr ""
 "away\" they go online as soon as they are translated, without you reading "
 "them."
 
-msgid "+ Aggiungi lingua"
-msgstr "+ Add language"
-
 msgid "Nome della lingua"
 msgstr "Language name"
 
@@ -1882,3 +1875,7 @@ msgid ""
 "mee-lang translates your site from its main language into one translation "
 "language."
 msgstr ""
+
+#: includes/pannello.php
+msgid "Save language"
+msgstr "Save language"

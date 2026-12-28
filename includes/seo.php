@@ -188,6 +188,16 @@ function mee_lang_seo_lingue_del_post( $post_id ) {
 	$post_id = (int) $post_id;
 	$lingue  = array();
 
+	/* La lingua PROPRIA del post decide per prima: una copia rimasta in una lingua non piu' attiva
+	   non deve prendere la lingua dell'originale del suo gruppo (la copia francese in un gruppo
+	   con l'italiano non diventa italiana). Un post senza lingua propria (meta vuoto) non e' toccato. */
+	if ( $post_id > 0 && function_exists( 'mee_lang_lingua_del_post' ) ) {
+		$propria = mee_lang_seo_lingua_pulita( mee_lang_lingua_del_post( $post_id ) );
+		if ( '' !== $propria && ! mee_lang_seo_lingua_vera( $propria ) ) {
+			return array();
+		}
+	}
+
 	if ( $post_id > 0 && function_exists( 'mee_lang_lingue_del_gruppo' ) ) {
 		$del_gruppo = mee_lang_lingue_del_gruppo( $post_id );
 		if ( is_array( $del_gruppo ) ) {
@@ -1016,76 +1026,95 @@ function mee_lang_seo_righe( $tipo = 'page', $numero = 50 ) {
 		return array();
 	}
 
-	$post = get_posts(
-		array(
-			'post_type'        => $tipo,
-			'post_status'      => 'publish',
-			'posts_per_page'   => $numero,
-			'orderby'          => 'title',
-			'order'            => 'ASC',
-			'no_found_rows'    => true,
-		)
-	);
-
-	$righe = array();
-	foreach ( (array) $post as $p ) {
-		if ( ! is_object( $p ) || ! isset( $p->ID ) ) {
-			continue;
+	/* Il limite conta le PAGINE DELL'ORIGINALE, non le righe della query: le copie tradotte si saltano,
+	   quindi si legge a blocchi finche' non ci sono abbastanza pagine dell'originale o finiscono quelle
+	   del sito. Prima il limite contava anche le copie: con 100 originali e 100 copie il "Vedi il resto"
+	   chiedeva 100 righe, ne riceveva di nuovo circa 50, e il link non portava avanti. Il totale
+	   (mee_lang_seo_totale) conta gli stessi originali: i due numeri sono ora coerenti. */
+	$righe  = array();
+	$offset = 0;
+	$blocco = max( 50, $numero );
+	while ( count( $righe ) < $numero ) {
+		$post = get_posts(
+			array(
+				'post_type'        => $tipo,
+				'post_status'      => 'publish',
+				'posts_per_page'   => $blocco,
+				'offset'           => $offset,
+				'orderby'          => 'title',
+				'order'            => 'ASC',
+				'no_found_rows'    => true,
+			)
+		);
+		if ( empty( $post ) ) {
+			break;
 		}
-		$post_id = (int) $p->ID;
-		if ( $post_id <= 0 ) {
-			continue;
-		}
-
-		/* [8/11/2026] Una riga per PAGINA BASE, non una per ogni copia tradotta:
-		   prima la stessa pagina usciva tre volte ("AUDIO", "AUDIO", "AUDIO").
-		   Prima si guarda il meta mee_lang (quando c'e', e' la lingua vera);
-		   quando e' vuoto si legge la lingua dal gruppo, perche' sul sito vero il
-		   meta spesso non c'e'. Le copie (inglese, olandese, ...) si saltano. */
-		if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
-			$sito_seo = (string) mee_lang_lingua_del_sito();
-			$lingua_post_seo = '';
-			if ( function_exists( 'mee_lang_lingua_del_post' ) ) {
-				$lingua_post_seo = (string) mee_lang_lingua_del_post( $post_id );
+		foreach ( (array) $post as $p ) {
+			if ( ! is_object( $p ) || ! isset( $p->ID ) ) {
+				continue;
 			}
-			if ( '' === $lingua_post_seo && function_exists( 'mee_lang_gruppo' ) ) {
-				$gruppo_post = mee_lang_gruppo( $post_id );
-				foreach ( $gruppo_post as $codice_gr => $id_gr ) {
-					if ( (int) $id_gr === $post_id ) {
-						$lingua_post_seo = strtolower( trim( (string) $codice_gr ) );
-						break;
+			$post_id = (int) $p->ID;
+			if ( $post_id <= 0 ) {
+				continue;
+			}
+
+			/* [8/11/2026] Una riga per PAGINA BASE, non una per ogni copia tradotta:
+			   prima la stessa pagina usciva tre volte ("AUDIO", "AUDIO", "AUDIO").
+			   Prima si guarda il meta mee_lang (quando c'e', e' la lingua vera);
+			   quando e' vuoto si legge la lingua dal gruppo, perche' sul sito vero il
+			   meta spesso non c'e'. Le copie (inglese, olandese, ...) si saltano. */
+			if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+				$sito_seo = (string) mee_lang_lingua_del_sito();
+				$lingua_post_seo = '';
+				if ( function_exists( 'mee_lang_lingua_del_post' ) ) {
+					$lingua_post_seo = (string) mee_lang_lingua_del_post( $post_id );
+				}
+				if ( '' === $lingua_post_seo && function_exists( 'mee_lang_gruppo' ) ) {
+					$gruppo_post = mee_lang_gruppo( $post_id );
+					foreach ( $gruppo_post as $codice_gr => $id_gr ) {
+						if ( (int) $id_gr === $post_id ) {
+							$lingua_post_seo = strtolower( trim( (string) $codice_gr ) );
+							break;
+						}
+					}
+				}
+				if ( '' !== $sito_seo && '' !== $lingua_post_seo && $lingua_post_seo !== $sito_seo ) {
+					continue; /* e' una copia tradotta: non va in elenco */
+				}
+				/* Se la lingua resta vuota e nel gruppo esiste una base del sito
+				   diversa da questa pagina, la pagina e' una copia: si salta. */
+				if ( '' === $lingua_post_seo && function_exists( 'mee_lang_gruppo' ) ) {
+					$gruppo_controllo = mee_lang_gruppo( $post_id );
+					$id_base_ctrl = isset( $gruppo_controllo[ $sito_seo ] ) ? (int) $gruppo_controllo[ $sito_seo ] : 0;
+					if ( $id_base_ctrl > 0 && $id_base_ctrl !== $post_id ) {
+						continue;
 					}
 				}
 			}
-			if ( '' !== $sito_seo && '' !== $lingua_post_seo && $lingua_post_seo !== $sito_seo ) {
-				continue; /* e' una copia tradotta: non va in elenco */
-			}
-			/* Se la lingua resta vuota e nel gruppo esiste una base del sito
-			   diversa da questa pagina, la pagina e' una copia: si salta. */
-			if ( '' === $lingua_post_seo && function_exists( 'mee_lang_gruppo' ) ) {
-				$gruppo_controllo = mee_lang_gruppo( $post_id );
-				$id_base_ctrl = isset( $gruppo_controllo[ $sito_seo ] ) ? (int) $gruppo_controllo[ $sito_seo ] : 0;
-				if ( $id_base_ctrl > 0 && $id_base_ctrl !== $post_id ) {
-					continue;
-				}
-			}
-		}
 
-		$lingue = array();
-		foreach ( mee_lang_seo_lingue_del_post( $post_id ) as $lingua ) {
-			$testi = mee_lang_seo_leggi( $post_id, $lingua );
-			$lingue[ $lingua ] = array(
-				'titolo'      => $testi['titolo'],
-				'descrizione' => $testi['descrizione'],
-				'completo'    => ( '' !== $testi['titolo'] && '' !== $testi['descrizione'] ),
+			$lingue = array();
+			foreach ( mee_lang_seo_lingue_del_post( $post_id ) as $lingua ) {
+				$testi = mee_lang_seo_leggi( $post_id, $lingua );
+				$lingue[ $lingua ] = array(
+					'titolo'      => $testi['titolo'],
+					'descrizione' => $testi['descrizione'],
+					'completo'    => ( '' !== $testi['titolo'] && '' !== $testi['descrizione'] ),
+				);
+			}
+
+			$righe[] = array(
+				'id'     => $post_id,
+				'titolo' => isset( $p->post_title ) ? (string) $p->post_title : '',
+				'lingue' => $lingue,
 			);
+			if ( count( $righe ) >= $numero ) {
+				break 2;
+			}
 		}
-
-		$righe[] = array(
-			'id'     => $post_id,
-			'titolo' => isset( $p->post_title ) ? (string) $p->post_title : '',
-			'lingue' => $lingue,
-		);
+		if ( count( $post ) < $blocco ) {
+			break;
+		}
+		$offset += $blocco;
 	}
 
 	return $righe;

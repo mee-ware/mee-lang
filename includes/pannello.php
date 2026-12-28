@@ -932,7 +932,7 @@ function mee_lang_vista_lingua_di_traduzione( $righe, $da_aggiungere, $indirizzo
 			<?php endforeach; ?>
 		</select>
 		<?php if ( '' === $attuale ) : ?>
-			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande"><?php esc_html_e( 'Add language', 'mee-lang' ); ?></button>
+			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande"><?php esc_html_e( 'Save language', 'mee-lang' ); ?></button>
 		<?php else : ?>
 			<button type="submit" class="button button-primary mee-lang-bottone mee-lang-bottone-grande"
 				data-mee-lang-conferma="<?php echo esc_attr__( 'Change the translation language? The pages in the current language stay on the site; nothing is deleted.', 'mee-lang' ); ?>">
@@ -2106,7 +2106,17 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 							}
 							?>
 						</p>
-					<?php foreach ( mee_lang_lingue_seo() as $codice ) : ?>
+					<?php
+					/* Le due lingue della coppia per il testo alternativo: l'originale e l'unica traduzione. */
+					$lingue_alt = array( (string) mee_lang_lingua_del_sito() );
+					if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+						$trad_alt = (string) mee_lang_lingua_traduzione();
+						if ( '' !== $trad_alt && $trad_alt !== $lingue_alt[0] ) {
+							$lingue_alt[] = $trad_alt;
+						}
+					}
+					?>
+					<?php foreach ( $lingue_alt as $codice ) : ?>
 						<?php
 						$nome_campo = 'alt-' . $attachment_id . '-' . $codice;
 						$id_campo   = 'mee-lang-' . $nome_campo;
@@ -2679,7 +2689,17 @@ function mee_lang_vista_impostazioni() {
 	   il bottone qui sotto, mai all'apertura: il plugin non cambia le
 	   impostazioni del sito senza un gesto dell'utente. */
 	if ( function_exists( 'mee_lang_mobile_registro_html' ) ) {
-		echo mee_lang_mobile_registro_html( admin_url( 'admin-post.php' ) );
+		/* L'HTML viene dal modulo mobile (moduli, nonce, bottoni): escape con un elenco esplicito di tag e attributi. */
+		$mee_registro_permessi = array(
+			'div'    => array( 'class' => true, 'style' => true ),
+			'p'      => array( 'style' => true ),
+			'h3'     => array(),
+			'small'  => array(),
+			'form'   => array( 'method' => true, 'action' => true ),
+			'input'  => array( 'type' => true, 'name' => true, 'value' => true ),
+			'button' => array( 'type' => true, 'class' => true ),
+		);
+		echo wp_kses( mee_lang_mobile_registro_html( admin_url( 'admin-post.php' ) ), $mee_registro_permessi );
 	}
 	?>
 

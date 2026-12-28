@@ -21,6 +21,29 @@ if ( function_exists( 'add_action' ) ) {
 	}
 
 	/**
+	 * Il tema Newspaper (tagDiv) e' quello attivo? Senza, il collegamento delle pagine phone non ha senso
+	 * e il riquadro non si mostra.
+	 *
+	 * @return bool
+	 */
+	function mee_lang_mobile_newspaper_attivo() {
+		if ( defined( 'TD_THEME_NAME' ) && 'newspaper' === strtolower( (string) TD_THEME_NAME ) ) {
+			return true;
+		}
+		if ( function_exists( 'wp_get_theme' ) ) {
+			$tema = wp_get_theme();
+			if ( is_object( $tema ) ) {
+				$modello = strtolower( (string) $tema->get_template() );
+				$nome    = strtolower( (string) $tema->get( 'Name' ) );
+				if ( 'newspaper' === $modello || 'newspaper' === $nome ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Remember original meta values for mobile posts before linking.
 	 *
 	 * @param array $ids Array of post IDs.
@@ -161,9 +184,15 @@ if ( function_exists( 'add_action' ) ) {
 	 * @return void
 	 */
 	function mee_lang_mobile_meta_cambiato( $meta_id, $object_id, $meta_key ) {
-		if ( 'tdc_mobile_template_id' === $meta_key && function_exists( 'mee_lang_newspaper_sincronizza_mobile' ) ) {
-			mee_lang_newspaper_sincronizza_mobile( (int) $object_id );
+		if ( 'tdc_mobile_template_id' !== $meta_key || ! function_exists( 'mee_lang_newspaper_sincronizza_mobile' ) ) {
+			return;
 		}
+		/* Prima del consenso (il bottone «Link phone pages» nelle Impostazioni) non si tocca nulla:
+		   la flag mee_lang_mobile_collegate la scrive SOLO mee_lang_mobile_riattiva(), su un clic. */
+		if ( '1' !== (string) get_option( 'mee_lang_mobile_collegate', '' ) || mee_lang_mobile_spento() ) {
+			return;
+		}
+		mee_lang_newspaper_sincronizza_mobile( (int) $object_id );
 	}
 	add_action( 'added_post_meta', 'mee_lang_mobile_meta_cambiato', 10, 3 );
 	add_action( 'updated_post_meta', 'mee_lang_mobile_meta_cambiato', 10, 3 );
@@ -234,6 +263,10 @@ if ( function_exists( 'add_action' ) ) {
 		if ( '' === $indirizzo ) {
 			return '';
 		}
+		/* Il riquadro esiste solo con il tema Newspaper attivo e se ci sono pagine phone da collegare. */
+		if ( ! mee_lang_mobile_newspaper_attivo() || empty( mee_lang_mobile_mappa() ) ) {
+			return '';
+		}
 
 		$mee_out = '';
 		$mee_out .= '<div class="mee-lang-registro" style="background:#fff;color:#1d2327;border:1px solid #c3c4c7;padding:12px;margin:10px 0;">';
@@ -242,7 +275,7 @@ if ( function_exists( 'add_action' ) ) {
 			$mee_out .= '<p>' . esc_html__( 'Phone page linking is turned off. Phone pages are left as they are.', 'mee-lang' ) . '</p>';
 			$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
 			$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_collega" />';
-			wp_nonce_field( 'mee_lang_mobile_collega' );
+			$mee_out .= wp_nonce_field( 'mee_lang_mobile_collega', '_wpnonce', true, false );
 			$mee_out .= '<button type="submit" class="button button-primary">' . esc_html__( 'Link phone pages', 'mee-lang' ) . '</button>';
 			$mee_out .= '</form>';
 		} else {
@@ -254,7 +287,7 @@ if ( function_exists( 'add_action' ) ) {
 				$mee_out .= '<p>' . esc_html__( 'Phone pages are not linked yet. Link them when you are ready: nothing changes on your site until you press the button.', 'mee-lang' ) . '</p>';
 				$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
 				$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_collega" />';
-				wp_nonce_field( 'mee_lang_mobile_collega' );
+				$mee_out .= wp_nonce_field( 'mee_lang_mobile_collega', '_wpnonce', true, false );
 				$mee_out .= '<button type="submit" class="button button-primary">' . esc_html__( 'Link phone pages', 'mee-lang' ) . '</button>';
 				$mee_out .= '</form>';
 			} else {
@@ -266,7 +299,7 @@ if ( function_exists( 'add_action' ) ) {
 				$mee_out .= '<p>' . esc_html__( 'Opening a phone page address on a computer now leads to the matching page of your site. The content of your pages was not changed.', 'mee-lang' ) . '</p>';
 				$mee_out .= '<form method="post" action="' . esc_url( $indirizzo ) . '">';
 				$mee_out .= '<input type="hidden" name="action" value="mee_lang_mobile_annulla" />';
-				wp_nonce_field( 'mee_lang_mobile_collega' );
+				$mee_out .= wp_nonce_field( 'mee_lang_mobile_collega', '_wpnonce', true, false );
 				$mee_out .= '<button type="submit" class="button">' . esc_html__( 'Undo', 'mee-lang' ) . '</button>';
 				$mee_out .= '</form>';
 				$mee_out .= '<p style="margin-top:8px;"><small>' . esc_html__( 'Undo: restores the previous language settings of the phone pages and turns this off.', 'mee-lang' ) . '</small></p>';

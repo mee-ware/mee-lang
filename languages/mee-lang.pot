@@ -4,7 +4,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mee-lang – Bilingual Translation & hreflang for WooCommerce 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mee-lang\n"
-"POT-Creation-Date: 2026-12-27 12:00+000PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-28 12:00+0000\n"
+"PO-Revision-Date: 2026-12-28 12:00+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -1192,7 +1193,7 @@ msgid "Language to add"
 msgstr ""
 
 #: includes/pannello.php:1083
-msgid "Add language"
+msgid "Save language"
 msgstr ""
 
 #: includes/pannello.php:1102

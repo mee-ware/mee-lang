@@ -19,44 +19,6 @@ function mee_lang_sitemap_tipi_post() {
     return apply_filters('mee_lang_sitemap_post_types', $validi);
 }
 
-function mee_lang_sitemap_lingue() {
-    $lingue = array();
-
-    if (function_exists('mee_lang_redirect_prefissi')) {
-        $prefissi = mee_lang_redirect_prefissi();
-
-        if (is_array($prefissi)) {
-            foreach ($prefissi as $chiave => $valore) {
-                if (is_int($chiave)) {
-                    $codice = $valore;
-                } else {
-                    $codice = $chiave;
-                }
-
-                if (is_scalar($codice)) {
-                    $codice = trim((string) $codice);
-                    if ($codice !== '') {
-                        $lingue[] = $codice;
-                    }
-                }
-            }
-        }
-    }
-
-    if (empty($lingue) && function_exists('mee_lang_lingua_corrente')) {
-        $corrente = mee_lang_lingua_corrente();
-        if (is_scalar($corrente) && trim((string) $corrente) !== '') {
-            $lingue[] = trim((string) $corrente);
-        }
-    }
-
-    if (empty($lingue)) {
-        $lingue[] = 'it';
-    }
-
-    return array_values(array_unique($lingue));
-}
-
 function mee_lang_sitemap_lingua_post($id_post) {
     $id_post = (int) $id_post;
 
@@ -67,8 +29,7 @@ function mee_lang_sitemap_lingua_post($id_post) {
         }
     }
 
-    $lingue = mee_lang_sitemap_lingue();
-    return isset($lingue[0]) ? $lingue[0] : 'it';
+    return function_exists('mee_lang_lingua_del_sito') ? (string) mee_lang_lingua_del_sito() : 'it';
 }
 
 function mee_lang_sitemap_normalizza_ids($valore) {
@@ -168,18 +129,10 @@ function mee_lang_sitemap_ids_traduzione($id_post, $tipi) {
 
 function mee_lang_sitemap_genera_xml() {
     $tipi = mee_lang_sitemap_tipi_post();
-    $lingue = mee_lang_sitemap_lingue();
-    /* [15/11/2026] Solo le due lingue gestite: niente URL ne' hreflang per una lingua che il plugin non gestisce. */
-    $attive_sitemap = array();
-    if (function_exists('mee_lang_lingua_del_sito')) {
-        $attive_sitemap[] = (string) mee_lang_lingua_del_sito();
-        if (function_exists('mee_lang_lingua_traduzione')) {
-            $traduzione_sitemap = (string) mee_lang_lingua_traduzione();
-            if ('' !== $traduzione_sitemap && $traduzione_sitemap !== $attive_sitemap[0]) {
-                $attive_sitemap[] = $traduzione_sitemap;
-            }
-        }
-    }
+    /* [15/11/2026] Solo le due lingue gestite: niente URL ne' hreflang per una lingua che il plugin non gestisce.
+       Si confronta direttamente con la lingua del sito e con la traduzione, senza costruire un elenco. */
+    $sito_sm = function_exists('mee_lang_lingua_del_sito') ? (string) mee_lang_lingua_del_sito() : '';
+    $trad_sm = function_exists('mee_lang_lingua_traduzione') ? (string) mee_lang_lingua_traduzione() : '';
 
     $ids = get_posts(array(
         'post_type' => $tipi,
@@ -214,7 +167,7 @@ function mee_lang_sitemap_genera_xml() {
         $id_post = (int) $id_post;
         $lingua = mee_lang_sitemap_lingua_post($id_post);
 
-        if ($attive_sitemap && !in_array($lingua, $attive_sitemap, true)) {
+        if ('' !== $sito_sm && $lingua !== $sito_sm && $lingua !== $trad_sm) {
             continue;
         }
 
@@ -243,7 +196,7 @@ function mee_lang_sitemap_genera_xml() {
             $id_traduzione = (int) $id_traduzione;
             $lingua_traduzione = mee_lang_sitemap_lingua_post($id_traduzione);
 
-            if ($attive_sitemap && !in_array($lingua_traduzione, $attive_sitemap, true)) {
+            if ('' !== $sito_sm && $lingua_traduzione !== $sito_sm && $lingua_traduzione !== $trad_sm) {
                 continue;
             }
 

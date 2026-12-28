@@ -37,9 +37,10 @@ function mee_lang_quando_pronta() {
 /**
  * [11/11/2026] LE LINGUE CHE SI VOGLIONO RIVEDERE PRIMA DI PUBBLICARE.
  *
- * «uno che non conosce la lingua non puo' giudicarla: metto
- * in revisione l'italiano e l'olandese, che so leggere, e lascio andare il
- * tedesco». Le lingue in questo elenco restano in bozza anche quando la scelta
+ * «uno che non conosce la lingua non puo' giudicarla: metto in revisione
+ * la lingua che so leggere, e lascio andare l'altra». Con due sole lingue
+ * (quella del sito e la traduzione) l'elenco contiene al massimo quelle due.
+ * Le lingue in questo elenco restano in bozza anche quando la scelta
  * generale e' «pubblica subito».
  *
  * @return string[] Codici delle lingue da rivedere (vuoto = nessuna).

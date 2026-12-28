@@ -287,8 +287,9 @@ if ( ! function_exists( 'mee_lang_url_da_indirizzo' ) ) {
 /**
  * [6/11/2026] Indirizzo senza prefisso con lo stesso slug nelle due lingue: conta la lingua del sito.
  *
- * Su Breed /madonne-ed-altro/ esiste in inglese, olandese e italiano: WordPress prendeva
- * l'ultima, cioe' la copia italiana. Le pagine dentro altre pagine si lasciano a WordPress.
+ * Su Breed /madonne-ed-altro/ esisteva in due lingue (la lingua del sito e la traduzione):
+ * WordPress prendeva l'ultima, cioe' la copia sbagliata. Le pagine dentro altre pagine si
+ * lasciano a WordPress.
  *
  * @param array $vars Le variabili della richiesta.
  * @return array Le variabili, con la copia giusta se c'e'.

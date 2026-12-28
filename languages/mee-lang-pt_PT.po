@@ -3,7 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mee-lang\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mee-lang\n"
-"POT-Creation-Date: 2026-11-15T12:32:04+00:00\n"
+"POT-Creation-Date: 2026-11-15 12:32+0000\n"
+"PO-Revision-Date: 2026-12-28 12:00+0000\n"
 "Language: pt_PT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1265,8 +1266,8 @@ msgid "Language to add"
 msgstr "Idioma a adicionar"
 
 #: includes/pannello.php:1083
-msgid "Add language"
-msgstr "Adicionar idioma"
+msgid "Save language"
+msgstr "Guardar idioma"
 
 #: includes/pannello.php:1102
 msgid "Pages"

@@ -883,20 +883,23 @@ function mee_lang_links_traduzioni( $post_id ) {
 	   spenta non ha un indirizzo da dare a Google ne' al visitatore. */
 	$sito       = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
-	foreach ( mee_lang_gruppo( $post_id ) as $lingua => $id ) {
-		if ( (string) $lingua !== $sito && (string) $lingua !== $traduzione ) {
+	$gruppo     = mee_lang_gruppo( $post_id );
+	/* Si leggono direttamente le due chiavi della coppia: nessun ciclo su tutto il gruppo. */
+	foreach ( array( $sito, $traduzione ) as $lingua ) {
+		if ( '' === $lingua || ! isset( $gruppo[ $lingua ] ) ) {
 			continue;
 		}
+		$id = (int) $gruppo[ $lingua ];
 		/* Una copia in bozza risponde 404: non e' un indirizzo da dare a Google ne'
 		   al visitatore (hreflang, selettore). Il post che si sta guardando resta. */
-		if ( (int) $id !== (int) $post_id && 'publish' !== get_post_status( (int) $id ) ) {
+		if ( $id !== (int) $post_id && 'publish' !== get_post_status( $id ) ) {
 			continue;
 		}
-		$url = get_permalink( (int) $id );
+		$url = get_permalink( $id );
 		if ( ! is_string( $url ) || '' === $url ) {
 			continue;
 		}
-		$links[ (string) $lingua ] = esc_url( $url );
+		$links[ $lingua ] = esc_url( $url );
 	}
 	/* Le pagine senza copia servite in ogni lingua (carrello e cassa WooCommerce) passano
 	   da questo filtro: chi risponde aggiunge solo le lingue gestite, che sono le uniche

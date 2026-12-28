@@ -1219,8 +1219,8 @@ msgid "Language to add"
 msgstr "Lingua da aggiungere"
 
 #: includes/pannello.php:1083
-msgid "Add language"
-msgstr "Aggiungi lingua"
+msgid "Save language"
+msgstr "Salva lingua"
 
 #: includes/pannello.php:1102
 msgid "Pages"
