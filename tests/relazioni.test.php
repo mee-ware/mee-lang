@@ -270,6 +270,7 @@ $id_en = post_finto( 2, 'About us', 'about-us' );
 update_post_meta( $id_en, 'mee_lang', 'en' );
 update_post_meta( $id_it, 'mee_lang_gruppo', array( 'it' => 1, 'en' => 2 ) );
 update_post_meta( $id_en, 'mee_lang_gruppo', array( 'it' => 1, 'en' => 2 ) );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en'; // a due lingue: 'en' e' la lingua di traduzione di questo test
 ok( mee_lang_lingue_del_gruppo( $id_en ) === array( 'it', 'en' ), 'le lingue del gruppo sono tutte quelle del gruppo' );
 ok( mee_lang_gruppo( 0 ) === array(), 'un ID senza senso non fa nascere un gruppo' );
 
@@ -306,6 +307,8 @@ update_post_meta( $id_en_pub, 'mee_lang_base', 10 );
  * 3. Creazione della traduzione                                    *
  * ---------------------------------------------------------------- */
 echo "crea traduzione\n";
+// Precondizione del modello a due lingue: la lingua di traduzione e' l'unica, 'de' (il test sotto la cambia).
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
 
 $id_orig = post_finto( 20, 'Menu di Natale', 'menu-di-natale' );
 azzera_meta( $id_orig );
@@ -352,9 +355,11 @@ ok( mee_lang_crea_traduzione( 0, 'de' ) === 0, 'un ID senza senso non crea nient
 
 /* Un ID morto nel gruppo non conta come traduzione: la lingua si puo' rifare. */
 update_post_meta( $id_orig, 'mee_lang_gruppo', array( 'it' => 20, 'de' => $id_de, 'en' => 7777 ) );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 ok( mee_lang_crea_traduzione( 20, 'en' ) > 0, 'un ID morto nel gruppo non blocca la lingua nuova' );
 
 /* Con un titolo tradotto il titolo e' quello. */
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'es';
 $id_es = mee_lang_crea_traduzione( 20, 'es', 'Menù de Navidad' );
 ok( $id_es > 0 && get_post( $id_es )->post_title === 'Menù de Navidad', 'con un titolo tradotto si usa quello' );
 ok( get_post( $id_es )->post_name === 'menu-di-natale-es', 'lo slug resta originale + lingua' );
@@ -365,6 +370,7 @@ update_post_meta( $id_dsk_it, 'mee_lang', 'it' );
 $id_mobile_it = post_finto( 110, 'Menu mobile', 'menu-mobile', 'draft', 'page', '<p>Menu mobile</p>' );
 update_post_meta( $id_mobile_it, 'tdc_is_mobile_template', '1' );
 update_post_meta( $id_dsk_it, 'tdc_mobile_template_id', $id_mobile_it );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 $id_dsk_en = mee_lang_crea_traduzione( $id_dsk_it, 'en', 'Menu EN' );
 ok( $id_dsk_en > 0, 'la copia desktop inglese nasce (ID ' . $id_dsk_en . ')' );
 ok( (int) get_post_meta( $id_dsk_en, 'tdc_mobile_template_id', true ) > 0, 'LA COPIA HA LA SUA MOBILE' );
@@ -433,6 +439,9 @@ $GLOBALS['__cestinati'] = array();
 ok( mee_lang_elimina_traduzione( $id_estraneo ) === false, 'un post fuori dal gruppo non si cestina' );
 ok( $GLOBALS['__cestinati'] === array(), 'e non finisce nel cestino' );
 
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
+ok( mee_lang_crea_traduzione( 20, 'pt', 'Menu de Natal' ) === 0, 'una terza lingua non nasce: con una sola lingua di traduzione (de) il portoghese si rifiuta' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'pt';
 $id_pt = mee_lang_crea_traduzione( 20, 'pt', 'Menu de Natal' );
 ok( $id_pt > 0, 'la copia portoghese nasce' );
 ok( mee_lang_elimina_traduzione( $id_pt ) === true, 'la copia si puo\' cestinare' );
@@ -477,6 +486,7 @@ update_post_meta( $id_it2, '_thumbnail_id', 42 );
 $GLOBALS['__termini'][ $id_it2 ]['category'] = array( 7, 8 );
 $GLOBALS['__tassonomie'][ $id_it2 ]          = array( 'category' );
 
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
 $copia_de2 = mee_lang_crea_traduzione( $id_it2, 'de' );
 ok( $copia_de2 > 0, 'la copia tedesca nasce (ID ' . $copia_de2 . ')' );
 ok( (int) get_post_meta( $copia_de2, '_thumbnail_id', true ) === 42, 'LA FOTO IN EVIDENZA e\' nella copia' );
@@ -484,6 +494,7 @@ ok( $GLOBALS['__termini'][ $copia_de2 ]['category'] === array( 7, 8 ), 'LE TASSO
 ok( (string) get_post_meta( $copia_de2, 'mee_lang_impronta', true ) === mee_lang_impronta( $id_it2 ), 'sulla copia c\'e\' l\'impronta dell\'originale' );
 ok( mee_lang_da_aggiornare( $copia_de2 ) === false, 'APPENA CREATA la copia NON e\' da aggiornare' );
 
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'fr';
 $copia_fr2 = mee_lang_crea_traduzione( $id_it2, 'fr', 'Prix' );
 ok( $copia_fr2 > 0, 'anche la copia francese nasce' );
 ok( mee_lang_da_aggiornare( $copia_fr2 ) === false, 'anche la francese appena creata non e\' da aggiornare' );
@@ -513,6 +524,7 @@ ok( mee_lang_da_aggiornare( $copia_fr2 ) === false, 'DOPO mee_lang_segna_aggiorn
 /* Una copia senza impronta (creata da una versione vecchia del plugin, o con
    il meta perso) si segnala come vecchia: meglio un avviso in piu' che una
    traduzione dimenticata. */
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'es';
 $copia_es2 = mee_lang_crea_traduzione( $id_it2, 'es' );
 delete_post_meta( $copia_es2, 'mee_lang_impronta' );
 ok( mee_lang_da_aggiornare( $copia_es2 ) === true, 'una copia senza impronta si segnala come da aggiornare' );
@@ -541,6 +553,7 @@ update_post_meta( $id_base3, '_yoast_wpseo_title', 'SEO base' );
 $GLOBALS['__termini'][ $id_base3 ]['category'] = array( 1, 2 );
 $GLOBALS['__tassonomie'][ $id_base3 ]          = array( 'category' );
 
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 $copia_en3 = mee_lang_crea_traduzione( $id_base3, 'en', 'Spring' );
 ok( $copia_en3 > 0, 'la copia inglese nasce' );
 ok( mee_lang_da_aggiornare( $copia_en3 ) === false, 'appena nata non e\' da aggiornare' );
@@ -610,6 +623,7 @@ echo "rifai copia con i blocchi a mano\n";
 $id_base_b = post_finto( 80, 'Chi siamo', 'chi-siamo-b', 'publish', 'page', "<p>Chi siamo nati nel 1990.</p>\n<p>Venite a trovarci in centro.</p>" );
 azzera_meta( $id_base_b );
 update_post_meta( $id_base_b, 'mee_lang', 'it' );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 $copia_b = mee_lang_crea_traduzione( $id_base_b, 'en' );
 ok( $copia_b > 0, 'la copia nasce (ID ' . $copia_b . ')' );
 

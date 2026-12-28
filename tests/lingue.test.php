@@ -36,20 +36,21 @@ $disp = mee_lang_lingue_disponibili();
 ok( isset( $disp['it'], $disp['en'], $disp['de'] ), 'l\'elenco contiene it, en, de' );
 ok( count( $disp ) >= 30, 'l\'elenco ha almeno 30 lingue' );
 
-/* --- lingue attive --- */
-ok( mee_lang_lingue_attive() === array( 'it' ), 'senza scelte: solo la lingua del sito' );
+/* --- lingua del sito e lingua di traduzione (a due lingue, niente elenco) --- */
+// Il modello e' di due lingue: la lingua del sito e UNA lingua di traduzione (opzione mee_lang_lingua_traduzione).
+ok( mee_lang_lingua_traduzione() === '', 'senza scelte: nessuna lingua di traduzione' );
 
 $GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
-ok( mee_lang_lingue_attive() === array( 'it', 'en' ), 'con en impostata, le lingue attive sono it e en' );
+ok( mee_lang_lingua_del_sito() === 'it' && mee_lang_lingua_traduzione() === 'en', 'con en impostata: sito it, traduzione en' );
 
 $GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'it';
-ok( mee_lang_lingue_attive() === array( 'it' ), 'se la traduzione e\' uguale al sito, resta solo una lingua' );
+ok( mee_lang_lingua_traduzione() === '', 'se la traduzione e\' uguale al sito, non c\'e\' una seconda lingua' );
 
 $GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'xx';
-ok( mee_lang_lingue_attive() === array( 'it' ), 'una lingua inventata (xx) non entra' );
+ok( mee_lang_lingua_traduzione() === '', 'una lingua inventata (xx) non entra' );
 
 $GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'EN';
-ok( mee_lang_lingue_attive() === array( 'it', 'en' ), 'il codice scritto in maiuscolo vale lo stesso' );
+ok( mee_lang_lingua_traduzione() === 'en', 'il codice scritto in maiuscolo vale lo stesso' );
 
 /* --- nomi nativi --- */
 ok( mee_lang_nome_nativo( 'de' ) === 'Deutsch', 'il tedesco si chiama Deutsch, non German' );

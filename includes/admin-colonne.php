@@ -209,9 +209,6 @@ function mee_lang_admin_colonna_valore( $colonna, $post_id ) {
 function mee_lang_admin_lingua_pannello() {
 	$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 	$scelta = function_exists( 'get_user_meta' ) && function_exists( 'get_current_user_id' ) ? (string) get_user_meta( get_current_user_id(), 'mee_lang_pannello_lingua', true ) : '';
-	if ( 'all' === $scelta ) {
-		return '';
-	}
 	/* La lingua scelta deve essere una della coppia: l'originale o l'unica traduzione. */
 	if ( '' !== $scelta && $scelta !== $sito && ( ! function_exists( 'mee_lang_lingua_traduzione' ) || $scelta !== (string) mee_lang_lingua_traduzione() ) ) {
 		return $sito;
@@ -260,7 +257,6 @@ function mee_lang_admin_filtro() {
 	?>
 	<label for="mee-lang-filtro" class="screen-reader-text"><?php esc_html_e( 'Filter by language', 'mee-lang' ); ?></label>
 	<select name="mee_lang_filtro" id="mee-lang-filtro">
-		<option value=""><?php esc_html_e( 'All languages', 'mee-lang' ); ?></option>
 		<?php foreach ( $attive as $codice ) : ?>
 			<?php
 			$codice = strtolower( (string) $codice );
@@ -297,6 +293,9 @@ function mee_lang_admin_filtro_query( $query ) {
 	}
 	if ( isset( $_GET['mee_lang_filtro'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter, no state change
 		$lingua = sanitize_key( wp_unslash( $_GET['mee_lang_filtro'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter, no state change
+		if ( '' === $lingua ) {
+			$lingua = mee_lang_admin_lingua_pannello(); // niente "tutte le lingue": si resta su una delle due
+		}
 	} else {
 		/* [19/11/2026] Senza scelta nella tendina, l'elenco principale segue la lingua del pannello. */
 		$lingua = ( isset( $GLOBALS['pagenow'] ) && 'edit.php' === $GLOBALS['pagenow'] && $query->is_main_query() && in_array( (string) $query->query_vars['post_type'], mee_lang_admin_tipi_colonna(), true ) ) ? mee_lang_admin_lingua_pannello() : '';
@@ -470,8 +469,7 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		$bandiere    = (bool) get_option( 'mee_lang_selettore_bandiere', 1 );
 		/* [19/11/2026] La tendina cambia la lingua del PANNELLO e resta sulla stessa pagina (prima portava alle home del sito). */
 		$pannello    = mee_lang_admin_lingua_pannello();
-		$voci[]      = array( 'codice' => 'all', 'nome' => __( 'All languages', 'mee-lang' ), 'bandiera' => '' );
-		$attuale_cod = '' === $pannello ? 'all' : $pannello;
+		$attuale_cod = $pannello;
 		$attuale     = $voci[0];
 		foreach ( $voci as $indice => $voce ) {
 			$voci[ $indice ]['url'] = wp_nonce_url( add_query_arg( 'mee_lang_pannello', (string) $voce['codice'] ), 'mee_lang_pannello' );
@@ -483,7 +481,7 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 			return ( (string) $b['codice'] === (string) $attuale['codice'] ) <=> ( (string) $a['codice'] === (string) $attuale['codice'] );
 		} );
 		foreach ( $voci as $voce ) {
-			$scritta = $sigla && 'all' !== $voce['codice'] ? strtoupper( (string) $voce['codice'] ) : (string) $voce['nome']; // sigla maiuscola (IT, NL, EN)
+			$scritta = $sigla ? strtoupper( (string) $voce['codice'] ) : (string) $voce['nome']; // sigla maiuscola (EN, IT)
 			/* [15/11/2026] La bandierina e' un'emoji: senza wp-exclude-emoji WordPress la cambia in un'immagine che non carica (icona rotta nella barra nera). */
 			$bandierina = ( $bandiere && '' !== (string) $voce['bandiera'] ) ? '<span class="wp-exclude-emoji">' . esc_html( (string) $voce['bandiera'] ) . '</span> ' : '';
 			$e_attuale = (string) $voce['codice'] === (string) $attuale['codice'];

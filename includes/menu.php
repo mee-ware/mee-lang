@@ -8,6 +8,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Un altro plugin per le lingue (WPML, Polylang, TranslatePress) e' attivo?
+ *
+ * Allora comanda lui sui menu: mee-lang non tocca le voci di navigazione, cosi'
+ * due plugin non riscrivono lo stesso menu. Definita qui solo se nessuno l'ha
+ * gia' definita (le prove la sostituiscono con una finta).
+ *
+ * @return bool
+ */
+if ( ! function_exists( 'mee_lang_altro_plugin_attivo' ) ) {
+	function mee_lang_altro_plugin_attivo() {
+		return defined( 'ICL_SITEPRESS_VERSION' ) || defined( 'POLYLANG_VERSION' ) || function_exists( 'pll_current_language' ) || class_exists( 'TRP_Translate_Press' );
+	}
+}
+
+/**
  * [5/11/2026] Nel posto del menu si mette il menu di quella lingua, se l'import ne ha portato uno:
  * in WPML ogni lingua ha il suo menu e le voci possono essere diverse ("Contatti", non "Contact").
  *
@@ -15,6 +30,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array
  */
 function mee_lang_menu_posizioni_nella_lingua( $posizioni ) {
+	if ( mee_lang_altro_plugin_attivo() ) {
+		return $posizioni;
+	}
 	if ( ! is_array( $posizioni ) || ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
 		return $posizioni;
 	}
@@ -57,6 +75,9 @@ function mee_lang_menu_id_dall_argomento( $menu ) {
 }
 
 function mee_lang_menu_argomento_nella_lingua( $args ) {
+	if ( mee_lang_altro_plugin_attivo() ) {
+		return $args;
+	}
 	if ( ! is_array( $args ) || ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
 		return $args;
 	}
@@ -99,6 +120,9 @@ function mee_lang_menu_argomento_nella_lingua( $args ) {
  * @return array
  */
 function mee_lang_menu_nella_lingua( $voci, $argomenti = null ) {
+	if ( mee_lang_altro_plugin_attivo() ) {
+		return $voci;
+	}
 	// 1. Se $voci non e' un array o e' vuoto: return $voci.
 	if ( ! is_array( $voci ) || empty( $voci ) ) {
 		return $voci;
@@ -159,6 +183,9 @@ function mee_lang_menu_nella_lingua( $voci, $argomenti = null ) {
  * @return array
  */
 function mee_lang_menu_blocco_nella_lingua( $dati_blocco ) {
+	if ( mee_lang_altro_plugin_attivo() ) {
+		return $dati_blocco;
+	}
 	if ( ! is_array( $dati_blocco ) || ! isset( $dati_blocco['blockName'] ) ) {
 		return $dati_blocco;
 	}
@@ -263,6 +290,9 @@ function mee_lang_menu_blocco_nella_lingua( $dati_blocco ) {
  * @return mixed
  */
 function mee_lang_menu_blocchi_figli_nella_lingua( $inner_blocks ) {
+	if ( mee_lang_altro_plugin_attivo() ) {
+		return $inner_blocks;
+	}
 	if ( ! is_iterable( $inner_blocks ) ) {
 		return $inner_blocks;
 	}

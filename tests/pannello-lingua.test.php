@@ -1,7 +1,7 @@
 <?php
-/* [19/11/2026] Lingua del pannello: la tendina nella barra nera cambia la lingua del pannello e resta sulla stessa
-   pagina (preferenza per utente, con gettone); gli elenchi mostrano di serie quella lingua, con All languages ancora
-   disponibile; la scritta in alto segue la stessa lingua. */
+/* [19/11/2026] Lingua del pannello, modello a DUE lingue (sito: en, traduzione: it).
+   La tendina nella barra nera cambia la lingua del pannello e resta sulla stessa pagina (preferenza per utente, con
+   gettone). Gli elenchi mostrano sempre UNA delle due lingue, mai «tutte». */
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'MEE_LANG_ADMIN_COLONNE', true );
 define( 'MEE_LANG_EDITOR_METABOX', true );
@@ -31,11 +31,9 @@ function wp_nonce_url( $u, $a ) { return $u . '&_wpnonce=gettone-' . $a; }
 function check_admin_referer( $a ) { if ( 'gettone-' . $a !== ( $_GET['_wpnonce'] ?? '' ) ) { throw new Exception( 'gettone' ); } return true; }
 function wp_safe_redirect( $u ) { $GLOBALS['__redirect'] = $u; return true; }
 function mee_lang_lingua_del_sito() { return 'en'; }
+function mee_lang_lingua_traduzione() { return 'it'; }
 if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
-	function mee_lang_lingue_attive() {
-		return array( 'en', 'it' );
 	}
-}
 function mee_lang_lingua_del_post( $id ) { return ''; }
 function mee_lang_nome_nativo( $c ) { return array( 'en' => 'English', 'nl' => 'Nederlands', 'it' => 'Italiano' )[ $c ] ?? $c; }
 function mee_lang_selettore_elenco() { return ''; }
@@ -49,38 +47,44 @@ function verifica( $c, $t ) { global $ko; echo ( $c ? '  ok   ' : '  NO   ' ) . 
 
 /* (a) La tendina nella barra nera porta alla stessa pagina con la lingua scelta, non alla home del sito. */
 $b = new Barra(); mee_lang_admin_barra_lingue( $b );
-$nl = $b->nodi['mee-lang-lingue-nl']['href'] ?? '';
-verifica( false !== strpos( $nl, '/wp-admin/edit.php' ) && false !== strpos( $nl, 'mee_lang_pannello=nl' ) && false !== strpos( $nl, '_wpnonce=' ), 'la voce nl della barra nera resta nel pannello, con il gettone' );
-verifica( isset( $b->nodi['mee-lang-lingue-all'] ), 'nella barra nera c\'e\' anche All languages' );
-update_user_meta( 7, 'mee_lang_pannello_lingua', 'nl' );
+$it = $b->nodi['mee-lang-lingue-it']['href'] ?? '';
+verifica( false !== strpos( $it, '/wp-admin/edit.php' ) && false !== strpos( $it, 'mee_lang_pannello=it' ) && false !== strpos( $it, '_wpnonce=' ), 'la voce it della barra nera resta nel pannello, con il gettone' );
+verifica( ! isset( $b->nodi['mee-lang-lingue-all'] ) && ! isset( $b->nodi['mee-lang-lingue-'] ), 'nella barra nera NON c\'e\' All languages' );
+update_user_meta( 7, 'mee_lang_pannello_lingua', 'it' );
 $_GET = array();
 $b = new Barra(); mee_lang_admin_barra_lingue( $b );
-verifica( false !== strpos( $b->nodi['mee-lang-lingue']['title'] ?? '', 'Nederlands' ), 'in vista nella barra nera c\'e\' la lingua scelta (Nederlands)' );
+verifica( false !== strpos( $b->nodi['mee-lang-lingue']['title'] ?? '', 'Italiano' ), 'in vista nella barra nera c\'e\' la lingua scelta (Italiano)' );
 
-/* (b) L'elenco mostra di serie la lingua scelta; All languages resta possibile. */
+/* (b) L'elenco mostra sempre una delle due lingue, anche con il filtro vuoto a mano. */
 $q = new Query(); mee_lang_admin_filtro_query( $q );
-verifica( false !== strpos( json_encode( $q->get( 'meta_query' ) ), '"nl"' ), 'l\'elenco degli articoli mostra di serie solo nl' );
+verifica( false !== strpos( json_encode( $q->get( 'meta_query' ) ), '"it"' ), 'l\'elenco degli articoli mostra di serie la lingua scelta (it)' );
 $_GET = array( 'mee_lang_filtro' => '' );
 $q = new Query(); mee_lang_admin_filtro_query( $q );
-verifica( '' === $q->get( 'meta_query' ), 'con All languages l\'elenco mostra tutte le lingue' );
+verifica( false !== strpos( json_encode( $q->get( 'meta_query' ) ), '"it"' ), 'un filtro vuoto a mano NON mostra tutte le lingue: resta su quella del pannello' );
 $_GET = array();
 update_user_meta( 7, 'mee_lang_pannello_lingua', 'en' );
 $q = new Query(); mee_lang_admin_filtro_query( $q );
 verifica( false !== strpos( json_encode( $q->get( 'meta_query' ) ), 'NOT EXISTS' ), 'nella lingua del sito si vedono anche gli articoli mai passati da mee-lang' );
 
-/* (c) [28/11/2026] mee_lang_admin_avviso_editor tolta (d397b0d): la lingua sta nel selettore della barra in alto. */
+/* (c) Una preferenza salvata con una lingua fuori coppia (o la vecchia «all») ricade sulla lingua del sito. */
+update_user_meta( 7, 'mee_lang_pannello_lingua', 'all' );
+verifica( 'en' === mee_lang_admin_lingua_pannello(), 'la vecchia preferenza «all» ricade sulla lingua del sito' );
+update_user_meta( 7, 'mee_lang_pannello_lingua', 'fr' );
+verifica( 'en' === mee_lang_admin_lingua_pannello(), 'una lingua fuori coppia (fr) ricade sulla lingua del sito' );
+
+/* (d) [28/11/2026] mee_lang_admin_avviso_editor tolta (d397b0d): la lingua sta nel selettore della barra in alto. */
 update_user_meta( 7, 'mee_lang_pannello_lingua', 'it' );
 
 /* Il salvataggio finisce con exit: le ultime verifiche girano nello shutdown. */
-$_GET = array( 'mee_lang_pannello' => 'nl', '_wpnonce' => 'falso' );
+$_GET = array( 'mee_lang_pannello' => 'en', '_wpnonce' => 'falso' );
 $respinto = false;
 try { mee_lang_admin_salva_lingua_pannello(); } catch ( Exception $e ) { $respinto = true; }
 verifica( $respinto && 'it' === get_user_meta( 7, 'mee_lang_pannello_lingua' ), 'senza gettone giusto la lingua non cambia' );
 register_shutdown_function( function () {
 	global $ko;
-	verifica( 'nl' === get_user_meta( 7, 'mee_lang_pannello_lingua' ) && '/wp-admin/edit.php?post_type=page' === ( $GLOBALS['__redirect'] ?? '' ), 'la scelta si salva per l\'utente e si torna sulla stessa pagina' );
+	verifica( 'en' === get_user_meta( 7, 'mee_lang_pannello_lingua' ) && '/wp-admin/edit.php?post_type=page' === ( $GLOBALS['__redirect'] ?? '' ), 'la scelta si salva per l\'utente e si torna sulla stessa pagina' );
 	echo $ko ? "\n$ko prove ROSSE\n" : "\nTUTTO VERDE\n";
 	exit( $ko ? 1 : 0 );
 } );
-$_GET = array( 'mee_lang_pannello' => 'nl', '_wpnonce' => 'gettone-mee_lang_pannello' );
+$_GET = array( 'mee_lang_pannello' => 'en', '_wpnonce' => 'gettone-mee_lang_pannello' );
 mee_lang_admin_salva_lingua_pannello();

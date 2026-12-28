@@ -83,6 +83,9 @@ if ( ! function_exists( 'mee_lang_selettore_bandiere' ) ) {
 		);
 
 		/* Le bandiere si mostrano solo per la coppia gestita (lingua del sito + traduzione). */
+
+		/* Chi vuole un'altra bandiera (per esempio per l'italiano) la cambia dal filtro, senza una versione nuova del plugin. */
+		$bandiere = apply_filters( 'mee_lang_selettore_bandiere', $bandiere );
 		return $bandiere;
 	}
 }

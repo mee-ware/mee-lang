@@ -180,9 +180,14 @@ $_GET['lang'] = 'en';
 ok( mee_lang_lingua_corrente() === 'en', 'senza meta, ?lang=en decide la lingua' );
 
 unset( $_GET['lang'] );
+// Precondizione a due lingue: la lingua di traduzione e' 'de' per queste due asserzioni.
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'de';
 $_REQUEST['lang'] = 'de';
 ok( mee_lang_lingua_corrente() === 'de', '?lang=de passa anche da $_REQUEST' );
+$_REQUEST['lang'] = 'fr';
+ok( mee_lang_lingua_corrente() === 'it', 'una terza lingua (fr) non passa: si ricade sulla lingua del sito' );
 unset( $_REQUEST['lang'] );
+$GLOBALS['__opzioni']['mee_lang_lingua_traduzione'] = 'en';
 vai_su( 20 );
 
 /* Polylang, se c'e'. */

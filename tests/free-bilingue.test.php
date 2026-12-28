@@ -50,7 +50,8 @@ ok( 'base' === mee_lang_lingua_traduzione_non_valida( 'en' ), 'la lingua del sit
 
 echo "\nnel codice del Free non c'e' nessun importatore\n";
 $tutto = implode( "\n", $free );
-foreach ( glob( $radice . '/assets/{css,js}/*.{css,js}', GLOB_BRACE ) as $f ) {
+// Due glob invece di GLOB_BRACE: la costante manca nelle build PHP senza glibc (es. php-wasm). Stessi file.
+foreach ( array_merge( glob( $radice . '/assets/css/*.css' ), glob( $radice . '/assets/js/*.js' ) ) as $f ) {
 	if ( ! in_array( basename( $f ), array( 'editor-metabox.js', 'editor-inline-gutenberg.js' ), true ) ) {
 		$tutto .= "\n" . $taglia( file_get_contents( $f ) );
 	}
@@ -67,7 +68,7 @@ ok( false === strpos( $free['mee-lang.php'], 'lettori' ), 'mee-lang.php non cari
 echo "\nla scheda Lingue sceglie la lingua di traduzione\n";
 $scheda = mee_estrai( $free['pannello.php'], 'mee_lang_vista_lingue' ) . mee_estrai( $free['pannello.php'], 'mee_lang_vista_lingua_di_traduzione' );
 ok( false !== strpos( $scheda, 'mee_lang_imposta_lingua_traduzione' ) && false !== strpos( $scheda, "'Translation language'" ), 'c\'e\' il menu della lingua di traduzione nella scheda Lingue' );
-ok( 1 === substr_count( $tutto, 'mee-table.com/mee-lang\'' ), 'un solo link a mee-lang Pro in tutto il Free' );
+ok( 0 === substr_count( $tutto, 'mee-table.com/mee-lang\'' ) && false === stripos( $tutto, 'mee-lang pro' ), 'nessun link e nessun nome di mee-lang Pro nel Free (le edizioni a pagamento non si nominano)' );
 
 echo $ko ? "\n$ko prove ROSSE\n" : "\nTUTTO VERDE\n";
 exit( $ko ? 1 : 0 );

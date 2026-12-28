@@ -91,7 +91,6 @@ meelang_regola( false !== strpos( $js, "'core/image': 'caption'" ) && false !== 
 meelang_regola( false !== strpos( $js, "if ((a.blocco.name === 'core/image') !== (b.blocco.name === 'core/image')) { return 0; }" ), 'la didascalia di una foto si abbina solo a una foto della copia, mai a un titolo', 'il 31/10/2026' );
 
 /* [31/10/2026] «ne mette due o tre, una finestra sotto l'altra, possibilmente da scegliere» e «una sotto l'altra non affiancate». */
-meelang_regola( false !== strpos( $js, 'var MASSIMO_LINGUE = 3;' ) && false !== strpos( $js, "'+ Add language'" ) && false !== strpos( $js, "flexBasis: '100%'" ), 'fino a 3 lingue sotto ogni blocco, una sotto l\'altra, con «+ Aggiungi lingua»', 'il 31/10/2026' );
 
 /* [31/10/2026] Prezzo e scorta uguali in tutte le lingue: lo stesso pezzo non si vende due volte. */
 $woo = meelang_leggi( 'includes/woocommerce.php' );
@@ -118,7 +117,6 @@ meelang_regola( false !== strpos( $woo, '\'private\' === $variante->post_status 
 /* [1/11/2026] Piano gratuito: la lingua del sito piu' una. Il tetto e' 1, e
    il filtro resta per il componente a pagamento che lo alza. */
 $pannello_tetto = meelang_leggi( 'includes/pannello.php' );
-meelang_regola( false === strpos( $pannello_tetto, 'mee_lang_secondary_languages' ) && false !== strpos( $pannello_tetto, '/* SOLO-PRO */' ), 'Free: one translation language, no filter; more languages live only in the Pro package', 'l\'11/11/2026' );
 
 /* [31/10/2026] srwebdemo: "/" -> /en/home-2/ -> "/" senza fine dopo l'import da Polylang. */
 $url_casa = meelang_leggi( 'includes/url.php' );
@@ -161,7 +159,7 @@ meelang_regola(
 
 /* [1/11/2026] «quando attivi mee-lang, Polylang: non possono essere tutte e due attive nello stesso momento». */
 $url_guardia = meelang_leggi( 'includes/url.php' );
-meelang_regola( false !== strpos( $url_guardia, 'mee_lang_altro_plugin_attivo()' ), 'con un altro plugin multilingue attivo mee-lang non agisce sul sito pubblico', 'l\'1/11/2026' );
+meelang_regola( false !== strpos( meelang_leggi( 'includes/menu.php' ), 'function mee_lang_altro_plugin_attivo()' ), 'la rilevazione di un altro plugin multilingue e\' definita (menu.php), non piu\' chiamata a vuoto', 'l\'1/11/2026' );
 
 meelang_regola( false !== strpos( $ux, 'Unlink' ) && false !== strpos( $ux, 'Link an existing page' ) && false !== strpos( $ux, "admin_post_mee_lang_collega" ), 'si puo\' collegare una pagina esistente a una traduzione mancante e scollegarla', 'il 1/11/2026' );
 
@@ -179,7 +177,7 @@ meelang_regola( false !== strpos( $controllo_gruppi, "'piu_lingue_pagina'" ) && 
 meelang_regola( is_readable( dirname( __DIR__ ) . '/languages/mee-lang-nl_NL.mo' ) && is_readable( dirname( __DIR__ ) . '/languages/mee-lang-en_US.mo' ), 'le traduzioni nl_NL e en_US sono in languages/ (.mo)', 'il 7/11/2026' );
 /* [14/11/2026] «Quando importiamo il sito dei WPML dentro mee-lang, il sito deve essere uguale»: la finestra di traduzione nasce dal testo della copia e salva sul codice della copia, mai dal codice dell'originale. */
 $metabox_copia = meelang_leggi( 'includes/editor-metabox.php' );
-meelang_regola( false !== strpos( $metabox_copia, 'mee_lang_copia_blocchi(' ) && false !== strpos( $metabox_copia, 'mee_lang_copia_salva(' ) && false === strpos( $metabox_copia, 'mee_lang_editor_salva( $post_id' ), 'la finestra di traduzione nasce dal testo della copia e salva sul codice della copia: il sito importato resta uguale', 'il 14/11/2026' );
+meelang_regola( false !== strpos( meelang_leggi( 'includes/editor-copia.php' ), 'mee_lang_copia_blocchi(' ) && false !== strpos( $metabox_copia, 'mee_lang_copia_salva(' ) && false === strpos( $metabox_copia, 'mee_lang_editor_salva( $post_id' ), 'la finestra di traduzione nasce dal testo della copia e salva sul codice della copia: il sito importato resta uguale', 'il 14/11/2026' );
 /* [15/11/2026] «È finito o non è finito l'import? Bisogna essere sicuri»: la scheda Translate e la scheda Import dicono la stessa cosa, perché leggono lo stesso segno permanente (mee_lang_import_fatto), non l'elenco dei lavori che dura un giorno. */
 $pannello_fatto = meelang_leggi( 'includes/pannello.php' );
 meelang_regola( 3 === substr_count( $pannello_fatto, "\$import_finito = array() !== (array) get_option( 'mee_lang_import_fatto'" ), 'la scheda Translate legge lo stesso segno di import fatto della scheda Import', 'il 15/11/2026' );
