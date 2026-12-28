@@ -221,13 +221,6 @@ msgstr "Er is geen tekst om te lezen op deze pagina."
 msgid "Reading now. Press again to stop."
 msgstr "Wordt nu voorgelezen. Druk nogmaals om te stoppen."
 
-#: includes/attivazione.php:238
-msgid ""
-"The free mee-lang was switched off by itself: the Pro version does "
-"everything."
-msgstr ""
-"De gratis mee-lang is vanzelf uitgeschakeld: de Pro-versie doet alles."
-
 #: includes/bozze.php:292
 msgid "Drafts to review"
 msgstr "Concepten om te beoordelen"
@@ -2374,13 +2367,6 @@ msgid ""
 msgstr ""
 "Elke taal die je toevoegt maakt een kopie van elk van je pagina's, berichten"
 " en producten: %1$s kopieën, ongeveer %2$s minuten werk."
-
-#: includes/pannello.php
-msgid "With your current content, %s more language runs comfortably."
-msgid_plural ""
-"With your current content, up to %s more languages run comfortably."
-msgstr[0] "Met je huidige inhoud werkt nog %s taal probleemloos."
-msgstr[1] "Met je huidige inhoud werken tot %s extra talen probleemloos."
 
 #: includes/pannello.php
 msgid "Show drafts"

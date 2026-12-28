@@ -221,14 +221,6 @@ msgstr "Auf dieser Seite ist kein Text zum Vorlesen vorhanden."
 msgid "Reading now. Press again to stop."
 msgstr "Wird vorgelesen. Erneut drücken zum Stoppen."
 
-#: includes/attivazione.php:238
-msgid ""
-"The free mee-lang was switched off by itself: the Pro version does "
-"everything."
-msgstr ""
-"Die kostenlose mee-lang-Version wurde von selbst deaktiviert: Die Pro-"
-"Version übernimmt alles."
-
 #: includes/bozze.php:292
 msgid "Drafts to review"
 msgstr "Zu überprüfende Entwürfe"
@@ -2414,14 +2406,6 @@ msgid ""
 msgstr ""
 "Jede Sprache, die Sie hinzufügen, erstellt eine Kopie jeder Ihrer Seiten, "
 "Beiträge und Produkte: %1$s Kopien, etwa %2$s Minuten Arbeit."
-
-#: includes/pannello.php
-msgid "With your current content, %s more language runs comfortably."
-msgid_plural ""
-"With your current content, up to %s more languages run comfortably."
-msgstr[0] "Mit Ihren aktuellen Inhalten läuft %s weitere Sprache problemlos."
-msgstr[1] ""
-"Mit Ihren aktuellen Inhalten laufen bis zu %s weitere Sprachen problemlos."
 
 #: includes/pannello.php
 msgid "Show drafts"
