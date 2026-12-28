@@ -57,3 +57,9 @@ No. mee-lang is bilingual by design: it translates your site from its main langu
 = 1.0.0 =
 
 First release.
+
+* Bilingual: the site language plus one translation language, with real pages (/de/page).
+* hreflang and x-default, title, meta description and image alt text per language, JSON-LD, Open Graph, sitemap, per-page noindex and an H1 check.
+* WooCommerce: products, variations, categories, cart and checkout.
+* Translation by hand or with DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model; glossary and translation memory.
+* "Listen to this page" button, read aloud by the browser voice.
