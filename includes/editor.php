@@ -126,7 +126,12 @@ function mee_lang_editor_tradotto( $copia_id, $blocco ) {
 
 	$indice = isset( $blocco['indice'] ) ? (int) $blocco['indice'] : -1;
 	$pezzi  = mee_lang_segmenti_da_tradurre( (string) $copia->post_content );
-	$base   = function_exists( 'mee_lang_metabox_originale' ) ? (int) mee_lang_metabox_originale( $copia_id ) : 0;
+	$base   = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $copia_id ) : 0;
+	/* mee_lang_base_id torna l'ID stesso quando una copia non ha una base (orfana): non e'
+	   un originale, quindi niente confronto con se stessa. */
+	if ( $base === $copia_id ) {
+		$base = 0;
+	}
 	$orig   = array();
 	if ( $base > 0 && is_object( get_post( $base ) ) ) {
 		$orig = mee_lang_segmenti_da_tradurre( (string) get_post( $base )->post_content );

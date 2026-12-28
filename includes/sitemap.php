@@ -245,6 +245,31 @@ function mee_lang_sitemap_pulisci_cache_stato($nuovo, $vecchio, $post) {
     delete_transient('mee_lang_sitemap_xml');
 }
 
+/**
+ * Svuota le cache che tengono questi dati: il transient della mappa del sito e
+ * la cache di pagina dei plugin di cache piu' diffusi. Si chiama dopo ogni
+ * azione del pannello e del collegamento mobile, cosi' la pagina che arriva dopo
+ * non mostra lo stato di prima. Ogni chiamata e' protetta: se il plugin di cache
+ * non c'e', non succede niente.
+ *
+ * @return void
+ */
+function mee_lang_controllo_cache_pulisci() {
+    delete_transient('mee_lang_sitemap_xml');
+
+    if (function_exists('rocket_clean_domain')) {
+        rocket_clean_domain();
+    }
+    if (function_exists('w3tc_flush_all')) {
+        w3tc_flush_all();
+    }
+    if (function_exists('wp_cache_clear_cache')) {
+        wp_cache_clear_cache();
+    }
+    /* LiteSpeed Cache ascolta questa azione; senza il plugin non fa niente. */
+    do_action('litespeed_purge_all');
+}
+
 add_action('save_post', 'mee_lang_sitemap_pulisci_cache');
 add_action('delete_post', 'mee_lang_sitemap_pulisci_cache');
 add_action('trash_post', 'mee_lang_sitemap_pulisci_cache');

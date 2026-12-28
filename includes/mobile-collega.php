@@ -232,9 +232,7 @@ if ( function_exists( 'add_action' ) ) {
 		delete_option( 'mee_lang_mobile_prima' );
 		update_option( 'mee_lang_mobile_spento', '1' );
 
-		if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
-			mee_lang_controllo_cache_pulisci();
-		}
+		mee_lang_controllo_cache_pulisci();
 	}
 
 	/**
@@ -248,9 +246,7 @@ if ( function_exists( 'add_action' ) ) {
 		mee_lang_mobile_collega_tutte();
 		update_option( 'mee_lang_mobile_collegate', '1' );
 
-		if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
-			mee_lang_controllo_cache_pulisci();
-		}
+		mee_lang_controllo_cache_pulisci();
 	}
 
 	/**

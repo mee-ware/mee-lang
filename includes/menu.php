@@ -18,9 +18,6 @@ function mee_lang_menu_posizioni_nella_lingua( $posizioni ) {
 	if ( ! is_array( $posizioni ) || ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
 		return $posizioni;
 	}
-	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-		return $posizioni;
-	}
 	$menu   = (array) get_option( 'mee_lang_menu_tradotti', array() );
 	$lingua = (string) mee_lang_lingua_corrente();
 	foreach ( $posizioni as $posto => $id ) {
@@ -63,9 +60,6 @@ function mee_lang_menu_argomento_nella_lingua( $args ) {
 	if ( ! is_array( $args ) || ( function_exists( 'is_admin' ) && is_admin() ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
 		return $args;
 	}
-	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-		return $args;
-	}
 	if ( ! isset( $args['menu'] ) ) {
 		return $args;
 	}
@@ -105,9 +99,6 @@ function mee_lang_menu_argomento_nella_lingua( $args ) {
  * @return array
  */
 function mee_lang_menu_nella_lingua( $voci, $argomenti = null ) {
-	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-		return $voci;
-	}
 	// 1. Se $voci non e' un array o e' vuoto: return $voci.
 	if ( ! is_array( $voci ) || empty( $voci ) ) {
 		return $voci;
@@ -176,9 +167,6 @@ function mee_lang_menu_blocco_nella_lingua( $dati_blocco ) {
 		return $dati_blocco;
 	}
 	if ( function_exists( 'is_admin' ) && is_admin() ) {
-		return $dati_blocco;
-	}
-	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
 		return $dati_blocco;
 	}
 	if ( ! function_exists( 'mee_lang_lingua_corrente' ) || ! function_exists( 'mee_lang_gruppo' ) ) {
@@ -279,7 +267,6 @@ function mee_lang_menu_blocchi_figli_nella_lingua( $inner_blocks ) {
 		return $inner_blocks;
 	}
 	if ( ( function_exists( 'is_admin' ) && is_admin() )
-		|| ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() )
 		|| ! function_exists( 'mee_lang_lingua_corrente' )
 		|| '' === (string) mee_lang_lingua_corrente() ) {
 		return $inner_blocks;

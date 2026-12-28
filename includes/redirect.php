@@ -338,10 +338,6 @@ if ( ! function_exists( 'mee_lang_redirect_oggi' ) ) {
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
 			return;
 		}
-		/* [5/11/2026] Finche' il vecchio plugin e' acceso gli indirizzi sono suoi: due che rimandano fanno un giro. */
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return;
-		}
 		if ( ! isset( $_SERVER['REQUEST_URI'] ) ) {
 			return;
 		}

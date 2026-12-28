@@ -62,9 +62,6 @@ if ( ! function_exists( 'mee_lang_url_lingua_regex' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_registra_regole' ) ) {
 	function mee_lang_url_registra_regole() {
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return;
-		}
 		if ( ! function_exists( 'add_rewrite_rule' ) ) {
 			return;
 		}
@@ -79,9 +76,6 @@ if ( ! function_exists( 'mee_lang_url_registra_regole' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_query_vars' ) ) {
 	function mee_lang_url_query_vars( $vars ) {
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return $vars;
-		}
 		$vars[] = 'mee_lang_lingua';
 		$vars[] = 'mee_lang_percorso';
 		return $vars;
@@ -155,9 +149,6 @@ if ( ! function_exists( 'mee_lang_url_slug_base' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_permalink' ) ) {
 	function mee_lang_url_permalink( $url, $post = 0 ) {
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return $url;
-		}
 		$post = function_exists( 'get_post' ) ? get_post( $post ) : $post;
 		if ( ! is_object( $post ) || empty( $post->ID ) ) {
 			return $url;
@@ -189,6 +180,13 @@ if ( ! function_exists( 'mee_lang_url_permalink' ) ) {
 					$url_base = $suo;
 				}
 			}
+		}
+
+		/* [28/12/2026] Lingua SPENTA: la copia non ha un indirizzo suo. Si usa quello della
+		   pagina base (che il sito serve), o, se la copia e' orfana, il suo indirizzo nativo
+		   (che WordPress serve). Prima si costruiva /fr/... e quell'indirizzo dava 404. */
+		if ( ! mee_lang_url_lingua_gestita( $lingua ) ) {
+			return $url_base;
 		}
 
 		$pezzi     = wp_parse_url( (string) $url_base );
@@ -337,9 +335,6 @@ if ( ! function_exists( 'mee_lang_url_slug_doppio' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_risolvi' ) ) {
 	function mee_lang_url_risolvi( $vars ) {
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return $vars;
-		}
 		if ( ! is_array( $vars ) ) {
 			return $vars;
 		}
@@ -669,9 +664,6 @@ if ( ! function_exists( 'mee_lang_url_trova' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
 	function mee_lang_url_redirect_canonico() {
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return;
-		}
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
 			return;
 		}
@@ -764,9 +756,6 @@ if ( ! function_exists( 'mee_lang_url_redirect_canonico' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_canonico_solo_se_stessa_lingua' ) ) {
 	function mee_lang_url_canonico_solo_se_stessa_lingua( $redirect_url ) {
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return $redirect_url;
-		}
 		if ( ! function_exists( 'is_singular' ) || ! is_singular() ) {
 			return $redirect_url;
 		}
@@ -808,9 +797,6 @@ if ( ! function_exists( 'mee_lang_url_canonico_solo_se_stessa_lingua' ) ) {
  */
 if ( ! function_exists( 'mee_lang_url_forse_flush' ) ) {
 	function mee_lang_url_forse_flush() {
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return;
-		}
 		$versione = '2'; // [24/10/2026] regole nuove: solo le lingue attive
 		if ( get_option( 'mee_lang_regole_versione' ) === $versione ) {
 			return;
@@ -822,10 +808,119 @@ if ( ! function_exists( 'mee_lang_url_forse_flush' ) ) {
 	}
 }
 
+/**
+ * La lingua e' una di quelle GESTITE adesso (del sito o la traduzione)?
+ *
+ * @param string $codice Il codice lingua.
+ * @return bool
+ */
+if ( ! function_exists( 'mee_lang_url_lingua_gestita' ) ) {
+	function mee_lang_url_lingua_gestita( $codice ) {
+		$codice = strtolower( trim( (string) $codice ) );
+		if ( '' === $codice ) {
+			return false;
+		}
+		if ( function_exists( 'mee_lang_lingua_del_sito' ) && $codice === strtolower( (string) mee_lang_lingua_del_sito() ) ) {
+			return true;
+		}
+		return function_exists( 'mee_lang_lingua_traduzione' ) && $codice === strtolower( (string) mee_lang_lingua_traduzione() );
+	}
+}
+
+/**
+ * [28/12/2026] Dove va un indirizzo di una lingua SPENTA (/fr/benvenuti/, dopo il cambio di lingua).
+ *
+ * Le regole di riscrittura riconoscono solo le due lingue gestite, quindi /fr/...
+ * era un 404. Qui si cerca la copia con la strada di sempre (mee_lang_url_trova) e:
+ * - se ha una pagina base, si va alla base (301);
+ * - se e' orfana, si va al suo indirizzo nativo, ma solo se WordPress lo serve davvero
+ *   (altrimenti si rischia un altro 404 o la pagina sbagliata): e' la lingua di ripiego;
+ * - la home in lingua spenta (/fr/) va alla home del sito.
+ * Un indirizzo che non corrisponde a niente torna '' e resta un 404 vero.
+ *
+ * @param string $richiesto Il percorso richiesto, senza la cartella del sito e senza query.
+ * @return string L'indirizzo completo di destinazione, o ''.
+ */
+if ( ! function_exists( 'mee_lang_url_lingua_spenta_destinazione' ) ) {
+	function mee_lang_url_lingua_spenta_destinazione( $richiesto ) {
+		if ( ! function_exists( 'mee_lang_lingue_disponibili' ) ) {
+			return '';
+		}
+		$pezzi  = explode( '/', trim( (string) $richiesto, '/' ) );
+		$codice = strtolower( trim( (string) $pezzi[0] ) );
+		if ( '' === $codice || ! array_key_exists( $codice, (array) mee_lang_lingue_disponibili() ) ) {
+			return '';
+		}
+		if ( mee_lang_url_lingua_gestita( $codice ) ) {
+			return '';
+		}
+
+		array_shift( $pezzi );
+		$percorso = trim( implode( '/', $pezzi ), '/' );
+		if ( '' === $percorso ) {
+			return home_url( '/' );
+		}
+
+		$id = (int) mee_lang_url_trova( $percorso, $codice );
+		if ( $id <= 0 || 'publish' !== get_post_status( $id ) ) {
+			return '';
+		}
+
+		$base = function_exists( 'mee_lang_base_id' ) ? (int) mee_lang_base_id( $id ) : 0;
+		if ( $base > 0 && $base !== $id && 'publish' === get_post_status( $base ) ) {
+			$nuovo = get_permalink( $base );
+			return is_string( $nuovo ) ? $nuovo : '';
+		}
+
+		$nativo = get_permalink( $id );
+		if ( ! is_string( $nativo ) || '' === $nativo || (int) url_to_postid( $nativo ) !== $id ) {
+			return home_url( '/' );
+		}
+		return $nativo;
+	}
+}
+
+/**
+ * Il redirect 301 per gli indirizzi di una lingua spenta. Solo se la richiesta e'
+ * un 404: un indirizzo che WordPress serve da solo non si tocca mai.
+ */
+if ( ! function_exists( 'mee_lang_url_lingua_spenta_redirect' ) ) {
+	function mee_lang_url_lingua_spenta_redirect() {
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return;
+		}
+		if ( ! function_exists( 'is_404' ) || ! is_404() ) {
+			return;
+		}
+		if ( ! isset( $_SERVER['REQUEST_URI'] ) || ! is_string( $_SERVER['REQUEST_URI'] ) ) {
+			return;
+		}
+
+		$richiesto = (string) strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' );
+		$richiesto = urldecode( $richiesto );
+
+		/* La cartella del sito, se il sito sta in una sottocartella. */
+		$casa      = wp_parse_url( home_url( '/' ) );
+		$casa_path = is_array( $casa ) && isset( $casa['path'] ) ? (string) $casa['path'] : '';
+		if ( '' !== $casa_path && '/' !== $casa_path && 0 === strpos( $richiesto, $casa_path ) ) {
+			$richiesto = substr( $richiesto, strlen( $casa_path ) );
+		}
+
+		$nuovo = mee_lang_url_lingua_spenta_destinazione( $richiesto );
+		if ( '' === $nuovo || ! function_exists( 'wp_safe_redirect' ) ) {
+			return;
+		}
+		wp_safe_redirect( $nuovo, 301 );
+		exit;
+	}
+}
+
 if ( ! defined( 'MEE_LANG_URL' ) ) {
 	define( 'MEE_LANG_URL', true );
 
 	add_action( 'init', 'mee_lang_url_registra_regole', 5 );
+	/* Priorita' 2: dopo il redirect dei vecchi indirizzi (1), prima di quello canonico (10). */
+	add_action( 'template_redirect', 'mee_lang_url_lingua_spenta_redirect', 2 );
 	add_action( 'init', 'mee_lang_url_forse_flush', 99 );
 	add_filter( 'query_vars', 'mee_lang_url_query_vars' );
 	add_filter( 'request', 'mee_lang_url_risolvi', 5 );

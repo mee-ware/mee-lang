@@ -2786,11 +2786,9 @@ function mee_lang_coda_ferma_azione() {
  */
 function mee_lang_torna_al_pannello( $scheda, $esito, $extra = array() ) {
 	/* [8/11/2026] Ogni azione che cambia qualcosa (import, correzione, collegamento)
-	   passa di qui: si butta via il risultato del controllo gruppi, cosi' la
-	   page dopo mostra lo stato nuovo e non quello in cache. */
-	if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
-		mee_lang_controllo_cache_pulisci();
-	}
+	   passa di qui: si svuotano le cache (mappa del sito e pagine), cosi' la
+	   pagina dopo mostra lo stato nuovo e non quello in cache. */
+	mee_lang_controllo_cache_pulisci();
 	$argomenti = array_merge(
 		array(
 			'page'            => mee_lang_slug_pannello(),

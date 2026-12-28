@@ -436,9 +436,6 @@ if ( ! function_exists( 'mee_lang_admin_barra_lingue' ) ) {
 		if ( ! is_object( $barra ) || ! is_admin() ) {
 			return;
 		}
-		if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-			return;
-		}
 		/* [14/11/2026] Nell'editor c'e' gia' la tendina con la lingua DELLA PAGINA: due selettori dicevano «Italiano» e «English» insieme. */
 		$schermo = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( $schermo && 'post' === $schermo->base ) {

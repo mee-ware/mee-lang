@@ -82,9 +82,6 @@ function mee_lang_hreflang_del_post() {
 }
 
 function mee_lang_stampa_hreflang() {
-	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-		return;
-	}
 	if ( ! is_singular() && ! is_tax() && ! is_category() && ! is_tag() ) {
 		return;
 	}
@@ -98,9 +95,6 @@ function mee_lang_stampa_hreflang() {
 }
 
 function mee_lang_canonical( $url ) {
-	if ( function_exists( 'mee_lang_altro_plugin_attivo' ) && mee_lang_altro_plugin_attivo() ) {
-		return $url;
-	}
 	if ( function_exists( 'is_shop' ) && is_shop() && function_exists( 'mee_lang_lingua_corrente' ) ) {
 		$lingua_negozio = (string) mee_lang_lingua_corrente();
 		return ( '' === $lingua_negozio || $lingua_negozio === mee_lang_lingua_del_sito() ) ? $url : preg_replace( '#^(https?://[^/]+)(/(?!' . preg_quote( $lingua_negozio, '#' ) . '/))#', '$1/' . $lingua_negozio . '$2', (string) $url );
