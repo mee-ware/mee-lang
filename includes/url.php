@@ -809,6 +809,56 @@ if ( ! function_exists( 'mee_lang_url_forse_flush' ) ) {
 }
 
 /**
+ * Il percorso della richiesta, senza la cartella del sito, senza query e decodificato.
+ *
+ * @return string Il percorso (es. "fr/benvenuti/"), o '' se non si puo' leggere.
+ */
+if ( ! function_exists( 'mee_lang_url_percorso_richiesto' ) ) {
+	function mee_lang_url_percorso_richiesto() {
+		if ( ! isset( $_SERVER['REQUEST_URI'] ) || ! is_string( $_SERVER['REQUEST_URI'] ) ) {
+			return '';
+		}
+		$richiesto = (string) strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' );
+		$richiesto = urldecode( $richiesto );
+
+		/* La cartella del sito, se il sito sta in una sottocartella. */
+		$casa      = wp_parse_url( home_url( '/' ) );
+		$casa_path = is_array( $casa ) && isset( $casa['path'] ) ? (string) $casa['path'] : '';
+		if ( '' !== $casa_path && '/' !== $casa_path && 0 === strpos( $richiesto, $casa_path ) ) {
+			$richiesto = substr( $richiesto, strlen( $casa_path ) );
+		}
+		return (string) $richiesto;
+	}
+}
+
+/**
+ * [28/12/2026] WordPress, quando una pagina non c'e', «indovina» la pagina giusta
+ * con lo stesso slug: cosi' /xx/benvenuti/ (lingua che il sito non ha) finiva
+ * riportato a /benvenuti/ con 301. Per un prefisso di lingua che il sito non gestisce
+ * l'indovina si spegne: la pagina e' un 404 vero. Le lingue spente note (/fr/) hanno
+ * gia' il loro redirect in mee_lang_url_lingua_spenta_redirect().
+ *
+ * @param mixed $pre Valore del filtro (null se nessuno l'ha cambiato).
+ * @return mixed
+ */
+if ( ! function_exists( 'mee_lang_url_blocca_indovina_404' ) ) {
+	function mee_lang_url_blocca_indovina_404( $pre ) {
+		if ( null !== $pre ) {
+			return $pre;
+		}
+		$pezzi  = explode( '/', trim( mee_lang_url_percorso_richiesto(), '/' ) );
+		$primo  = strtolower( (string) $pezzi[0] );
+		if ( ! preg_match( '/^[a-z]{2}(-[a-z]{2})?$/', $primo ) ) {
+			return $pre;
+		}
+		if ( function_exists( 'mee_lang_url_lingua_gestita' ) && mee_lang_url_lingua_gestita( $primo ) ) {
+			return $pre;
+		}
+		return false;
+	}
+}
+
+/**
  * La lingua e' una di quelle GESTITE adesso (del sito o la traduzione)?
  *
  * @param string $codice Il codice lingua.
@@ -892,18 +942,9 @@ if ( ! function_exists( 'mee_lang_url_lingua_spenta_redirect' ) ) {
 		if ( ! function_exists( 'is_404' ) || ! is_404() ) {
 			return;
 		}
-		if ( ! isset( $_SERVER['REQUEST_URI'] ) || ! is_string( $_SERVER['REQUEST_URI'] ) ) {
+		$richiesto = mee_lang_url_percorso_richiesto();
+		if ( '' === $richiesto ) {
 			return;
-		}
-
-		$richiesto = (string) strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' );
-		$richiesto = urldecode( $richiesto );
-
-		/* La cartella del sito, se il sito sta in una sottocartella. */
-		$casa      = wp_parse_url( home_url( '/' ) );
-		$casa_path = is_array( $casa ) && isset( $casa['path'] ) ? (string) $casa['path'] : '';
-		if ( '' !== $casa_path && '/' !== $casa_path && 0 === strpos( $richiesto, $casa_path ) ) {
-			$richiesto = substr( $richiesto, strlen( $casa_path ) );
 		}
 
 		$nuovo = mee_lang_url_lingua_spenta_destinazione( $richiesto );
@@ -921,6 +962,7 @@ if ( ! defined( 'MEE_LANG_URL' ) ) {
 	add_action( 'init', 'mee_lang_url_registra_regole', 5 );
 	/* Priorita' 2: dopo il redirect dei vecchi indirizzi (1), prima di quello canonico (10). */
 	add_action( 'template_redirect', 'mee_lang_url_lingua_spenta_redirect', 2 );
+	add_filter( 'pre_redirect_guess_404_permalink', 'mee_lang_url_blocca_indovina_404', 10, 1 );
 	add_action( 'init', 'mee_lang_url_forse_flush', 99 );
 	add_filter( 'query_vars', 'mee_lang_url_query_vars' );
 	add_filter( 'request', 'mee_lang_url_risolvi', 5 );

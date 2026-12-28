@@ -255,6 +255,22 @@ function mee_lang_sitemap_pulisci_cache_stato($nuovo, $vecchio, $post) {
  * @return void
  */
 function mee_lang_controllo_cache_pulisci() {
+    /* Una sola pulizia per richiesta, a fine richiesta: scrivere il gruppo tocca piu'
+       pagine, e svuotare la cache a ogni scrittura sarebbe lavoro inutile. */
+    static $prenotata = false;
+    if ($prenotata) {
+        return;
+    }
+    $prenotata = true;
+    add_action('shutdown', 'mee_lang_controllo_cache_esegui', 0);
+}
+
+/**
+ * La pulizia vera: chiamata una volta, a fine richiesta, da mee_lang_controllo_cache_pulisci().
+ *
+ * @return void
+ */
+function mee_lang_controllo_cache_esegui() {
     delete_transient('mee_lang_sitemap_xml');
 
     if (function_exists('rocket_clean_domain')) {

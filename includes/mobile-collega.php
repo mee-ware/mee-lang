@@ -27,20 +27,7 @@ if ( function_exists( 'add_action' ) ) {
 	 * @return bool
 	 */
 	function mee_lang_mobile_newspaper_attivo() {
-		if ( defined( 'TD_THEME_NAME' ) && 'newspaper' === strtolower( (string) TD_THEME_NAME ) ) {
-			return true;
-		}
-		if ( function_exists( 'wp_get_theme' ) ) {
-			$tema = wp_get_theme();
-			if ( is_object( $tema ) ) {
-				$modello = strtolower( (string) $tema->get_template() );
-				$nome    = strtolower( (string) $tema->get( 'Name' ) );
-				if ( 'newspaper' === $modello || 'newspaper' === $nome ) {
-					return true;
-				}
-			}
-		}
-		return false;
+		return function_exists( 'mee_lang_newspaper_attivo' ) && mee_lang_newspaper_attivo();
 	}
 
 	/**
@@ -154,7 +141,7 @@ if ( function_exists( 'add_action' ) ) {
 	 * @return void
 	 */
 	function mee_lang_mobile_collega_tutte() {
-		if ( mee_lang_mobile_spento() ) {
+		if ( mee_lang_mobile_spento() || ! mee_lang_mobile_newspaper_attivo() ) {
 			return;
 		}
 
@@ -184,7 +171,7 @@ if ( function_exists( 'add_action' ) ) {
 	 * @return void
 	 */
 	function mee_lang_mobile_meta_cambiato( $meta_id, $object_id, $meta_key ) {
-		if ( 'tdc_mobile_template_id' !== $meta_key || ! function_exists( 'mee_lang_newspaper_sincronizza_mobile' ) ) {
+		if ( 'tdc_mobile_template_id' !== $meta_key || ! function_exists( 'mee_lang_newspaper_sincronizza_mobile' ) || ! mee_lang_mobile_newspaper_attivo() ) {
 			return;
 		}
 		/* Prima del consenso (il bottone «Link phone pages» nelle Impostazioni) non si tocca nulla:

@@ -77,12 +77,19 @@ function mee_lang_assicura_lingua_base( $post_id, $lingua_base ) {
  */
 function mee_lang_scrivi_gruppo( $gruppo, $escludi = 0 ) {
 	$escludi = (int) $escludi;
+	$scritti = 0;
 	foreach ( (array) $gruppo as $id ) {
 		$id = (int) $id;
 		if ( $id <= 0 || $id === $escludi ) {
 			continue;
 		}
 		update_post_meta( $id, 'mee_lang_gruppo', $gruppo );
+		++$scritti;
+	}
+	/* Il gruppo cambia hreflang, canonical e link alle traduzioni: le cache di pagina
+	   non devono servire la versione di prima. */
+	if ( $scritti > 0 && function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
+		mee_lang_controllo_cache_pulisci();
 	}
 }
 

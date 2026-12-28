@@ -4,6 +4,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Il tema Newspaper (tagDiv) e' quello attivo?
+ *
+ * Il tema definisce TD_THEME_NAME ("Newspaper") quando si carica; senza il
+ * tema la costante non c'e' e si guarda il tema attivo (template o nome, cosi'
+ * un child theme di Newspaper conta). Senza Newspaper torna false e nessuna
+ * logica del tema gira: niente traduzioni di opzioni, niente collegamento
+ * delle pagine phone.
+ *
+ * @return bool
+ */
+if ( ! function_exists( 'mee_lang_newspaper_attivo' ) ) {
+	function mee_lang_newspaper_attivo() {
+		if ( defined( 'TD_THEME_NAME' ) && 'newspaper' === strtolower( (string) TD_THEME_NAME ) ) {
+			return true;
+		}
+		if ( ! function_exists( 'wp_get_theme' ) ) {
+			return false;
+		}
+		$tema = wp_get_theme();
+		if ( ! is_object( $tema ) || ! method_exists( $tema, 'get_template' ) ) {
+			return false;
+		}
+		$modello = strtolower( (string) $tema->get_template() );
+		$nome    = method_exists( $tema, 'get' ) ? strtolower( (string) $tema->get( 'Name' ) ) : '';
+		return 'newspaper' === $modello || 'newspaper' === $nome;
+	}
+}
+
+/**
  * Traduce i post meta del tema con chiave che inizia per td_.
  */
 function mee_lang_newspaper_traduci_meta_post( $post_origine_id, $post_traduzione_id, $da, $a ) {
@@ -116,6 +145,9 @@ function mee_lang_newspaper_traduci_opzioni_globali( $da, $a ) {
  * Filtra le opzioni td_options sovrapponendo le traduzioni salvate dal plugin per la lingua corrente.
  */
 function mee_lang_newspaper_opzioni_per_lingua( $valore ) {
+    if ( ! mee_lang_newspaper_attivo() ) {
+        return $valore;
+    }
     /* Solo front-end: in admin, AJAX e REST il pannello del tema legge e salva
        td_options, e non deve vedere i valori tradotti. */
     if ( function_exists( 'is_admin' ) && is_admin() ) {
@@ -174,6 +206,9 @@ add_filter( 'option_td_options', 'mee_lang_newspaper_opzioni_per_lingua' );
  * Callback agganciata alla creazione di una traduzione.
  */
 function mee_lang_newspaper_su_traduzione_creata() {
+    if ( ! mee_lang_newspaper_attivo() ) {
+        return;
+    }
     $argomenti = func_get_args();
 
     $id_post = array();

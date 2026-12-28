@@ -180,6 +180,10 @@ function mee_lang_imposta_lingua_traduzione_azione() {
 	}
 	$attuale = (string) get_option( 'mee_lang_lingua_traduzione', '' );
 	update_option( 'mee_lang_lingua_traduzione', $codice );
+	/* La lingua di traduzione cambia gli indirizzi e gli hreflang: si svuota la cache. */
+	if ( function_exists( 'mee_lang_controllo_cache_pulisci' ) ) {
+		mee_lang_controllo_cache_pulisci();
+	}
 	if ( '' !== $attuale && $attuale !== $codice ) {
 		/* [28/12/2026] Il cambio lascia le copie della lingua di prima sul sito:
 		   si dice quante sono e che nessuna viene cancellata. */
@@ -1630,8 +1634,8 @@ function mee_lang_vista_traduci() {
 		</table>
 		<?php if ( ! $e_stringhe ) : ?>
 			<?php
-			/* [28/12/2026] Con UNA sola lingua di traduzione il filtro «All languages»
-			   non ha senso: c'e' una lingua sola da rivedere. Le bozze sono quelle. */
+			/* [28/12/2026] Con UNA sola lingua di traduzione il filtro per lingua non
+			   ha senso: c'e' una lingua sola da rivedere. Le bozze sono quelle. */
 			$lingua_bozze = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
 			?>
 			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte">
