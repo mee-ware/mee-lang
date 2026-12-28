@@ -478,7 +478,6 @@ function mee_lang_asset_pannello( $gancio ) {
 			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 			'nonce'           => wp_create_nonce( 'mee_lang_coda' ),
 			'nonceNoindex'    => wp_create_nonce( 'mee_lang_noindex' ),
-			'nonceControllo'  => wp_create_nonce( 'mee_lang_controllo_gruppi' ),
 			'ogniQuanto'      => 2000,
 			'quantiPerVolta'  => 3,
 			/* translators: 1: pages tradotte, 2: pages totali, 3: nome della lingua. */
@@ -492,10 +491,7 @@ function mee_lang_asset_pannello( $gancio ) {
 			'provaInCorso'    => __( 'Testing the connection...', 'mee-lang' ),
 			'provaOk'         => __( 'The connection works.', 'mee-lang' ),
 			'provaNo'         => __( 'It does not work.', 'mee-lang' ),
-			'controlloInCorso' => __( 'Checking all pages: on a large site this can take a few minutes. You can keep working in another tab.', 'mee-lang' ),
-			'controlloNiente'  => __( 'No problems found.', 'mee-lang' ),
-			'controlloErrore'  => __( 'The check could not run. Reload the page to try again.', 'mee-lang' ),
-		)
+	)
 	);
 }
 
@@ -1358,7 +1354,7 @@ function mee_lang_vista_traduci() {
 			}
 		}
 	}
-	/* [11/11/2026] Con un altro plugin multilingua ancora acceso, la tabella
+	/* [11/11/2026] Con un altro plugin a piu' lingue ancora acceso, la tabella
 	   compare solo DOPO l'import: prima non si sa cosa c'e' dentro mee-lang.
 	   Su un sito senza altri plugin si vede subito, che non c'e' niente da
 	   importare. */
@@ -1767,8 +1763,16 @@ function mee_lang_seo_motore_c_e() {
  * Quanti contenuti si elencano nella scheda SEO in una volta. E' lo stesso
  * tetto di sicurezza della scheda Translate: senza, un sito con mille pages
  * disegnerebbe mille righe.
+ *
+ * Si puo' alzare con ?mee_lang_limite_seo= (legato dal "Vedi il resto" di
+ * sotto): chi ha piu' di cinquanta pagine lo chiede esplicitamente, non si
+ * disegna tutto da solo.
  */
 function mee_lang_limite_seo() {
+	$richiesto = abs( (int) mee_lang_parametro_get( 'mee_lang_limite_seo' ) );
+	if ( $richiesto > 0 ) {
+		return $richiesto;
+	}
 	return max( 1, (int) apply_filters( 'mee_lang_limite_seo', 50 ) );
 }
 
@@ -2202,6 +2206,24 @@ function mee_lang_vista_seo() {
 			</li>
 		<?php endforeach; ?>
 	</ul>
+	<?php
+	/* [28/12/2026] L'elenco si ferma al limite di sicurezza (mee_lang_limite_seo):
+	   se ci sono piu' pagine, si dice chiaramente e si offre il bottone per
+	   vedere il resto. Senza, il cliente non capiva dove finisse la lista. */
+	if ( function_exists( 'mee_lang_seo_totale' ) ) {
+		$mee_lang_totale_seo = (int) mee_lang_seo_totale( $tipo );
+		$mee_lang_in_vista  = count( $righe );
+		if ( $mee_lang_totale_seo > $mee_lang_in_vista ) {
+			$mee_lang_limite_mostra = max( $mee_lang_in_vista + 50, $mee_lang_totale_seo );
+			$mee_lang_link_resto    = add_query_arg( 'mee_lang_limite_seo', $mee_lang_limite_mostra, $base );
+			echo '<p class="mee-lang-nota">';
+			/* translators: 1: numero di pagine mostrate, 2: numero totale di pagine. */
+			echo esc_html( sprintf( __( 'Showing the first %1$d of %2$d.', 'mee-lang' ), $mee_lang_in_vista, $mee_lang_totale_seo ) );
+			echo ' <a class="mee-lang-bottone" href="' . esc_url( $mee_lang_link_resto ) . '">' . esc_html__( 'See the rest', 'mee-lang' ) . '</a>';
+			echo '</p>';
+		}
+	}
+	?>
 	<p class="mee-lang-nota" id="mee-lang-seo-nessuno" style="display:none;"><?php esc_html_e( 'Nothing found.', 'mee-lang' ); ?></p>
 	<?php
 }
@@ -2560,6 +2582,15 @@ function mee_lang_vista_impostazioni() {
 		</p>
 	</form>
 
+	<?php
+	/* Collegamento delle pagine phone del tema Newspaper. Si esegue SOLO con
+	   il bottone qui sotto, mai all'apertura: il plugin non cambia le
+	   impostazioni del sito senza un gesto dell'utente. */
+	if ( function_exists( 'mee_lang_mobile_registro_html' ) ) {
+		echo mee_lang_mobile_registro_html( admin_url( 'admin-post.php' ) );
+	}
+	?>
+
 	<p class="mee-lang-pie">
 		<?php
 		printf(
@@ -2612,43 +2643,6 @@ function mee_lang_js_noindex() {
 				manda( b );
 			} );
 		} );
-	}
-
-	/* Il controllo "Translations to check": si carica in AJAX, senza
-	   bloccare la pagina, e parte DA SOLO all'apertura (niente clic manuale). */
-	var caricaControllo = document.getElementById( 'mee-lang-controllo-carica' );
-	if ( caricaControllo ) {
-		var avviaControllo = function () {
-			var scatola = document.getElementById( 'mee-lang-controllo-scatola' );
-			var stato = document.getElementById( 'mee-lang-controllo-stato' );
-			caricaControllo.disabled = true;
-			if ( stato ) { stato.textContent = messaggi.controlloInCorso; }
-			var dati = new FormData();
-			dati.append( 'action', 'mee_lang_controllo_gruppi_carica' );
-			dati.append( 'nonce', messaggi.nonceControllo );
-			if ( typeof fetch === 'function' ) {
-				fetch( messaggi.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: dati } )
-					.then( function ( r ) { return r.json(); } )
-					.then( function ( d ) {
-						if ( scatola && d && d.data && d.data.html ) {
-							scatola.innerHTML = d.data.html;
-							caricaControllo.style.display = 'none';
-							if ( stato ) { stato.textContent = ''; }
-						} else if ( d && d.success === false ) {
-							caricaControllo.disabled = false;
-							if ( stato ) { stato.textContent = ( d.data && d.data.messaggio ) ? d.data.messaggio : messaggi.controlloErrore; }
-						} else if ( stato ) {
-							stato.textContent = messaggi.controlloNiente;
-						}
-					} )
-					.catch( function () {
-						caricaControllo.disabled = false;
-						if ( stato ) { stato.textContent = messaggi.controlloErrore; }
-					} );
-			}
-		};
-		caricaControllo.addEventListener( 'click', avviaControllo );
-		avviaControllo();
 	}
 } )();
 JS;

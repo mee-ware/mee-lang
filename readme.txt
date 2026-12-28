@@ -17,7 +17,6 @@ mee-lang makes your site bilingual: the site language plus one translation langu
 * **SEO built in.** hreflang and x-default, title, meta description and image alt text per language, JSON-LD, Open Graph, a sitemap, per-page noindex and an H1 check.
 * **WooCommerce included.** Products, variations, categories, cart and checkout.
 * **Your translator, your key.** Translate by hand, or with DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model. A glossary and a translation memory avoid paying twice.
-* **Clear checks.** mee-lang finds errors in your bilingual structure and says how to fix them.
 
 == Installation ==
 

@@ -1,9 +1,9 @@
 <?php
 /**
- * mee-lang - il motore SEO: titolo, descrizione e alt delle foto in piu' lingue.
+ * mee-lang - il motore SEO: titolo, descrizione e alt delle foto nelle due lingue.
  *
  * Il titolare l'ha chiesto cosi': «meta title, meta description e alt text
- * delle foto in piu' lingue, dentro il plugin nostro, non dentro Yoast».
+ * delle foto nelle due lingue, dentro il plugin nostro, non dentro Yoast».
  * Questo file e' il MOTORE (i dati e quello che esce nella pagina); la faccia
  * (la scheda del pannello) sta in pannello.php e chiama queste funzioni.
  *
@@ -1111,6 +1111,88 @@ function mee_lang_seo_righe( $tipo = 'page', $numero = 50 ) {
 	}
 
 	return $righe;
+}
+
+/**
+ * Quante righe comparerebbero nell'elenco, dopo lo stesso taglio di
+ * mee_lang_seo_righe(): si contano solo le pagine dell'originale, le copie
+ * tradotte si saltano. Serve a dire al pannello se l'elenco si interrompe
+ * al limite e a offrire un modo per vedere il resto.
+ *
+ * Si ricorda il conteggio (come mee_lang_seo_quante_mancano): se la scheda
+ * lo chiede due volte nella stessa richiesta non si fa il giro due volte.
+ */
+function mee_lang_seo_totale( $tipo = 'page' ) {
+	$tipo    = sanitize_key( (string) $tipo );
+	if ( '' === $tipo ) {
+		$tipo = 'page';
+	}
+	$memoria =& mee_lang_seo_memoria_conteggi();
+	if ( isset( $memoria['totale_' . $tipo] ) ) {
+		return (int) $memoria['totale_' . $tipo];
+	}
+
+	/* Prima della traduzione impostata l'elenco e' vuoto (vedi
+	   mee_lang_seo_righe): lo stesso taglio qui sopra. */
+	if ( function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$sito_qui  = (string) mee_lang_lingua_del_sito();
+		$altre_qui = array_filter(
+			(array) mee_lang_lingue_attive(),
+			function ( $codice ) use ( $sito_qui ) {
+				return (string) $codice !== $sito_qui;
+			}
+		);
+		if ( array() === $altre_qui ) {
+			$memoria['totale_' . $tipo] = 0;
+			return 0;
+		}
+	}
+
+	$ids = get_posts(
+		array(
+			'post_type'      => $tipo,
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		)
+	);
+
+	$sito_seo = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+	$totale   = 0;
+	foreach ( (array) $ids as $id ) {
+		$id = (int) $id;
+		if ( $id <= 0 ) {
+			continue;
+		}
+		$lingua_post = '';
+		if ( function_exists( 'mee_lang_lingua_del_post' ) ) {
+			$lingua_post = (string) mee_lang_lingua_del_post( $id );
+		}
+		if ( '' === $lingua_post && function_exists( 'mee_lang_gruppo' ) ) {
+			$gruppo_post = mee_lang_gruppo( $id );
+			foreach ( $gruppo_post as $codice_gr => $id_gr ) {
+				if ( (int) $id_gr === $id ) {
+					$lingua_post = strtolower( trim( (string) $codice_gr ) );
+					break;
+				}
+			}
+		}
+		if ( '' !== $sito_seo && '' !== $lingua_post && $lingua_post !== $sito_seo ) {
+			continue;
+		}
+		if ( '' === $lingua_post && function_exists( 'mee_lang_gruppo' ) ) {
+			$gruppo_controllo = mee_lang_gruppo( $id );
+			$id_base_ctrl = isset( $gruppo_controllo[ $sito_seo ] ) ? (int) $gruppo_controllo[ $sito_seo ] : 0;
+			if ( $id_base_ctrl > 0 && $id_base_ctrl !== $id ) {
+				continue;
+			}
+		}
+		$totale++;
+	}
+
+	$memoria['totale_' . $tipo] = $totale;
+	return $totale;
 }
 
 /**
