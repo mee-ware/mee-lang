@@ -20,14 +20,10 @@ msgstr "mee-lang – Tradução Bilingue e hreflang para WooCommerce"
 #: mee-lang.php
 msgid ""
 "Translate your site into one additional language, with hreflang on "
-"translated pages, WooCommerce included, and an audit after an import that "
-"finds the translations linked to the wrong page, the missing languages and "
-"the pages that still show two languages."
+"translated pages and WooCommerce included."
 msgstr ""
 "Traduza o seu site para um idioma adicional, com hreflang nas páginas "
-"traduzidas, WooCommerce incluído, e uma auditoria após uma importação que "
-"deteta as traduções ligadas à página errada, os idiomas em falta e as "
-"páginas que ainda mostram dois idiomas."
+"traduzidas e WooCommerce incluído."
 
 #. Author of the plugin
 #: mee-lang.php
@@ -219,16 +215,8 @@ msgid "Drafts to review"
 msgstr "Rascunhos a rever"
 
 #: includes/bozze.php:293
-msgid ""
-"Translations start as drafts: nothing goes live until you decide. Imported "
-"pages keep the status they had in the old plugin. Clean means I found "
-"nothing missing or still in the source language; the ones to review are for "
-"you to read again."
-msgstr ""
-"As traduções começam como rascunhos: nada é publicado até decidir. As "
-"páginas importadas mantêm o estado que tinham no plugin antigo. Limpo "
-"significa que não encontrei nada em falta ou ainda no idioma original; as "
-"que estão para rever servem para ler novamente."
+msgid "Translations start as drafts: nothing goes live until you decide."
+msgstr "As traduções começam como rascunhos: nada vai para o ar até decidir."
 
 #. translators: %d: numero di bozze tradotte.
 #: includes/bozze.php:307
@@ -1027,11 +1015,11 @@ msgstr "Não tem permissão para abrir esta página."
 
 #: includes/pannello.php:560
 msgid ""
-"The guide explains each tab of the plugin: languages, translation, shop, "
-"SEO, import, and settings."
+"The guide explains each tab of the plugin: languages, translation, shop, SEO"
+" and settings."
 msgstr ""
-"O guia explica cada separador do plugin: idiomas, tradução, loja, SEO, "
-"importação e definições."
+"O guia explica cada separador do plugin: idiomas, tradução, loja, SEO e "
+"definições."
 
 #: includes/pannello.php:561
 msgid "Open the guide"
@@ -2076,11 +2064,10 @@ msgstr[1] "%d endereços antigos apontam para o novo (301)"
 #: includes/redirect.php:390
 msgid ""
 "Anyone arriving with an old address is sent to the new one with a permanent "
-"redirect, not a 404. To stop one, undo the import."
+"redirect, not a 404. To stop one, remove it."
 msgstr ""
-"Qualquer pessoa que chegue com um endereço antigo é enviada para o novo com "
-"um redirecionamento permanente, não um 404. Para parar um, anule a "
-"importação."
+"Quem chegar com um endereço antigo é enviado para o novo com um "
+"redirecionamento permanente, não para um 404. Para parar um, elimine-o."
 
 #: includes/redirect.php:391
 msgid "See the addresses"

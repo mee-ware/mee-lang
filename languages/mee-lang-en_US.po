@@ -17,11 +17,11 @@ msgstr "mee-lang"
 #. Description of the plugin
 #: mee-lang.php
 msgid ""
-"Translate your site into multiple languages, with hreflang on translated "
-"pages and WooCommerce included."
+"Translate your site into one additional language, with hreflang on "
+"translated pages and WooCommerce included."
 msgstr ""
-"Translate your site into multiple languages, with hreflang on translated "
-"pages and WooCommerce included."
+"Translate your site into one additional language, with hreflang on "
+"translated pages and WooCommerce included."
 
 #. Author of the plugin
 #: mee-lang.php
@@ -1875,3 +1875,20 @@ msgstr ""
 #: includes/pannello.php
 msgid "Save language"
 msgstr "Save language"
+
+msgid "Translations start as drafts: nothing goes live until you decide."
+msgstr "Translations start as drafts: nothing goes live until you decide."
+
+msgid ""
+"Anyone arriving with an old address is sent to the new one with a permanent "
+"redirect, not a 404. To stop one, remove it."
+msgstr ""
+"Anyone arriving with an old address is sent to the new one with a permanent "
+"redirect, not a 404. To stop one, remove it."
+
+msgid ""
+"The guide explains each tab of the plugin: languages, translation, shop, SEO"
+" and settings."
+msgstr ""
+"The guide explains each tab of the plugin: languages, translation, shop, SEO"
+" and settings."

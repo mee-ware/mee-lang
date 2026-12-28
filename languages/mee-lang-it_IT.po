@@ -17,14 +17,10 @@ msgstr "mee-lang – Traduzione bilingue e hreflang per WooCommerce"
 #: mee-lang.php
 msgid ""
 "Translate your site into one additional language, with hreflang on "
-"translated pages, WooCommerce included, and an audit after an import that "
-"finds the translations linked to the wrong page, the missing languages and "
-"the pages that still show two languages."
+"translated pages and WooCommerce included."
 msgstr ""
-"Traduci il tuo sito in un'altra lingua, con hreflang sulle pagine tradotte, "
-"WooCommerce incluso, e un controllo dopo l'importazione che trova le "
-"traduzioni collegate alla pagina sbagliata, le lingue mancanti e le pagine "
-"che mostrano ancora due lingue."
+"Traduci il tuo sito in un'altra lingua, con hreflang sulle pagine tradotte e"
+" WooCommerce incluso."
 
 #. Author of the plugin
 #: mee-lang.php
@@ -215,16 +211,9 @@ msgid "Drafts to review"
 msgstr "Bozze da rivedere"
 
 #: includes/bozze.php:293
-msgid ""
-"Translations start as drafts: nothing goes live until you decide. Imported "
-"pages keep the status they had in the old plugin. Clean means I found "
-"nothing missing or still in the source language; the ones to review are for "
-"you to read again."
+msgid "Translations start as drafts: nothing goes live until you decide."
 msgstr ""
-"Le traduzioni iniziano come bozze: nulla va online finché non decidi tu. Le "
-"pagine importate mantengono lo stato che avevano nel vecchio plugin. Pulito "
-"significa che non ho trovato nulla di mancante o ancora nella lingua di "
-"origine; quelle da rivedere sono da leggere di nuovo."
+"Le traduzioni partono come bozze: non va online nulla finché non decidi tu."
 
 #. translators: %d: numero di bozze tradotte.
 #: includes/bozze.php:307
@@ -990,11 +979,11 @@ msgstr "Non hai i permessi per aprire questa pagina."
 
 #: includes/pannello.php:560
 msgid ""
-"The guide explains each tab of the plugin: languages, translation, shop, "
-"SEO, import, and settings."
+"The guide explains each tab of the plugin: languages, translation, shop, SEO"
+" and settings."
 msgstr ""
-"La guida spiega ogni scheda del plugin: lingue, traduzione, negozio, SEO, "
-"importazione e impostazioni."
+"La guida spiega ogni scheda del plugin: lingue, traduzione, negozio, SEO e "
+"impostazioni."
 
 #: includes/pannello.php:561
 msgid "Open the guide"
@@ -2001,11 +1990,10 @@ msgstr[1] "%d vecchi indirizzi puntano al nuovo (301)"
 #: includes/redirect.php:390
 msgid ""
 "Anyone arriving with an old address is sent to the new one with a permanent "
-"redirect, not a 404. To stop one, undo the import."
+"redirect, not a 404. To stop one, remove it."
 msgstr ""
-"Chi arriva con un vecchio indirizzo viene mandato al nuovo con un "
-"reindirizzamento permanente, non un 404. Per fermarlo, annulla "
-"l'importazione."
+"Chi arriva con un indirizzo vecchio viene mandato al nuovo con un "
+"reindirizzamento permanente, non a un 404. Per fermarne uno, eliminalo."
 
 #: includes/redirect.php:391
 msgid "See the addresses"

@@ -95,14 +95,19 @@ if ( ! is_array( $mappa ) ) {
 	exit( 1 );
 }
 
-/* (c) ogni contratto 1-20 ha la sua chiave. */
+/* (c) ogni contratto 1-20 ha la sua chiave, salvo quelli RITIRATI (tolti dal bilingue gratuito con il riquadro dell'editor: 14, 16, 18, 19, 20). */
+$ritirati = array( 14, 16, 18, 19, 20 );
 $mancanti = array();
 for ( $n = 1; $n <= 20; $n++ ) {
+	if ( in_array( $n, $ritirati, true ) ) {
+		continue;
+	}
 	if ( ! array_key_exists( 'robot:' . $n, $mappa ) ) {
 		$mancanti[] = 'robot:' . $n;
 	}
 }
-ok( ! $mancanti, 'ogni contratto 1-18 ha la sua chiave' . ( $mancanti ? ' (mancano: ' . implode( ', ', $mancanti ) . ')' : '' ) );
+ok( ! $mancanti, 'ogni contratto 1-20 non ritirato ha la sua chiave' . ( $mancanti ? ' (mancano: ' . implode( ', ', $mancanti ) . ')' : '' ) );
+ok( ! array_key_exists( 'robot:14', $mappa ) && ! array_key_exists( 'robot:16', $mappa ) && ! array_key_exists( 'robot:18', $mappa ), 'i contratti ritirati non hanno piu' . "'" . ' una chiave' );
 
 $files = file_progetto( $radice );
 

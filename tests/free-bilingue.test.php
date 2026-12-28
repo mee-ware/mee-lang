@@ -6,7 +6,7 @@
 define( 'ABSPATH', __DIR__ . '/' );
 $radice = dirname( __DIR__ );
 $taglia = function ( $testo ) { return preg_replace( '#/\* SOLO-PRO \*/.*?/\* FINE-SOLO-PRO \*/#s', '', $testo ); };
-$solo_pro = array( 'capacita.php', 'licenza.php', 'editor-copia.php', 'editor-campi.php', 'traduzione-inline.php' );
+$solo_pro = array( 'capacita.php', 'licenza.php' );
 $free = array();
 foreach ( array_merge( glob( $radice . '/includes/*.php' ), array( $radice . '/mee-lang.php', $radice . '/uninstall.php' ) ) as $f ) {
 	if ( in_array( basename( $f ), $solo_pro, true ) ) {
@@ -52,9 +52,7 @@ echo "\nnel codice del Free non c'e' nessun importatore\n";
 $tutto = implode( "\n", $free );
 // Due glob invece di GLOB_BRACE: la costante manca nelle build PHP senza glibc (es. php-wasm). Stessi file.
 foreach ( array_merge( glob( $radice . '/assets/css/*.css' ), glob( $radice . '/assets/js/*.js' ) ) as $f ) {
-	if ( ! in_array( basename( $f ), array( 'editor-metabox.js', 'editor-inline-gutenberg.js' ), true ) ) {
-		$tutto .= "\n" . $taglia( file_get_contents( $f ) );
-	}
+	$tutto .= "\n" . $taglia( file_get_contents( $f ) );
 }
 foreach ( array( 'lettori-', 'mee_lang_import', 'wp_download_language_pack', 'Language_Pack_Upgrader', 'file_put_contents', 'wp_update_plugins' ) as $traccia ) {
 	ok( false === stripos( $tutto, $traccia ), 'nessuna traccia di ' . $traccia );

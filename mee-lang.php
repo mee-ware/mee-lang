@@ -120,7 +120,6 @@ mee_lang_carica( 'admin-usabilita.php' );
 mee_lang_carica( 'mobile-collega.php' );
 
 /* Tradurre la pagina sulla pagina, sotto ogni paragrafo (26/10/2026). */
-mee_lang_carica( 'traduzione-inline.php' );
 
 /* Il motore di traduzione, in ordine di dipendenza: prima come si spezza il
    testo (segmenti) e dove si ricorda cosa e' gia' stato tradotto (memoria),
@@ -153,9 +152,7 @@ mee_lang_carica( 'pannello.php' );
    quelle chiamate stanno dentro le funzioni, quindi l'ordine non e'
    obbligatorio, ma cosi' si legge nell'ordine giusto. */
 mee_lang_carica( 'editor.php' );
-mee_lang_carica( 'editor-copia.php' );
 mee_lang_carica( 'editor-metabox.php' );
-mee_lang_carica( 'editor-campi.php' );
 /* [9/10/2026] Il CONTESTO VISIVO della stanza (le foto della pagina accanto al
    testo, col bottone per nasconderle) e il MOTORE DELLA LINGUA SOSPETTA (dice
    se un blocco e' ancora nella lingua di partenza). Nascono dalla prova del

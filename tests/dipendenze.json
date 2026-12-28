@@ -8,7 +8,6 @@
   "robot:1": [
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/attivazione.php",
-    "includes/controllo-*.php",
     "includes/relazioni.php",
     "includes/lingue.php",
     "includes/elenchi.php",
@@ -24,7 +23,6 @@
   "robot:2": [
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/attivazione.php",
-    "includes/controllo-*.php",
     "includes/relazioni.php",
     "assets/js/pannello.js",
     "assets/css/pannello.css",
@@ -66,7 +64,6 @@
     "tests/robot-bottoni.sh"
   ],
   "robot:6": [
-    "includes/controllo-*.php",
     "includes/pannello.php#senza:mee_lang_vista_traduci",
     "includes/relazioni.php",
     "includes/lingue.php",
@@ -79,7 +76,6 @@
   "robot:7": [
     "includes/editor.php",
     "includes/editor-*.php",
-    "includes/traduzione-inline.php",
     "includes/segmenti.php",
     "includes/contesto.php",
     "includes/memoria.php",
@@ -122,7 +118,6 @@
   "robot:11": [
     "includes/editor.php",
     "includes/editor-*.php",
-    "includes/traduzione-inline.php",
     "includes/segmenti.php",
     "includes/contesto.php",
     "assets/js/editor-*.js",
@@ -135,7 +130,6 @@
   "robot:12": [
     "includes/editor.php",
     "includes/editor-*.php",
-    "includes/traduzione-inline.php",
     "includes/segmenti.php",
     "includes/contesto.php",
     "assets/js/editor-*.js",
@@ -148,7 +142,6 @@
   "robot:13": [
     "includes/editor.php",
     "includes/editor-*.php",
-    "includes/traduzione-inline.php",
     "includes/segmenti.php",
     "includes/selettore.php",
     "includes/admin-usabilita.php",
@@ -158,19 +151,6 @@
     "assets/css/pannello.css",
     "tests/robot-bottoni.js#comune",
     "tests/robot-bottoni.js#13",
-    "tests/robot-bottoni.sh"
-  ],
-  "robot:14": [
-    "includes/editor.php",
-    "includes/editor-copia.php",
-    "includes/editor-metabox.php",
-    "includes/editor-campi.php",
-    "includes/traduzione-inline.php",
-    "includes/segmenti.php",
-    "assets/js/editor-*.js",
-    "assets/css/pannello.css",
-    "tests/robot-bottoni.js#comune",
-    "tests/robot-bottoni.js#14",
     "tests/robot-bottoni.sh"
   ],
   "robot:15": [
@@ -184,23 +164,8 @@
     "tests/robot-bottoni.js#15",
     "tests/robot-bottoni.sh"
   ],
-  "robot:16": [
-    "includes/editor.php",
-    "includes/editor-copia.php",
-    "includes/editor-metabox.php",
-    "includes/editor-campi.php",
-    "includes/traduzione-inline.php",
-    "includes/segmenti.php",
-    "includes/url.php",
-    "assets/js/editor-*.js",
-    "assets/css/pannello.css",
-    "tests/robot-bottoni.js#comune",
-    "tests/robot-bottoni.js#16",
-    "tests/robot-bottoni.sh"
-  ],
   "robot:17": [
     "includes/stringhe.php",
-    "includes/stringhe-lingua.php",
     "includes/stringhe-lingua-parole.php",
     "includes/stringhe-lingua-dominio.php",
     "includes/stringhe-lingua-cartella.php",
@@ -219,31 +184,6 @@
     "assets/css/pannello.css",
     "tests/robot-bottoni.js#comune",
     "tests/robot-bottoni.js#17",
-    "tests/robot-bottoni.sh"
-  ],
-  "robot:18": [
-    "includes/editor-campi.php",
-    "includes/editor.php",
-    "includes/lingue.php",
-    "assets/js/editor-inline-gutenberg.js",
-    "tests/robot-bottoni.js#comune",
-    "tests/robot-bottoni.js#18",
-    "tests/robot-bottoni.sh"
-  ],
-  "robot:19": [
-    "includes/editor-campi.php",
-    "assets/js/editor-inline-gutenberg.js",
-    "tests/robot-bottoni.js#comune",
-    "tests/robot-bottoni.js#19",
-    "tests/robot-bottoni.sh"
-  ],
-  "robot:20": [
-    "includes/editor-campi.php",
-    "includes/editor.php",
-    "includes/lingue.php",
-    "assets/js/editor-inline-gutenberg.js",
-    "tests/robot-bottoni.js#comune",
-    "tests/robot-bottoni.js#20",
     "tests/robot-bottoni.sh"
   ],
   "php:tutte": [
