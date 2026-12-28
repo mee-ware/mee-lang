@@ -233,7 +233,7 @@ function mee_lang_admin_salva_lingua_pannello() {
 add_action( 'admin_init', 'mee_lang_admin_salva_lingua_pannello' );
 
 /**
- * La tendina «Tutte le lingue» sopra l'elenco.
+ * La tendina della lingua sopra l'elenco (una delle due, mai «tutte»).
  *
  * @return void
  */

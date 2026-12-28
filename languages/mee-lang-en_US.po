@@ -72,10 +72,6 @@ msgstr "To translate"
 msgid "Filtra per lingua"
 msgstr "Filter by language"
 
-#: includes/admin-colonne.php:208
-msgid "Tutte le lingue"
-msgstr "All languages"
-
 #: includes/admin-colonne.php:310
 msgid "Versione originale"
 msgstr "Original version"

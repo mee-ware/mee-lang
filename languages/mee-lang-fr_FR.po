@@ -79,10 +79,6 @@ msgstr "Mise à jour nécessaire"
 msgid "Filter by language"
 msgstr "Filtrer par langue"
 
-#: includes/admin-colonne.php:213
-msgid "All languages"
-msgstr "Toutes les langues"
-
 #: includes/admin-colonne.php:315
 msgid "Original page"
 msgstr "Page d'origine"

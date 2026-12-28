@@ -78,10 +78,6 @@ msgstr ""
 msgid "Filter by language"
 msgstr ""
 
-#: includes/admin-colonne.php:213
-msgid "All languages"
-msgstr ""
-
 #: includes/admin-colonne.php:315
 msgid "Original page"
 msgstr ""
