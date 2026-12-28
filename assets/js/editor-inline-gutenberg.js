@@ -61,25 +61,19 @@
 		var corrente = lingue.filter(function (l) { return l.attiva; })[0] || null;
 		var altre = lingue.filter(function (l) { return !l.attiva && copie[l.codice]; });
 
-		var stato = { bersaglio: altre.length ? altre[0].codice : '', extra: [], modifiche: {}, nuovi: {}, url: {}, titoli: {} };
+		var stato = { bersaglio: altre.length ? altre[0].codice : '', modifiche: {}, nuovi: {}, url: {}, titoli: {} };
 		/* [31/10/2026] Ordine del titolare: «ne mette due o tre, una finestra sotto l'altra,
 		   possibilmente da scegliere». Con «+ Aggiungi lingua» si aggiungono fino a 3 lingue
 		   sotto ogni blocco (il dibattito di tre modelli: oltre 3 la pagina diventa troppo lunga).
 		   Di serie una sola, come prima; la scelta resta ricordata in questo browser. */
-		var MASSIMO_LINGUE = 3;
-		try { stato.extra = JSON.parse(window.localStorage.getItem('meeLangExtra') || '[]') || []; } catch (e) { stato.extra = []; }
+
+
 		function codiciVisibili() {
-			if (!stato.bersaglio) { return altre.map(function (l) { return l.codice; }).slice(0, MASSIMO_LINGUE); } // voce della lingua dell'originale: si vedono le finestre di tutte le copie
-			var visti = {};
-			return [stato.bersaglio].concat(stato.extra).filter(function (c) {
-				var ok = c && !visti[c] && altre.some(function (l) { return l.codice === c; });
-				visti[c] = true;
-				return ok;
-			}).slice(0, MASSIMO_LINGUE);
+			if (!stato.bersaglio) { return altre.map(function (l) { return l.codice; }); }
+			return [stato.bersaglio];
 		}
-		function ricordaExtra() {
-			try { window.localStorage.setItem('meeLangExtra', JSON.stringify(stato.extra)); } catch (e) {}
-		}
+
+
 		var ascoltatori = [];
 		function avvisa() { ascoltatori.forEach(function (f) { try { f(); } catch (e) {} }); aggiornaBarra(); }
 
@@ -746,21 +740,6 @@
 						(!dati.ecopia && altre.length) ? el('select', { onChange: bersaglio, value: stato.bersaglio, style: { width: '100%' } },
 							altre.map(function (l) { return el('option', { value: l.codice, key: l.codice }, (dati.traduciIn || 'Translation') + ': ' + l.bandiera + ' ' + l.nome); })
 						) : null,
-						/* Le lingue in piu', una sotto l'altra: ognuna si toglie col suo bottone. */
-						!dati.ecopia ? codiciVisibili().slice(1).map(function (c) {
-							return el('div', { key: c, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' } },
-								el('span', {}, nomeLingua(c)),
-								el('button', { type: 'button', className: 'button button-small', onClick: function () {
-									stato.extra = stato.extra.filter(function (x) { return x !== c; });
-									ricordaExtra(); avvisa();
-								} }, dati.togliLingua || 'Remove')
-							);
-						}) : null,
-						(!dati.ecopia && codiciVisibili().length < Math.min(MASSIMO_LINGUE, altre.length)) ? el('button', { type: 'button', className: 'button', style: { marginTop: '8px' }, onClick: function () {
-							var visibili = codiciVisibili();
-							var prossima = altre.filter(function (l) { return visibili.indexOf(l.codice) < 0; })[0];
-							if (prossima) { stato.extra = stato.extra.concat([prossima.codice]); ricordaExtra(); avvisa(); }
-						} }, dati.aggiungiLingua || '+ Add language') : null,
 						(!dati.ecopia && codTitolo) ? el('div', { style: { marginTop: '12px' } },
 							el('label', { htmlFor: 'mee-lang-titolo-tradotto', style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Title'),
 							el('textarea', { id: 'mee-lang-titolo-tradotto', value: valoreTitolo, onChange: cambiaTitolo, rows: 2, style: { width: '100%' }, placeholder: dati.placeholderTitolo || '' })

@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* Le funzioni delle lingue abitano in lingue.php. Se il bootstrap non l'ha
    ancora caricato lo facciamo qui: require_once non fa danno e il pannello
    non puo' morire per un require dimenticato. */
-if ( ! function_exists( 'mee_lang_due_lingue' ) ) {
+if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
 	require_once __DIR__ . '/lingue.php';
 }
 
@@ -199,11 +199,11 @@ function mee_lang_togli_lingua_traduzione_azione() {
 /**
  * La lingua del sito piu' quelle attive, in righe pronte per il modello:
  * array( 'codice', 'nome', 'e_base' ). La prima riga e' sempre la lingua del
- * sito con e_base a true (glielo mette mee_lang_due_lingue).
+ * sito con e_base a true (glielo mette mee_lang_lingue_attive).
  */
 function mee_lang_lingue_per_il_pannello() {
 	$righe = array();
-	foreach ( mee_lang_due_lingue() as $codice ) {
+	foreach ( mee_lang_lingue_attive() as $codice ) {
 		$righe[] = array(
 			'codice' => $codice,
 			'nome'   => mee_lang_nome_tradotto( $codice ),
@@ -218,7 +218,7 @@ function mee_lang_lingue_per_il_pannello() {
  * Il select del pannello mostra solo queste (chi e' gia' attivo non compare).
  */
 function mee_lang_lingue_da_aggiungere() {
-	$attive = function_exists( 'mee_lang_due_lingue' ) ? mee_lang_due_lingue() : array();
+	$attive = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
 	$resta  = array();
 	foreach ( array_keys( mee_lang_lingue_disponibili() ) as $codice ) {
 		if ( in_array( $codice, $attive, true ) ) {
@@ -526,8 +526,8 @@ function mee_lang_page_pannello() {
 	   volta sola: prima ne uscivano due, una dalla testata e una da qui. */
 	mee_lang_testata( $scheda );
 
-	if ( 'lingue' !== $scheda && function_exists( 'mee_lang_due_lingue' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
-		$attive_ora = (array) mee_lang_due_lingue();
+	if ( 'lingue' !== $scheda && function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$attive_ora = (array) mee_lang_lingue_attive();
 		$sito_ora   = (string) mee_lang_lingua_del_sito();
 		$altre_ora  = array_filter(
 			$attive_ora,
@@ -595,7 +595,7 @@ function mee_lang_sigla( $codice ) {
  */
 function mee_lang_testata( $scheda = '' ) {
 	$sito  = mee_lang_sito();
-	$attive = mee_lang_due_lingue();
+	$attive = mee_lang_lingue_attive();
 
 	/* La lingua del sito per prima: e' l'originale, senza di lei non si parte. */
 	$ordine = array();
@@ -960,7 +960,7 @@ function mee_lang_lingua_valida( $codice, $ripiego = '' ) {
 	if ( '' === $codice ) {
 		return (string) $ripiego;
 	}
-	if ( in_array( $codice, mee_lang_due_lingue(), true ) ) {
+	if ( in_array( $codice, mee_lang_lingue_attive(), true ) ) {
 		return $codice;
 	}
 	return (string) $ripiego;
@@ -1144,7 +1144,7 @@ function mee_lang_percentuale( $parte, $totale ) {
  * contenuti con la spunta verde o il pulsante "Translate".
  */
 function mee_lang_vista_traduci() {
-	$attive = mee_lang_due_lingue();
+	$attive = mee_lang_lingue_attive();
 	$sito   = mee_lang_sito();
 	$tipi   = mee_lang_tipi_tendina_traduci();
 
@@ -1572,7 +1572,7 @@ function mee_lang_vista_traduci() {
 					<label class="mee-lang-per-lettori" for="mee-lang-bozze-lingua"><?php esc_html_e( 'Language', 'mee-lang' ); ?></label>
 					<select name="lingua_bozze" id="mee-lang-bozze-lingua" class="mee-lang-select" onchange="this.form.submit()">
 						<option value=""><?php esc_html_e( 'All languages', 'mee-lang' ); ?></option>
-						<?php foreach ( mee_lang_due_lingue() as $cod_bozze ) : ?>
+						<?php foreach ( mee_lang_lingue_attive() as $cod_bozze ) : ?>
 							<?php if ( $cod_bozze !== mee_lang_sito() ) : ?>
 								<option value="<?php echo esc_attr( $cod_bozze ); ?>" <?php selected( $cod_bozze, $lingua_bozze ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $cod_bozze ) ); ?></option>
 							<?php endif; ?>
@@ -2021,7 +2021,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 							}
 							?>
 						</p>
-						<?php foreach ( mee_lang_due_lingue() as $codice ) : ?>
+						<?php foreach ( mee_lang_lingue_attive() as $codice ) : ?>
 							<?php
 							$nome_campo = 'alt-' . $attachment_id . '-' . $codice;
 							$id_campo   = 'mee-lang-' . $nome_campo;
@@ -2057,7 +2057,7 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 function mee_lang_vista_seo() {
 	$motore = mee_lang_seo_motore_c_e();
 	$limiti = mee_lang_seo_limiti();
-	$attive = mee_lang_due_lingue();
+	$attive = mee_lang_lingue_attive();
 	$sito   = mee_lang_sito();
 	$tipi   = mee_lang_tipi_contenuto();
 
@@ -2327,7 +2327,7 @@ function mee_lang_vista_impostazioni() {
 	$salvata    = mee_lang_chiave_salvata();
 	$glossario  = (string) get_option( 'mee_lang_glossario', '' );
 	$lingua_tast = mee_lang_lingua_valida( get_option( 'mee_lang_lingua_chiave', '' ), mee_lang_sito() );
-	$attive      = mee_lang_due_lingue();
+	$attive      = mee_lang_lingue_attive();
 	$woo         = mee_lang_woocommerce_attivo();
 	$woo_acceso  = (bool) get_option( 'mee_lang_woocommerce', 1 );
 	$indirizzo   = admin_url( 'admin-post.php' );

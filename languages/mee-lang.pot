@@ -250,9 +250,6 @@ msgstr ""
 msgid "Reading now. Press again to stop."
 msgstr ""
 
-#: includes/attivazione.php:238
-msgid "The free mee-lang was switched off by itself: the Pro version does everything."
-msgstr ""
 
 #: includes/bozze.php:292
 msgid "Drafts to review"
@@ -2110,16 +2107,8 @@ msgstr ""
 msgid "Nothing was deleted: the pages in the other languages stay on your site, and the old plugin's data stays in the database as it was."
 msgstr ""
 
-#: includes/pannello.php
-msgid "Each language you add makes a copy of each of your pages, posts and products: %1$s copies, about %2$s minutes of work."
-msgstr ""
 
 #: includes/pannello.php
-msgid "With your current content, %s more language runs comfortably."
-msgid_plural "With your current content, up to %s more languages run comfortably."
-msgstr[0] ""
-msgstr[1] ""
-
 #: includes/pannello.php
 msgid "Show drafts"
 msgstr ""

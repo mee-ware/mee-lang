@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: mee-lang\n"
@@ -89,7 +90,8 @@ msgstr "Originele pagina"
 msgid "Translated copy"
 msgstr "Vertaalde kopie"
 
-#: includes/admin-colonne.php:451 includes/bozze.php:449 includes/bozze.php:462
+#: includes/admin-colonne.php:451 includes/bozze.php:449
+#: includes/bozze.php:462
 msgid "OK, publish and go to the next one"
 msgstr "OK, publiceren en doorgaan naar de volgende"
 
@@ -160,8 +162,8 @@ msgid ""
 "The language is saved with the page. Link it to an original and mee-lang "
 "keeps the translations in sync."
 msgstr ""
-"De taal wordt opgeslagen bij de pagina. Koppel deze aan een origineel en mee-"
-"lang houdt de vertalingen synchroon."
+"De taal wordt opgeslagen bij de pagina. Koppel deze aan een origineel en "
+"mee-lang houdt de vertalingen synchroon."
 
 #: includes/admin-usabilita.php:83
 msgid "Link to the original page (optional)"
@@ -223,7 +225,8 @@ msgstr "Wordt nu voorgelezen. Druk nogmaals om te stoppen."
 msgid ""
 "The free mee-lang was switched off by itself: the Pro version does "
 "everything."
-msgstr "De gratis mee-lang is vanzelf uitgeschakeld: de Pro-versie doet alles."
+msgstr ""
+"De gratis mee-lang is vanzelf uitgeschakeld: de Pro-versie doet alles."
 
 #: includes/bozze.php:292
 msgid "Drafts to review"
@@ -238,8 +241,8 @@ msgid ""
 msgstr ""
 "Vertalingen beginnen als concepten: niets wordt live gezet voordat u dat "
 "beslist. Geïmporteerde pagina's behouden de status die ze hadden in de oude "
-"plugin. Schoon betekent dat ik niets heb gevonden dat ontbreekt of nog in de "
-"brontaal staat; de items om te beoordelen zijn bedoeld om opnieuw door te "
+"plugin. Schoon betekent dat ik niets heb gevonden dat ontbreekt of nog in de"
+" brontaal staat; de items om te beoordelen zijn bedoeld om opnieuw door te "
 "lezen."
 
 #. translators: %d: numero di bozze tradotte.
@@ -270,8 +273,8 @@ msgstr[1] "%d te beoordelen"
 #: includes/bozze.php:334
 #, php-format
 msgid ""
-"You are about to publish %1$d draft in %2$s. It goes live for everyone right "
-"away. Continue?"
+"You are about to publish %1$d draft in %2$s. It goes live for everyone right"
+" away. Continue?"
 msgid_plural ""
 "You are about to publish %1$d drafts in %2$s. They go live for everyone "
 "right away. Continue?"
@@ -350,14 +353,14 @@ msgstr "De eerste 200 pagina's worden weergegeven."
 msgid "Mark the chosen pages as drafts to review"
 msgstr "Markeer de gekozen pagina's als concepten om te controleren"
 
-#: includes/bozze.php:605 includes/pannello.php:3488 includes/pannello.php:3521
-#: includes/pannello.php:3555 includes/pannello.php:3608
-#: includes/pannello.php:3653 includes/pannello.php:3669
-#: includes/pannello.php:3686 includes/pannello.php:3783
-#: includes/pannello.php:3854 includes/pannello.php:3933
-#: includes/pannello.php:4066 includes/pannello.php:4118
-#: includes/pannello.php:4146 includes/pannello.php:4174
-#: includes/pannello.php:4218
+#: includes/bozze.php:605 includes/pannello.php:3488
+#: includes/pannello.php:3521 includes/pannello.php:3555
+#: includes/pannello.php:3608 includes/pannello.php:3653
+#: includes/pannello.php:3669 includes/pannello.php:3686
+#: includes/pannello.php:3783 includes/pannello.php:3854
+#: includes/pannello.php:3933 includes/pannello.php:4066
+#: includes/pannello.php:4118 includes/pannello.php:4146
+#: includes/pannello.php:4174 includes/pannello.php:4218
 msgid "You don't have permission to make this change."
 msgstr "U heeft geen toestemming om deze wijziging aan te brengen."
 
@@ -377,8 +380,8 @@ msgstr "Deze taak bestaat niet meer."
 
 #: includes/coda.php:446
 msgid ""
-"Automatic translation is not connected: write the pages yourself, or connect "
-"a provider in Settings."
+"Automatic translation is not connected: write the pages yourself, or connect"
+" a provider in Settings."
 msgstr ""
 "Automatische vertaling is niet verbonden: schrijf de pagina's zelf of "
 "verbind een provider in Instellingen."
@@ -413,7 +416,8 @@ msgstr "de paginatekst is niet vertaald"
 msgid "could not save the translation"
 msgstr "kon de vertaling niet opslaan"
 
-#. translators: 1: pagine tradotte, 2: pagine non riuscite, 3: nome della lingua.
+#. translators: 1: pagine tradotte, 2: pagine non riuscite, 3: nome della
+#. lingua.
 #: includes/coda.php:804
 #, php-format
 msgid "Done: %1$d pages translated into %3$s, %2$d failed."
@@ -443,7 +447,8 @@ msgid "You do not have permission."
 msgstr "U heeft geen toestemming."
 
 #: includes/coda.php:937
-msgid "The provider did not send the list. Save the key first, then try again."
+msgid ""
+"The provider did not send the list. Save the key first, then try again."
 msgstr ""
 "De provider heeft de lijst niet verzonden. Sla eerst de sleutel op en "
 "probeer het opnieuw."
@@ -468,7 +473,8 @@ msgstr "Foto's tonen"
 msgid ""
 "This copy is much shorter than the original: part of the text is missing."
 msgstr ""
-"Deze kopie is veel korter dan het origineel: een deel van de tekst ontbreekt."
+"Deze kopie is veel korter dan het origineel: een deel van de tekst "
+"ontbreekt."
 
 #: includes/controllo-gruppi.php:915 includes/controllo-gruppi.php:919
 #: includes/controllo-gruppi.php:1219
@@ -529,12 +535,14 @@ msgstr "Deze pagina was eerder verborgen en is nu weer zichtbaar: %s"
 msgid "The old plugin did not list this page as a translation."
 msgstr "De oude plugin vermeldde deze pagina niet als vertaling."
 
-#. translators: Button that applies every suggested fix at once, except "one page per language".
+#. translators: Button that applies every suggested fix at once, except "one
+#. page per language".
 #: includes/controllo-gruppi.php:1509
 msgid "Fix all the listed problems?"
 msgstr "Alle vermelde problemen oplossen?"
 
-#. translators: Button that applies every suggested fix at once, except "one page per language".
+#. translators: Button that applies every suggested fix at once, except "one
+#. page per language".
 #: includes/controllo-gruppi.php:1509
 msgid "Fix all"
 msgstr "Alles oplossen"
@@ -561,8 +569,8 @@ msgstr "Laten zoals het is"
 #: includes/controllo-gruppi.php:1683 includes/pannello.php:670
 msgid "The check could not run. Reload the page to try again."
 msgstr ""
-"De controle kon niet worden uitgevoerd. Vernieuw de pagina om het opnieuw te "
-"proberen."
+"De controle kon niet worden uitgevoerd. Vernieuw de pagina om het opnieuw te"
+" proberen."
 
 #: includes/editor-copia.php:164 includes/editor.php:69
 msgid "Summary"
@@ -585,8 +593,10 @@ msgid "Nothing to translate on this page."
 msgstr "Niets te vertalen op deze pagina."
 
 #: includes/editor-metabox.php:93
-msgid "The original is on top of each block. Write the translation underneath."
-msgstr "Het origineel staat bovenaan elk blok. Schrijf de vertaling daaronder."
+msgid ""
+"The original is on top of each block. Write the translation underneath."
+msgstr ""
+"Het origineel staat bovenaan elk blok. Schrijf de vertaling daaronder."
 
 #: includes/editor-metabox.php:125
 msgid "The original shown here may not be the exact match for this text."
@@ -615,7 +625,8 @@ msgstr ""
 
 #: includes/editor.php:462
 msgid ""
-"Translation saved. Those sentences will no longer be touched by any provider."
+"Translation saved. Those sentences will no longer be touched by any "
+"provider."
 msgstr ""
 "Vertaling opgeslagen. Die zinnen worden niet meer aangepast door een "
 "provider."
@@ -700,8 +711,8 @@ msgid_plural ""
 "%d pages are in languages I do not recognize: tell me what they are, or I "
 "will not bring them in."
 msgstr[0] ""
-"%d pagina is in een taal die ik niet herken: vertel mij welke dit is, anders "
-"neem ik deze niet mee."
+"%d pagina is in een taal die ik niet herken: vertel mij welke dit is, anders"
+" neem ik deze niet mee."
 msgstr[1] ""
 "%d pagina's zijn in talen die ik niet herken: vertel mij welke dit zijn, "
 "anders neem ik deze niet mee."
@@ -780,8 +791,8 @@ msgid ""
 "Done: %1$d groups imported, %2$d skipped. The skipped groups had no valid "
 "pages."
 msgstr ""
-"Klaar: %1$d groepen geïmporteerd, %2$d overgeslagen. De overgeslagen groepen "
-"hadden geen geldige pagina's."
+"Klaar: %1$d groepen geïmporteerd, %2$d overgeslagen. De overgeslagen groepen"
+" hadden geen geldige pagina's."
 
 #. translators: %d: pagine tradotte create dalle traduzioni importate.
 #: includes/import.php:1159
@@ -800,8 +811,8 @@ msgid ""
 "Done: %1$d groups imported, %2$d strings. Your translations now belong to "
 "mee-lang."
 msgstr ""
-"Klaar: %1$d groepen geïmporteerd, %2$d zinnen. Uw vertalingen behoren nu tot "
-"mee-lang."
+"Klaar: %1$d groepen geïmporteerd, %2$d zinnen. Uw vertalingen behoren nu tot"
+" mee-lang."
 
 #. translators: %d: pagine tradotte create finora.
 #: includes/import.php:1175
@@ -992,8 +1003,8 @@ msgstr ""
 
 #: includes/pannello.php:431
 msgid ""
-"Import cancelled: I only removed mee-lang data. The other plugin's pages and "
-"translations stay where they are."
+"Import cancelled: I only removed mee-lang data. The other plugin's pages and"
+" translations stay where they are."
 msgstr ""
 "Import geannuleerd: ik heb alleen mee-lang-gegevens verwijderd. De pagina's "
 "en vertalingen van de andere plugin blijven waar ze zijn."
@@ -1061,8 +1072,8 @@ msgstr ""
 
 #: includes/pannello.php:614 includes/pannello.php:1767
 msgid ""
-"Redo this page from scratch? The translation you wrote by hand will be lost: "
-"the title and text revert to those of the base language."
+"Redo this page from scratch? The translation you wrote by hand will be lost:"
+" the title and text revert to those of the base language."
 msgstr ""
 "Deze pagina helemaal opnieuw beginnen? De handmatige vertaling gaat "
 "verloren: de titel en tekst worden teruggezet naar die van de bronstaal."
@@ -1098,7 +1109,8 @@ msgstr "Te lang: Google zal een deel afkappen."
 msgid "Translated %1$d of %2$d pages into %3$s"
 msgstr "%1$d van de %2$d pagina's vertaald naar %3$s"
 
-#. translators: 1: pages tradotte, 2: nome della lingua, 3: pages non riuscite.
+#. translators: 1: pages tradotte, 2: nome della lingua, 3: pages non
+#. riuscite.
 #: includes/pannello.php:645
 #, php-format
 msgid "Done: %1$d pages translated into %2$s, %3$d failed."
@@ -1152,8 +1164,8 @@ msgid ""
 "Checking all pages: on a large site this can take a few minutes. You can "
 "keep working in another tab."
 msgstr ""
-"Alle pagina's controleren: op een grote site kan dit enkele minuten duren. U "
-"kunt in een ander tabblad doorwerken."
+"Alle pagina's controleren: op een grote site kan dit enkele minuten duren. U"
+" kunt in een ander tabblad doorwerken."
 
 #: includes/pannello.php:669
 msgid "No problems found."
@@ -1317,13 +1329,14 @@ msgstr "producten"
 
 #: includes/pannello.php:1354
 msgid ""
-"Here you'll translate the site content. But first you need a language: go to "
-"the Languages tab and add one."
+"Here you'll translate the site content. But first you need a language: go to"
+" the Languages tab and add one."
 msgstr ""
 "Hier vertaalt u de site-inhoud. Maar eerst heeft u een taal nodig: ga naar "
 "het tabblad Talen en voeg er een toe."
 
-#. translators: 1: quante gia' tradotte, 2: la parola (pages/articoli/prodotti), 3: quante in tutto, 4: il nome della lingua.
+#. translators: 1: quante gia' tradotte, 2: la parola
+#. (pages/articoli/prodotti), 3: quante in tutto, 4: il nome della lingua.
 #: includes/pannello.php:1371
 #, php-format
 msgid "%1$d %2$s of %3$d translated into %4$s"
@@ -1331,8 +1344,8 @@ msgstr "%1$d %2$s van %3$d vertaald naar %4$s"
 
 #: includes/pannello.php:1408
 msgid ""
-"The work continues on its own. You can even close this page: it resumes when "
-"you come back."
+"The work continues on its own. You can even close this page: it resumes when"
+" you come back."
 msgstr ""
 "Het werk gaat vanzelf verder. U kunt deze pagina zelfs sluiten: het wordt "
 "hervat wanneer u terugkeert."
@@ -1387,13 +1400,13 @@ msgid ""
 "Import first: mee-lang brings in the translations you already have. Then "
 "translate what is missing."
 msgstr ""
-"Eerst importeren: mee-lang brengt de vertalingen mee die u al heeft. Vertaal "
-"daarna wat ontbreekt."
+"Eerst importeren: mee-lang brengt de vertalingen mee die u al heeft. Vertaal"
+" daarna wat ontbreekt."
 
 #: includes/pannello.php:1560
 msgid ""
-"Creates a copy of everything that is not translated yet. With the box ticked "
-"the text is translated for you; without it the copies are empty and you "
+"Creates a copy of everything that is not translated yet. With the box ticked"
+" the text is translated for you; without it the copies are empty and you "
 "write them yourself."
 msgstr ""
 "Hiermee maakt u een kopie van alles wat nog niet is vertaald. Met het vakje "
@@ -1526,11 +1539,11 @@ msgstr "Alt-teksten opslaan"
 
 #: includes/pannello.php:2179
 msgid ""
-"Here you write the title and description that Google shows, and the alt text "
-"of the photos, language by language. The alt text is the description of an "
+"Here you write the title and description that Google shows, and the alt text"
+" of the photos, language by language. The alt text is the description of an "
 "image for people who cannot see it: screen readers read it aloud, and it "
-"shows up if the image fails to load. They're written by hand: what you write "
-"stays yours."
+"shows up if the image fails to load. They're written by hand: what you write"
+" stays yours."
 msgstr ""
 "Hier schrijft u de titel en beschrijving die Google toont, en de alt-tekst "
 "van de foto's, taal voor taal. De alt-tekst is de beschrijving van een "
@@ -1635,8 +1648,8 @@ msgid ""
 "The key is yours and stays on your site. We do not see it and we do not use "
 "it."
 msgstr ""
-"De sleutel is van u en blijft op uw site. Wij zien hem niet en gebruiken hem "
-"niet."
+"De sleutel is van u en blijft op uw site. Wij zien hem niet en gebruiken hem"
+" niet."
 
 #: includes/pannello.php:2503
 msgid ""
@@ -1863,17 +1876,17 @@ msgstr[1] "Vertaalde categorieën en tags (%d) worden geïmporteerd."
 #: includes/pannello.php:2799
 #, php-format
 msgid ""
-"Translated categories and tags (%d) stay in the source: this reader does not "
-"import them yet."
+"Translated categories and tags (%d) stay in the source: this reader does not"
+" import them yet."
 msgid_plural ""
-"Translated categories and tags (%d) stay in the source: this reader does not "
-"import them yet."
+"Translated categories and tags (%d) stay in the source: this reader does not"
+" import them yet."
 msgstr[0] ""
-"Vertaalde categorieën en tags (%d) blijven in de bron: deze lezer importeert "
-"ze nog niet."
+"Vertaalde categorieën en tags (%d) blijven in de bron: deze lezer importeert"
+" ze nog niet."
 msgstr[1] ""
-"Vertaalde categorieën en tags (%d) blijven in de bron: deze lezer importeert "
-"ze nog niet."
+"Vertaalde categorieën en tags (%d) blijven in de bron: deze lezer importeert"
+" ze nog niet."
 
 #. translators: %d: quanti commenti tradotti.
 #: includes/pannello.php:2808
@@ -1905,18 +1918,18 @@ msgstr ""
 
 #: includes/pannello.php:2931
 msgid ""
-"I didn't find any other multilingual plugin on this site. There's nothing to "
-"import: you choose the languages in «Languages»."
+"I didn't find any other multilingual plugin on this site. There's nothing to"
+" import: you choose the languages in «Languages»."
 msgstr ""
-"Ik heb geen andere meertalige plugin gevonden op deze site. Er valt niets te "
-"importeren: u kiest de talen in «Talen»."
+"Ik heb geen andere meertalige plugin gevonden op deze site. Er valt niets te"
+" importeren: u kiest de talen in «Talen»."
 
 #. translators: %s: name of the other multilingual plugin (e.g. Polylang).
 #: includes/pannello.php:2942
 #, php-format
 msgid ""
-"While %s is active, mee-lang changes nothing on the site: run the import and "
-"it switches itself off."
+"While %s is active, mee-lang changes nothing on the site: run the import and"
+" it switches itself off."
 msgstr ""
 "Terwijl %s actief is, wijzigt mee-lang niets op de site: voer de import uit "
 "en deze schakelt zichzelf uit."
@@ -1930,8 +1943,8 @@ msgstr "Import voltooid"
 #, php-format
 msgid ""
 "These languages were not imported: %s. This plugin keeps the site language "
-"and one translation language. The old plugin is turned off at the end of the "
-"import anyway; its data stays."
+"and one translation language. The old plugin is turned off at the end of the"
+" import anyway; its data stays."
 msgstr ""
 "Deze talen zijn niet geïmporteerd: %s. Deze plugin behoudt de sitetaal en "
 "één vertaaltaal. De oude plugin wordt aan het einde van de import hoe dan "
@@ -1971,8 +1984,8 @@ msgstr "Te bevestigen talen"
 
 #: includes/pannello.php:3036
 msgid ""
-"I don't recognize these languages: tell me what languages they are, or leave "
-"«Don't import this language»: those pages stay out of the import."
+"I don't recognize these languages: tell me what languages they are, or leave"
+" «Don't import this language»: those pages stay out of the import."
 msgstr ""
 "Ik herken deze talen niet: geef op welke talen dit zijn, of laat «Deze taal "
 "niet importeren» staan: die pagina's worden niet geïmporteerd."
@@ -1985,7 +1998,8 @@ msgstr "Deze taal niet importeren"
 #: includes/pannello.php:3058
 #, php-format
 msgid ""
-"If you don't confirm anything, %d page stays out: I won't bring that page in."
+"If you don't confirm anything, %d page stays out: I won't bring that page "
+"in."
 msgid_plural ""
 "If you don't confirm anything, %d pages stay out: I won't bring those pages "
 "in."
@@ -2002,11 +2016,11 @@ msgstr "Te behouden vertaaltaal"
 
 #: includes/pannello.php:3080
 msgid ""
-"This plugin keeps the site language and one translation language. Choose the "
-"one you keep: the other languages are not imported."
+"This plugin keeps the site language and one translation language. Choose the"
+" one you keep: the other languages are not imported."
 msgstr ""
-"Deze plugin behoudt de sitetaal en één vertaaltaal. Kies welke u behoudt: de "
-"andere talen worden niet geïmporteerd."
+"Deze plugin behoudt de sitetaal en één vertaaltaal. Kies welke u behoudt: de"
+" andere talen worden niet geïmporteerd."
 
 #: includes/pannello.php:3099
 msgid "Import now"
@@ -2130,11 +2144,11 @@ msgstr "Snel en goedkoop. Aanbevolen model: openai/gpt-oss-20b."
 
 #: includes/traduttore.php:78
 msgid ""
-"One key for many models. Recommended free model: minimax/minimax-m3.1-"
-"flash:free."
+"One key for many models. Recommended free model: "
+"minimax/minimax-m3.1-flash:free."
 msgstr ""
-"Één sleutel voor veel modellen. Aanbevolen gratis model: minimax/minimax-"
-"m3.1-flash:free."
+"Één sleutel voor veel modellen. Aanbevolen gratis model: "
+"minimax/minimax-m3.1-flash:free."
 
 #: includes/traduttore.php:86
 msgid "The best known. Recommended model: gpt-4o-mini."
@@ -2180,7 +2194,8 @@ msgstr "De provider krijgt te veel verzoeken. Ik probeer het zo weer."
 #: includes/traduttore.php:517
 msgid "The provider refused the request. Check the chosen model and the key."
 msgstr ""
-"De provider weigerde het verzoek. Controleer het gekozen model en de sleutel."
+"De provider weigerde het verzoek. Controleer het gekozen model en de "
+"sleutel."
 
 #: includes/traduttore.php:649 includes/traduttore.php:735
 #: includes/traduttore.php:1107
@@ -2220,8 +2235,8 @@ msgid ""
 "(second try: copy the {{MEE1}}, {{MEE2}} placeholders back exactly as they "
 "are)"
 msgstr ""
-"(tweede poging: kopieer de placeholders {{MEE1}}, {{MEE2}} exact terug zoals "
-"ze zijn)"
+"(tweede poging: kopieer de placeholders {{MEE1}}, {{MEE2}} exact terug zoals"
+" ze zijn)"
 
 #: includes/traduttore.php:1134
 msgid "Hello, this is a test."
@@ -2320,7 +2335,8 @@ msgstr ""
 "Er is slechts één taal: voeg er een toe bij Talen en de winkel kan worden "
 "vertaald."
 
-#. translators: 1: traduzioni di frasi che mancano, 2: frasi in tutto, 3: elenco delle lingue.
+#. translators: 1: traduzioni di frasi che mancano, 2: frasi in tutto, 3:
+#. elenco delle lingue.
 #: includes/woocommerce-negozio.php:1312
 #, php-format
 msgid "Missing %1$d WooCommerce phrase translations out of %2$d (%3$s)."
@@ -2340,20 +2356,29 @@ msgid ""
 "Queues the products that do not have a copy in their language yet. You can "
 "stop it from the Translate tab."
 msgstr ""
-"Plaatst de producten die nog geen kopie in hun taal hebben in de wachtrij. U "
-"kunt dit stoppen via het tabblad Vertalen."
+"Plaatst de producten die nog geen kopie in hun taal hebben in de wachtrij. U"
+" kunt dit stoppen via het tabblad Vertalen."
 
 #: includes/pannello.php
-msgid "Nothing was deleted: the pages in the other languages stay on your site, and the old plugin's data stays in the database as it was."
-msgstr "Er is niets verwijderd: de pagina's in de andere talen blijven op je site staan en de gegevens van de oude plug-in blijven ongewijzigd in de database."
+msgid ""
+"Nothing was deleted: the pages in the other languages stay on your site, and"
+" the old plugin's data stays in the database as it was."
+msgstr ""
+"Er is niets verwijderd: de pagina's in de andere talen blijven op je site "
+"staan en de gegevens van de oude plug-in blijven ongewijzigd in de database."
 
 #: includes/pannello.php
-msgid "Each language you add makes a copy of each of your pages, posts and products: %1$s copies, about %2$s minutes of work."
-msgstr "Elke taal die je toevoegt maakt een kopie van elk van je pagina's, berichten en producten: %1$s kopieën, ongeveer %2$s minuten werk."
+msgid ""
+"Each language you add makes a copy of each of your pages, posts and "
+"products: %1$s copies, about %2$s minutes of work."
+msgstr ""
+"Elke taal die je toevoegt maakt een kopie van elk van je pagina's, berichten"
+" en producten: %1$s kopieën, ongeveer %2$s minuten werk."
 
 #: includes/pannello.php
 msgid "With your current content, %s more language runs comfortably."
-msgid_plural "With your current content, up to %s more languages run comfortably."
+msgid_plural ""
+"With your current content, up to %s more languages run comfortably."
 msgstr[0] "Met je huidige inhoud werkt nog %s taal probleemloos."
 msgstr[1] "Met je huidige inhoud werken tot %s extra talen probleemloos."
 
@@ -2369,9 +2394,16 @@ msgstr "Beschrijving (%s)"
 msgid "Description field: %s."
 msgstr "Veld Beschrijving: %s."
 
-msgid "The fields of the other languages are right below it. To edit only one language, pick it in the top bar."
-msgstr "De velden van de andere talen staan er direct onder. Kies een taal in de bovenste balk om alleen die te bewerken."
+msgid ""
+"The fields of the other languages are right below it. To edit only one "
+"language, pick it in the top bar."
+msgstr ""
+"De velden van de andere talen staan er direct onder. Kies een taal in de "
+"bovenste balk om alleen die te bewerken."
 
 #: includes/pannello.php:882
-msgid "mee-lang is bilingual: the site language plus one translation language. That is the whole scope of this plugin, and every feature works for that pair, free."
+msgid ""
+"mee-lang is bilingual: the site language plus one translation language. That"
+" is the whole scope of this plugin, and every feature works for that pair, "
+"free."
 msgstr ""

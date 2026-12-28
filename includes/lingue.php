@@ -231,12 +231,10 @@ function mee_lang_lingua_traduzione() {
  *
  * mee-lang e' bilingue PER DESIGN: una lingua del sito piu' al massimo UNA
  * lingua di traduzione (opzione mee_lang_lingua_traduzione, un valore solo).
- * Non esiste alcuna impostazione, filtro, add-on o edizione a pagamento che
- * alzi questo limite: dove il plugin lavora su elenchi di lingue, quell'elenco
- * e' sempre questo paio, ed e' tutto. Tutte le funzionalita' lavorano per la
- * coppia, gratis. Questa funzione serve a selettore, hreflang e sitemap.
+ * Questo paio e' tutto: selettore, hreflang e sitemap lavorano per la coppia,
+ * ed e' tutto il plugin.
  */
-function mee_lang_due_lingue() {
+function mee_lang_lingue_attive() {
 	$sito       = mee_lang_lingua_del_sito();
 	$traduzione = mee_lang_lingua_traduzione();
 	return ( '' === $traduzione ) ? array( $sito ) : array( $sito, $traduzione );

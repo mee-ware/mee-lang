@@ -105,7 +105,7 @@ function mee_lang_lingua_da_richiesta() {
 	}
 	/* Elenco chiuso: l'indirizzo puo' chiedere SOLO una delle due lingue attive
 	   (quella del sito o quella di traduzione), mai altre voci del catalogo. */
-	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 	if ( ! in_array( $codice, $attive, true ) ) {
 		return '';
 	}

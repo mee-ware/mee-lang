@@ -73,7 +73,7 @@ function mee_lang_stringhe_origini( $sito, $lingua ) {
 	    return $cache[ $chiave ];
 	}
 	$lista = array( (string) $sito, 'en' );
-	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 	foreach ( (array) $attive as $codice ) {
 	    $lista[] = strtolower( trim( (string) $codice ) );
 	}
@@ -416,7 +416,7 @@ if ( ! function_exists( 'mee_lang_salva_stringhe_azione' ) ) {
 		check_admin_referer( 'mee_lang_salva_stringhe' );
 
 		$sito    = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
-		$attive  = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+		$attive  = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 		$inviate = ( isset( $_POST['mee_lang_str'] ) && is_array( $_POST['mee_lang_str'] ) ) ? wp_unslash( $_POST['mee_lang_str'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ogni valore passa da sanitize_text_field in mee_lang_salva_stringhe()
 		$scelte = ( isset( $_POST['mee_lang_str_lingua'] ) && is_array( $_POST['mee_lang_str_lingua'] ) ) ? array_map( 'sanitize_key', wp_unslash( $_POST['mee_lang_str_lingua'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		mee_lang_salva_stringhe( $inviate, $attive, $sito, $scelte );
@@ -444,7 +444,7 @@ if ( ! function_exists( 'mee_lang_stringhe_ai_azione' ) ) {
 
 		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		$lingua = strtolower( sanitize_key( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' ) );
-		$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+		$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 		if ( '' !== $lingua && ! in_array( $lingua, (array) $attive, true ) ) {
 			$lingua = '';
 		}

@@ -14,7 +14,7 @@ function mee_lang_hreflang_del_post() {
 		}
 		if ( function_exists( 'mee_lang_tassonomia_traducibile' ) && ! mee_lang_tassonomia_traducibile( (string) $termine->taxonomy ) ) {
 			$traduzioni = array();
-			foreach ( (array) mee_lang_due_lingue() as $lingua ) {
+			foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
 				$GLOBALS['mee_lang_lingua_link'] = (string) $lingua;
 				$link = get_term_link( (int) $termine->term_id, (string) $termine->taxonomy );
 				if ( ! is_wp_error( $link ) && is_string( $link ) && '' !== $link ) {
@@ -25,8 +25,8 @@ function mee_lang_hreflang_del_post() {
 			return count( $traduzioni ) < 2 ? '' : mee_lang_hreflang_tags( array_keys( $traduzioni ), $traduzioni, mee_lang_lingua_del_sito() );
 		}
 		$gruppo = mee_lang_woo_termini_del_gruppo( (int) $termine->term_id );
-		if ( function_exists( 'mee_lang_due_lingue' ) ) {
-			$coppia = (array) mee_lang_due_lingue();
+		if ( function_exists( 'mee_lang_lingue_attive' ) ) {
+			$coppia = (array) mee_lang_lingue_attive();
 			$gruppo = array_intersect_key( (array) $gruppo, array_fill_keys( array_map( 'strval', $coppia ), true ) );
 		}
 		if ( count( $gruppo ) < 2 ) {
@@ -39,7 +39,7 @@ function mee_lang_hreflang_del_post() {
 				$traduzioni[ $lingua ] = $link;
 			}
 		}
-		$lingue = function_exists( 'mee_lang_due_lingue' ) ? mee_lang_due_lingue() : array_keys( $traduzioni );
+		$lingue = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array_keys( $traduzioni );
 		return mee_lang_hreflang_tags( $lingue, $traduzioni, mee_lang_lingua_del_sito() );
 	}
 
@@ -52,11 +52,11 @@ function mee_lang_hreflang_del_post() {
 		return '';
 	}
 
-	if ( function_exists( 'mee_lang_due_lingue' ) && count( (array) mee_lang_due_lingue() ) < 2 ) {
+	if ( function_exists( 'mee_lang_lingue_attive' ) && count( (array) mee_lang_lingue_attive() ) < 2 ) {
 		return '';
 	}
 	$traduzioni   = mee_lang_links_traduzioni( $post_id );
-	$coppia       = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+	$coppia       = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 	$lingue       = array_values( array_intersect( $coppia, array_unique( array_merge( mee_lang_lingue_del_gruppo( $post_id ), array_keys( (array) $traduzioni ) ) ) ) );
 	$lingua_sito  = mee_lang_lingua_del_sito();
 

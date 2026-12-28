@@ -2292,5 +2292,8 @@ msgid "Show drafts"
 msgstr "Mostra bozze"
 
 #: includes/pannello.php:882
-msgid "mee-lang is bilingual: the site language plus one translation language. That is the whole scope of this plugin, and every feature works for that pair, free."
+msgid ""
+"mee-lang is bilingual: the site language plus one translation language. That"
+" is the whole scope of this plugin, and every feature works for that pair, "
+"free."
 msgstr ""

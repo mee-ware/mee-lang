@@ -300,8 +300,8 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	/* Elenco chiuso: si puo' creare la copia solo per la lingua del sito o per
 	   l'UNICA lingua di traduzione. Qualunque altro codice, anche da un invio
 	   a mano, non produce niente. */
-	if ( function_exists( 'mee_lang_due_lingue' ) ) {
-		if ( ! in_array( $lingua, (array) mee_lang_due_lingue(), true ) ) {
+	if ( function_exists( 'mee_lang_lingue_attive' ) ) {
+		if ( ! in_array( $lingua, (array) mee_lang_lingue_attive(), true ) ) {
 			return 0;
 		}
 	} elseif ( ! isset( mee_lang_lingue_disponibili()[ $lingua ] ) ) {
@@ -878,7 +878,7 @@ function mee_lang_quante_da_aggiornare() {
 function mee_lang_links_traduzioni( $post_id ) {
 	$links = array();
 	/* [15/11/2026] Solo le lingue attive: una lingua spenta non ha un indirizzo da dare a Google ne' al visitatore. */
-	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 	foreach ( mee_lang_gruppo( $post_id ) as $lingua => $id ) {
 		if ( array() !== $attive && ! in_array( (string) $lingua, $attive, true ) ) {
 			continue;
@@ -899,7 +899,7 @@ function mee_lang_links_traduzioni( $post_id ) {
 	   alla coppia (lingua del sito + UNA lingua di traduzione): le chiavi che indicano
 	   altre lingue vengono scartate. */
 	$links = (array) apply_filters( 'mee_lang_links_traduzioni', $links, (int) $post_id );
-	$attive = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
 	if ( array() !== $attive ) {
 		$links = array_intersect_key( $links, array_fill_keys( array_map( 'strval', $attive ), true ) );
 	}

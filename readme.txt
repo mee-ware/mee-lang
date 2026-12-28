@@ -51,7 +51,7 @@ Yes. They are normal WordPress pages.
 
 = Can I translate into more than one language? =
 
-No. mee-lang is bilingual by design: the site language plus one translation language, and that is the whole scope of the plugin. Everything in the plugin works fully for that pair. There is no setting, filter, add-on or paid edition that changes this.
+No. mee-lang is bilingual by design: the site language plus one translation language, and that is the whole scope of the plugin. Everything in the plugin works fully for that pair.
 
 == Changelog ==
 

@@ -7,7 +7,7 @@ function mee_lang_hreflang_tags( $languages, $translations, $default_lang ) {
     /* Elenco chiuso: anche se in futuro qualcuno passasse piu' lingue (gruppi
        ereditati da import WPML, filtri esterni), i tag si scrivono solo per la
        coppia attiva: lingua del sito + UNA lingua di traduzione. */
-    $coppia = function_exists( 'mee_lang_due_lingue' ) ? (array) mee_lang_due_lingue() : array();
+    $coppia = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
     if ( array() !== $coppia ) {
         $coppia    = array_map( 'strval', $coppia );
         $languages = array_values( array_intersect( (array) $languages, $coppia ) );

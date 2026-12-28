@@ -103,8 +103,8 @@ function mee_lang_seo_lingua_vera( $lingua ) {
 	if ( '' === $lingua ) {
 		return false;
 	}
-	if ( function_exists( 'mee_lang_due_lingue' ) ) {
-		return in_array( $lingua, (array) mee_lang_due_lingue(), true );
+	if ( function_exists( 'mee_lang_lingue_attive' ) ) {
+		return in_array( $lingua, (array) mee_lang_lingue_attive(), true );
 	}
 	return false;
 }
@@ -194,8 +194,8 @@ function mee_lang_seo_lingue_del_post( $post_id ) {
 		}
 	}
 	/* Elenco chiuso: i campi SEO e i controlli esistono solo per la coppia attiva. */
-	if ( function_exists( 'mee_lang_due_lingue' ) ) {
-		$lingue = array_values( array_intersect( $lingue, (array) mee_lang_due_lingue() ) );
+	if ( function_exists( 'mee_lang_lingue_attive' ) ) {
+		$lingue = array_values( array_intersect( $lingue, (array) mee_lang_lingue_attive() ) );
 	}
 
 	if ( empty( $lingue ) ) {
@@ -1025,10 +1025,10 @@ function mee_lang_seo_righe( $tipo = 'page', $numero = 50 ) {
 	   traduzione (cioe' finche' non hai importato, o aggiunto una lingua a
 	   mano) questa lista deve essere VUOTA. Mostrare tutte le pagine del sito
 	   prima dell'import e' solo confusione. */
-	if ( function_exists( 'mee_lang_due_lingue' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
+	if ( function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
 		$sito_qui  = (string) mee_lang_lingua_del_sito();
 		$altre_qui = array_filter(
-			(array) mee_lang_due_lingue(),
+			(array) mee_lang_lingue_attive(),
 			function ( $codice ) use ( $sito_qui ) {
 				return (string) $codice !== $sito_qui;
 			}
