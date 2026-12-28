@@ -1879,7 +1879,6 @@ msgstr "Short code (nl)"
 
 #: includes/pannello.php:882
 msgid ""
-"mee-lang is bilingual: the site language plus one translation language. That"
-" is the whole scope of this plugin, and every feature works for that pair, "
-"free."
+"mee-lang translates your site from its main language into one translation "
+"language."
 msgstr ""

@@ -124,7 +124,7 @@
 
 /*
  * [26/10/2026] IL CARATTERE E' QUELLO DEL TEMA.
- * Ordine del titolare: «se scrivi il nome della lingua deve prendere lo stesso font che usiamo
+ * «se scrivi il nome della lingua deve prendere lo stesso font che usiamo
  * nel sito». Stessa strada gia' usata in casa per i campi del widget di mee-table
  * (meetab-style.css: font-family: inherit !important): non si impone un carattere nostro, si
  * eredita quello del tema, qualunque sia. Se un tema mise tutto in un <ul> con un font suo,
@@ -139,7 +139,7 @@
 	letter-spacing: inherit;
 }
 
-/* [31/10/2026] Il menu a tendina, come in WPML (ordine del titolare). Un <details> di HTML:
+/* [31/10/2026] Il menu a tendina, come in WPML. Un <details> di HTML:
    si apre al clic e coi tasti, anche senza JavaScript. Colori e carattere del tema. */
 .mee-lang-tendina {
 	position: relative;

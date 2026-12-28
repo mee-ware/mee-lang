@@ -2,7 +2,7 @@
 /**
  * mee-lang - tradurre la pagina sulla pagina, sotto ogni paragrafo.
  *
- * [26/10/2026] Ordine del titolare, parole sue: «voglio tradurre la pagina impaginata cosi': non
+ * [26/10/2026] «voglio tradurre la pagina impaginata cosi': non
  * devi cambiare l'impaginazione, devi solo mettermi sotto ogni paragrafo una parte in cui si
  * traduce la parte, e deve essere formattata uguale a come e'. Sotto l'H1 ci metti un box con
  * l'H1 in italiano, sotto il paragrafo un box col paragrafo in italiano...»
@@ -35,7 +35,7 @@ if ( ! function_exists( 'mee_lang_inline_attivo' ) ) {
 		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'edit_posts' ) ) {
 			return false;
 		}
-		/* [9/11/2026] Ordine del titolare, di nuovo e con rabbia: le finestre si
+		/* [9/11/2026] le finestre si
 		   vedono SOLO dentro l'editor (anteprima) o quando si chiede con
 		   ?mee_lang=1. La pagina pubblica mostra UNA lingua sola, sempre. */
 		$in_anteprima = function_exists( 'is_preview' ) && is_preview();

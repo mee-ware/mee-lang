@@ -297,11 +297,13 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	if ( $post_id <= 0 || '' === $lingua ) {
 		return 0;
 	}
-	/* Elenco chiuso: si puo' creare la copia solo per la lingua del sito o per
-	   l'UNICA lingua di traduzione. Qualunque altro codice, anche da un invio
-	   a mano, non produce niente. */
-	if ( function_exists( 'mee_lang_lingue_attive' ) ) {
-		if ( ! in_array( $lingua, (array) mee_lang_lingue_attive(), true ) ) {
+	/* La copia si crea solo nella lingua del sito o nell'UNICA lingua di
+	   traduzione: qualunque altro codice, anche da un invio a mano, non
+	   produce niente. */
+	if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		$sito_ok = (string) mee_lang_lingua_del_sito();
+		$trad_ok = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+		if ( $lingua !== $sito_ok && $lingua !== $trad_ok ) {
 			return 0;
 		}
 	} elseif ( ! isset( mee_lang_lingue_disponibili()[ $lingua ] ) ) {
@@ -343,7 +345,7 @@ function mee_lang_crea_traduzione( $post_id, $lingua, $titolo = '' ) {
 	$nuovo_id = wp_insert_post(
 		array(
 			'post_type'    => (string) $originale->post_type,
-			/* [28/10/2026] Ordine del titolare: «mee-lang non deve pubblicare mai niente
+			/* [28/10/2026] «mee-lang non deve pubblicare mai niente
 			   da solo». La copia nasce in bozza; la pubblica chi la scrive. */
 			'post_status'  => 'draft',
 			'post_title'   => wp_slash( $titolo ),
@@ -877,11 +879,12 @@ function mee_lang_quante_da_aggiornare() {
  */
 function mee_lang_links_traduzioni( $post_id ) {
 	$links = array();
-	/* La coppia e' tutto: la lingua del sito e, se c'e', UNA lingua di traduzione.
-	   Niente elenchi: si lavora sulla coppia fissa di mee_lang_lingue_attive(). */
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+	/* [15/11/2026] Solo le lingue gestite (del sito e di traduzione): una lingua
+	   spenta non ha un indirizzo da dare a Google ne' al visitatore. */
+	$sito       = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
 	foreach ( mee_lang_gruppo( $post_id ) as $lingua => $id ) {
-		if ( array() !== $attive && ! in_array( (string) $lingua, $attive, true ) ) {
+		if ( (string) $lingua !== $sito && (string) $lingua !== $traduzione ) {
 			continue;
 		}
 		/* Una copia in bozza risponde 404: non e' un indirizzo da dare a Google ne'
@@ -896,23 +899,33 @@ function mee_lang_links_traduzioni( $post_id ) {
 		$links[ (string) $lingua ] = esc_url( $url );
 	}
 	/* Le pagine senza copia servite in ogni lingua (carrello e cassa WooCommerce) passano
-	   da questo filtro. Elenco chiuso: qualunque cosa arrivi da qui viene riallineata
-	   alla coppia (lingua del sito + UNA lingua di traduzione): le chiavi che indicano
-	   altre lingue vengono scartate. */
+	   da questo filtro: chi risponde aggiunge solo le lingue gestite, che sono le uniche
+	   con un indirizzo vero da mostrare. */
 	$links = (array) apply_filters( 'mee_lang_links_traduzioni', $links, (int) $post_id );
-	if ( array() !== $attive ) {
-		$links = array_intersect_key( $links, array_fill_keys( array_map( 'strval', $attive ), true ) );
-	}
 	return $links;
 }
 
 /**
- * I codici lingua presenti nel gruppo, nell'ordine del gruppo.
+ * Le lingue del gruppo che il plugin gestisce: l'originale (lingua del sito) e,
+ * se c'e' nel gruppo e resta attiva, la sua traduzione.
+ *
+ * E' il UNICO filtro a monte: chi riceve questo elenco (hreflang, SEO) non deve
+ * rifiltrare niente. Una lingua spenta non torna qui, anche se la sua copia sta
+ * ancora nel gruppo: resta sul sito, ma non si mostra come traduzione.
+ *
+ * @param int $post_id L'ID di un post del gruppo.
+ * @return string[] I codici lingua, nell'ordine del gruppo.
  */
 function mee_lang_lingue_del_gruppo( $post_id ) {
-	$lingue = array();
-	foreach ( mee_lang_gruppo( $post_id ) as $lingua => $id ) {
-		$lingue[] = (string) $lingua;
+	$gruppo     = mee_lang_gruppo( $post_id );
+	$sito       = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
+	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+	$lingue     = array();
+	if ( '' !== $sito && isset( $gruppo[ $sito ] ) ) {
+		$lingue[] = $sito;
+	}
+	if ( '' !== $traduzione && isset( $gruppo[ $traduzione ] ) ) {
+		$lingue[] = $traduzione;
 	}
 	return array_values( $lingue );
 }

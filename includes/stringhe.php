@@ -73,9 +73,8 @@ function mee_lang_stringhe_origini( $sito, $lingua ) {
 	    return $cache[ $chiave ];
 	}
 	$lista = array( (string) $sito, 'en' );
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-	foreach ( (array) $attive as $codice ) {
-	    $lista[] = strtolower( trim( (string) $codice ) );
+	if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+		$lista[] = strtolower( trim( (string) mee_lang_lingua_traduzione() ) );
 	}
 	$lista = array_values( array_unique( array_filter( $lista ) ) );
 	$cache[ $chiave ] = $lista;
@@ -416,7 +415,13 @@ if ( ! function_exists( 'mee_lang_salva_stringhe_azione' ) ) {
 		check_admin_referer( 'mee_lang_salva_stringhe' );
 
 		$sito    = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
-		$attive  = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
+		$attive  = array( $sito );
+		if ( function_exists( 'mee_lang_lingua_traduzione' ) ) {
+			$traduzione = (string) mee_lang_lingua_traduzione();
+			if ( '' !== $traduzione ) {
+				$attive[] = $traduzione;
+			}
+		}
 		$inviate = ( isset( $_POST['mee_lang_str'] ) && is_array( $_POST['mee_lang_str'] ) ) ? wp_unslash( $_POST['mee_lang_str'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ogni valore passa da sanitize_text_field in mee_lang_salva_stringhe()
 		$scelte = ( isset( $_POST['mee_lang_str_lingua'] ) && is_array( $_POST['mee_lang_str_lingua'] ) ) ? array_map( 'sanitize_key', wp_unslash( $_POST['mee_lang_str_lingua'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		mee_lang_salva_stringhe( $inviate, $attive, $sito, $scelte );
@@ -444,9 +449,15 @@ if ( ! function_exists( 'mee_lang_stringhe_ai_azione' ) ) {
 
 		$sito   = function_exists( 'mee_lang_lingua_del_sito' ) ? (string) mee_lang_lingua_del_sito() : '';
 		$lingua = strtolower( sanitize_key( isset( $_POST['mee_lang_lingua'] ) ? wp_unslash( $_POST['mee_lang_lingua'] ) : '' ) );
-		$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-		if ( '' !== $lingua && ! in_array( $lingua, (array) $attive, true ) ) {
-			$lingua = '';
+		/* [28/12/2026] Una lingua che non e' quella di traduzione non fa la prova
+		   in silenzio: si torna al pannello con l'errore, cosi' si capisce perche'
+		   nessuna frase e' tradotta. */
+		if ( '' !== $lingua && ( ! function_exists( 'mee_lang_lingua_traduzione' ) || $lingua !== (string) mee_lang_lingua_traduzione() ) ) {
+			if ( function_exists( 'mee_lang_torna_al_pannello' ) ) {
+				mee_lang_torna_al_pannello( 'traduci', 'non_valida', array( 'cosa' => 'strings' ) );
+			}
+			wp_safe_redirect( admin_url( 'admin.php?page=mee-lang&scheda=traduci&cosa=strings&mee_lang_esito=non_valida' ) );
+			exit;
 		}
 		$da     = max( 0, absint( isset( $_POST['stringhe_da'] ) ? wp_unslash( $_POST['stringhe_da'] ) : 0 ) );
 

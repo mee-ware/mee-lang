@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* Le funzioni delle lingue abitano in lingue.php. Se il bootstrap non l'ha
    ancora caricato lo facciamo qui: require_once non fa danno e il pannello
    non puo' morire per un require dimenticato. */
-if ( ! function_exists( 'mee_lang_lingue_attive' ) ) {
+if ( ! function_exists( 'mee_lang_lingua_del_sito' ) ) {
 	require_once __DIR__ . '/lingue.php';
 }
 
@@ -181,10 +181,45 @@ function mee_lang_imposta_lingua_traduzione_azione() {
 	$attuale = (string) get_option( 'mee_lang_lingua_traduzione', '' );
 	update_option( 'mee_lang_lingua_traduzione', $codice );
 	if ( '' !== $attuale && $attuale !== $codice ) {
-		mee_lang_torna_al_pannello( 'lingue', 'cambiata' );
+		/* [28/12/2026] Il cambio lascia le copie della lingua di prima sul sito:
+		   si dice quante sono e che nessuna viene cancellata. */
+		mee_lang_torna_al_pannello( 'lingue', 'cambiata', array( 'mee_lang_copie' => mee_lang_copie_in_lingua( $attuale ) ) );
 	} else {
 		mee_lang_torna_al_pannello( 'lingue', 'aggiunta' );
 	}
+}
+
+/**
+ * Quante copie restano in una lingua che non e' piu' quella di traduzione.
+ *
+ * Il cambio di lingua di traduzione non cancella niente: le pagine scritte in
+ * quella lingua restano dove sono, solo mee-lang smette di collegarle come
+ * traduzioni. Il numero serve al messaggio che lo spiega al titolare.
+ *
+ * @param string $codice Il codice della lingua di prima.
+ * @return int Quante pagine portano quel meta lingua.
+ */
+function mee_lang_copie_in_lingua( $codice ) {
+	$codice = mee_lang_normalizza_codice( $codice );
+	if ( '' === $codice || ! function_exists( 'get_posts' ) ) {
+		return 0;
+	}
+	$trovati = get_posts(
+		array(
+			'post_type'              => 'any',
+			'post_status'            => array( 'publish', 'draft', 'private', 'pending', 'future' ),
+			'posts_per_page'         => -1,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- il meta lingua e' la chiave della ricerca
+			'meta_key'               => 'mee_lang',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- idem
+			'meta_value'             => $codice,
+		)
+	);
+	return is_array( $trovati ) ? count( $trovati ) : 0;
 }
 
 function mee_lang_togli_lingua_traduzione_azione() {
@@ -192,22 +227,33 @@ function mee_lang_togli_lingua_traduzione_azione() {
 		wp_die( esc_html__( 'You don\'t have permission to make this change.', 'mee-lang' ), 403 );
 	}
 	check_admin_referer( 'mee_lang_togli_lingua_traduzione' );
+	$attuale = (string) get_option( 'mee_lang_lingua_traduzione', '' );
 	delete_option( 'mee_lang_lingua_traduzione' );
-	mee_lang_torna_al_pannello( 'lingue', 'tolta' );
+	/* [28/12/2026] Anche qui: le copie della lingua tolta restano sul sito, si dice quante sono. */
+	mee_lang_torna_al_pannello( 'lingue', 'tolta', array( 'mee_lang_copie' => mee_lang_copie_in_lingua( $attuale ) ) );
 }
 
 /**
- * La lingua del sito piu' quelle attive, in righe pronte per il modello:
- * array( 'codice', 'nome', 'e_base' ). La prima riga e' sempre la lingua del
- * sito con e_base a true (glielo mette mee_lang_lingue_attive).
+ * La lingua del sito e la lingua di traduzione, in righe pronte per il
+ * modello: array( 'codice', 'nome', 'e_base' ). La prima riga e' sempre la
+ * lingua del sito con e_base a true.
  */
 function mee_lang_lingue_per_il_pannello() {
-	$righe = array();
-	foreach ( mee_lang_lingue_attive() as $codice ) {
+	$righe      = array();
+	$sito       = mee_lang_sito();
+	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+	if ( '' !== $sito ) {
 		$righe[] = array(
-			'codice' => $codice,
-			'nome'   => mee_lang_nome_tradotto( $codice ),
-			'e_base' => ( $codice === mee_lang_sito() ),
+			'codice' => $sito,
+			'nome'   => mee_lang_nome_tradotto( $sito ),
+			'e_base' => true,
+		);
+	}
+	if ( '' !== $traduzione && $traduzione !== $sito ) {
+		$righe[] = array(
+			'codice' => $traduzione,
+			'nome'   => mee_lang_nome_tradotto( $traduzione ),
+			'e_base' => false,
 		);
 	}
 	return $righe;
@@ -218,10 +264,11 @@ function mee_lang_lingue_per_il_pannello() {
  * Il select del pannello mostra solo queste (chi e' gia' attivo non compare).
  */
 function mee_lang_lingue_da_aggiungere() {
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? mee_lang_lingue_attive() : array();
-	$resta  = array();
+	$sito       = mee_lang_sito();
+	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+	$resta      = array();
 	foreach ( array_keys( mee_lang_lingue_disponibili() ) as $codice ) {
-		if ( in_array( $codice, $attive, true ) ) {
+		if ( $codice === $sito || $codice === $traduzione ) {
 			continue;
 		}
 		$resta[ $codice ] = mee_lang_nome_tradotto( $codice );
@@ -345,6 +392,14 @@ function mee_lang_esito_corrente() {
  */
 function mee_lang_quante_creazioni() {
 	return abs( (int) mee_lang_parametro_get( 'mee_lang_quante' ) );
+}
+
+/**
+ * Quante copie sono rimaste nella lingua di prima, dopo un cambio o una
+ * rimozione della lingua di traduzione (0 se non c'e' il numero).
+ */
+function mee_lang_quante_copie_lingua() {
+	return abs( (int) mee_lang_parametro_get( 'mee_lang_copie' ) );
 }
 
 /* -------------------------------------------------------------------------
@@ -522,16 +577,8 @@ function mee_lang_page_pannello() {
 	   volta sola: prima ne uscivano due, una dalla testata e una da qui. */
 	mee_lang_testata( $scheda );
 
-	if ( 'lingue' !== $scheda && function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
-		$attive_ora = (array) mee_lang_lingue_attive();
-		$sito_ora   = (string) mee_lang_lingua_del_sito();
-		$altre_ora  = array_filter(
-			$attive_ora,
-			function ( $codice ) use ( $sito_ora ) {
-				return (string) $codice !== $sito_ora;
-			}
-		);
-		if ( array() === $altre_ora ) {
+	if ( 'lingue' !== $scheda && function_exists( 'mee_lang_lingua_traduzione' ) ) {
+		if ( '' === (string) mee_lang_lingua_traduzione() ) {
 			echo '<div class="notice notice-info inline" style="margin:12px 0;"><p><strong>'
 				. esc_html__( 'First step: add the translation language.', 'mee-lang' )
 				. '</strong> '
@@ -591,17 +638,16 @@ function mee_lang_sigla( $codice ) {
  */
 function mee_lang_testata( $scheda = '' ) {
 	$sito  = mee_lang_sito();
-	$attive = mee_lang_lingue_attive();
 
-	/* La lingua del sito per prima: e' l'originale, senza di lei non si parte. */
+	/* La lingua del sito per prima: e' l'originale, senza di lei non si parte.
+	   Poi l'unica lingua di traduzione, se impostata. */
 	$ordine = array();
-	if ( '' !== $sito && in_array( $sito, $attive, true ) ) {
+	if ( '' !== $sito ) {
 		$ordine[] = $sito;
 	}
-	foreach ( $attive as $codice ) {
-		if ( $codice !== $sito ) {
-			$ordine[] = $codice;
-		}
+	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+	if ( '' !== $traduzione && $traduzione !== $sito ) {
+		$ordine[] = $traduzione;
 	}
 
 	echo '<header class="mee-lang-testata">';
@@ -773,6 +819,25 @@ function mee_lang_stampa_esito() {
 		}
 	}
 
+	/* [28/12/2026] Il cambio (o la rimozione) della lingua di traduzione lascia
+	   le copie di quella lingua sul sito: si dice quante sono e che nessuna
+	   viene cancellata. */
+	if ( ( 'cambiata' === $esito || 'tolta' === $esito ) && function_exists( 'mee_lang_quante_copie_lingua' ) ) {
+		$quante_copie = mee_lang_quante_copie_lingua();
+		if ( $quante_copie > 0 ) {
+			/* translators: %d: quante copie restano nella lingua di prima. */
+			$frase .= ' ' . sprintf(
+				_n(
+					'%d page in that language stays on the site; nothing is deleted.',
+					'%d pages in that language stay on the site; nothing is deleted.',
+					$quante_copie,
+					'mee-lang'
+				),
+				$quante_copie
+			);
+		}
+	}
+
 	$bene   = in_array( $esito, array( 'aggiunta', 'tolta', 'salvate', 'tradotta', 'aggiornata', 'rifatta', 'seo_salvato', 'alt_salvato', 'bozze_pubblicate', 'bozze_cestinate', 'bozze_finite', 'salvato', 'accodato', 'bozze_rivedute', 'coda', 'copie', 'coda_ferma' ), true );
 	$classe = $bene ? 'notice-success' : 'notice-warning';
 	echo '<div class="notice ' . esc_attr( $classe ) . ' is-dismissible"><p>' . esc_html( $frase ) . '</p></div>';
@@ -875,7 +940,7 @@ function mee_lang_vista_lingua_di_traduzione( $righe, $da_aggiungere, $indirizzo
 			</button>
 		<?php endif; ?>
 	</form>
-	<p class="mee-lang-nota"><?php esc_html_e( 'mee-lang is bilingual: the site language plus one translation language. That is the whole scope of this plugin, and every feature works for that pair, free.', 'mee-lang' ); ?></p>
+	<p class="mee-lang-nota"><?php esc_html_e( 'mee-lang translates your site from its main language into one translation language.', 'mee-lang' ); ?></p>
 	<?php
 }
 
@@ -949,14 +1014,18 @@ function mee_lang_tipo_contenuto_valido( $tipo ) {
 }
 
 /**
- * Una lingua, se e' una di quelle attive; altrimenti il ripiego indicato.
+ * Una lingua, se e' quella del sito o quella di traduzione; altrimenti il
+ * ripiego indicato.
  */
 function mee_lang_lingua_valida( $codice, $ripiego = '' ) {
 	$codice = mee_lang_normalizza_codice( $codice );
 	if ( '' === $codice ) {
 		return (string) $ripiego;
 	}
-	if ( in_array( $codice, mee_lang_lingue_attive(), true ) ) {
+	if ( $codice === mee_lang_sito() ) {
+		return $codice;
+	}
+	if ( function_exists( 'mee_lang_lingua_traduzione' ) && $codice === (string) mee_lang_lingua_traduzione() ) {
 		return $codice;
 	}
 	return (string) $ripiego;
@@ -1107,7 +1176,7 @@ function mee_lang_conteggio_traduzioni( $tipo, $lingua, $da = '' ) {
 		if ( $id <= 0 || ! mee_lang_gia_tradotto( $id, $lingua ) ) {
 			continue;
 		}
-		/* [9/11/2026] Ordine del titolare: creare la copia non e' tradurre.
+		/* [9/11/2026] creare la copia non e' tradurre.
 		   Prima, premendo "Translate now", il contatore saltava a "13 di 13"
 		   pur con le copie vuote e sembrava un guasto. */
 		$copia = (int) mee_lang_id_copia( $id, $lingua );
@@ -1140,8 +1209,13 @@ function mee_lang_percentuale( $parte, $totale ) {
  * contenuti con la spunta verde o il pulsante "Translate".
  */
 function mee_lang_vista_traduci() {
-	$attive = mee_lang_lingue_attive();
-	$sito   = mee_lang_sito();
+	/* La coppia gestita: lingua del sito + l'unica lingua di traduzione. */
+	$sito       = mee_lang_sito();
+	$attive     = array( $sito );
+	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+	if ( '' !== $traduzione && $traduzione !== $sito ) {
+		$attive[] = $traduzione;
+	}
 	$tipi   = mee_lang_tipi_tendina_traduci();
 
 	$da   = mee_lang_lingua_valida( mee_lang_parametro_get( 'da' ), $sito );
@@ -1273,7 +1347,7 @@ function mee_lang_vista_traduci() {
 			<label class="mee-lang-etichetta" for="mee-lang-a"><?php esc_html_e( 'To', 'mee-lang' ); ?></label>
 			<select name="mee_lang_lingua" id="mee-lang-a" class="mee-lang-select">
 				<?php
-				/* [11/11/2026] Ordine del titolare: «from English to English» deve
+				/* [11/11/2026] «from English to English» deve
 				   essere impossibile. La lingua di arrivo non puo' essere quella di
 				   partenza, quindi qui l'opzione non c'e' proprio. */
 				foreach ( $destinazioni as $codice ) :
@@ -1320,7 +1394,7 @@ function mee_lang_vista_traduci() {
 
 
 	<?php
-	/* [11/11/2026] Ordine del titolare: la tabella come WPML. Le lingue in
+	/* [11/11/2026] la tabella come WPML. Le lingue in
 	   colonna, l'asterisco sulla lingua ORIGINARIA, e per ogni pagina la spunta
 	   se e' tradotta o il collegamento per tradurla. */
 	/* [11/11/2026] Non basta il timbro dell'import: un vecchio lavoro "finito"
@@ -1362,7 +1436,7 @@ function mee_lang_vista_traduci() {
 	if ( $ci_sono_copie && ! empty( $attive ) && function_exists( 'mee_lang_id_copia' ) ) :
 		$sito_tabella = function_exists( 'mee_lang_lingua_del_sito' ) ? mee_lang_lingua_del_sito() : '';
 		$non_originali = array();
-		/* [15/11/2026] Di serie solo i contenuti pubblicati: una bozza non e' ancora sul sito. «Show drafts» le fa vedere (ordine del titolare). */
+		/* [15/11/2026] Di serie solo i contenuti pubblicati: una bozza non e' ancora sul sito. «Show drafts» le fa vedere. */
 		$mostra_bozze = '1' === (string) mee_lang_parametro_get( 'bozze' );
 		$pagine_base  = $e_stringhe ? array() : get_posts(
 			array(
@@ -1517,7 +1591,7 @@ function mee_lang_vista_traduci() {
 										$mee_out .= '<a class="mee-lang-punto mee-lang-punto-ok" href="' . esc_url( (string) $link_copia ) . '" title="' . esc_attr__( 'translated: open it', 'mee-lang' ) . '">&#10003;</a>';
 									}
 								} else {
-									/* [12/11/2026] Ordine del titolare: il trattino rosso si clicca e
+									/* [12/11/2026] il trattino rosso si clicca e
 									   apre SUBITO l'editor per tradurre quella pagina in quella
 									   lingua. Stessa strada del bottone Translate di una riga. Se la
 									   funzione di scrittura manca si resta al trattino fermo. */
@@ -1555,7 +1629,11 @@ function mee_lang_vista_traduci() {
 			</tbody>
 		</table>
 		<?php if ( ! $e_stringhe ) : ?>
-			<?php $lingua_bozze = mee_lang_normalizza_codice( mee_lang_parametro_get( 'lingua_bozze' ) ); ?>
+			<?php
+			/* [28/12/2026] Con UNA sola lingua di traduzione il filtro «All languages»
+			   non ha senso: c'e' una lingua sola da rivedere. Le bozze sono quelle. */
+			$lingua_bozze = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+			?>
 			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="mee-lang-scelte">
 				<input type="hidden" name="page" value="<?php echo esc_attr( mee_lang_slug_pannello() ); ?>" />
 				<input type="hidden" name="scheda" value="traduci" />
@@ -1564,17 +1642,6 @@ function mee_lang_vista_traduci() {
 					<input type="checkbox" name="bozze" value="1" <?php checked( $mostra_bozze ); ?> onchange="this.form.submit()" />
 					<?php esc_html_e( 'Show drafts', 'mee-lang' ); ?>
 				</label>
-				<?php if ( $mostra_bozze ) : ?>
-					<label class="mee-lang-per-lettori" for="mee-lang-bozze-lingua"><?php esc_html_e( 'Language', 'mee-lang' ); ?></label>
-					<select name="lingua_bozze" id="mee-lang-bozze-lingua" class="mee-lang-select" onchange="this.form.submit()">
-						<option value=""><?php esc_html_e( 'All languages', 'mee-lang' ); ?></option>
-						<?php foreach ( mee_lang_lingue_attive() as $cod_bozze ) : ?>
-							<?php if ( $cod_bozze !== mee_lang_sito() ) : ?>
-								<option value="<?php echo esc_attr( $cod_bozze ); ?>" <?php selected( $cod_bozze, $lingua_bozze ); ?>><?php echo esc_html( mee_lang_nome_tradotto( $cod_bozze ) ); ?></option>
-							<?php endif; ?>
-						<?php endforeach; ?>
-					</select>
-				<?php endif; ?>
 			</form>
 			<?php
 			if ( $mostra_bozze && function_exists( 'mee_lang_bozze_tabelle' ) ) {
@@ -1934,6 +2001,20 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 	$post_id = (int) $post_id;
 	$limiti  = is_array( $limiti ) ? $limiti : array();
 
+	/* [28/12/2026] Una copia in una lingua non piu' attiva (la lingua di
+	   traduzione e' stata cambiata) non offre campi modificabili: i suoi testi
+	   non devono finire salvati come se fossero di un'altra lingua. Nessuno
+	   cancella i dati che aveva. */
+	$lingue_del_post = function_exists( 'mee_lang_seo_lingue_del_post' ) ? (array) mee_lang_seo_lingue_del_post( $post_id ) : array( $lingua );
+	if ( empty( $lingue_del_post ) ) {
+		?>
+		<div class="mee-lang-seo-pannello">
+			<p class="mee-lang-nota"><?php esc_html_e( 'This page is in a language that is no longer active. Its texts stay on the site and nothing is deleted, but there is nothing to edit here.', 'mee-lang' ); ?></p>
+		</div>
+		<?php
+		return;
+	}
+
 	$limite_titolo = isset( $limiti['titolo'] ) ? (int) $limiti['titolo'] : 0;
 	$limite_descr  = isset( $limiti['descrizione'] ) ? (int) $limiti['descrizione'] : 0;
 	$limite_alt    = isset( $limiti['alt'] ) ? (int) $limiti['alt'] : 0;
@@ -2025,12 +2106,12 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 							}
 							?>
 						</p>
-						<?php foreach ( mee_lang_lingue_attive() as $codice ) : ?>
-							<?php
-							$nome_campo = 'alt-' . $attachment_id . '-' . $codice;
-							$id_campo   = 'mee-lang-' . $nome_campo;
-							$alt        = mee_lang_seo_alt_di( $attachment_id, $codice );
-							?>
+					<?php foreach ( mee_lang_lingue_seo() as $codice ) : ?>
+						<?php
+						$nome_campo = 'alt-' . $attachment_id . '-' . $codice;
+						$id_campo   = 'mee-lang-' . $nome_campo;
+						$alt        = mee_lang_seo_alt_di( $attachment_id, $codice );
+						?>
 							<p class="mee-lang-seo-campo">
 								<label class="mee-lang-etichetta" for="<?php echo esc_attr( $id_campo ); ?>"><?php echo esc_html( mee_lang_nome_tradotto( $codice ) ); ?></label>
 								<textarea class="mee-lang-seo-testo" id="<?php echo esc_attr( $id_campo ); ?>" rows="1"
@@ -2061,8 +2142,14 @@ function mee_lang_seo_pannello( $post_id, $lingua, $tipo, $limiti ) {
 function mee_lang_vista_seo() {
 	$motore = mee_lang_seo_motore_c_e();
 	$limiti = mee_lang_seo_limiti();
-	$attive = mee_lang_lingue_attive();
+	/* La coppia gestita: lingua del sito + l'unica lingua di traduzione (due
+	   valori singoli, messi in fila solo per le tendine della scheda). */
 	$sito   = mee_lang_sito();
+	$attive = array( $sito );
+	$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+	if ( '' !== $traduzione && $traduzione !== $sito ) {
+		$attive[] = $traduzione;
+	}
 	$tipi   = mee_lang_tipi_contenuto();
 
 	$tipo = mee_lang_tipo_contenuto_valido( mee_lang_parametro_get( 'cosa' ) );
@@ -2187,7 +2274,7 @@ function mee_lang_vista_seo() {
 					<span class="mee-lang-nome"><?php echo esc_html( '' === $titolo ? __( '(no title)', 'mee-lang' ) : $titolo ); ?></span>
 					<span class="mee-lang-stato">
 						<?php
-						/* [8/11/2026] Ordine del titolare: si sceglie la lingua sopra e
+						/* [8/11/2026] si sceglie la lingua sopra e
 						   sotto si vede quello che manca IN QUELLA lingua. Prima
 						   comparivano tutte le lingue insieme e non si capiva
 						   cosa fare. */
@@ -2349,7 +2436,12 @@ function mee_lang_vista_impostazioni() {
 	$salvata    = mee_lang_chiave_salvata();
 	$glossario  = (string) get_option( 'mee_lang_glossario', '' );
 	$lingua_tast = mee_lang_lingua_valida( get_option( 'mee_lang_lingua_chiave', '' ), mee_lang_sito() );
-	$attive      = mee_lang_lingue_attive();
+	$sito_imp    = mee_lang_sito();
+	$attive      = array( $sito_imp );
+	$trad_imp    = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+	if ( '' !== $trad_imp && $trad_imp !== $sito_imp ) {
+		$attive[] = $trad_imp;
+	}
 	$woo         = mee_lang_woocommerce_attivo();
 	$woo_acceso  = (bool) get_option( 'mee_lang_woocommerce', 1 );
 	$indirizzo   = admin_url( 'admin-post.php' );
@@ -2376,7 +2468,7 @@ function mee_lang_vista_impostazioni() {
 						<?php endforeach; ?>
 					</select>
 					<p class="mee-lang-nota" id="mee-lang-nota-fornitore" data-mee-lang-nota="<?php echo esc_attr( $nota ); ?>"><?php echo esc_html( $nota ); ?></p>
-					<?php /* [11/11/2026] Ordine del titolare: la prova della connessione sta
+					<?php /* [11/11/2026] la prova della connessione sta
 					   ACCANTO alla scelta della traduzione, e si vede solo quando la
 					   traduzione e' automatica: chi traduce a mano non sa che farsene. */ ?>
 					<span id="mee-lang-cornice-prova"<?php echo 'manuale' === $servizio ? ' style="display:none"' : ''; ?>>
@@ -2782,7 +2874,7 @@ function mee_lang_salva_impostazioni() {
 	/* [12/11/2026] Il codice di verifica di Google Search Console: solo il codice, non il tag intero. */
 	update_option( 'mee_lang_google_verifica', isset( $_POST['mee_lang_google_verifica'] ) ? sanitize_text_field( wp_unslash( $_POST['mee_lang_google_verifica'] ) ) : '' );
 	update_option( 'mee_lang_ascolto_attivo', empty( $_POST['mee_lang_ascolto_attivo'] ) ? 0 : 1 );
-	/* [26/10/2026] Ordine del titolare: il selettore deve essere opzionale e personalizzabile. */
+	/* [26/10/2026] il selettore deve essere opzionale e personalizzabile. */
 	update_option( 'mee_lang_selettore_bandiere', empty( $_POST['mee_lang_selettore_bandiere'] ) ? 0 : 1 );
 	update_option( 'mee_lang_selettore_nomi', empty( $_POST['mee_lang_selettore_nomi'] ) ? 0 : 1 );
 	$mee_grandezza = isset( $_POST['mee_lang_selettore_grandezza'] ) ? sanitize_key( wp_unslash( $_POST['mee_lang_selettore_grandezza'] ) ) : 'normale';
@@ -2852,7 +2944,7 @@ function mee_lang_traduci_azione() {
 		'a'    => $lingua,
 	);
 
-	/* [11/11/2026] Ordine del titolare: «from English to English» deve essere
+	/* [11/11/2026] «from English to English» deve essere
 	   impossibile. Non si traduce una lingua in se stessa, nemmeno partendo da
 	   una traduzione: si torna indietro senza fare danni. */
 	if ( '' === $lingua || $lingua === mee_lang_sito() || $lingua === $da ) {
@@ -2969,7 +3061,7 @@ function mee_lang_traduci_copia_azione() {
 		mee_lang_torna_al_pannello( 'traduci', 'non_tradotta', $ritorno );
 	}
 
-	/* [9/11/2026] Ordine del titolare: premendo Translate si apre SUBITO l'editor
+	/* [9/11/2026] premendo Translate si apre SUBITO l'editor
 	   di WordPress della pagina da tradurre, con l'inglese sopra e l'italiano
 	   sotto. Niente stanza, niente elenco: solo l'editor. */
 	$copia_id = 0;
@@ -3152,7 +3244,7 @@ function mee_lang_salva_alt_azione() {
  * Il punto interrogativo accanto a una funzione: porta al passo della guida
  * che spiega quella funzione.
  *
- * [9/11/2026] Ordine del titolare: «in ogni funzione ci deve essere il punto
+ * [9/11/2026] «in ogni funzione ci deve essere il punto
  * interrogativo, che poi rimanda alla pagina della guida, come dentro mee-table
  * e mee-class». Copiato da mee-class (funzione mecl_aiuto), stesso aspetto:
  * cerchio con il punto interrogativo, accanto al titolo.

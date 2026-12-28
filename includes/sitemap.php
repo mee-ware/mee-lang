@@ -169,8 +169,17 @@ function mee_lang_sitemap_ids_traduzione($id_post, $tipi) {
 function mee_lang_sitemap_genera_xml() {
     $tipi = mee_lang_sitemap_tipi_post();
     $lingue = mee_lang_sitemap_lingue();
-    /* [15/11/2026] Solo le lingue attive: niente URL ne' hreflang per una lingua che il plugin non gestisce. */
-    $attive_sitemap = function_exists('mee_lang_lingue_attive') ? (array) mee_lang_lingue_attive() : array();
+    /* [15/11/2026] Solo le due lingue gestite: niente URL ne' hreflang per una lingua che il plugin non gestisce. */
+    $attive_sitemap = array();
+    if (function_exists('mee_lang_lingua_del_sito')) {
+        $attive_sitemap[] = (string) mee_lang_lingua_del_sito();
+        if (function_exists('mee_lang_lingua_traduzione')) {
+            $traduzione_sitemap = (string) mee_lang_lingua_traduzione();
+            if ('' !== $traduzione_sitemap && $traduzione_sitemap !== $attive_sitemap[0]) {
+                $attive_sitemap[] = $traduzione_sitemap;
+            }
+        }
+    }
 
     $ids = get_posts(array(
         'post_type' => $tipi,

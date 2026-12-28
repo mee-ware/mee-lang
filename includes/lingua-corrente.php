@@ -103,10 +103,9 @@ function mee_lang_lingua_da_richiesta() {
 	if ( '' === $codice ) {
 		return '';
 	}
-	/* Elenco chiuso: l'indirizzo puo' chiedere SOLO una delle due lingue attive
-	   (quella del sito o quella di traduzione), mai altre voci del catalogo. */
-	$attive = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-	if ( ! in_array( $codice, $attive, true ) ) {
+	/* L'indirizzo puo' chiedere SOLO la lingua del sito o quella di traduzione,
+	   mai altre voci del catalogo. */
+	if ( $codice !== mee_lang_lingua_del_sito() && ( ! function_exists( 'mee_lang_lingua_traduzione' ) || $codice !== (string) mee_lang_lingua_traduzione() ) ) {
 		return '';
 	}
 

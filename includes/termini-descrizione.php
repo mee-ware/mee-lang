@@ -20,7 +20,7 @@ if ( ! function_exists( 'mee_lang_descrizione_in_lingua' ) ) {
 		if ( ! is_object( $wpdb ) || ! isset( $wpdb->termmeta, $wpdb->term_taxonomy ) ) {
 			return '';
 		}
-		static $gia = array(); // revisione GLM: la stessa categoria si rilegge molte volte per pagina
+		static $gia = array(); // la stessa categoria si rilegge molte volte per pagina
 		$chiave = (int) $term_id . ':' . $lingua;
 		if ( isset( $gia[ $chiave ] ) ) {
 			return $gia[ $chiave ];
@@ -32,7 +32,7 @@ if ( ! function_exists( 'mee_lang_descrizione_in_lingua' ) ) {
 if ( ! function_exists( 'mee_lang_descrizione_nel_termine' ) ) {
 	function mee_lang_descrizione_nel_termine( $termine, $tassonomia ) {
 		if ( ! is_object( $termine ) || empty( $termine->term_id ) || ( function_exists( 'is_admin' ) && is_admin() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST && 'GET' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET' ) ) ) {
-			return $termine; // [20/11/2026] big-pickle: un salvataggio via REST non deve riscrivere la descrizione del sito con quella tradotta
+			return $termine; // [20/11/2026] un salvataggio via REST non deve riscrivere la descrizione del sito con quella tradotta
 		}
 		if ( ! function_exists( 'mee_lang_tassonomia_traducibile' ) || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! function_exists( 'mee_lang_lingua_corrente' ) ) {
 			return $termine;
@@ -80,7 +80,14 @@ if ( ! function_exists( 'mee_lang_descrizione_campi' ) ) {
 			return;
 		}
 		wp_nonce_field( 'mee_lang_descrizione', 'mee_lang_descrizione_nonce' );
-		foreach ( (array) mee_lang_lingue_attive() as $lingua ) {
+		/* Le due lingue della coppia, una per una: l'originale e l'unica traduzione. */
+		$sito_descr        = mee_lang_lingua_del_sito();
+		$traduzione_descr  = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+		$lingue_descr      = array( $sito_descr );
+		if ( '' !== $traduzione_descr && $traduzione_descr !== $sito_descr ) {
+			$lingue_descr[] = $traduzione_descr;
+		}
+		foreach ( $lingue_descr as $lingua ) {
 			$pannello = function_exists( 'mee_lang_descrizione_lingua_pannello' ) ? mee_lang_descrizione_lingua_pannello() : '';
 			if ( $lingua === $pannello || ( $lingua === mee_lang_lingua_del_sito() && '' === $pannello ) ) {
 				continue;
@@ -101,10 +108,10 @@ if ( ! function_exists( 'mee_lang_descrizione_salva' ) ) {
 			return;
 		}
 		$valori = isset( $_POST['mee_lang_descrizione'] ) ? array_map( 'wp_kses_post', (array) wp_unslash( $_POST['mee_lang_descrizione'] ) ) : array();
-		$attive = (array) mee_lang_lingue_attive();
+		$traduzione = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
 		foreach ( $valori as $lingua => $testo ) {
 			$lingua = sanitize_key( $lingua );
-			if ( in_array( $lingua, $attive, true ) && $lingua !== mee_lang_lingua_del_sito() ) {
+			if ( '' !== $lingua && $lingua === $traduzione ) {
 				update_term_meta( (int) $term_id, 'mee_lang_descrizione_' . $lingua, (string) $testo );
 			}
 		}
@@ -124,7 +131,7 @@ if ( ! function_exists( 'mee_lang_descrizione_lingua_pannello' ) ) {
 	}
 	function mee_lang_descrizione_del_pannello( $termine, $tassonomia ) {
 		$lingua = mee_lang_descrizione_lingua_pannello();
-		/* [20/11/2026] revisione GLM: solo per mostrare la pagina; in Modifica rapida, REST o salvataggi la descrizione in lingua finiva su quella del sito. */
+		/* [20/11/2026] solo per mostrare la pagina; in Modifica rapida, REST o salvataggi la descrizione in lingua finiva su quella del sito. */
 		$solo_lettura = ! wp_doing_ajax() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && 'GET' === ( isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET' );
 		if ( '' === $lingua || ! $solo_lettura || ! is_object( $termine ) || empty( $termine->term_id ) || mee_lang_tassonomia_traducibile( (string) $tassonomia ) ) {
 			return $termine;
@@ -151,9 +158,9 @@ if ( ! function_exists( 'mee_lang_descrizione_salva_dal_pannello' ) ) {
 		$id     = isset( $_POST['tag_ID'] ) ? absint( $_POST['tag_ID'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 		$azione = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
 		$del_modulo = isset( $_POST['taxonomy'] ) ? sanitize_key( wp_unslash( $_POST['taxonomy'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificato da edit-tags.php
-		static $fatto = false; // revisione GLM: un altro wp_update_term nella stessa richiesta non deve scrivere sul termine del modulo
+		static $fatto = false; // un altro wp_update_term nella stessa richiesta non deve scrivere sul termine del modulo
 		$inviato = isset( $_POST['description'] ) ? (string) wp_unslash( $_POST['description'] ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- solo confronto, verificato da edit-tags.php
-		$tax_obj = get_taxonomy( (string) $tassonomia ); // [20/11/2026] big-pickle: per i tag il permesso e' manage_post_tags, non manage_categories
+		$tax_obj = get_taxonomy( (string) $tassonomia ); // [20/11/2026] per i tag il permesso e' manage_post_tags, non manage_categories
 		if ( '' === $lingua || $id <= 0 || 'editedtag' !== $azione || $fatto || $inviato !== wp_unslash( (string) $valore ) || (string) $tassonomia !== $del_modulo || mee_lang_tassonomia_traducibile( (string) $tassonomia ) || ! $tax_obj || ! current_user_can( $tax_obj->cap->manage_terms ) ) {
 			return $valore;
 		}
@@ -170,7 +177,7 @@ if ( ! function_exists( 'mee_lang_descrizione_salva_dal_pannello' ) ) {
 }
 
 if ( ! function_exists( 'mee_lang_descrizione_avviso' ) ) {
-	/* [20/11/2026] Dibattito Fusion/GLM/Kimi: dire sempre in che lingua si scrive e far vedere subito le altre lingue. */
+	/* [20/11/2026] Dire sempre in che lingua si scrive e far vedere subito le altre lingue. */
 	function mee_lang_descrizione_avviso( $termine ) {
 		if ( ! is_object( $termine ) || mee_lang_tassonomia_traducibile( (string) $termine->taxonomy ) ) {
 			return;

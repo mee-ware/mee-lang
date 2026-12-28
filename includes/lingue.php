@@ -8,9 +8,8 @@
  * assunzione sui locali e sugli shortcode di mee-table.
  *
  * Regola: mee-lang NON decide le lingue al posto del cliente. L'elenco qui
- * sotto e' il catalogo delle lingue che il selettore puo' offrire (la lingua
- * del sito piu' UNA lingua di traduzione) e NON puo' essere esteso da codice
- * esterno: nessun filtro, add-on o edizione separata aggiunge voci qui.
+ * sotto e' il catalogo delle lingue che il selettore puo' offrire: la lingua
+ * del sito piu' UNA lingua di traduzione.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -74,10 +73,8 @@ function mee_lang_lingue_disponibili() {
 		'zh' => 'Chinese',
 	);
 
-	/* L'elenco e' chiuso: non esiste alcun filtro o altro meccanismo che permetta
-	   a codice esterno (add-on, mu-plugin) di aggiungere lingue. E' il catalogo
-	   usato dal selettore della lingua di traduzione; mee-lang permette UNA sola
-	   lingua di traduzione, qualunque cosa accada. */
+	/* Il catalogo serve al selettore della lingua di traduzione: mee-lang usa
+	   UNA sola lingua di traduzione accanto alla lingua del sito. */
 	return $lingue;
 }
 }
@@ -209,11 +206,6 @@ function mee_lang_lingue_base() {
 }
 
 /**
- * Le lingue che il cliente ha ATTIVATO in mee-lang.
- *
- * La lingua del sito e' sempre la prima.
- */
-/**
  * Il secondo posto del plugin: la lingua in cui si traduce il sito.
  * Stringa vuota = non ancora impostata.
  */
@@ -224,20 +216,6 @@ function mee_lang_lingua_traduzione() {
 	}
 	$disponibili = mee_lang_lingue_disponibili();
 	return isset( $disponibili[ $codice ] ) ? $codice : '';
-}
-
-/**
- * Le due lingue del sito: l'originale e, se impostata, quella di traduzione.
- *
- * mee-lang e' bilingue PER DESIGN: una lingua del sito piu' al massimo UNA
- * lingua di traduzione (opzione mee_lang_lingua_traduzione, un valore solo).
- * Questo paio e' tutto: selettore, hreflang e sitemap lavorano per la coppia,
- * ed e' tutto il plugin.
- */
-function mee_lang_lingue_attive() {
-	$sito       = mee_lang_lingua_del_sito();
-	$traduzione = mee_lang_lingua_traduzione();
-	return ( '' === $traduzione ) ? array( $sito ) : array( $sito, $traduzione );
 }
 
 /**

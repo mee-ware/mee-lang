@@ -4,14 +4,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function mee_lang_hreflang_tags( $languages, $translations, $default_lang ) {
-    /* Elenco chiuso: anche se arrivassero lingue del gruppo ereditate da un
-       import (WPML) o da filtri esterni, i tag si scrivono solo per la coppia
-       attiva: lingua del sito + UNA lingua di traduzione. */
-    $coppia = function_exists( 'mee_lang_lingue_attive' ) ? (array) mee_lang_lingue_attive() : array();
-    if ( array() !== $coppia ) {
-        $coppia    = array_map( 'strval', $coppia );
-        $languages = array_values( array_intersect( (array) $languages, $coppia ) );
-    }
+    /* Le lingue arrivano gia' filtrate a monte (solo originale e traduzione,
+       vedi mee_lang_links_traduzioni e mee_lang_lingue_del_gruppo): qui si
+       scrivono i tag e basta. */
     $count = 0;
     foreach ( $languages as $lang ) {
         if ( isset( $translations[ $lang ] ) ) {
@@ -19,7 +14,7 @@ function mee_lang_hreflang_tags( $languages, $translations, $default_lang ) {
         }
     }
 
-    /* [5/11/2026] Ordine del titolare: «o ce l'hanno tutte o non ce l'ha nessuna». Basta una lingua con indirizzo. */
+    /* [5/11/2026] «o ce l'hanno tutte o non ce l'ha nessuna». Basta una lingua con indirizzo. */
     if ( $count < 1 ) {
         return '';
     }

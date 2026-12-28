@@ -853,7 +853,7 @@ if ( ! function_exists( 'mee_lang_coda_dice_male' ) ) {
  * ---------------------------------------------------------------------- */
 
 /**
- * [11/11/2026] Ordine del titolare: «non e' possibile che l'API non tiri fuori
+ * [11/11/2026] «non e' possibile che l'API non tiri fuori
  * la lista dei modelli, come tutte le API normali». Infatti ce l'ha: l'endpoint
  * /models, che Groq, OpenRouter, OpenAI e Ollama espongono tutti allo stesso
  * modo (e' il formato OpenAI). Qui si chiede la lista e si mostra nel pannello.

@@ -93,7 +93,7 @@ function mee_lang_seo_lingua_corrente() {
 }
 
 /**
- * Una lingua e' vera (la coppia attiva: lingua del sito + UNA di traduzione)?
+ * Una lingua e' vera (la coppia: lingua del sito + UNA di traduzione)?
  *
  * E' l'unica porta d'ingresso delle scritture: una lingua inventata ("xx")
  * non entra nel database nemmeno se qualcuno la manda a mano dal pannello.
@@ -103,8 +103,9 @@ function mee_lang_seo_lingua_vera( $lingua ) {
 	if ( '' === $lingua ) {
 		return false;
 	}
-	if ( function_exists( 'mee_lang_lingue_attive' ) ) {
-		return in_array( $lingua, (array) mee_lang_lingue_attive(), true );
+	if ( function_exists( 'mee_lang_lingua_del_sito' ) ) {
+		return $lingua === (string) mee_lang_lingua_del_sito()
+			|| ( function_exists( 'mee_lang_lingua_traduzione' ) && $lingua === (string) mee_lang_lingua_traduzione() );
 	}
 	return false;
 }
@@ -175,13 +176,13 @@ function mee_lang_seo_plugin_attivo() {
 /**
  * Le lingue per cui si puo' scrivere il SEO di questo post.
  *
- * Se il post fa parte di un gruppo di traduzioni si usano le lingue del gruppo
- * (mee_lang_lingue_del_gruppo() di relazioni.php, protetta con function_exists
- * perche' questo file si carica anche da solo); se no, c'e' solo la lingua del
- * sito: un post senza traduzioni non ha altre lingue in cui scrivere.
+ * Le lingue escono da mee_lang_lingue_del_gruppo() (relazioni.php), che legge
+ * dal gruppo SOLO l'originale e la sua traduzione: qui non si filtra niente.
  *
- * Le lingue inventate vengono scartate comunque: meglio un elenco corto che un
- * campo che poi non si salva.
+ * Se nessuna lingua del gruppo e' gestita (una copia rimasta in una lingua di
+ * traduzione poi sostituita) l'elenco e' VUOTO: per quelle copie non ci sono
+ * campi modificabili, cosi' i testi di una pagina francese non finiscono mai
+ * salvati come italiani. I dati restano sul sito, nessuno li cancella.
  */
 function mee_lang_seo_lingue_del_post( $post_id ) {
 	$post_id = (int) $post_id;
@@ -192,14 +193,6 @@ function mee_lang_seo_lingue_del_post( $post_id ) {
 		if ( is_array( $del_gruppo ) ) {
 			$lingue = $del_gruppo;
 		}
-	}
-	/* Elenco chiuso: i campi SEO e i controlli esistono solo per la coppia attiva. */
-	if ( function_exists( 'mee_lang_lingue_attive' ) ) {
-		$lingue = array_values( array_intersect( $lingue, (array) mee_lang_lingue_attive() ) );
-	}
-
-	if ( empty( $lingue ) ) {
-		$lingue = array( mee_lang_lingua_del_sito() );
 	}
 
 	$pulite = array();
@@ -212,12 +205,6 @@ function mee_lang_seo_lingue_del_post( $post_id ) {
 			continue;
 		}
 		$pulite[] = $lingua;
-	}
-
-	/* Se il filtro delle lingue ha mangiato tutto, la lingua del sito resta:
-	   senza di lei la scheda del pannello sarebbe vuota. */
-	if ( empty( $pulite ) ) {
-		$pulite = array( mee_lang_seo_lingua_pulita( mee_lang_lingua_del_sito() ) );
 	}
 
 	return $pulite;
@@ -1021,21 +1008,12 @@ function mee_lang_seo_righe( $tipo = 'page', $numero = 50 ) {
 		$numero = 50;
 	}
 
-	/* [9/11/2026] Ordine del titolare: finche' non c'e' una lingua di
-	   traduzione (cioe' finche' non hai importato, o aggiunto una lingua a
-	   mano) questa lista deve essere VUOTA. Mostrare tutte le pagine del sito
-	   prima dell'import e' solo confusione. */
-	if ( function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
-		$sito_qui  = (string) mee_lang_lingua_del_sito();
-		$altre_qui = array_filter(
-			(array) mee_lang_lingue_attive(),
-			function ( $codice ) use ( $sito_qui ) {
-				return (string) $codice !== $sito_qui;
-			}
-		);
-		if ( array() === $altre_qui ) {
-			return array();
-		}
+	/* [9/11/2026] Finche' non c'e' una lingua di traduzione (cioe' finche' non
+	   hai importato, o aggiunto una lingua a mano) questa lista deve essere
+	   VUOTA. Mostrare tutte le pagine del sito prima dell'import e' solo
+	   confusione. */
+	if ( function_exists( 'mee_lang_lingua_traduzione' ) && '' === (string) mee_lang_lingua_traduzione() ) {
+		return array();
 	}
 
 	$post = get_posts(
@@ -1134,18 +1112,9 @@ function mee_lang_seo_totale( $tipo = 'page' ) {
 
 	/* Prima della traduzione impostata l'elenco e' vuoto (vedi
 	   mee_lang_seo_righe): lo stesso taglio qui sopra. */
-	if ( function_exists( 'mee_lang_lingue_attive' ) && function_exists( 'mee_lang_lingua_del_sito' ) ) {
-		$sito_qui  = (string) mee_lang_lingua_del_sito();
-		$altre_qui = array_filter(
-			(array) mee_lang_lingue_attive(),
-			function ( $codice ) use ( $sito_qui ) {
-				return (string) $codice !== $sito_qui;
-			}
-		);
-		if ( array() === $altre_qui ) {
-			$memoria['totale_' . $tipo] = 0;
-			return 0;
-		}
+	if ( function_exists( 'mee_lang_lingua_traduzione' ) && '' === (string) mee_lang_lingua_traduzione() ) {
+		$memoria['totale_' . $tipo] = 0;
+		return 0;
 	}
 
 	$ids = get_posts(

@@ -127,10 +127,6 @@ msgstr "Übersetzung gespeichert"
 msgid "Translation NOT saved"
 msgstr "Übersetzung NICHT gespeichert"
 
-#: includes/admin-colonne.php:728 includes/editor-campi.php:139
-msgid "+ Add language"
-msgstr "+ Sprache hinzufügen"
-
 #: includes/admin-colonne.php:729 includes/editor-campi.php:140
 #: includes/pannello.php:1059
 msgid "Remove"
@@ -2428,7 +2424,8 @@ msgstr ""
 
 #: includes/pannello.php:882
 msgid ""
-"mee-lang is bilingual: the site language plus one translation language. That"
-" is the whole scope of this plugin, and every feature works for that pair, "
-"free."
+"mee-lang translates your site from its main language into one translation "
+"language."
 msgstr ""
+"mee-lang übersetzt Ihre Website aus der Hauptsprache in eine "
+"Übersetzungssprache."

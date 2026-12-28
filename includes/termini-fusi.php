@@ -2,7 +2,7 @@
 /**
  * mee-lang - categorie e tag unici in tutte le lingue, in modo reversibile.
  *
- * [19/11/2026] Ordine del titolare: «La categoria e' unica e va applicata a tutte le lingue.»
+ * [19/11/2026] «La categoria e' unica e va applicata a tutte le lingue.»
  * E poi: «Se noi disinstalliamo mee-lang non tornano come prima le categorie... deve essere il
  * plugin stesso a farlo.»
  *

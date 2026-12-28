@@ -1072,7 +1072,7 @@
 
 /* [11/11/2026] La chiave API si vede mascherata come una password, ma il campo
    NON e' type="password": cosi' Chrome non propone di salvarla e non riempie il
-   campo accanto col nome utente. Trovato nella revisione di DeepSeek V4 Pro. */
+   campo accanto col nome utente. */
 .mee-lang-chiave-api {
 	-webkit-text-security: disc;
 	font-family: monospace;

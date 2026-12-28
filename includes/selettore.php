@@ -38,8 +38,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * niente che la bandiera di un altro paese (una bandiera sbagliata offende, una
  * mancante no).
  *
- * Elenco chiuso: non esiste alcun filtro per cambiarle; le bandiere si
- * mostrano comunque solo per la coppia attiva (lingua del sito + traduzione).
+ * Le bandiere si mostrano solo per la coppia gestita (lingua del sito +
+ * traduzione).
  *
  * @return array codice => emoji.
  */
@@ -82,7 +82,7 @@ if ( ! function_exists( 'mee_lang_selettore_bandiere' ) ) {
 			'zh-hans' => "\xF0\x9F\x87\xA8\xF0\x9F\x87\xB3", // Cina (semplificato)
 		);
 
-		/* Elenco chiuso: nessuna estensione esterna (le bandiere si mostrano solo per la coppia attiva). */
+		/* Le bandiere si mostrano solo per la coppia gestita (lingua del sito + traduzione). */
 		return $bandiere;
 	}
 }
@@ -154,11 +154,21 @@ if ( ! function_exists( 'mee_lang_selettore_voci' ) ) {
 			$post_id = $fronte;
 		}
 
-		/* [20/11/2026] revisione Kimi: sull'archivio di una categoria unica il selettore non dipende dalla home tradotta. */
-		$unico = function_exists( 'is_category' ) && ( is_category() || is_tag() || is_tax() ) && function_exists( 'mee_lang_lingue_attive' );
+		/* [20/11/2026] Sull'archivio di una categoria unica il selettore non
+		   dipende dalla home tradotta: le due lingue della coppia ci sono sempre,
+		   anche se la categoria non ha copie. */
+		$unico = function_exists( 'is_category' ) && ( is_category() || is_tag() || is_tax() ) && function_exists( 'mee_lang_lingua_del_sito' );
 		$links = ( $post_id > 0 && function_exists( 'mee_lang_links_traduzioni' ) ) ? mee_lang_links_traduzioni( $post_id ) : array();
-		if ( $unico ) { // [20/11/2026] big-pickle: con la home tradotta in 2 lingue su 3 la terza mancava
-			$links = array_merge( array_fill_keys( (array) mee_lang_lingue_attive(), '' ), is_array( $links ) ? $links : array() );
+		if ( $unico ) {
+			/* Le due lingue della coppia, per una per una: l'originale e, se
+			   impostata, l'unica traduzione. */
+			$sito_archivio = mee_lang_lingua_del_sito();
+			$trad_archivio = function_exists( 'mee_lang_lingua_traduzione' ) ? (string) mee_lang_lingua_traduzione() : '';
+			$tutte         = array( $sito_archivio );
+			if ( '' !== $trad_archivio && $trad_archivio !== $sito_archivio ) {
+				$tutte[] = $trad_archivio;
+			}
+			$links = array_merge( array_fill_keys( $tutte, '' ), is_array( $links ) ? $links : array() );
 		}
 		if ( ! is_array( $links ) || count( $links ) < 2 ) {
 			return array();
@@ -284,7 +294,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			return '';
 		}
 
-		/* [26/10/2026] Ordine del titolare: il selettore deve essere opzionale e personalizzabile.
+		/* [26/10/2026] il selettore deve essere opzionale e personalizzabile.
 		   Si sceglie se mostrare le bandierine, se mostrare il nome della lingua, e la grandezza.
 		   Se si spengono tutte e due le cose restano i nomi: un selettore vuoto non serve a nessuno. */
 		$con_bandiere = (bool) get_option( 'mee_lang_selettore_bandiere', 1 );
@@ -293,7 +303,7 @@ if ( ! function_exists( 'mee_lang_selettore_elenco' ) ) {
 			$con_nomi = true;
 		}
 		$grandezza = (string) get_option( 'mee_lang_selettore_grandezza', 'normale' );
-		/* [31/10/2026] Ordine del titolare: «come quello di WPML: menu a tendina oppure le icone una
+		/* [31/10/2026] «come quello di WPML: menu a tendina oppure le icone una
 		   accanto all'altra», e il nome «nella lingua di quello che la vede». Di serie come prima:
 		   affiancate, nome nella sua lingua (Nederlands). Il nome nella lingua del visitatore
 		   (olandese, per chi guarda in italiano) viene da PHP intl; senza intl resta quello nativo. */
@@ -633,7 +643,7 @@ if ( ! function_exists( 'mee_lang_selettore_nel_footer' ) ) {
 	/**
 	 * [26/10/2026] IL SELETTORE IN FONDO ALLA PAGINA, SOPRA IL FOOTER.
 	 *
-	 * Ordine del titolare: «ci dev'essere un selettore anche per il footer in fondo: uno sopra
+	 * «ci dev'essere un selettore anche per il footer in fondo: uno sopra
 	 * il menu e uno sopra il footer, tutti e due opzionali». Questo e' quello del footer: si
 	 * accende dalle impostazioni, e se e' spento non stampa niente.
 	 *

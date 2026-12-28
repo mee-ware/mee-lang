@@ -1,6 +1,6 @@
 /*
  * mee-lang - traduzione dentro l'editor normale di WordPress.
- * [26/10/2026] Ordine del titolare: «mi deve far vedere l'editor dentro l'editor normale del
+ * [26/10/2026] «mi deve far vedere l'editor dentro l'editor normale del
  * WordPress, nel post normale. Deve avere il testo originale più sotto un riquadro con la
  * traduzione». Quindi:
  * - sull'ORIGINALE: sotto ogni blocco di testo un riquadro con lo STESSO blocco della pagina
@@ -59,25 +59,22 @@
 		var copie = dati.copie || {};
 		var lingue = dati.lingue || [];
 		var corrente = lingue.filter(function (l) { return l.attiva; })[0] || null;
-		var altre = lingue.filter(function (l) { return !l.attiva && copie[l.codice]; });
+		/* Una sola lingua di traduzione: la copia su cui si traduce e' UNA. */
+		var copiaAttiva = lingue.filter(function (l) { return !l.attiva && copie[l.codice]; })[0] || null;
 
-		var stato = { bersaglio: altre.length ? altre[0].codice : '', modifiche: {}, nuovi: {}, url: {}, titoli: {} };
-		/* [31/10/2026] Ordine del titolare: «ne mette due o tre, una finestra sotto l'altra,
-		   possibilmente da scegliere». Con «+ Aggiungi lingua» si aggiungono fino a 3 lingue
-		   sotto ogni blocco (il dibattito di tre modelli: oltre 3 la pagina diventa troppo lunga).
-		   Di serie una sola, come prima; la scelta resta ricordata in questo browser. */
+		var stato = { bersaglio: copiaAttiva ? copiaAttiva.codice : '', modifiche: {}, nuovi: {}, url: {}, titoli: {} };
 
 
 		function codiciVisibili() {
-			if (!stato.bersaglio) { return altre.map(function (l) { return l.codice; }); }
-			return [stato.bersaglio];
+			/* Una lingua sola: o il bersaglio scelto (e' la stessa copia) o niente. */
+			return stato.bersaglio || '';
 		}
 
 
 		var ascoltatori = [];
 		function avvisa() { ascoltatori.forEach(function (f) { try { f(); } catch (e) {} }); aggiornaBarra(); }
 
-		/* [27/10/2026] Ordine del titolare: «Io ero nel bandierino italiano, quindi lassopra deve
+		/* [27/10/2026] «Io ero nel bandierino italiano, quindi lassopra deve
 		   andare la bandierina italiana». Sull'originale la bandiera nella barra nera in alto e' la
 		   lingua dei riquadri; scegliere un'altra lingua dal suo menu cambia i riquadri, non apre
 		   un'altra pagina. Sulla copia resta la lingua della copia (la mette gia' il PHP). */
@@ -99,16 +96,17 @@
 					avvisa();
 				});
 			}
-			altre.forEach(function (l) {
-				var a = document.querySelector('#wp-admin-bar-mee-lang-bandiera-' + l.codice + ' > a');
-				if (!a || a.getAttribute('data-mee-lang')) { return; }
-				a.setAttribute('data-mee-lang', '1');
-				a.addEventListener('click', function (e) {
-					e.preventDefault();
-					stato.bersaglio = l.codice;
-					avvisa();
-				});
-			});
+			if (copiaAttiva) {
+				var a = document.querySelector('#wp-admin-bar-mee-lang-bandiera-' + copiaAttiva.codice + ' > a');
+				if (a && !a.getAttribute('data-mee-lang')) {
+					a.setAttribute('data-mee-lang', '1');
+					a.addEventListener('click', function (e) {
+						e.preventDefault();
+						stato.bersaglio = copiaAttiva.codice;
+						avvisa();
+					});
+				}
+			}
 			aggiornaBarra();
 		}
 
@@ -117,7 +115,7 @@
 			return l ? (l.bandiera + ' ' + l.nome) : String(cod).toUpperCase();
 		}
 		function html(v) { return v === undefined || v === null ? '' : (v.toString ? v.toString() : String(v)); }
-		/* [9/11/2026] Ordine del titolare: il traduttore scrive SOLO il testo, i tag
+		/* [9/11/2026] il traduttore scrive SOLO il testo, i tag
 		   HTML non si devono vedere mai. La formattazione (grassetto, titolo, ecc.)
 		   la rimette il plugin prendendola dal blocco sopra. */
 		function senzaTag(htmlTesto) {
@@ -160,7 +158,7 @@
 			var miei = inFila(sel.getBlocks(), '', []);
 			var firma = miei.map(function (x) { return x.blocco.clientId; }).join(',');
 			if (cache[cod] && cache[cod].firma === firma) { return cache[cod].mappa; }
-			/* [27/10/2026] Ordine del titolare: «risolvi subito il tuo difetto». Per posizione, se la
+			/* [27/10/2026] «risolvi subito il tuo difetto». Per posizione, se la
 			   copia ha un blocco in meno (Breed: l'olandese non ha «About Breed Art Studios» e ha due
 			   paragrafi uniti) tutti i riquadri dopo scalavano e mostravano il testo sbagliato.
 			   Ora si allineano le due file come fanno hunalign e Bleualign: programmazione dinamica
@@ -315,7 +313,7 @@
 
 		/* Stesse misure del riquadro di prima: l'aspetto non cambia. */
 		/* flexBasis 100%: sotto un bottone (i bottoni stanno in una riga flessibile) i riquadri
-		   andavano di fianco. Ordine del titolare 31/10: «una sotto l'altra non affiancate». */
+		   vanno uno sotto l'altro, non di fianco. */
 		var stileRiquadro = { margin: '6px 0 16px', padding: '10px 12px', background: '#f6f7f8', border: '1px dashed #cbd5e1', borderRadius: '6px', flexBasis: '100%', boxSizing: 'border-box' };
 		var stileEtichetta = { fontSize: '11px', color: '#6b7280', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.04em' };
 		var stileTesto = { fontSize: '14px', color: '#374151', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 12px' };
@@ -328,11 +326,9 @@
 				return function () { ascoltatori = ascoltatori.filter(function (x) { return x !== f; }); };
 			}, []);
 			if (dati.ecopia) { return unaLingua(dati.da, props.clientId, forza); }
-			var codici = codiciVisibili();
-			if (!codici.length) { return null; }
-			return el(Fragment, {}, codici.map(function (cod) {
-				return el(Fragment, { key: cod }, unaLingua(cod, props.clientId, forza));
-			}));
+			var cod = codiciVisibili();
+			if (!cod) { return null; }
+			return el(Fragment, {}, unaLingua(cod, props.clientId, forza));
 		}
 
 		/* [16/11/2026] LA RIGA DI UN INDIRIZZO (video, PDF, link).
@@ -429,7 +425,7 @@
 				return stato.url[cod] && stato.url[cod][percorso] !== undefined ? stato.url[cod][percorso] : urlOriginale();
 			}
 			if (dati.ecopia) {
-				/* [9/11/2026] Ordine del titolare: dentro la tela, sotto la foto,
+				/* [9/11/2026] dentro la tela, sotto la foto,
 				   prima l'inglese e sotto l'italiano da scrivere. Prima qui c'era
 				   SOLO l'inglese in sola lettura: mancava il campo. */
 				var pezzi = [];
@@ -521,13 +517,13 @@
 			);
 		}
 
-		/* [15/11/2026] Ordine del titolare: «Mostrare finestre con qualsiasi editore». Il blocco Classic
+		/* [15/11/2026] «Mostrare finestre con qualsiasi editore». Il blocco Classic
 		   (core/freeform: 23 copie su 42 sulla copia di Breed) non aveva finestre nella tela. Sotto il
 		   blocco si disegnano gli STESSI campi del riquadro «Translate this page» (uno per pezzo di testo
 		   di mee_lang_copia_blocchi): ogni finestra e' lo specchio della sua textarea, quindi salva il
 		   tasto Salva di WordPress con mee_lang_copia_salva, senza un secondo salvataggio. Solo sulla copia. */
 		function piano(h) { return senzaTag(h).replace(/\s+/g, ' ').trim(); }
-		/* [15/11/2026] Ordine del titolare: «almeno i testi: le finestre sopra il video, come nell'editor».
+		/* [15/11/2026] «almeno i testi: le finestre sopra il video, come nell'editor».
 		   Le finestre stavano TUTTE in fondo, dopo il blocco Classic (23 in fila su Breed 278684). Ora al
 		   posto della tela del Classic c'e' una vista di sola lettura del testo della copia
 		   (#mee-lang-vista-classic, la stampa editor-metabox.php con un segno dopo ogni pezzo) e ogni
@@ -555,9 +551,9 @@
 			/* Un blocco solo nella pagina: i campi sono tutti suoi. Se no, solo quelli il cui testo sta in questo blocco. */
 			var solo = sel.getBlocks().length === 1;
 			var dove = dati.ecopia ? '#mee-lang-traduzione textarea[name^="mee_lang_trad[copia-"]' : '#mee-lang-traduzione textarea[data-name^="mee_lang_trad_copie["]';
-			var visibili = codiciVisibili();
+			var visibile = codiciVisibili();
 			var aree = Array.prototype.filter.call(document.querySelectorAll(dove), function (a) {
-				if (!dati.ecopia && visibili.indexOf(a.getAttribute('data-mee-lang-codice')) < 0) { return false; }
+				if (!dati.ecopia && visibile !== a.getAttribute('data-mee-lang-codice')) { return false; }
 				var suo = piano(dati.ecopia ? a.defaultValue : (a.getAttribute('data-mee-lang-originale') || ''));
 				return solo || (suo !== '' && tela.indexOf(suo) >= 0);
 			});
@@ -592,7 +588,7 @@
 					el('textarea', { value: a.value, rows: 3, style: { width: '100%', fontSize: '14px' }, onChange: function (e) {
 						a.value = e.target.value;
 						if (a.getAttribute('data-name')) { a.name = a.getAttribute('data-name'); }
-						/* [16/11/2026] Ordine del titolare: "quando io cambio l'italiano la scritta sopra si deve cambiare".
+						/* [16/11/2026] "quando io cambio l'italiano la scritta sopra si deve cambiare".
 						   Il testo del pezzo nella vista e' dentro uno span [data-mee-lang-testo="N"]: si aggiorna subito. */
 						var segno = n && cornice.current && cornice.current.querySelector('[data-mee-lang-testo="' + n + '"]');
 						if (segno) { segno.innerHTML = e.target.value; }
@@ -605,7 +601,7 @@
 				return el(RigaUrl, { key: input.name, input: input, etichetta: nomeLingua(dati.da) });
 			}
 			if (!vista || !solo || !window.wp.element.createPortal) { return el(Fragment, {}, props.classic, aree.map(finestra), urlCampi.map(rigaUrl)); }
-			/* [16/11/2026] Ordine del titolare: "non capisco cosa vuol dire questo preview edit... non serve a niente,
+			/* [16/11/2026] "non capisco cosa vuol dire questo preview edit... non serve a niente,
 			   confonde". Il tasto Preview/Edit non c'e' piu': la vista di sola lettura resta sempre. */
 			return el(Fragment, {},
 				tastoConverti,
@@ -626,7 +622,7 @@
 				return el(Fragment, {}, res, el(Riquadro, { clientId: props.clientId, name: props.name }));
 			};
 		}
-		if (corrente && altre.length) {
+		if (corrente && copiaAttiva) {
 			window.wp.hooks.addFilter('editor.BlockEdit', 'mee-lang/inline-editor', conCampo);
 		}
 
@@ -737,8 +733,8 @@
 								return el('option', { value: l.link, key: l.codice }, l.bandiera + ' ' + l.nome);
 							})
 						),
-						(!dati.ecopia && altre.length) ? el('select', { onChange: bersaglio, value: stato.bersaglio, style: { width: '100%' } },
-							altre.map(function (l) { return el('option', { value: l.codice, key: l.codice }, (dati.traduciIn || 'Translation') + ': ' + l.bandiera + ' ' + l.nome); })
+						(!dati.ecopia && copiaAttiva) ? el('select', { onChange: bersaglio, value: stato.bersaglio, style: { width: '100%' } },
+							el('option', { value: copiaAttiva.codice, key: copiaAttiva.codice }, (dati.traduciIn || 'Translation') + ': ' + copiaAttiva.bandiera + ' ' + copiaAttiva.nome)
 						) : null,
 						(!dati.ecopia && codTitolo) ? el('div', { style: { marginTop: '12px' } },
 							el('label', { htmlFor: 'mee-lang-titolo-tradotto', style: { display: 'block', marginBottom: '4px' } }, dati.etichettaTitolo || 'Title'),
