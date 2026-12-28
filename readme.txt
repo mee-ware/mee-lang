@@ -63,3 +63,7 @@ First release.
 * WooCommerce: products, variations, categories, cart and checkout.
 * Translation by hand or with DeepL, Google, OpenAI, Groq, OpenRouter or a local Ollama model; glossary and translation memory.
 * "Listen to this page" button, read aloud by the browser voice.
+
+== Contributors ==
+
+Built with Claude Code (Anthropic), DeepSeek, OpenMausBot, Codex, Freehand and Arena.ai (review and fixes, December 2026).
